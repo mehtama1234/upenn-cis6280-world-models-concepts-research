@@ -1,0 +1,29 @@
+{
+  "domain_id": "upenn-cis6280-world-models-concepts-research",
+  "source_type": "course",
+  "drive_subfolder": "upenn-cis6280-world-models-concepts-research",
+  "include_roots": [
+    "analysis",
+    "raw-material",
+    "research"
+  ],
+  "ignore_dirs": [
+    ".git",
+    ".github",
+    "node_modules",
+    "__pycache__",
+    ".venv",
+    "venv",
+    "mml",
+    "tools",
+    "labs",
+    "data",
+    "site",
+    "kit",
+    ".pytest_cache"
+  ],
+  "wave_size": 4,
+  "promotion_threshold": {
+    "min_files": 1
+  }
+}

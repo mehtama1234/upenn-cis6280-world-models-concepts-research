@@ -1,0 +1,10 @@
+# upenn-cis6280-world-models-concepts-research — NotebookLM Source & First-Principles Companion Index
+
+Generated: `2026-11-30` | Drive subfolder: `Signal-Desk-NotebookLM/upenn-cis6280-world-models-concepts-research/`
+
+| Slug | Fundamental Limit | NotebookLM Source | Custom Host Prompt | Clean 3-Min Writeup |
+| --- | --- | --- | --- | --- |
+| `autoregressive-video-forcing-and-flow-maps` | `feedback_or_delay` | [`autoregressive-video-forcing-and-flow-maps-notebooklm-source.md`](autoregressive-video-forcing-and-flow-maps-notebooklm-source.md) | [`autoregressive-video-forcing-and-flow-maps-podcast-prompt.txt`](autoregressive-video-forcing-and-flow-maps-podcast-prompt.txt) | [`autoregressive-video-forcing-and-flow-maps-clean-writeup.md`](autoregressive-video-forcing-and-flow-maps-clean-writeup.md) |
+| `latent-world-models-and-jepa` | `incentive_or_proxy_gap` | [`latent-world-models-and-jepa-notebooklm-source.md`](latent-world-models-and-jepa-notebooklm-source.md) | [`latent-world-models-and-jepa-podcast-prompt.txt`](latent-world-models-and-jepa-podcast-prompt.txt) | [`latent-world-models-and-jepa-clean-writeup.md`](latent-world-models-and-jepa-clean-writeup.md) |
+| `spatial-3d-4d-pointworld-and-geometry` | `boundary_constraint` | [`spatial-3d-4d-pointworld-and-geometry-notebooklm-source.md`](spatial-3d-4d-pointworld-and-geometry-notebooklm-source.md) | [`spatial-3d-4d-pointworld-and-geometry-podcast-prompt.txt`](spatial-3d-4d-pointworld-and-geometry-podcast-prompt.txt) | [`spatial-3d-4d-pointworld-and-geometry-clean-writeup.md`](spatial-3d-4d-pointworld-and-geometry-clean-writeup.md) |
+| `world-action-models-and-executable-code-wms` | `waiting_or_movement` | [`world-action-models-and-executable-code-wms-notebooklm-source.md`](world-action-models-and-executable-code-wms-notebooklm-source.md) | [`world-action-models-and-executable-code-wms-podcast-prompt.txt`](world-action-models-and-executable-code-wms-podcast-prompt.txt) | [`world-action-models-and-executable-code-wms-clean-writeup.md`](world-action-models-and-executable-code-wms-clean-writeup.md) |

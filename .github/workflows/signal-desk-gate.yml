@@ -1,0 +1,57 @@
+name: Signal-Desk First-Principles Gate & Backfill Inventory
+
+on:
+  push:
+    paths:
+      - "mml/**"
+      - "labs/**"
+      - "intake/**"
+      - "research/**"
+      - "docs/**"
+      - "signal-desk.json"
+  pull_request:
+    paths:
+      - "mml/**"
+      - "labs/**"
+      - "intake/**"
+      - "research/**"
+      - "docs/**"
+  workflow_dispatch:
+
+jobs:
+  signal-desk-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate all MML packets (5-Rung Why-Ladder + Plain-Language Gate)
+        run: |
+          if ls mml/*.json >/dev/null 2>&1; then
+            for f in mml/*.json; do
+              python3 tools/why_ladder.py validate "$f"
+            done
+          else
+            echo "No mml/*.json packets yet."
+          fi
+
+      - name: Run Zero-GPU Verification Labs (if present)
+        run: |
+          if [ -f labs/run_all_labs.py ]; then
+            python3 labs/run_all_labs.py
+          fi
+
+      - name: Refresh Card-Once Backfill & New-Content Queue
+        run: |
+          python3 tools/backfill_content.py --target .
+
+      - name: Build Standalone NotebookLM Packs & Active Learning Workbench
+        run: |
+          if [ -f tools/build_repo_pack.py ]; then
+            python3 tools/build_repo_pack.py
+          fi

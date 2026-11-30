@@ -1,0 +1,93 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:autoregressive-video-forcing-and-flow-maps",
+  "kind": "domain_synthesis",
+  "domain_id": "upenn-cis6280-world-models-concepts-research",
+  "title": "How Interactive Video Simulators Stop Drift and Cut Waiting Time",
+  "question_and_purpose": "Why do video simulators that look crisp for one second dissolve into blurry drift when you steer them live?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "frame",
+    "mistake",
+    "drift",
+    "live",
+    "wait"
+  ],
+  "layer_1_plain_answer": "Standard video models practice on spotless real past frames, so they never learn to recover from their own small mistakes. When you steer them live, each new frame builds on a flawed past frame and tiny errors stack into runaway drift. Training on self-generated rollouts teaches the model to catch drift early, while distilling fifty slow steps into a few direct jumps cuts the live wait. Even a fast, stable model still forgets objects that leave its short memory window.",
+  "why_ladder": {
+    "what_changed": "Interactive video world models replace clean-prefix Teacher Forcing and 50-step ODE sampling with Diffusion Forcing, Self Forcing / Self-Forcing++ (rolling KV-cached self-rollout training supervised via DMD/Drifting), and few-step trajectory distillation (Flow Maps, MeanFlow, BOOT, pi-Flow)—or exact-likelihood Transformer Normalizing Flows (STARFlow-V, NFWM).",
+    "why_it_helps": "Exposing the generator to its own noisy rolled-out prefixes during training aligns training and inference distributions to damp compounding error, while learning direct multi-step flow jumps cuts neural function evaluations by an order of magnitude for real-time interaction.",
+    "why_that_matters": "Autoregressive control loops suffer from coupled feedback_or_delay limits: uncorrected per-frame drift compounds exponentially across steps, while multi-second per-frame sampling delays break interactive steering.",
+    "fundamental_limit": "feedback_or_delay",
+    "simple_picture": "Picture learning to balance a broomstick on your palm: studying still photos of a perfectly upright broom will not save you once it tilts, so you must practice catching your own wobbles in real time.",
+    "disproof_test": "If a video world model trained with Self Forcing and 2-step flow-map distillation drifts into artifacts at the exact same rollout step as an equal-size Teacher-Forced model, then exposure bias was not the binding cause of rollout collapse."
+  },
+  "familiar_situation": {
+    "example": "A live stage musician who practices recovering cleanly from a missed beat with a metronome instead of only rehearsing isolated spotless bars.",
+    "what_analogy_does_not_preserve": "A live musician hears an external metronome that resets timing, whereas an open-loop video rollout has no external ground-truth frame to re-anchor it once it leaves the training distribution."
+  },
+  "concepts": [
+    {
+      "word": "frame",
+      "meaning": "One visual snapshot generated sequentially during an interactive rollout."
+    },
+    {
+      "word": "mistake",
+      "meaning": "A tiny visual or physical error in a generated frame that feeds into the next step."
+    },
+    {
+      "word": "drift",
+      "meaning": "Runaway degradation when consecutive small mistakes compound over many steps."
+    },
+    {
+      "word": "wait",
+      "meaning": "The per-frame compute delay caused by running dozens of sequential denoising steps."
+    }
+  ],
+  "relationships": [
+    "Teacher Forcing creates exposure bias by feeding clean ground-truth prefixes during training while inference feeds imperfect self-rollouts.",
+    "Self Forcing and Self-Forcing++ align training prefixes with long self-generated rollouts to damp compounding drift.",
+    "Flow Maps and MeanFlow collapse curved multi-step ODE paths into 1-to-4 direct jumps to meet live frame-rate budgets."
+  ],
+  "mechanism": [
+    "Generate causal video chunks autoregressively with a rolling KV cache during training (Self Forcing).",
+    "Supervise generated sequence distributions via reverse-KL score matching (DMD/Drifting) over random K-chunk windows from long L >> K rollouts (Self-Forcing++).",
+    "Distill multi-step velocity fields into few-step Flow Maps / MeanFlow jumps so each live frame renders in a handful of steps."
+  ],
+  "boundary": "2D KV-cached video forcing bounds short-horizon drift, but cannot guarantee 3D loop-closure permanence once objects rotate outside the finite KV context window.",
+  "precise_terms": [
+    {
+      "term": "Teacher Forcing vs. Self Forcing",
+      "plain_anchor": "Practicing on spotless real past frames versus practicing on your own live rollout frames"
+    },
+    {
+      "term": "Flow Maps / MeanFlow / DMD",
+      "plain_anchor": "Collapsing fifty slow polish steps into a few direct jumps to cut live waiting time"
+    },
+    {
+      "term": "Normalizing Flow World Model (NFWM)",
+      "plain_anchor": "Exact invertible flow models that score multimodal branches without mode averaging"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/autoregressive-video-forcing-and-flow-maps.md",
+    "source_sha256": "8b1df1e094619a3d86aa051b8125d0120e7e27a52faaba6475ea85c13f8a1bd0",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Grounded in CIS 6280 Lectures 11–14 and the 90-slide Normalizing Flows Special Topic; does not establish that 2D video forcing alone preserves 3D physical conservation over arbitrarily long multi-minute rollouts."
+  },
+  "challenge": "Won't simply training a bigger video model on more clean clips fix long-horizon drift? No—without training on self-generated imperfect prefixes, even a huge model remains uncalibrated to its own rollout errors.",
+  "transfer": {
+    "scenario": "A driving simulator generates crisp 2-second road clips from real dashcam starts, but dissolves into warped lanes during 20-second interactive rollouts. Engineers propose doubling model parameters under the same clean-prefix training loss.",
+    "question": "Why will scaling the same clean-prefix loss fail to stop 20-second drift, and what training change addresses the root cause?"
+  },
+  "rubric": {
+    "strong": "Diagnoses exposure bias under Teacher Forcing (clean training prefixes vs. imperfect live rollout prefixes) and prescribes Self Forcing / Diffusion Forcing plus few-step flow distillation for interactive speed.",
+    "partial": "Notes that errors compound over 20 seconds, but misses the clean-prefix versus self-generated-prefix mismatch.",
+    "misconception": "Assumes a larger backbone trained with the same clean-prefix next-frame loss will automatically stay stable for 20 seconds."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

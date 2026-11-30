@@ -53,3 +53,32 @@ python3 scripts/why_ladder.py index analysis/why-ladder
 # 5. Human Meaning Review (sets claims_allowed=true only on accept)
 python3 scripts/why_ladder.py review analysis/why-ladder/<slug>.json --decision accept --note "Verified"
 ```
+
+---
+
+## Signal-Desk OS — Autonomous Repo Loop (Self-Contained)
+
+Any AI coding thread opened in this repository can run the full First-Principles + NotebookLM pipeline **on its own** (no other repo needs to be mounted), using the bundled `tools/` scripts and the global `signal-desk-ops` skill:
+
+1. **Inventory Existing & New Content (Card-Once SHA-256):**
+   ```bash
+   python3 tools/backfill_content.py --target .
+   ```
+   Read `data/exports/BACKFILL-QUEUE.md` and pick the next bounded wave (**4 topics max per wave**).
+2. **Build Each Topic in the Wave:**
+   - Write an evidence-pinned dossier in `research/deep-surveys/<slug>.md` (only verified facts from local files).
+   - Scaffold, fill, validate (`exit 0`), and render the MML packet:
+     ```bash
+     python3 tools/why_ladder.py scaffold --id "domain_synthesis:<slug>" --title "<puzzle>" --source "research/deep-surveys/<slug>.md" --out "mml/<slug>.json"
+     python3 tools/why_ladder.py validate "mml/<slug>.json"
+     python3 tools/why_ladder.py render "mml/<slug>.json" --out "mml/<slug>.md"
+     ```
+   - Add a deterministic Zero-GPU Python verification lab in `labs/labNN_<slug>.py` (exposing `simulate() -> dict`) and run `python3 labs/run_all_labs.py` if present.
+3. **Generate NotebookLM Source Docs, 3-Min Writeups, Host Prompts & Workbench:**
+   ```bash
+   python3 tools/build_repo_pack.py
+   ```
+4. **Sync Directly to This Repo's Google Drive Subfolder (`Signal-Desk-NotebookLM/upenn-cis6280-world-models-concepts-research/`):**
+   ```bash
+   python3 tools/sync_drive_subfolder.py
+   ```

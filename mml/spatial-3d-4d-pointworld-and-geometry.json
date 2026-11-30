@@ -1,0 +1,93 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:spatial-3d-4d-pointworld-and-geometry",
+  "kind": "domain_synthesis",
+  "domain_id": "upenn-cis6280-world-models-concepts-research",
+  "title": "Why Tracking Real 3D Points Stops Rooms From Warping When You Turn Around",
+  "question_and_purpose": "Why do 2D video simulators often change a room's furniture when the camera spins full circle and looks back?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "flat",
+    "anchor",
+    "turn",
+    "hidden",
+    "match"
+  ],
+  "layer_1_plain_answer": "A flat 2D picture only guesses how pixels shift from one camera view to the next, with no solid anchor underneath. When you turn all the way around, hidden furniture leaves memory and small pixel slips keep the room from matching where you started. Storing explicit 3D points gives every object a fixed spatial anchor so turning back always projects the same scene. This geometric anchor still struggles when soft objects deform or when hidden weight cannot be seen from outside.",
+  "why_ladder": {
+    "what_changed": "Instead of predicting future worlds solely as 2D pixel frames, 3D and 4D spatial world models separate persistent 3D/4D world geometry (pointmaps, 3D Gaussian splats, persistent 4D point tracks as in PointWorld and Marble) from camera projection.",
+    "why_it_helps": "Re-projecting persistent 3D coordinates through the exact camera pose enforces multi-view geometric consistency and loop closure automatically, while PointWorld places scene points and robot forward-kinematics points in one shared 3D frame with movement-weighted loss.",
+    "why_that_matters": "Physical space obeys rigid 3D geometric boundary constraints (boundary_constraint): 2D pixel predictors accumulate unanchored reprojection drift across full camera orbits and occlusions.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "Picture building a LEGO model of a room on a turntable versus redrawing the room on a fresh sheet of paper every time you take one step sideways: the LEGO model looks consistent from every angle, while freehand redraws drift by the time you walk around the table.",
+    "disproof_test": "If a pure 2D frame-by-frame video predictor maintains identical 360-degree camera loop-closure reprojection error to a persistent 3D point-world model across unseen rooms, then explicit 3D spatial state is not driving multi-view consistency."
+  },
+  "familiar_situation": {
+    "example": "Walking around a real statue in a museum versus flipping through hand-drawn sketches where the artist forgets what the front looked like by the time they draw the back.",
+    "what_analogy_does_not_preserve": "A solid museum statue never moves or deforms, whereas dynamic 4D world models like PointWorld must update moving, occluded, and manipulated 3D points accurately in response to robot actions."
+  },
+  "concepts": [
+    {
+      "word": "flat",
+      "meaning": "A 2D image-plane projection that entangles camera motion with true object geometry."
+    },
+    {
+      "word": "anchor",
+      "meaning": "Persistent 3D coordinates stored independently of any single camera view."
+    },
+    {
+      "word": "turn",
+      "meaning": "A full 360-degree camera orbit that tests whether the world stays consistent on loop closure."
+    },
+    {
+      "word": "hidden",
+      "meaning": "Objects temporarily blocked from view that must remain intact behind occluders."
+    }
+  ],
+  "relationships": [
+    "Separating 3D world state from pinhole camera projection eliminates per-frame 2D loop-closure drift.",
+    "Sharing one 3D coordinate frame between scene points and robot forward kinematics grounds action conditioning directly in metric space.",
+    "Movement-weighted loss stops static background points from drowning out small moving objects during 4D training."
+  ],
+  "mechanism": [
+    "Recover or maintain explicit 3D scene geometry using pointmaps (DUSt3R/VGGT), 3D Gaussian splats, or persistent 3D point clouds.",
+    "Represent robot actions in the same 3D coordinate frame via forward kinematics (PointWorld).",
+    "Predict future 3D point trajectories under movement-weighted loss and re-anchor via closed-loop MPC re-observation."
+  ],
+  "boundary": "3D/4D geometric training data is far scarcer than 2D internet video, and purely visual 3D points still cannot directly observe hidden physical properties like interior mass or friction without interaction.",
+  "precise_terms": [
+    {
+      "term": "3D Gaussian Splatting (3DGS) & Pointmaps",
+      "plain_anchor": "Explicit persistent 3D spatial anchors rendered from any camera angle"
+    },
+    {
+      "term": "PointWorld (4D Action-Conditioned Point Flow)",
+      "plain_anchor": "Forecasting how 3D scene points move when a robot's 3D joints push them"
+    },
+    {
+      "term": "Loop-Closure Consistency",
+      "plain_anchor": "Making sure a room still matches when the camera turns a full circle back to the start"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/spatial-3d-4d-pointworld-and-geometry.md",
+    "source_sha256": "74ab3e196c54ced096b370df69bebcc36d01e52065dbd0af8ac6bc06830160a9",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Grounded in CIS 6280 Lectures 15–16 and World Labs Marble/Taxonomy; does not establish how to scale 4D action-conditioned point-flow training to internet-video data volume."
+  },
+  "challenge": "Can't a 2D video model just memorize 3D geometry implicitly if we give it enough parameters? Even huge 2D models drift once an object exits the finite temporal context window unless backed by explicit 3D state.",
+  "transfer": {
+    "scenario": "An indoor inspection drone orbits a boiler room 360 degrees to map pipe valves using a 2D autoregressive frame predictor. When the camera returns to the doorway, the main shutoff valve has shifted two feet to the left.",
+    "question": "Why did the doorway valve shift during the 360-degree orbit, and what representation change fixes loop closure?"
+  },
+  "rubric": {
+    "strong": "Explains that 2D frame-by-frame prediction accumulates unanchored pixel drift once the doorway leaves the context window (violating 3D geometric boundary constraints), and recommends maintaining explicit persistent 3D points/3DGS projected by camera pose.",
+    "partial": "Notes that the 2D model forgot the doorway after turning away and suggests using a 3D map, but misses the loop-closure reprojection mechanism.",
+    "misconception": "Assumes increasing 2D camera resolution or frame rate will eliminate 360-degree loop-closure drift."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}
