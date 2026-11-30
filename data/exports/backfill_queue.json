@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-11-30T23:43:27+00:00",
+  "generated_at": "2026-11-30T23:52:15+00:00",
   "domain_id": "upenn-cis6280-world-models-concepts-research",
   "source_type": "course",
   "drive_subfolder": "upenn-cis6280-world-models-concepts-research",
-  "files_scanned": 98,
+  "files_scanned": 102,
   "new_files": 4,
   "changed_files": 0,
-  "unchanged_files": 94,
-  "existing_mml_packets": 4,
+  "unchanged_files": 98,
+  "existing_mml_packets": 8,
   "cluster_count": 3,
   "wave_size": 4,
   "waves": [
@@ -23,20 +23,25 @@
   "clusters": [
     {
       "cluster": "research-deep-surveys",
-      "file_count": 4,
+      "file_count": 8,
       "new_or_changed": 4,
-      "total_kb": 12.5,
+      "total_kb": 25.1,
       "has_mml_packet": false,
       "needs_action": true,
       "sample_files": [
         "research/deep-surveys/autoregressive-video-forcing-and-flow-maps.md",
-        "research/deep-surveys/latent-world-models-and-jepa.md",
-        "research/deep-surveys/spatial-3d-4d-pointworld-and-geometry.md",
-        "research/deep-surveys/world-action-models-and-executable-code-wms.md"
+        "research/deep-surveys/evaluating-world-models-and-systems-taxonomy.md",
+        "research/deep-surveys/foundations-simulators-and-belief-inference.md",
+        "research/deep-surveys/latent-planning-vs-imagined-policy-learning.md",
+        "research/deep-surveys/latent-world-models-and-jepa.md"
       ],
       "all_files": [
         "research/deep-surveys/autoregressive-video-forcing-and-flow-maps.md",
+        "research/deep-surveys/evaluating-world-models-and-systems-taxonomy.md",
+        "research/deep-surveys/foundations-simulators-and-belief-inference.md",
+        "research/deep-surveys/latent-planning-vs-imagined-policy-learning.md",
         "research/deep-surveys/latent-world-models-and-jepa.md",
+        "research/deep-surveys/normalizing-flows-for-world-models.md",
         "research/deep-surveys/spatial-3d-4d-pointworld-and-geometry.md",
         "research/deep-surveys/world-action-models-and-executable-code-wms.md"
       ]

@@ -1,0 +1,93 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:normalizing-flows-for-world-models",
+  "kind": "domain_synthesis",
+  "domain_id": "upenn-cis6280-world-models-concepts-research",
+  "title": "Why Scoring How Believable a Predicted Future Is Matters for Safe Planning",
+  "question_and_purpose": "Why is being able to score whether a predicted future is genuinely possible—not just draw a sharp picture—critical for planning?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "draw",
+    "score",
+    "reverse",
+    "branch",
+    "real"
+  ],
+  "layer_1_plain_answer": "Most video generators can draw a crisp next frame, but they cannot cheaply score how believable an arbitrary future state really is. That blind spot lets a planner chase impossible dream states or blur two distinct future branches together. A reversible flow model links scenes and simple noise through a clean two-way map so it can both draw sharp branches and compute an exact belief score in one pass. This exactness still faces higher layer overhead on huge 3D scenes.",
+  "why_ladder": {
+    "what_changed": "Instead of relying on variational bounds (VAEs) or sample-only diffusion/flow-matching models, Transformer normalizing-flow world models (TARFlow, STARFlow, STARFlow-V, NFWM) stack invertible autoregressive blocks with triangular Jacobians, noise-augmented Tweedie denoising, and inverse-dynamics geometry shaping.",
+    "why_it_helps": "Exact invertibility gives closed-form continuous log-likelihoods in one forward pass while preserving sharp multimodal branches; adding inverse-dynamics geometry shaping aligns flow coordinates with controllable actions, lifting Push-T success from 34% to 86% and Flappy Bird 6-step collision readout to 0.97 (vs. 0.05-0.07).",
+    "why_that_matters": "Uncertainty-aware planning hits an information limit when a simulator cannot report how much data support backs a candidate transition, leaving planners blind to out-of-distribution hallucinations and multimodal branch likelihoods.",
+    "fundamental_limit": "information",
+    "simple_picture": "Picture a two-way translator who not only writes fluent sentences in a foreign language, but can also translate any candidate sentence straight back word-for-word to verify whether it is real or fabricated.",
+    "disproof_test": "If an exact-likelihood normalizing-flow world model cannot beat an equal-size diffusion world model at flagging out-of-distribution rollout hallucinations or preserving multimodal collision branches, then exact density tractability does not aid planning."
+  },
+  "familiar_situation": {
+    "example": "A currency inspector with an optical scanner that verifies whether any bill is authentic in one pass, compared to a sketch artist who can only draw realistic-looking bills by eye.",
+    "what_analogy_does_not_preserve": "A currency scanner checks against one fixed official template, whereas a normalizing flow learns a continuous density over high-dimensional multimodal futures whose calibration still depends on training coverage and noise augmentation."
+  },
+  "concepts": [
+    {
+      "word": "draw",
+      "meaning": "Sampling a plausible future observation from the world model."
+    },
+    {
+      "word": "score",
+      "meaning": "Computing the exact continuous probability density of a candidate future state."
+    },
+    {
+      "word": "reverse",
+      "meaning": "Running every layer backward cleanly so data and base noise map one-to-one."
+    },
+    {
+      "word": "branch",
+      "meaning": "Distinct equally valid future outcomes (such as a block slipping left or right) kept sharp without averaging."
+    }
+  ],
+  "relationships": [
+    "Triangular Jacobians make exact change-of-variables log-likelihood evaluation cheap in one pass.",
+    "Noise-augmented likelihood plus Tweedie denoising stabilizes continuous flow training on high-dimensional visual data (STARFlow FID 2.40, STARFlow-V VBench 78.67/79.70).",
+    "Inverse-dynamics geometry shaping aligns invertible latent coordinates with controllable actions (NFWM Push-T 34% -> 86%)."
+  ],
+  "mechanism": [
+    "Compose invertible autoregressive Transformer blocks with triangular Jacobians (TARFlow / STARFlow).",
+    "Train with noise-augmented exact negative log-likelihood and apply Tweedie denoising at sampling output.",
+    "Add inverse-dynamics geometry shaping (NFWM) so likelihood-guided planning tracks controllable physical branches cleanly."
+  ],
+  "boundary": "Invertible architectures carry higher per-block structural constraints and currently have less mature large-scale 3D/robotics tooling than latent diffusion DiTs.",
+  "precise_terms": [
+    {
+      "term": "Triangular Jacobian & Exact Change of Variables",
+      "plain_anchor": "A reversible two-way map whose exact belief score costs only a diagonal product"
+    },
+    {
+      "term": "STARFlow / STARFlow-V (Tweedie Denoising)",
+      "plain_anchor": "Scalable Transformer flows achieving FID 2.40 and VBench 78.67/79.70"
+    },
+    {
+      "term": "NFWM Inverse-Dynamics Geometry Shaping",
+      "plain_anchor": "Aligning reversible flow space with actions to lift Push-T from 34% to 86% and Flappy Bird readout to 0.97"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/normalizing-flows-for-world-models.md",
+    "source_sha256": "934ee0265cf74cce8c953f00fbfaf101e2f5b619e055f2fe1038182bd20c1403",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Grounded in the 90-slide CIS 6280 Special Topic on Normalizing Flows for World Models; does not establish full-scale 3D/4D physical-robot superiority over diffusion WAMs."
+  },
+  "challenge": "Didn't normalizing flows lose to diffusion years ago on image quality? Modern autoregressive Transformer flows with noise augmentation and Tweedie denoising (STARFlow FID 2.40, STARFlow-V VBench 79.70) closed the visual gap while keeping exact likelihoods.",
+  "transfer": {
+    "scenario": "A tabletop manipulation planner searches inside a generative simulator and occasionally discovers a fake action sequence where the simulator hallucinates the object teleporting straight to the target.",
+    "question": "How does an invertible exact-likelihood world model with inverse-dynamics shaping stop this teleportation exploit compared to a sample-only generator?"
+  },
+  "rubric": {
+    "strong": "Explains that sample-only generators cannot cheaply evaluate the exact transition density of a candidate state, allowing planners to exploit hallucinations; an invertible flow world model scores exact transition likelihood in one pass to reject low-density teleports while inverse-dynamics shaping aligns latent directions with real actions.",
+    "partial": "Notes that exact likelihoods help detect impossible teleport states, but misses inverse-dynamics geometry shaping or why sample-only models lack cheap exact densities.",
+    "misconception": "Claims lowering visual FID on a sample-only generator automatically prevents optimizers from exploiting low-density teleportation loopholes."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

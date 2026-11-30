@@ -1,0 +1,93 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:latent-planning-vs-imagined-policy-learning",
+  "kind": "domain_synthesis",
+  "domain_id": "upenn-cis6280-world-models-concepts-research",
+  "title": "When Should an Agent Plan Live vs. Practice Policies Inside Its Imagination?",
+  "question_and_purpose": "Why can looking only two steps ahead pick the wrong move, and when should a robot practice a reflex in its head instead of searching live?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "search",
+    "horizon",
+    "trap",
+    "practice",
+    "habit"
+  ],
+  "layer_1_plain_answer": "Live search tests hundreds of move sequences at every tick, which burns heavy compute and still falls into a greedy trap if its lookahead horizon stops too soon. Practicing a fast habit inside imagined rollouts—and adding a long-term score at the end of every short dream—lets the agent act instantly while avoiding short-sighted traps. This trade-off flips when a brand-new goal arrives at test time, where live search adapts immediately without retraining.",
+  "why_ladder": {
+    "what_changed": "Instead of running expensive online CEM/MPPI trajectory search (I x N x M x H rollouts per tick) with myopic finite horizons, Dreamer amortizes planning by training actor and value-critic networks inside differentiable imagined latent rollouts with terminal tail-value bootstrapping V_psi(x_H).",
+    "why_it_helps": "Adding a learned tail value at the end of a short imagined horizon prevents greedy traps (in Lecture 10's H=2, gamma=0.9 example, Plan B's tail value 8.1 beats Plan A's myopic 5.0), while amortizing search into a fast actor network eliminates online rollout search cost at execution time.",
+    "why_that_matters": "Finite-horizon planning hits a sharp boundary_constraint: truncating lookahead at step H blinds the planner to consequences past H, while expanding H online multiplies search cost across candidate sequences and ensemble rollouts.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "Picture a chess player deciding between grabbing a free pawn that gets their queen trapped three moves later versus setting up a quiet winning position: adding an endgame score at the horizon stops greedy blunders, and practicing tactics ahead of time lets them play fast blitz games.",
+    "disproof_test": "If truncating a Dreamer planner to H=2 with zero terminal tail value achieves the exact same return on delayed-reward tasks as bootstrapping with V_psi(x_H), then finite-horizon boundary myopia is not limiting performance."
+  },
+  "familiar_situation": {
+    "example": "Memorizing a daily commute route through practice so you drive effortlessly on autopilot, versus pulling over to re-run GPS route search whenever a new bridge closes.",
+    "what_analogy_does_not_preserve": "A GPS search evaluates an exact road graph, whereas latent world-model planning and Dreamer imagination can both suffer from model exploitation if the learned simulator hallucinates high-reward dream states."
+  },
+  "concepts": [
+    {
+      "word": "search",
+      "meaning": "Testing many candidate action sequences online inside the world model before each move."
+    },
+    {
+      "word": "horizon",
+      "meaning": "How many future steps ahead the planner looks before stopping."
+    },
+    {
+      "word": "trap",
+      "meaning": "A short-term reward that looks good inside a short horizon while hiding a worse outcome right after."
+    },
+    {
+      "word": "habit",
+      "meaning": "A fast amortized policy trained offline inside imagined rollouts so live decisions need no search."
+    }
+  ],
+  "relationships": [
+    "Online CEM/MPPI search cost grows multiplicatively as I x N x M x H rollouts per decision tick.",
+    "Bootstrapping a terminal value estimate V_psi(x_H) bridges consequences beyond the finite rollout horizon H.",
+    "Aggressive optimization inside an imperfect latent simulator triggers model exploitation unless uncertainty or regularization bounds dream states."
+  ],
+  "mechanism": [
+    "Encode observations into a latent state (VAE/RSSM) balancing reconstruction against KL information bottlenecks.",
+    "Either sample and refit elite action sequences online (CEM/MPPI) or roll out short imagined horizons H to train a value critic V_psi.",
+    "Update the actor policy via pathwise gradients through imagined dynamics plus terminal tail value V_psi(x_H)."
+  ],
+  "boundary": "Amortized policies act in milliseconds on known goals but cannot pivot instantly to novel test-time constraints the way online MPC/CEM can; both fail if the optimizer exploits hallucinations in an imperfect world model.",
+  "precise_terms": [
+    {
+      "term": "Cross-Entropy Method (CEM) & MPPI",
+      "plain_anchor": "Iterative live search that samples action sequences and refits around top elites"
+    },
+    {
+      "term": "Finite-Horizon Tail-Value Bootstrapping (Dreamer)",
+      "plain_anchor": "Attaching a long-term score to the end of a short dream so the planner avoids greedy traps"
+    },
+    {
+      "term": "Model Exploitation & Posterior Collapse",
+      "plain_anchor": "Finding fake high-scoring loopholes in a flawed simulator or ignoring latent state"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/latent-planning-vs-imagined-policy-learning.md",
+    "source_sha256": "f69c4fe2ef28e59da9f4dd27c3bbb6d59ace891ad895f1915d341cd7af31ef4e",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Grounded in CIS 6280 Lectures 7, 9, and 10 (including Ha & Schmidhuber 2018, LeWM CEM budgets, and Dreamer V1–V4); does not establish a single optimal hybrid ratio of online search vs. amortized policy across all control domains."
+  },
+  "challenge": "If Dreamer is faster at test time, why ever use online CEM/MPPI? Online planning handles brand-new goals or sudden safety constraints immediately at test time without retraining a new actor network.",
+  "transfer": {
+    "scenario": "A drone battery-delivery controller plans 2 steps ahead using live CEM search. It repeatedly grabs a fast tailwind shortcut that saves 5 units of energy now but leaves the drone stranded with zero reserve 3 steps later, while also lagging on its onboard CPU.",
+    "question": "Why does the 2-step planner pick the doomed shortcut, and how does adding a terminal value critic plus imagined policy training solve both failures?"
+  },
+  "rubric": {
+    "strong": "Identifies finite-horizon myopia (boundary_constraint past H=2) and heavy online I x N x M x H compute cost; recommends attaching a learned terminal value V_psi(x_H) to value remaining battery reserve past step 2 and amortizing search into a fast imagined-rollout actor (Dreamer).",
+    "partial": "Notes that looking only 2 steps ahead misses the battery depletion at step 3, but omits terminal value bootstrapping or the online-search vs. amortized-policy compute trade-off.",
+    "misconception": "Claims increasing CEM candidate samples N at the same H=2 horizon will make the drone see the step-3 battery trap."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

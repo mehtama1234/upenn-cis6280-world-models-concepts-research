@@ -5,64 +5,124 @@
     "autoregressive-video-forcing-and-flow-maps-clean-writeup.md": {
       "id": "1hvPQaD6dwD-6iJa6Y1bXRV_04B5Wd2Qs7F_DSX844Wg",
       "as_gdoc": true,
-      "updated_at": "2026-11-30T23:43:30+00:00"
+      "updated_at": "2026-11-30T23:52:18+00:00"
     },
     "autoregressive-video-forcing-and-flow-maps-notebooklm-source.md": {
       "id": "1EmlwBxY0pW2c9pJTQNwPXXEoTs8m-QgWPlPJrKfjwoo",
       "as_gdoc": true,
-      "updated_at": "2026-11-30T23:43:33+00:00"
+      "updated_at": "2026-11-30T23:52:20+00:00"
     },
     "latent-world-models-and-jepa-clean-writeup.md": {
       "id": "10hpoUoxedZdKRdvbdGzWLa-JocDv66hfJarTOXM5tkY",
       "as_gdoc": true,
-      "updated_at": "2026-11-30T23:43:36+00:00"
+      "updated_at": "2026-11-30T23:52:38+00:00"
     },
     "latent-world-models-and-jepa-notebooklm-source.md": {
       "id": "1IWMYgHr_wJ2xSdUAAk2SANH5_CQw9hiLjhHJ_xuPQ3c",
       "as_gdoc": true,
-      "updated_at": "2026-11-30T23:43:38+00:00"
+      "updated_at": "2026-11-30T23:52:40+00:00"
     },
     "spatial-3d-4d-pointworld-and-geometry-clean-writeup.md": {
       "id": "10BTJJ3ZSMhYqcsnSKSxM1UfqptSxtGys_rizhlKlsp4",
       "as_gdoc": true,
-      "updated_at": "2026-11-30T23:43:40+00:00"
+      "updated_at": "2026-11-30T23:52:45+00:00"
     },
     "spatial-3d-4d-pointworld-and-geometry-notebooklm-source.md": {
       "id": "1z6da0H0D1e79gQP0h_xFrQlvAV_4fSq0ox6kP5GHslE",
       "as_gdoc": true,
-      "updated_at": "2026-11-30T23:43:43+00:00"
+      "updated_at": "2026-11-30T23:52:47+00:00"
     },
     "world-action-models-and-executable-code-wms-clean-writeup.md": {
       "id": "13QD3c2xFDiGQvbyiptmg004SgFJ4sqNLtGoOYsM19mw",
       "as_gdoc": true,
-      "updated_at": "2026-11-30T23:43:46+00:00"
+      "updated_at": "2026-11-30T23:52:49+00:00"
     },
     "world-action-models-and-executable-code-wms-notebooklm-source.md": {
       "id": "1mGts-HMFvctq6tiCmHIlj2mFGZq9iMxiqJ5d64DFPNk",
       "as_gdoc": true,
-      "updated_at": "2026-11-30T23:43:49+00:00"
+      "updated_at": "2026-11-30T23:52:51+00:00"
     },
     "autoregressive-video-forcing-and-flow-maps-podcast-prompt.txt": {
       "id": "1cvHhXcRYGDvZTqP1iwLqVhJOrHCZ_-w6",
       "as_gdoc": false,
-      "updated_at": "2026-11-30T23:43:49+00:00"
+      "updated_at": "2026-11-30T23:52:52+00:00"
     },
     "latent-world-models-and-jepa-podcast-prompt.txt": {
       "id": "1jeWBzFE8I5IpKk4h8LUXzV8er9UDwVO9",
       "as_gdoc": false,
-      "updated_at": "2026-11-30T23:43:50+00:00"
+      "updated_at": "2026-11-30T23:52:55+00:00"
     },
     "spatial-3d-4d-pointworld-and-geometry-podcast-prompt.txt": {
       "id": "112jqnVeJZaQEdoTbzzzDw_BB9kpje6E4",
       "as_gdoc": false,
-      "updated_at": "2026-11-30T23:43:51+00:00"
+      "updated_at": "2026-11-30T23:52:56+00:00"
     },
     "world-action-models-and-executable-code-wms-podcast-prompt.txt": {
       "id": "1LG2WBq1CwWNkE_PFxmOSNqjxoQ_368mG",
       "as_gdoc": false,
-      "updated_at": "2026-11-30T23:43:52+00:00"
+      "updated_at": "2026-11-30T23:52:57+00:00"
+    },
+    "evaluating-world-models-and-systems-taxonomy-clean-writeup.md": {
+      "id": "1AV6AhoL_E1sw95OL4lB5ZN9nL8h2OVrlGFOUr85HTu8",
+      "as_gdoc": true,
+      "updated_at": "2026-11-30T23:52:21+00:00"
+    },
+    "evaluating-world-models-and-systems-taxonomy-notebooklm-source.md": {
+      "id": "1KzPmCKqDIQ7i_yWWOzNccR8FA-lQJoga--wJ7reLhZY",
+      "as_gdoc": true,
+      "updated_at": "2026-11-30T23:52:24+00:00"
+    },
+    "foundations-simulators-and-belief-inference-clean-writeup.md": {
+      "id": "1ywR5sLgVu6xLXRlZVrhgXi_Rrx7FVFtw6k7Xm_jEZTY",
+      "as_gdoc": true,
+      "updated_at": "2026-11-30T23:52:27+00:00"
+    },
+    "foundations-simulators-and-belief-inference-notebooklm-source.md": {
+      "id": "1skQcay_7VG37FWk0RnckBgw1fBel7oPm5FCPm8wp-eU",
+      "as_gdoc": true,
+      "updated_at": "2026-11-30T23:52:29+00:00"
+    },
+    "latent-planning-vs-imagined-policy-learning-clean-writeup.md": {
+      "id": "18x5Kj1x3f0pvUJjgf3xwyIiCxLusPTOeyEaVQ0QplsE",
+      "as_gdoc": true,
+      "updated_at": "2026-11-30T23:52:32+00:00"
+    },
+    "latent-planning-vs-imagined-policy-learning-notebooklm-source.md": {
+      "id": "1eK94-T9x5yKPuLdLpGpEiBuiThaxfs5b_Odb5nwvODU",
+      "as_gdoc": true,
+      "updated_at": "2026-11-30T23:52:35+00:00"
+    },
+    "normalizing-flows-for-world-models-clean-writeup.md": {
+      "id": "1dCKpet9Iq-aDBRf-Tu8VC6o58oR3zFayVW9yny0JmEc",
+      "as_gdoc": true,
+      "updated_at": "2026-11-30T23:52:41+00:00"
+    },
+    "normalizing-flows-for-world-models-notebooklm-source.md": {
+      "id": "1Sd3lkkGfzEigy2RzTyriT-ho-NMSzWjeRjzAB0if1ks",
+      "as_gdoc": true,
+      "updated_at": "2026-11-30T23:52:43+00:00"
+    },
+    "evaluating-world-models-and-systems-taxonomy-podcast-prompt.txt": {
+      "id": "1Nn9rAxa_8ccPfLElqG9hKhHy28IudfCN",
+      "as_gdoc": false,
+      "updated_at": "2026-11-30T23:52:53+00:00"
+    },
+    "foundations-simulators-and-belief-inference-podcast-prompt.txt": {
+      "id": "1sxyMikDH6xkZfWlGN_UIRJoS39xFsrPw",
+      "as_gdoc": false,
+      "updated_at": "2026-11-30T23:52:53+00:00"
+    },
+    "latent-planning-vs-imagined-policy-learning-podcast-prompt.txt": {
+      "id": "1TYMI5e9yS45Aic3e_vcpGNgW-cc8J4Jy",
+      "as_gdoc": false,
+      "updated_at": "2026-11-30T23:52:54+00:00"
+    },
+    "normalizing-flows-for-world-models-podcast-prompt.txt": {
+      "id": "1VOBeX2Xbk1zvOy8Yt_mmNjHLTvahy5si",
+      "as_gdoc": false,
+      "updated_at": "2026-11-30T23:52:56+00:00"
     }
   },
   "subfolder_url": "https://drive.google.com/drive/folders/1NcQj4260-GdC6cPpT0KgbaIRLkaFQKWU",
-  "updated_at": "2026-11-30T23:43:52+00:00"
+  "updated_at": "2026-11-30T23:52:57+00:00"
 }
