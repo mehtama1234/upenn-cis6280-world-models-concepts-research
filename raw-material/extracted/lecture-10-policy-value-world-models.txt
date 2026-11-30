@@ -1,0 +1,671 @@
+=== PAGE 1/72 ===
+CIS 6280 · FALL 2026
+WORLD MODELS
+LECTURE 10
+Policy and Value Learning with World Models
+L6–L9 revisit · From learned predictions to decisions
+Jiatao Gu University of Pennsylvania · September 29, 2026
+
+=== PAGE 2/72 ===
+CIS 6280 · LECTURE 10 CIS 6280 · LECTURE 10
+Course announcements
+SEP 30 Assignment 2 releases September 30.
+AFTER FALL BREAK Final project details will be released next week, after fall break.
+BEFORE OCT 14 Complete project registration before October 14. Groups of 2–4 are encouraged.
+TODAY’S LECTURE Today’s revisit supports Assignment 2. Part of the planned L10 material moves to 
+after fall break.
+2 / 72
+
+=== PAGE 3/72 ===
+LECTURE 10 · THE DECISION PROBLEM
+Flappy Bird: plan, act, and replan
+Learned latent world model
+Predict candidate futures for flap / no-flap sequences.
+CEM selects the best predicted path
+Execute only the first action of the chosen sequence.
+Observe the new state and replan
+New pipes keep arriving. Repeat the decision process.
+Finite planning horizon. Repeated control.
+3 / 72Instructor-provided Flappy Bird demo · 67.55s · Static frame; play in HTML
+
+=== PAGE 4/72 ===
+THE AGENT PROBLEM CIS 6280 · LECTURE 10
+Two ways to act with a world model
+PushT: move the block to the goal.
+First: plan with CEM
+Search action sequences and compare their predicted 
+outcomes.
+Then: learn policy and value
+Policy: choose actions from the current state.
+Value: estimate future return under a policy.
+Model-based RL can use either approach, or combine them.
+Flappy Bird executes one action, then replans. This PushT clip executes the full plan.
+4 / 72PushT: LeWM (2026), Fig. 5 / Policy/value: Dreamer (2020)
+
+=== PAGE 5/72 ===
+THE AGENT PROBLEM CIS 6280 · LECTURE 10
+The four interfaces
+Component Input Output
+Representation Image or observation history JEPA features / VAE posterior
+Dynamics Latent context and actions Predicted future states
+Objective Predicted outcome and task Cost or return
+Action selection Model and objective Action plan / policy action
+5 / 72Classroom expansion of LeWM (2026), v3
+
+=== PAGE 6/72 ===
+REPRESENTATION LEARNING · L5–L6 RECAP CIS 6280 · LECTURE 10
+Three families of representation learning
+Family What supplies the target? Examples we covered
+Reconstruction Observed data or missing pixels Autoencoders / MAE; VAE adds a 
+probabilistic latent model
+Contrastive The matching view among candidates SimCLR / CLIP
+Learned targets Another network encoding of a view or region DINO / I-JEPA / V-JEPA / LeJEPA
+Today: learned targets for LeWM, and reconstruction for the RSSM route.
+6 / 72L5–L6 recap: MAE / SimCLR / I-JEPA
+
+=== PAGE 7/72 ===
+JEPA: TARGETS AND NON-COLLAPSE CIS 6280 · LECTURE 10
+JEPA predicts a representation
+The context encoder sees visible 
+patches.
+The predictor estimates target-block 
+features from context and target 
+positions.
+7 / 72Assran et al., I-JEPA (2023), v3, p. 3
+
+=== PAGE 8/72 ===
+JEPA: TARGETS AND NON-COLLAPSE CIS 6280 · LECTURE 10
+The I-JEPA loss uses teacher features
+Prediction: contextual features at the masked target locations.
+Target: normalized features from a full-image teacher, with stopped gradients.
+8 / 72Assran et al., I-JEPA (2023), v3, p. 4
+
+=== PAGE 9/72 ===
+JEPA: TARGETS AND NON-COLLAPSE CIS 6280 · LECTURE 10
+Stop-gradient and EMA have different roles
+ωnew teacher = mωold teacher +(1→ m)ωnew student
+m =0.9, 0.9 ↑ 2+0.1 ↑ 4=2.2
+Backpropagation updates the student and predictor.
+EMA then updates teacher parameters using the new student parameters.
+9 / 72Classroom explanation: I-JEPA and LeJEPA / LeJEPA
+
+=== PAGE 10/72 ===
+JEPA: TARGETS AND NON-COLLAPSE CIS 6280 · LECTURE 10
+Feature agreement alone permits collapse
+E(x)=c for every input
+F (c)=c =↓Lpred =0
+Identical embeddings match perfectly while discarding input information.
+A useful training recipe must also preserve variation across examples.
+10 / 72Classroom explanation: I-JEPA and LeJEPA / LeJEPA
+
+=== PAGE 11/72 ===
+JEPA: TARGETS AND NON-COLLAPSE CIS 6280 · LECTURE 10
+LeJEPA adds a distribution constraint
+L =(1→ ε)Lagreement + εLSIGReg
+View agreement keeps corresponding examples close.
+SIGReg encourages a prescribed distribution across examples.
+11 / 72Classroom explanation: I-JEPA and LeJEPA / LeJEPA
+
+=== PAGE 12/72 ===
+JEPA: TARGETS AND NON-COLLAPSE CIS 6280 · LECTURE 10
+SIGReg constrains embeddings across examples
+Collect a batch Z of encoded views.
+Encourage its distribution to resemble N(0, I).
+12 / 72Balestriero & LeCun, LeJEPA (2025), v3, p. 3
+
+=== PAGE 13/72 ===
+JEPA: TARGETS AND NON-COLLAPSE CIS 6280 · LECTURE 10
+Random projections reduce the matching problem
+Sample unit directions u and compute h = Zu.
+Each direction produces B scalar values to compare with N(0,1).
+13 / 72Maes et al., LeWorldModel (2026), v3, p. 13
+
+=== PAGE 14/72 ===
+REPRESENTATION LEARNING: TWO APPROACHES CIS 6280 · LECTURE 10
+JEPA and VAE learn latents for different targets
+Question JEPA / LeJEPA VAE
+What must the code 
+preserve?
+Information needed to predict target 
+features
+Information needed to reconstruct the 
+image
+What does one image 
+produce?
+A feature vector z = E(o) A distribution q(z | o)
+Where is the Gaussian? SIGReg: embeddings across different 
+examples
+A posterior for each image, compared with a 
+shared prior
+Why revisit it today? Prepares us for LeWM feature prediction Prepares us for RSSM inference and its 
+training loss
+Two representation routes. Next: VAE, to prepare for RSSM.
+14 / 72LeJEPA (2025) / World Models (2018) / PlaNet (2019)
+
+=== PAGE 15/72 ===
+VAE: RECONSTRUCTION, LIKELIHOOD AND KL CIS 6280 · LECTURE 10
+VA E  l e a r n s  to  re c o n s t r u c t  a n  i m a g e  f ro m  a  l a te n t
+For one fixed image, the encoder outputs a mean and diagonal variance.
+Sample z from q(z | o), then reconstruct that image with the decoder.
+15 / 72Ha & Schmidhuber, World Models (2018), p. 3
+
+=== PAGE 16/72 ===
+VAE: RECONSTRUCTION, LIKELIHOOD AND KL CIS 6280 · LECTURE 10
+Sampling still permits encoder gradients
+z = µ(o)+ϑ(o) ↔ ϖ, ϖ ↗N(0,I)
+ε supplies randomness independently of encoder parameters.
+The decoder loss differentiates through µ and σ via the sampled z.
+16 / 72Classroom explanation based on World Models (2018)
+
+=== PAGE 17/72 ===
+VAE: RECONSTRUCTION, LIKELIHOOD AND KL CIS 6280 · LECTURE 10
+The VAE loss has two jobs
+LVA E = Eq[→ log p(o | z)] + DKL(q(z | o)↘p(z))
+p(z)=N (0,I)
+Reconstruction rewards information about the image.
+KL limits how far each image posterior departs from the prior.
+17 / 72Classroom explanation based on World Models (2018)
+
+=== PAGE 18/72 ===
+VAE: RECONSTRUCTION, LIKELIHOOD AND KL CIS 6280 · LECTURE 10
+Why reconstruct the observed image?
+For a fixed-variance Gaussian decoder, negative log likelihood is proportional to squared error.
+The target is the same image that entered the encoder.
+18 / 72Ha & Schmidhuber, World Models (2018), p. 5
+
+=== PAGE 19/72 ===
+VAE: RECONSTRUCTION, LIKELIHOOD AND KL CIS 6280 · LECTURE 10
+Why the VAE needs a KL term
+DKL(q↘N (0,I)) = 1 2 ∑ j [µ2 j + ϑ2 j → log ϑ2 j → 1]
+The penalty is zero when µ = 0 and σ² = 1.
+It balances reconstruction against an image-dependent code.
+VAE KL compares distributions for each observation.
+19 / 72Classroom explanation based on World Models (2018)
+
+=== PAGE 20/72 ===
+VAE: RECONSTRUCTION, LIKELIHOOD AND KL CIS 6280 · LECTURE 10
+Two representation losses, still no action dynamics
+JEPA / LeJEPA VAE
+Compared target Learned feature of another view / region Observed input under a decoder likelihood
+Latent output Usually a deterministic embedding A conditional distribution q(z | o)
+Distribution 
+constraint
+Recipe-dependent, e.g. aggregate SIGReg Per-observation KL to p(z)
+Main interpretation Learn useful predictable features Learn inference and a generative latent model
+Next, condition future-state prediction on actions.
+20 / 72Classroom explanation based on World Models (2018)
+
+=== PAGE 21/72 ===
+THE AGENT PROBLEM CIS 6280 · LECTURE 10
+Training and planning optimize different variables
+Model training Planning at time t
+Inputs Recorded images and actions Current context and goal image
+Compared quantities Predicted and observed next embeddings Predicted outcome and desired goal
+Updated variables Encoder and predictor parameters Action-proposal mean and variance
+Real environment Data already collected Advances only when actions execute
+21 / 72Classroom expansion of LeWM (2026), v3
+
+=== PAGE 22/72 ===
+Predict future features from observed history and actions; train encoder and predictor jointly.
+22 / 72PushT illustration · 27s · Static frame; play in HTML
+
+=== PAGE 23/72 ===
+LEWM TRAINING: DATA, LOSSES AND GRADIENTS CIS 6280 · LECTURE 10
+The tensors in one training batch
+Tensor Shape Meaning
+obs B × T × 3 × 224 × 224 Recorded images
+actions B × T × A_block Recorded action blocks
+emb B × T × D Encoded observed images
+pred / target B × (T−1) × D Aligned next-step pairs
+23 / 72Classroom expansion of LeWM (2026), v3
+
+=== PAGE 24/72 ===
+LEWM TRAINING: DATA, LOSSES AND GRADIENTS CIS 6280 · LECTURE 10
+Actions condition a causal predictor
+AdaLN introduces the recorded action into the transformer.
+The history window must exclude future observations.
+24 / 72Maes et al., LeWorldModel (2026), v3, p. 4 / Maes et al., LeWorldModel (2026), v3, p. 5
+
+=== PAGE 25/72 ===
+LEWM TRAINING: DATA, LOSSES AND GRADIENTS CIS 6280 · LECTURE 10
+Time alignment for four observed frames
+Predictor output Allowed observed context Recorded input Target
+pred[:,0] z0 u0 z1
+pred[:,1] z0, z1 u0, u1 z2
+pred[:,2] z0, z1, z2 u0, u1, u2 z3
+pred[:,3] Observed history through z3 History through u3 No z4 in this slice
+25 / 72Classroom expansion of LeWM (2026), v3
+
+=== PAGE 26/72 ===
+LEWM TRAINING: DATA, LOSSES AND GRADIENTS CIS 6280 · LECTURE 10
+The prediction loss compares next embeddings
+Prediction: the model output under the recorded action.
+Target: the encoder output for the real next image.
+26 / 72Maes et al., LeWorldModel (2026), v3, p. 5
+
+=== PAGE 27/72 ===
+LEWM TRAINING: DATA, LOSSES AND GRADIENTS CIS 6280 · LECTURE 10
+A prediction MSE by hand
+ˆz =(0.2, →0.1),z=(0.5, 0.3)
+↘ˆz → z↘2 2 =0.32 +0.42 =0.25
+D = 2 : MSE = 0.25/2=0.125
+The loss is a scalar that contributes gradients to both branches.
+27 / 72Classroom expansion of LeWM (2026), v3
+
+=== PAGE 28/72 ===
+A constant encoder can make prediction error zero while discarding the scene.
+28 / 72PushT illustration · 16s · Static frame; play in HTML
+
+=== PAGE 29/72 ===
+LEWM TRAINING: DATA, LOSSES AND GRADIENTS CIS 6280 · LECTURE 10
+Gradients pass through the target encoder
+L = ↘Fϱ(Eω(o),u) → Eω(onext)↘2 2
+≃ωL :predictionpath+targetpath
+The recorded action and raw images stay fixed.
+LeWM updates θ and φ jointly, with no target detach.
+29 / 72Classroom expansion of LeWM (2026), v3
+
+=== PAGE 30/72 ===
+L = L_prediction + λ L_SIGReg; apply SIGReg across the batch at each time slice.
+30 / 72PushT illustration · 42s · Static frame; play in HTML
+
+=== PAGE 31/72 ===
+LEWM TRAINING: DATA, LOSSES AND GRADIENTS CIS 6280 · LECTURE 10
+LeWM learns dynamics in feature space
+TRAIN THE WORLD MODEL
+Predict the next embedding; regularize embeddings with 
+SIGReg.
+VISUALIZE ITS PREDICTIONS
+Fit a separate decoder afterward to visualize predicted 
+features as images.
+PUSHT ABLATION · PAPER TABLE 7
+Adding a pixel loss did not improve planning in this 
+PushT ablation.
+This is specific to the experiment. RSSM also uses image 
+reconstruction.
+The visualization decoder is separate from the world-model training objective.
+31 / 72Maes et al., LeWorldModel (2026), v3, p. 25
+
+=== PAGE 32/72 ===
+LEWM TRAINING: DATA, LOSSES AND GRADIENTS CIS 6280 · LECTURE 10
+A training step with aligned targets
+emb = encoder(obs)                       # B, T, D
+pred = predictor(emb, actions)            # causal history
+L_pred = mse(pred[:, :-1], emb[:, 1:])
+L_reg = mean([SIGReg(emb[:, t]) for t in range(T)])
+loss = L_pred + 0.1 * L_reg
+optimizer.zero_grad(); loss.backward(); optimizer.step()
+32 / 72Classroom expansion of LeWM (2026), v3
+
+=== PAGE 33/72 ===
+USING THE LEARNED MODEL CIS 6280 · LECTURE 10
+Te a c h e r  fo rc i n g  a n d  o p e n - l o o p  p re d i c t i o n
+Training inputs use observed context at each supervised step.
+Planning feeds predicted latents back into later predictions.
+33 / 72Maes et al., LeWorldModel (2026), v3, p. 19
+
+=== PAGE 34/72 ===
+USING THE LEARNED MODEL CIS 6280 · LECTURE 10
+Each candidate needs its own rollout history
+Stage Candidate A Candidate B
+Start Same observed latent history Same observed latent history
+First transition Use action block u_A,0 Use action block u_B,0
+Next input Append predicted z_A,1 Append predicted z_B,1
+Later transition Use A history and actions Use B history and actions
+34 / 72Classroom expansion of LeWM (2026), v3
+
+=== PAGE 35/72 ===
+RSSM / PLANET: REWARD SUPERVISION AND PLANNING CIS 6280 · LECTURE 10
+Ta s k  r u l e s  p r o d u c e  r e wa r d  l a b e l s
+env.step supplies a real reward label together with the next observation.
+Imagined states have no env.step call, so PlaNet learns a reward predictor.
+With action repeat R, the training label sums R primitive rewards.
+35 / 72Hafner et al., PlaNet (ICML 2019), p. 2
+
+=== PAGE 36/72 ===
+RSSM / PLANET: REWARD SUPERVISION AND PLANNING CIS 6280 · LECTURE 10
+Example: a sparse Reacher reward
+r = 1[d ⇐ Rgoal + Rtip]
+Suppose Rgoal + Rtip =0.06
+At d = 0.04, r = 1. At d = 0.08, r = 0.
+Both d = 0.08 and d = 0.20 receive zero: this signal is sparse.
+36 / 72Task image: PlaNet (2019), p. 2 / Reward rule: official dm_control Reacher
+
+=== PAGE 37/72 ===
+RSSM / PLANET: REWARD SUPERVISION AND PLANNING CIS 6280 · LECTURE 10
+RSSM combines memory with a stochastic state
+h_t carries deterministic recurrent memory.
+s_t represents latent alternatives conditioned on that memory.
+37 / 72Hafner et al., PlaNet (ICML 2019), p. 4
+
+=== PAGE 38/72 ===
+RSSM / PLANET: REWARD SUPERVISION AND PLANNING CIS 6280 · LECTURE 10
+Posterior inference and prior imagination
+With an image: sample s_t from q(s_t | h_t, o_t).
+Without the future image: sample s_t from p(s_t | h_t).
+38 / 72Hafner et al., PlaNet (ICML 2019), p. 4
+
+=== PAGE 39/72 ===
+RSSM / PLANET: REWARD SUPERVISION AND PLANNING CIS 6280 · LECTURE 10
+RSSM learns a reward predictor
+ˆrt = ς(ht,st),st ↗ q(st | ht,ot)
+Lreward = Eq[→ log N (rt; ˆrt, 1)]
+= 1 2Eq[(rt → ˆrt)2]+constant
+Observed r = 1 and prediction = 0.4 give a squared-error term of 0.18.
+This loss fits recorded rewards; it does not maximize predicted reward.
+39 / 72Hafner et al., PlaNet (ICML 2019), p. 3
+
+=== PAGE 40/72 ===
+RSSM / PLANET: REWARD SUPERVISION AND PLANNING CIS 6280 · LECTURE 10
+Reward loss shapes the shared latent state
+ˆr = ws =2↑ 0.2=0.4,r=1
+φL
+φw =(ˆr → r)s = →0.12
+φL
+φs =(ˆr → r)w = →1.2
+Reward error trains the head and 
+the shared inference/recurrent 
+path.
+The observed reward is a label, 
+not an extra input to q(s_t | h_t, 
+o_t).
+The KL term trains the transition 
+prior to match these inferred 
+states.
+40 / 72Classroom chain rule / PlaNet code: reward gradients enabled / RSSM inputs and shared features
+
+=== PAGE 41/72 ===
+RSSM / PLANET: REWARD SUPERVISION AND PLANNING CIS 6280 · LECTURE 10
+The RSSM loss connects inference and prediction
+L =
+∑
+t
+Eq[→ log p(ot | ht,st) → log p(rt | ht,st)]
++
+∑
+t
+Ehistory[DKL(q(st | ht,ot)↘p(st | ht))]
+Observation loss preserves scene information. Reward loss preserves task relevance.
+KL aligns the future prior with states inferred from observed data.
+41 / 72Classroom explanation based on PlaNet (2019)
+
+=== PAGE 42/72 ===
+RSSM / PLANET: REWARD SUPERVISION AND PLANNING CIS 6280 · LECTURE 10
+Predicted rewards score imagined plans
+ˆG(U )=
+H∑
+j=1
+↼j→1ˆrt+j
+ˆrt+j = ς(ˆht+j, ˆst+j)
+PlaNet uses γ = 1: predicted rewards (0.2, 0.8, 1.0) give G_hat = 2.0.
+Future states come from the prior. CEM can minimize J(U) = −G_hat(U).
+42 / 72Hafner et al., PlaNet (ICML 2019), p. 12
+
+=== PAGE 43/72 ===
+RSSM / PLANET: REWARD SUPERVISION AND PLANNING CIS 6280 · LECTURE 10
+LeWM goal cost and PlaNet reward
+Quantity How it is computed How the agent uses it
+Observed reward r_t Task rule on a real transition Supervised label in PlaNet replay
+Predicted reward 
+r_hat_t
+Reward head on (h_t, s_t) Score an imagined step
+Predicted return 
+G_hat(U)
+Sum predicted step rewards PlaNet prefers high-return plans
+LeWM terminal cost 
+J(U)
+||z_hat_(t+H) − z_goal||² Prefer low cost, using a goal image
+LeWM learns without reward labels and receives the goal at planning time.
+43 / 72PlaNet (2019), Sections 2-3 / LeWM (2026), Sections 3.1-3.2
+
+=== PAGE 44/72 ===
+USING THE LEARNED MODEL CIS 6280 · LECTURE 10
+A goal image defines the planning cost
+Encode the desired scene once as z_goal.
+Compare each predicted terminal embedding with that target.
+44 / 72Maes et al., LeWorldModel (2026), v3, p. 6
+
+=== PAGE 45/72 ===
+Score in the full feature space; the fixed PCA projection is only a visualization.
+45 / 72PushT illustration · 24s · Static frame; play in HTML
+
+=== PAGE 46/72 ===
+USING THE LEARNED MODEL CIS 6280 · LECTURE 10
+Planning searches the action sequence
+U = (u0, …, uH−1) is the optimization variable.
+Encoder and predictor parameters remain fixed.
+46 / 72Maes et al., LeWorldModel (2026), v3, p. 6
+
+=== PAGE 47/72 ===
+CEM: EVERY STEP OF ONE PLANNING DECISION CIS 6280 · LECTURE 10
+The complete CEM algorithm
+A population of plans proposes outcomes. Elite plans reshape the next population.
+47 / 72Maes et al., LeWorldModel (2026), v3, p. 14
+
+=== PAGE 48/72 ===
+CEM: EVERY STEP OF ONE PLANNING DECISION CIS 6280 · LECTURE 10
+Indices in a planning decision
+Symbol Meaning What changes
+t Current real decision time Only after real execution
+h = 0,…,H−1 Future model step inside a plan Predicted context for a candidate
+k = 0,…,K−1 CEM search round Proposal mean and variance
+i = 1,…,N Candidate plan in one round Actions and predicted trajectory
+48 / 72Classroom expansion of LeWM (2026), v3
+
+=== PAGE 49/72 ===
+CEM: EVERY STEP OF ONE PLANNING DECISION CIS 6280 · LECTURE 10
+The proposal is a distribution over whole plans
+U ⇒ RH↑Ablock
+qk(U )=N (vec(U ); µk, diag(vk))
+sampled plans: N ↑ H ↑ Ablock
+Each future time and action coordinate has its own mean and variance.
+49 / 72Classroom expansion of LeWM (2026), v3
+
+=== PAGE 50/72 ===
+Initialize µ = 0, v = 1. Sample U = µ + √v ⊙ ε, then apply action bounds.
+50 / 72PushT illustration · 13s · Static frame; play in HTML
+
+=== PAGE 51/72 ===
+CEM: EVERY STEP OF ONE PLANNING DECISION CIS 6280 · LECTURE 10
+Every candidate rolls out the frozen model
+Copy the same observed context into N independent branches.
+Apply each candidate action block and append the predicted embedding.
+51 / 72Maes et al., LeWorldModel (2026), v3, p. 14
+
+=== PAGE 52/72 ===
+CEM: EVERY STEP OF ONE PLANNING DECISION CIS 6280 · LECTURE 10
+Scoring compares the predicted terminal outcomes
+Ji =
+∑
+d
+(ˆzi,t+H,d → zgoal,d)2
+One scalar cost per candidate plan
+Lower cost ranks higher in this LeWM example.
+All plans use the same goal and the same starting context.
+52 / 72Classroom expansion of LeWM (2026), v3
+
+=== PAGE 53/72 ===
+Elite selection ranks full-dimensional terminal costs, not distances in the PCA picture.
+53 / 72PushT illustration · 12s · Static frame; play in HTML
+
+=== PAGE 54/72 ===
+µ = mean(elites); v = mean((elite − µ)²); resample with standard deviation √v.
+54 / 72PushT illustration · 17s · Static frame; play in HTML
+
+=== PAGE 55/72 ===
+CEM: EVERY STEP OF ONE PLANNING DECISION CIS 6280 · LECTURE 10
+Why means and variances solve the refit
+↽new =argmax
+↽
+1
+Ne
+∑
+i⇒elite
+log q↽(Ui)
+µnew =mean(Uelite)
+vnew =mean((Uelite → µnew)2)
+The refit makes the selected plans more probable under the proposal.
+55 / 72Classroom expansion of LeWM (2026), v3
+
+=== PAGE 56/72 ===
+A COMPLETE NUMERIC CEM EXAMPLE CIS 6280 · LECTURE 10
+A two-step system we can calculate
+pnext = p + v, vnext = v + a
+p0 =0,v0 =0; p⇑ 2 =1,v⇑ 2 =0
+a0,a1 ⇒ [→1, 1]
+Each plan contains two scalar actions.
+56 / 72Classroom numerical example
+
+=== PAGE 57/72 ===
+A COMPLETE NUMERIC CEM EXAMPLE CIS 6280 · LECTURE 10
+Four complete candidate rollouts
+Plan (a0, a1) State after a0: (p1,v1) Terminal (p2,v2)
+(0, 0) (0, 0) (0, 0)
+(1, 1) (0, 1) (1, 2)
+(1, −1) (0, 1) (1, 0)
+(0.5, −0.5) (0, 0.5) (0.5, 0)
+57 / 72Classroom numerical example
+
+=== PAGE 58/72 ===
+A COMPLETE NUMERIC CEM EXAMPLE CIS 6280 · LECTURE 10
+The classroom cost includes effort
+J(a0,a1)=(a0 → 1)2 +(a0 + a1)2 +0.1(a2 0 + a2 1)
+Term 1 penalizes final position error. Term 2 penalizes final velocity.
+Term 3 penalizes action effort. This is an added classroom choice.
+58 / 72Classroom numerical example
+
+=== PAGE 59/72 ===
+A COMPLETE NUMERIC CEM EXAMPLE CIS 6280 · LECTURE 10
+Cost calculation and elite selection
+Plan Position Velocity Effort Total
+(0, 0) 1 0 0 1.00
+(1, 1) 0 4 0.20 4.20
+(1, −1) 0 0 0.20 0.20
+(0.5, −0.5) 0.25 0 0.05 0.30
+Elites: (1, −1) and (0.5, −0.5).
+59 / 72Classroom numerical example
+
+=== PAGE 60/72 ===
+A COMPLETE NUMERIC CEM EXAMPLE CIS 6280 · LECTURE 10
+Refitting the mean plan
+µnew = 1 2[(1, →1) + (0.5, →0.5)]
+µnew =(0.75, →0.75)
+J(µnew)=0.0625 + 0 + 0.1125 = 0.175
+The mean can differ from every sampled candidate.
+60 / 72Classroom numerical example
+
+=== PAGE 61/72 ===
+A COMPLETE NUMERIC CEM EXAMPLE CIS 6280 · LECTURE 10
+Refitting the variance
+deviations: (+0.25, →0.25), (→0.25, +0.25)
+vnew =(0.0625, 0.0625)
+ϑnew = ⇓vnew =(0.25, 0.25)
+The next Gaussian uses this mean and standard deviation.
+61 / 72Classroom numerical example
+
+=== PAGE 62/72 ===
+A COMPLETE NUMERIC CEM EXAMPLE CIS 6280 · LECTURE 10
+CEM can concentrate around the wrong answer
+Finite samples may miss good action regions.
+A Gaussian mean can lie between incompatible good plans.
+An inaccurate model may reward actions that fail in the environment.
+62 / 72Classroom numerical example
+
+=== PAGE 63/72 ===
+Search rounds update action proposals; select the best evaluated sequence for this illustration.
+63 / 72PushT illustration · 21s · Static frame; play in HTML
+
+=== PAGE 64/72 ===
+A COMPLETE NUMERIC CEM EXAMPLE CIS 6280 · LECTURE 10
+LeWM reports this planning budget
+N = 300 plans. N_e = 30 elites. H = 5 model steps.
+PushT: up to 30 CEM rounds; execute all 5 planned model steps.
+64 / 72Maes et al., LeWorldModel (2026), v3, p. 18
+
+=== PAGE 65/72 ===
+Execute the entire selected sequence. This clip contains no feedback replanning.
+65 / 72PushT illustration · 8s · Static frame; play in HTML
+
+=== PAGE 66/72 ===
+MODEL-BASED RL: VALUE AND POLICY CIS 6280 · LECTURE 10
+Model-based RL uses predicted consequences
+Model-based RL uses predicted action consequences to improve expected return.
+Dreamer learns from real experience, improves behavior in imagination, then acts.
+66 / 72Hafner et al., Dreamer (ICLR 2020)
+
+=== PAGE 67/72 ===
+MODEL-BASED RL: VALUE AND POLICY CIS 6280 · LECTURE 10
+CEM is a planner inside a model-based agent
+Question Planning with CEM / PlaNet Learning a policy / Dreamer
+How is the model used? Score candidate action sequences Generate trajectories for actor–critic 
+updates
+What changes in behavior 
+improvement?
+A proposal over plans at this decision Shared policy and value parameters
+How is an action chosen? Run a search using predicted returns Evaluate the learned actor
+What is shared? An RSSM can predict states and rewards An RSSM can predict states and rewards
+CEM specifies a search method. Model-based RL specifies how prediction improves behavior.
+67 / 72Hafner et al., Dreamer (ICLR 2020)
+
+=== PAGE 68/72 ===
+MODEL-BASED RL: VALUE AND POLICY CIS 6280 · LECTURE 10
+Value estimates what happens beyond the horizon
+xt =(ht,st),V⇀(xt)=E⇀
+
+
+⇔∑
+k=0
+↼krt+k+1 | xt
+
+
+ˆGH(U )=
+H→1∑
+k=0
+↼kˆrt+k+1 + ↼HV⇁(ˆxt+H)
+Reward predicts one step. Value estimates the remaining return under a policy.
+Example: H = 2, γ = 0.9. Plan A: (5, 0), tail 0 → 5. Plan B: (0, 0), tail 10 → 8.1.
+68 / 72Hafner et al., Dreamer (ICLR 2020)
+
+=== PAGE 69/72 ===
+MODEL-BASED RL: VALUE AND POLICY CIS 6280 · LECTURE 10
+The value target comes from imagined returns
+at ↗ ⇀ϱ(·|xt), ˆxt+1 ↗ pω(·|xt,at)
+yt = ˆrt+1 + ↼(1 → dt+1)sg[V⇁(ˆxt+1)]
+LV (⇁)=1 2E [ (V⇁(xt) → sg[yt])2]
+One-step bootstrap recap: 
+update the critic ψ while holding 
+the target fixed.
+Dreamer uses multi-step λ-
+returns. The full derivation follows 
+after fall break.
+69 / 72Hafner et al., Dreamer (ICLR 2020)
+
+=== PAGE 70/72 ===
+MODEL-BASED RL: VALUE AND POLICY CIS 6280 · LECTURE 10
+Policy gradient updates policy parameters
+≃ϱJ = E⇀ϱ
+[∑
+t
+↼t≃ϱ log ⇀ϱ(at | xt) A⇀ϱ(xt,at)
+]
+ˆAt = ˆGt → V⇁(xt),ϱ↖ ϱ + α ⊋≃ϱJ
+Use the Applied ML result: better-than-expected actions become more likely.
+CEM updates a plan proposal. Policy gradient updates a reusable policy.
+70 / 72Policy-gradient recap · OpenAI Spinning Up
+
+=== PAGE 71/72 ===
+MODEL-BASED RL: VALUE AND POLICY CIS 6280 · LECTURE 10
+Dreamer differentiates through imagined trajectories
+at = gϱ(xt,ϖt),xt+1 = fω(xt,at,ξt)
+ϱ ↖ ϱ + α≃ϱE[ ˆGH]throughactions,states,rewardsandvalues
+During the actor update, hold θ and ψ fixed but retain derivatives through their inputs.
+RSSM supplies the imagined dynamics. Actor and critic learn how to use them.
+71 / 72Hafner et al., Dreamer (ICLR 2020)
+
+=== PAGE 72/72 ===
+CONNECTING THE CHOICES CIS 6280 · LECTURE 10
+From learned predictions to better decisions
+Representation and dynamics losses make future states predictable.
+CEM searches actions at a decision. A learned policy reuses behavior across decisions.
+Value connects finite imagination to longer-term return.
+72 / 72Classroom expansion of LeWM (2026), v3

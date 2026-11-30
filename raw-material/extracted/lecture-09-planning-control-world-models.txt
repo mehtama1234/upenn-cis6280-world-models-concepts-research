@@ -1,0 +1,1258 @@
+=== PAGE 1/58 ===
+CIS 6280 · FALL 2026
+WORLD MODELS
+LECTURE 9
+Planning and Control with World Models
+Jiatao Gu University of Pennsylvania · September 24, 2026
+
+=== PAGE 2/58 ===
+OPENING CIS 6280 · LECTURE 9
+Course announcements
+SEP 24 Assignment 1 due
+OFFICE HOURS Today, 4:30–5:30 PM
+On campus · September 24
+LECTURE FORMAT Today's lecture is on Zoom
+Due to travel
+2 / 58
+
+=== PAGE 3/58 ===
+LATENT WORLD MODELS CIS 6280 · LECTURE 9
+TD-MPC: latent dynamics
+Observation
+o
+Encoder
+E  
+θ
+Latent state
+z  
+t
+Dynamics
+F  
+θ
+Next latent
+ z^t+1
+Supplied action
+a  
+t
+Reuse the predicted latent at the next step.
+The observation input may include recent frames. Rollout reuses the predicted latent.
+z =E
+ 
+(o),
+ 
+=θ z^t+1 F
+ 
+(z
+ 
+,a
+ 
+)θ t t
+Encoder
+Deterministic: z =E  (o)θ
+Prediction
+Deterministic autoregressive
+latent prediction.
+Loss
+Squared L2 latent consistency.
+Full method
+Reward / value losses also
+matter; L2 consistency alone
+permits collapse.
+Hansen et al. · TD-MPC 3 / 58
+
+=== PAGE 4/58 ===
+LATENT WORLD MODELS CIS 6280 · LECTURE 9
+LeWorldModel: joint feature prediction
+Original joint encoder/predictor training pipeline
+V-JEPA 2-AC: related feature-prediction interface; pretrained frozen encoder, with visual / pose / action context.
+ 
+=z^t+1 F
+ 
+(z
+ 
+,a
+ 
+)ψ history history
+Encoder
+Deterministic continuous
+features, learned jointly.
+State
+History retained inside the
+predictor.
+Prediction
+Deterministic autoregressive
+latent prediction.
+Loss
+MSE prediction + SIGReg to
+constrain the representations.
+ · Maes et al. · LeWorldModel Assran et al. · V-JEPA 2 4 / 58
+
+=== PAGE 5/58 ===
+LATENT WORLD MODELS CIS 6280 · LECTURE 9
+World Models: vision, memory, and rollouts
+Previous state
+(h  ,z  )t−1 t−1
+RNN update
+f  
+θ
+Memory
+h  
+t
+Action
+a  
+t−1
+MDN prior
+p  (z  ∣θ t h  )t
+VAE posterior
+q  (z  ∣ϕ t o  )t
+rollout: sample p
+observe: sample q
+Observation
+code
+z  
+t
+Observation
+o  
+t
+VAE encoder
+q   parametersϕ Decoder
+p  (o  ∣ϕ t z  )t
+Encode the current frame as z; retain earlier history in h.
+Observe: sample the VAE posterior. Imagine: sample the MDN prior, feed the generated code back, and update memory.
+h =t f  (h  ,z  ,a  )θ t−1 t−1 t−1
+Encoder
+Stochastic VAE code:
+z
+ 
+∼t q
+ 
+(⋅ ∣ϕ o
+ 
+)t
+Latent meaning
+ encodes the current frame; 
+summarizes earlier codes and
+actions.
+z
+ 
+t h
+ 
+t
+Prediction
+Deterministic  update;
+probabilistic  update through an
+MDN.
+h
+z
+Loss
+VAE objective, then next-code
+MDN negative log likelihood.
+ · Ha & Schmidhuber · World ModelsMDN-RNN implementation 5 / 58
+
+=== PAGE 6/58 ===
+LATENT WORLD MODELS CIS 6280 · LECTURE 9
+RSSM: PlaNet and Dreamer
+Previous state
+(h  ,u  )t−1 t−1
+RNN update
+f  
+θ
+Memory
+h  
+t
+Action
+a  
+t−1
+Transition prior
+p  (u  ∣θ t h  )t
+State posterior
+q  (u  ∣ϕ t h  ,e )t t
+rollout: sample p
+observe: sample q
+Model-state
+variable
+u  
+t
+Observation
+o  
+t
+Frame encoder
+e  =t E  (o  )ϕ t Decoder
+p  (o  ∣θ t h  ,u  )t t
+history
+history also enters the decoder
+Infer the latent state u from history + the current observation.
+Same RNN + probabilistic latent structure. Red arrows show RSSMʼs added history dependencies.
+h  =t f  (h  ,u  ,a  ),  =θ t−1 t−1 t−1 s~t (h  ,u  )t t
+Latent meaning
+ is inferred using history and
+the current observation.
+u  
+t
+Posterior
+ uses the
+temporal context.
+q  (u  ∣ϕ t h  ,E(o  ))t t
+Shared structure
+Deterministic RNN memory +
+probabilistic latent transitions.
+Difference: training
+Joint observation NLL + KL to
+the temporal prior.
+ · Hafner et al. · PlaNet Hafner et al. · Dreamer 6 / 58
+
+=== PAGE 7/58 ===
+LATENT WORLD MODELS CIS 6280 · LECTURE 9
+RSSM: updating with observations
+Previous state
+(h  ,u  )t−1 t−1
+RNN update
+f  
+θ
+Memory
+h  
+t
+Action
+a  
+t−1
+Transition prior
+p  (u  ∣θ t h  )t
+State posterior
+q  (u  ∣ϕ t h  ,e )t t
+rollout: sample p
+observe: sample q
+Model-state
+variable
+u  
+t
+Observation
+o  
+t
+Frame encoder
+e  =t E  (o  )ϕ t Decoder
+p  (o  ∣θ t h  ,u  )t t
+history
+history also enters the decoder
+Infer the latent state u from history + the current observation.
+World Models 2018: current frame RSSM: history + current observation
+z  ∼t q  (⋅ ∣ϕ o  )t u  ∼t q  (⋅ ∣ϕ h  ,E  (o  ))t ϕ t
+ · Hafner et al. · PlaNet Hafner et al. · Dreamer 7 / 58
+
+=== PAGE 8/58 ===
+LATENT WORLD MODELS CIS 6280 · LECTURE 9
+RSSM: imagining without observations
+Previous state
+(h  ,u  )t−1 t−1
+RNN update
+f  
+θ
+Memory
+h  
+t
+Action
+a  
+t−1
+Transition prior
+p  (u  ∣θ t h  )t
+State posterior
+q  (u  ∣ϕ t h  ,e )t t
+rollout: sample p
+observe: sample q
+Model-state
+variable
+u  
+t
+Observation
+o  
+t
+Frame encoder
+e  =t E  (o  )ϕ t Decoder
+p  (o  ∣θ t h  ,u  )t t
+history
+history also enters the decoder
+Infer the latent state u from history + the current observation.
+u  ∼t p  (u  ∣θ t h  ), h  =t t+1 f  (h  ,u  ,a  )θ t t t
+During imagination, sample the prior and continue. The observation branch is unavailable.
+ · Hafner et al. · PlaNet Hafner et al. · Dreamer 8 / 58
+
+=== PAGE 9/58 ===
+LATENT WORLD MODELS CIS 6280 · LECTURE 9
+RSSM: learning the model
+Previous state
+(h  ,u  )t−1 t−1
+RNN update
+f  
+θ
+Memory
+h  
+t
+Action
+a  
+t−1
+Transition prior
+p  (u  ∣θ t h  )t
+State posterior
+q  (u  ∣ϕ t h  ,e )t t
+rollout: sample p
+observe: sample q
+Model-state
+variable
+u  
+t
+Observation
+o  
+t
+Frame encoder
+e  =t E  (o  )ϕ t Decoder
+p  (o  ∣θ t h  ,u  )t t
+history
+history also enters the decoder
+KL(q ∥ p)
+Infer the latent state u from history + the current observation.
+Joint temporal training: the posterior is matched to a history-dependent prior.
+L  =t E  [− logp  (o  ∣q θ t h  ,u  )] +t t βD  q  (u  ∣h  ,e  ) ∥p  (u  ∣h  )KL( ϕ t t t θ t t )
+ ·  · Hafner et al. · PlaNet Hafner et al. · Dreamer DreamerV2 9 / 58
+
+=== PAGE 10/58 ===
+LATENT WORLD MODELS CIS 6280 · LECTURE 9
+IRIS: discrete codes and future generation
+Image oₜ
+observed frame
+Discrete
+tokenizer
+encoder + codebook
+Code
+sequence
+kₜ,₁ … kₜ,K
+AR
+Transformer
+history + actions
+Next codes
+sample / argmax
+Image decoder
+codebook lookup + decode
+ôₜ₊₁
+decoded frame
+Separate losses; repeated updates of both autoencoder and Transformer.
+Within a frame: generate the codes. Across time: append the next action and continue. Decoding only visualizes the rollout.
+Encoder
+Deterministic assignment to
+discrete image codes.
+State
+Code and action history inside
+the sequence model.
+Prediction
+Probabilistic AR: categorical
+next-token distribution.
+Loss
+Autoencoder reconstruction /
+codebook terms; token cross-
+entropy for dynamics.
+Micheli et al. · IRIS 10 / 58
+
+=== PAGE 11/58 ===
+LATENT WORLD MODELS CIS 6280 · LECTURE 9
+Compounding error and observation updates
+True system One-step prediction with true-state input Free-running rollout
+x₀ = x̂₀ = 1; g = 1.08; a₀…a₅ = +1; a₆…a₁₁ = −1; eₜ = x̂ₜ − xₜ.
+Step 12/12 · one-step error: 0.160 · rollout error: 5.823
+Remedies: multi-step consistency, a validated rollout horizon, and state updates when real observations arrive.
+x  =t+1 x  +t a  ,  =t x^t+1 g  +x^t a  ⇒t e  =t+1 ge  +t (g − 1)x  t
+Hafner et al. · PlaNet 11 / 58
+
+=== PAGE 12/58 ===
+LATENT WORLD MODELS CIS 6280 · LECTURE 9
+Sequential generation cost
+Token by token
+1 2 3 4 1 2 3 4 1 2 3 4
+frame 1 frame 2 frame 3
+Frame / block prediction
+frame 1
+all features as one output
+frame 2
+all features as one output
+frame 3
+all features as one output
+Cost Possible mitigation Tradeoff
+Many serial token steps Fewer tokens; frame/block prediction Compression may lose information
+Repeated computation / long
+context
+Caching; context compression Memory use or forgotten history
+Many iterative sampling steps Distillation / shortcut methods Additional training; later lectures
+H frames × K serial codes ≈ HK prediction steps. Compare actual latency too: steps have different costs.
+ ·  · Micheli et al. · IRISWiggers & Hoogeboom · Predictive samplingDreamer 4 12 / 58
+
+=== PAGE 13/58 ===
+FROM PREDICTION TO ACTION CIS 6280 · LECTURE 9
+How can a world model help an agent choose actions?
+sₜ
+Same current information
+ŝ₁ ŝ₂
+Do nothing
+ŝ₁ ŝ₂
+Keep accelerating
+ŝ₁ ŝ₂
+Accelerate, then brake
+GOAL
+arrive + stop
+L8: given actions, predict.   L9: use predictions to choose actions.
+13 / 58
+
+=== PAGE 14/58 ===
+FROM PREDICTION TO ACTION CIS 6280 · LECTURE 9
+Goal and task cost: arrive and stop
+No action v = 0
+At target, still moving
+v = 2
+At target, stopped v = 0
+target position p = 1
+position error remaining motion action effort
+J = (p  −H 1) +2 v  +H 2 0.1  a  
+j=0
+∑
+H−1
+j
+2
+14 / 58
+
+=== PAGE 15/58 ===
+FROM PREDICTION TO ACTION CIS 6280 · LECTURE 9
+Prediction loss and task cost
+Learn to predict
+Compare with what actually happened.
+Change model parameters θ.
+Plan for a task
+Compare with what we want to happen.
+Change candidate actions A. Keep θ fixed.
+L(f  (s  ,a  ),s  )
+θ
+min θ t t t+1 observed  J( Rollout  (H  , A),g) A min θ t
+An accurate prediction is useful only after we decide which outcomes to prefer.
+15 / 58
+
+=== PAGE 16/58 ===
+FROM PREDICTION TO ACTION CIS 6280 · LECTURE 9
+Inside the planner and the real feedback loop
+AGENT · model parameters fixed
+Action
+search
+candidate actions A
+World model
+imagined consequences
+Task evaluator
+goal → cost J(A)
+Search uses predicted costs before any real action
+Environment
+real consequences
+execute selected action
+new observation → update current information
+Dashed arrows: internal computation. Solid arrows: real action and observation.
+16 / 58
+
+=== PAGE 17/58 ===
+FROM LGSSM TO LEARNED MODELS CIS 6280 · LECTURE 9
+Planning with an LGSSM
+Current information
+Planning variables
+Choose a sequence that minimizes expected task cost over the next H steps.
+s  =k+1 As  +k Ba  +k w  , w  ∼k k N (0,Q)
+o  =k Cs  +k ν  , ν  ∼k k N (0,R)
+p(s ∣t H
+ 
+) =t N (μ
+ 
+,P
+ 
+)t t
+A = (a  , … ,a  ) ∈t t+H−1 AH
+The model and current belief are given. The action sequence is the optimization variable.
+17 / 58
+
+=== PAGE 18/58 ===
+FROM LGSSM TO LEARNED MODELS CIS 6280 · LECTURE 9
+Predictive distributions under candidate actions
+Condition on the current history and a fixed candidate action sequence.
+Prediction recursion
+Repeat for j = 0, …, H − 1. No future observations are available during this rollout.
+p(s  ∣t+j H , A) =t N (μ  ,P  ), μ  =j j 0 μ  , P  =t 0 P  t
+ 
+μ
+ 
+=Aμ
+ 
++Ba
+ 
+j+1 j t+j
+ P  =AP  A +Qj+1 j ⊤
+Actions change the predicted mean. With fixed additive noise, the covariance is independent of the candidate actions.
+18 / 58
+
+=== PAGE 19/58 ===
+FROM LGSSM TO LEARNED MODELS CIS 6280 · LECTURE 9
+Expected quadratic task cost
+g is the target state. The scalar λ > 0 controls the penalty on action effort.
+Expected squared distance
+J(A) = E ∥s  −g∥  +
+j=1
+∑
+H
+[ t+j 2 2] λ  ∥a  ∥  
+j=0
+∑
+H−1
+t+j 2
+2
+E ∥s −g∥  =[ 2 2] ∥μ −g∥  +2 2 tr(P ), s ∼ N (μ,P )
+J(A) =  ∥μ  −g∥  + tr(P  ) +
+j=1
+∑
+H
+[ j 2 2 j ] λ  ∥a  ∥  
+j=0
+∑
+H−1
+t+j 2 2
+The expectation is exact. Here the covariance term is constant with respect to the action sequence.
+19 / 58
+
+=== PAGE 20/58 ===
+FROM LGSSM TO LEARNED MODELS CIS 6280 · LECTURE 9
+Choosing an action sequence
+Each candidate action sequence determines the predicted means:
+Choose the sequence with the lowest task cost
+The covariance term is the same for every candidate, so it does not affect which sequence we choose.
+ is the set of valid action sequences. The model, current belief, and goal remain fixed.
+μ
+ 
+=j+1 Aμ
+ 
++j Ba
+ 
+, μ
+ 
+=t+j 0 μ
+ 
+t
+A =∗ arg   ∥μ  (A) −g∥  +λ ∥a  ∥  
+A∈AH
+min [
+j=1
+∑
+H
+j 2 2
+j=0
+∑
+H−1
+t+j 2 2]
+AH
+Linear dynamics make the predicted means affine in the actions. The planning objective is therefore quadratic.
+20 / 58
+
+=== PAGE 21/58 ===
+FROM LGSSM TO LEARNED MODELS CIS 6280 · LECTURE 9
+Model predictive control
+Plan at time t
+Execute only the first action
+Receive the real observation . Update the Gaussian belief using the observation model.
+A  =t ∗ arg  J(A; H ,g) A∈AH min t
+a  =t [A  ]  
+t
+∗ 0
+o  
+t+1
+p(s  ∣t+1 H  ) =t+1 N (μ  ,P  )t+1 t+1
+MPC repeats the planner after new feedback. At time t + 1, optimize a new action sequence.
+21 / 58
+
+=== PAGE 22/58 ===
+FROM LGSSM TO LEARNED MODELS CIS 6280 · LECTURE 9
+Planning with a learned latent world model
+Planning step Linear-Gaussian dynamics + quadratic cost Learned latent world model
+Initialize Current Gaussian belief Inferred latent state or retained history
+Predict Exact mean and covariance recursion Learned rollout; sample futures if needed
+Evaluate Exact expected quadratic cost Task cost on predicted outcomes
+Optimize Quadratic objective in the actions Generally nonlinear objective in the actions
+A  ≈t ∗ arg  E  Cost(S, A;g) A∈AH min p  (S∣H  ,A)θ t [ ]
+Keep the planning objective and feedback loop. Replace the prediction and optimization calculations.
+22 / 58
+
+=== PAGE 23/58 ===
+FROM LGSSM TO LEARNED MODELS CIS 6280 · LECTURE 9
+Prediction horizon H and execution interval K
+K = 1
+a0 a1 a2 a3 a4
+observe + replan
+K = 3
+a0 a1 a2 a3 a4
+observe + replan
+Predict H = 5 model steps in both cases
+H · prediction horizon
+How far do we look ahead?
+K · execution interval
+How long until new feedback?
+23 / 58
+
+=== PAGE 24/58 ===
+OPTIMIZING ACTION SEQUENCES CIS 6280 · LECTURE 9
+CEM: a distribution over action sequences
+-1
+-1
+0
+0
+1
+1
+a₀
+a₁
+1
+2
+3
+4
+Cross-Entropy Method
+Sample N candidates from a proposal over actions.
+H: rollout steps · Nₑ: elites · I: search rounds
+A = (a
+ 
+, … ,a
+ 
+) ∈t∣t t+H−1∣t RHd  a
+q  (A) =k N μ , diag v( (k) (k))
+k is a search iteration. Physical decision time t has not advanced.
+Cross-entropy action search · PlaNet 24 / 58
+
+=== PAGE 25/58 ===
+OPTIMIZING ACTION SEQUENCES CIS 6280 · LECTURE 9
+CEM: roll out, score, and select elites
+Illustrative action-search batch: take these four rollout costs as given.
+Candidate Aᵢ Predicted cost Elite?
+(0, 0) 1.00 —
+(1, 1) 4.20 —
+(1, −1) 0.20 ✓ lowest two
+(0.5, −0.5) 0.30 ✓ lowest two
+J  =i J Rollout  (H  , A  ),g , E  =( θ t i ) k Bottom  {J  }  N  
+e i i=1 N
+Every candidate starts from its own copy of the same current information.
+Cross-entropy action search · PlaNet 25 / 58
+
+=== PAGE 26/58 ===
+OPTIMIZING ACTION SEQUENCES CIS 6280 · LECTURE 9
+CEM: update the mean and variance
+-1
+-1
+0
+0
+1
+1
+a₀
+a₁
+1
+2
+3
+4
+Optional: smoothing and a variance floor.
+  
+=μk
+  
+A
+ ,  =N  
+e
+1
+i∈E  
+k
+∑ i (k) vk   (A  −N  
+e
+1
+i∈E  
+k
+∑ i (k)   )μk ⊙2
+  =μ0 (0.75, −0.75)
+ 
+=v0 (0.0625, 0.0625)
+μ =(k+1)   , v =μk (k+1)  vk
+Refit the action proposal. The world model does not change.
+Cross-entropy action search · PlaNet 26 / 58
+
+=== PAGE 27/58 ===
+OPTIMIZING ACTION SEQUENCES CIS 6280 · LECTURE 9
+CEM: repeat the search before acting
+Round 1
+-1
+-1
+0
+0
+1
+1
+a₀
+a₁
+1
+2
+3
+4
+Cost of updated mean: 0.175
+Round 2
+-1
+-1
+0
+0
+1
+1
+a₀
+a₁
+Cost of updated mean: 0.19773
+Round 3
+-1
+-1
+0
+0
+1
+1
+a₀
+a₁
+Cost of updated mean: 0.17575
+Sample → score → keep elites → refit → sample again.
+Green: elites · cross: refitted mean · ellipse: one standard deviation. Constructed first batch; seeded later draws.
+Repeat before acting. Small batches need not improve the mean every round.
+Cross-entropy action search · PlaNet 27 / 58
+
+=== PAGE 28/58 ===
+OPTIMIZING ACTION SEQUENCES CIS 6280 · LECTURE 9
+CEM: the complete planning algorithm
+initialize mu, v
+for k = 0, ..., I-1:
+    A = clip(sample_gaussian(mu, v, N), action_bounds)
+    J = rollout_and_score(A, current_information, goal)
+    E = argsort(J)[:N_e]
+    mu_hat = mean(A[E], axis=candidate)
+    v_hat = mean((A[E] - mu_hat)^2, axis=candidate)
+    mu = (1-alpha)*mu + alpha*mu_hat
+    v = maximum(v_min, (1-alpha)*v + alpha*v_hat)
+return clip(mu, action_bounds)
+Inputs
+Current information, goal, fixed model,
+action bounds.
+N candidates · Nₑ elites · I rounds
+α ∈ (0, 1]: refit rate
+v_min: variance floor
+After the search
+Score and check the returned mean plan.
+MPC executes its first action, then observes and
+replans.
+Cross-entropy action search · PlaNet 28 / 58
+
+=== PAGE 29/58 ===
+OPTIMIZING ACTION SEQUENCES CIS 6280 · LECTURE 9
+MPPI: perturb a current action plan
+MPPI = Model Predictive Path Integral control. Start with a current action plan .
+-0.4
+0
+0.4
+t t+1 t+2 t+3 t+4 t+5
+Action
+Position in the planned action sequence
+Orange: current plan
+Add sampled
+perturbations
+Roll out each plan
+and compute its cost
+ sets how widely we perturb the planned actions.
+Aˉ
+A  =i +Aˉ ϵ  , ϵ  ∼i i N (0, Σ  )a
+Σ  
+a
+Try changes to the current plan. Use the world model to evaluate their predicted consequences.
+Williams et al. · Model Predictive Path Integral Control 29 / 58
+
+=== PAGE 30/58 ===
+OPTIMIZING ACTION SEQUENCES CIS 6280 · LECTURE 9
+MPPI: turn rollout costs into weights
+Give lower-cost sampled futures more influence on the action update.
+Corrected rollout cost Normalized influence on the update
+Sample 1: 0 0.705
+Sample 2: 1 0.259
+Sample 3: 3 0.035
+Illustrative corrected costs, temperature τ = 1. Weights sum to 1.
+Smaller τ: concentrate weight on the best sampled costs. Larger τ: spread weight across more samples.
+τ > 0 is the temperature. S̃ includes task cost and the control / sampling corrections of the MPPI formulation.
+w  =i  , β =
+ exp[−(  −β)/τ]∑ℓ Sℓ
+exp[−(  −β)/τ]Si
+  
+i
+minSi
+Williams et al. · Model Predictive Path Integral Control 30 / 58
+
+=== PAGE 31/58 ===
+OPTIMIZING ACTION SEQUENCES CIS 6280 · LECTURE 9
+MPPI: update the plan and act
+-0.4
+0
+0.4
+t t+1 t+2 t+3 t+4 t+5
+Action
+Position in the planned action sequence
+Updated plan
+Weighted changes
+at every time step
+Dashed: previous plan
+Repeat around the updated plan if time allows. Execute its first action, observe, and replan.
+Shift the remaining plan forward to initialize the next decision. Check the updated plan and action bounds before execution.
+ΔA =  w  ϵ  ,  =
+i
+∑ i i Aˉ new +Aˉ ΔA
+The weighted perturbations change the action plan. The world model stays fixed.
+Williams et al. · Model Predictive Path Integral Control 31 / 58
+
+=== PAGE 32/58 ===
+OPTIMIZING ACTION SEQUENCES CIS 6280 · LECTURE 9
+Gradient-based planning
+CEM and MPPI use sampled costs to improve an action plan.
+When the rollout and task cost are differentiable, their gradient gives a local update direction.
+sₜ
+aₜ₊0
+fθ fixed
+ŝₜ₊1
+aₜ₊1
+… transitions …
+ŝₜ₊2
+aₜ₊H₋₁
+fθ fixed
+ŝₜ₊H
+Backward: how does each action change the task cost?
+A ← A −η∇  J(A;θ) with θ fixedA
+The gradient supplies a local direction for improving the action sequence.
+MIT · Trajectory Optimization 32 / 58
+
+=== PAGE 33/58 ===
+OPTIMIZING ACTION SEQUENCES CIS 6280 · LECTURE 9
+Gradients through a predicted trajectory
+For a deterministic rollout and a terminal task cost:
+An early action influences every later state
+s  =j+1 f  (s  ,a  ), J(A) =θ j j ℓ(s  ,g) +H  r(a  )
+j=0
+∑
+H−1
+j
+∇ J =a  
+j ∇r(a  ) +j  ∇  ℓ(s  ,g)( ∂a  
+j
+∂s  
+H )
+⊤
+s  
+H H
+ =∂a  
+j
+∂s  
+H ⋯   
+∂s  
+H−1
+∂fH−1
+∂s  
+j+1
+∂f  
+j+1
+∂a  
+j
+∂f  
+j
+Backpropagate through the imagined rollout. Keep the initial state and model parameters fixed.
+MIT · Trajectory Optimization 33 / 58
+
+=== PAGE 34/58 ===
+OPTIMIZING ACTION SEQUENCES CIS 6280 · LECTURE 9
+Projected gradient updates
+Gradient update
+Change all actions in the planned sequence using the
+current cost gradient.
+ηₖ controls the update size.
+Action constraints
+Project the updated sequence into the valid action set.
+For box bounds, projection clips each coordinate.
+Projection enforces action bounds. A fixed step size does not guarantee lower cost.
+A =(k+1) Π  A −η  ∇  J(A )AH [ (k) k A (k) ]
+[Π  (u)]  =AH i min a  , max(a  ,u )( max,i min,i i )
+Repeat within the planning budget, then evaluate the final sequence before executing its first action.
+MIT · Trajectory Optimization 34 / 58
+
+=== PAGE 35/58 ===
+OPTIMIZING ACTION SEQUENCES CIS 6280 · LECTURE 9
+Put gradient updates inside MPC
+AGENT · model parameters fixed
+Gradient
+updates
+candidate actions A
+World model
+imagined consequences
+Task evaluator
+goal → cost J(A)
+Search uses predicted costs before any real action
+Environment
+real consequences
+execute selected action
+new observation → update current information
+Initialize → roll out → differentiate → update → repeat.
+Optional warm start: shift the previous plan and append one valid action.
+MIT · Trajectory Optimization 35 / 58
+
+=== PAGE 36/58 ===
+OPTIMIZING ACTION SEQUENCES CIS 6280 · LECTURE 9
+Stochastic futures: reparameterization returns
+From L7 to planning
+Hold base noise fixed while differentiating each sampled
+future.
+Check the full path
+Categorical sampling and MDN component choices need
+additional treatment.
+ =sj+1 f  (  ,a  ,ϵ  ), ϵ  ∼θ sj j j j p(ϵ) independent of A
+∇  E[J] ≈A   ∇  J Rollout  (H  , A,ϵ )M 1 m=1 ∑
+M
+A ( θ t (m) )
+Continuous latents alone do not guarantee a usable pathwise gradient.
+MIT · Trajectory Optimization 36 / 58
+
+=== PAGE 37/58 ===
+OPTIMIZING ACTION SEQUENCES CIS 6280 · LECTURE 9
+Limits of action gradients
+Local search. Flat regions and local minima can stall an update.
+Long rollouts. Gradients can vanish or explode across many transitions.
+Model error. A modelʼs action gradient can point in the wrong direction.
+Possible responses: restarts, shorter horizons with feedback, and better model coverage.
+MIT · Trajectory Optimization 37 / 58
+
+=== PAGE 38/58 ===
+OPTIMIZING ACTION SEQUENCES CIS 6280 · LECTURE 9
+One plan, several futures: compare expected costs
+Plan A
+same plan per branch
+Cost 0
+probability ½
+Cost 10
+probability ½
+Expected cost = 5
+Plan B
+same plan per branch
+Cost 4
+probability ½
+Cost 4
+probability ½
+Expected cost = 4
+Sampling candidate actions and sampling the futures of one plan are different operations.
+E[J(S)] =J(E[S]) in general
+38 / 58
+
+=== PAGE 39/58 ===
+OPTIMIZING ACTION SEQUENCES CIS 6280 · LECTURE 9
+CEM, MPPI, and gradient-based planning
+Method How it updates a plan Needs action gradients?
+CEM Refit the proposal to elites No
+MPPI Average cost-weighted perturbations No
+Gradient-based Step along the negative cost gradient Yes
+All three optimize actions inside MPC. The model parameters stay fixed.
+39 / 58
+
+=== PAGE 40/58 ===
+PLANNING WITH LATENT WORLD MODELS CIS 6280 · LECTURE 9
+Turn a visual goal into a planning cost
+History
+observations + actions
+Frozen world model
+candidate action sequence A
+ẑₜ₊H
+Goal
+image
+o_g
+Encoder E
+frozen
+z_g
+Distance d
+task cost J(A)
+J
+ 
+(A) =goal d
+ 
+(A),E(o
+ 
+) , d(u,v) =(zt+H g ) ∥u −v∥
+ 
+ is one choice2 2
+The goal enters the evaluator. It need not enter the dynamics model.
+40 / 58
+
+=== PAGE 41/58 ===
+PLANNING WITH LATENT WORLD MODELS CIS 6280 · LECTURE 9
+A shared planning interface across model families
+Current
+context
+current information
+Latent rollout
+candidate actions A
+Future features
+predicted outcome
+Task evaluator
+task preference
+Check the interface Ask before planning
+Initialization Which observations, memory, or inferred state
+does the model need?
+Action search Are candidate actions valid? Are futures
+sampled or deterministic?
+Evaluation and feedback What score ranks plans? When does the next
+real observation arrive?
+Initialize with enough history or inferred state to predict action consequences. Clone this context for every candidate.
+41 / 58
+
+=== PAGE 42/58 ===
+PLANNING WITH LATENT WORLD MODELS CIS 6280 · LECTURE 9
+V-JEPA 2-AC: planning inputs
+V-JEPA 2, Figure 7 · action-conditioned visual prediction and goal comparison
+Observed context
+Visual features and robot pose.
+Candidate input
+An action sequence for the frozen
+predictor.
+Desired outcome
+A goal image encoded in the same
+feature space.
+The schematic above emphasizes visual features; the model also uses observed end-effector pose.
+V-JEPA 2 · §3.2, Fig. 7 42 / 58
+
+=== PAGE 43/58 ===
+PLANNING WITH LATENT WORLD MODELS CIS 6280 · LECTURE 9
+V-JEPA 2-AC: select and execute
+Robot control · V-JEPA 2 project video
+Published planning protocol
+CEM searches action sequences.
+Execute one action (K = 1).
+Observe and replan.
+J(A) = ∥  (A) −zt+H E(o  )∥  g 1
+Goal-feature distance is a task choice; viewpoint changes can affect it.
+V-JEPA 2 · §3.2, Fig. 7 43 / 58
+
+=== PAGE 44/58 ===
+PLANNING WITH LATENT WORLD MODELS CIS 6280 · LECTURE 9
+LeWorldModel: squared L2 distance to a visual goal
+LeWorldModel, Figure 4 · goal-feature cost drives action search
+J  (A) =LeWM ∥  (A) −zt+H z  ∥  , z  =g 2 2 g E(o  )g
+A ≈∗ arg  J  (A) using CEM
+A∈AH
+min LeWM
+Compare the predicted endpoint with the goal. Keep encoder and predictor fixed.
+LeWorldModel · §3.2, Fig. 4, Appendix D 44 / 58
+
+=== PAGE 45/58 ===
+PLANNING WITH LATENT WORLD MODELS CIS 6280 · LECTURE 9
+LeWorldModel: when does feedback arrive?
+LeWorldModel control · local video
+Cited implementation
+Execute the full planned chunk before replanning.
+Appendix D. The general formulation allows executing a prefix.
+H =K = 5 model steps
+5 model steps × 5 frame skip = 25 environment steps
+Larger K means fewer planning calls—and a longer wait before correction.
+LeWorldModel · §3.2, Fig. 4, Appendix D 45 / 58
+
+=== PAGE 46/58 ===
+PLANNING WITH LATENT WORLD MODELS CIS 6280 · LECTURE 9
+RSSM: posterior initialization, prior rollouts
+Posterior
+state
+current information
+Prior rollouts
+candidate actions A
+Sampled futures
+predicted outcome
+Predicted rewards
+task preference
+PlaNet · published CEM
+Infer the current RSSM state from observations.
+Imagine candidate futures with the prior; aggregate scores.
+Dreamer · same model family
+Learns an actor and a value function in imagination.
+Its behavior learning comes in L10.
+A new goal-distance scorer would be an added design choice, not PlaNetʼs original objective.
+ · PlaNet · RSSM and CEM planningDreamer · behavior learning in imagination 46 / 58
+
+=== PAGE 47/58 ===
+PLANNING WITH LATENT WORLD MODELS CIS 6280 · LECTURE 9
+World Models (2018): memory inside each rollout
+VAE code
++ memory
+current information
+RNN + MDN
+candidate actions A
+Sampled
+next codes
+predicted outcome
+Added task scorer
+task preference
+Expose the predictor to search
+Each candidate carries its own recurrent memory.
+Actions drive code prediction and memory updates.
+Original World Models (2018)
+A compact controller is optimized with CMA-ES.
+Online CEM / MPPI here would be an extension.
+The VAE code alone does not provide the whole predictive state.
+Ha & Schmidhuber · World Models 47 / 58
+
+=== PAGE 48/58 ===
+PLANNING WITH LATENT WORLD MODELS CIS 6280 · LECTURE 9
+TD-MPC: MPPI with a learned task evaluator
+TD-MPC · model-based continuous control
+Published MPPI-family planner
+Roll out deterministic latent dynamics.
+Use importance-weighted elite trajectories.
+Include policy-assisted action proposals.
+L10 modules: learned reward, terminal value, and policy. This score is maximized; cost would use its negative.
+trajectory score =  γ  +
+j=0
+∑
+H−1
+jrj γ   HQH
+Hansen et al. · TD-MPC 48 / 58
+
+=== PAGE 49/58 ===
+PLANNING WITH LATENT WORLD MODELS CIS 6280 · LECTURE 9
+IRIS: discrete actions and token rollouts
+IRIS · discrete observation tokens and Atari actions
+Possible search extension
+Append a valid action to token history.
+Generate the next frameʼs codes; supply a task scorer.
+Enumerate or sample categorical action sequences.
+Gaussian perturbations should not be applied unchanged to discrete action IDs.
+Original IRIS uses an actor-critic in imagination, not online lookahead search.
+Micheli et al. · IRIS 49 / 58
+
+=== PAGE 50/58 ===
+WHAT CAN GO WRONG? CIS 6280 · LECTURE 9
+Showing success can be easier than specifying it
+start move carefully observed success
+One successful trajectory: move a full cup to the target.
+A successful action sequence and its observed outcome convey the task together.
+“This is what success looks like” can be easier than writing a complete objective.
+50 / 58
+
+=== PAGE 51/58 ===
+WHAT CAN GO WRONG? CIS 6280 · LECTURE 9
+One demonstration, different objectives
+The same successful cup demonstration is consistent with several objectives.
+Candidate behavior Match the final goal image Arrive without spilling
+Carry the full cup carefully Accept Accept
+Spill, then arrive upright May accept Reject
+Arrive safely at another acceptable placement May reject May accept
+Constructed example. More demonstrations, comparisons, constraints, or feedback can supply missing task information.
+If rare failures matter, specify an acceptable failure probability as well as average cost.
+One example does not specify every constraint, acceptable variation, or tradeoff.
+51 / 58
+
+=== PAGE 52/58 ===
+WHAT CAN GO WRONG? CIS 6280 · LECTURE 9
+World model error: predicted motion vs. reality
+Task: move the box to the goal. Cost: final distance to the goal.
+World model prediction
+Same action: push the box right
+Wall
+Start Goal
+Passes through the wall and reaches the goal
+Predicted distance to goal: near zero
+Real execution
+Same action: push the box right
+Wall
+Start Goal
+Hits the wall and stops short of the goal
+Actual distance to goal: large
+Same cost rule in both cases. The world model gets the motion wrong.
+Possible responses: collect obstacle interactions and restrict poorly supported actions.
+The planner chooses this push because the world model predicts a low cost.
+Chua et al. · PETS 52 / 58
+
+=== PAGE 53/58 ===
+WHAT CAN GO WRONG? CIS 6280 · LECTURE 9
+A correct model can still be hard to plan with
+Obstaclestart goal
+closer?
+A useful first action may increase distance to the goal.
+Predicting a plan
+Evaluate one proposed sequence.
+Finding a good plan
+Search a large, nonconvex action space.
+Restarts, structured proposals, or hierarchical search may help; none removes the difficulty in general.
+MIT · Trajectory Optimization 53 / 58
+
+=== PAGE 54/58 ===
+WHAT CAN GO WRONG? CIS 6280 · LECTURE 9
+Short horizons miss delayed benefits
+Obstaclestart goal
+closer?
+A useful first action may increase distance to the goal.
+Longer H, subgoals, or temporal abstraction can help. Learned terminal values connect to L10.
+A short horizon can prefer the dead end because the detour pays off later.
+54 / 58
+
+=== PAGE 55/58 ===
+WHAT CAN GO WRONG? CIS 6280 · LECTURE 9
+Planning has a computation budget
+I
+search rounds
+N
+candidate plans
+M
+futures per plan
+H
+model steps
+Reduce work
+Warm starts, useful proposals, batching, shorter rollouts.
+Choose when to act
+Larger action chunks save planning calls but delay
+feedback.
+This counts model-transition work, not exact wall-clock latency. Autoregressive token generation adds work within a step.
+approximate rollout work ∝ I ×N ×M ×H
+The best plan is of little use if it arrives after the decision deadline.
+55 / 58
+
+=== PAGE 56/58 ===
+WHAT CAN GO WRONG? CIS 6280 · LECTURE 9
+Diagnose the failure in the closed loop
+If the failure is… A useful next question
+Objective Does the score actually represent success?
+Information Can the available observations distinguish
+relevant states?
+Model Do predicted consequences match actual
+outcomes?
+Search Can the optimizer find a good plan within
+this model?
+Execution Can we plan, act, and observe quickly
+enough?
+Measure real task outcomes under stated compute and interaction budgets.
+56 / 58
+
+=== PAGE 57/58 ===
+FROM PLANNING TO LEARNING CIS 6280 · LECTURE 9
+Using predictions to choose actions
+AGENT · model parameters fixed
+Choose
+actions
+candidate actions A
+World model
+imagined consequences
+Task evaluator
+goal → cost J(A)
+Search uses predicted costs before any real action
+Environment
+real consequences
+execute selected action
+new observation → update current information
+Check: what changes during planning, and what stays fixed?
+Predict → evaluate → optimize actions → execute → observe.
+57 / 58
+
+=== PAGE 58/58 ===
+FROM PLANNING TO LEARNING CIS 6280 · LECTURE 9
+Learning behavior with world models
+Today · online planning
+Search over actions using a model and a task evaluator.
+L10 · learned behavior
+Learn policies, values, and task-aware model components.
+Can experience reduce the need to search from scratch?
+H  ,g    t
+search
+A π(a ∣s), V (s), Q(s,a)
+Dreamer and TD-MPC: connect imagined futures to learning how to act.
+58 / 58

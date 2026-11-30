@@ -1,0 +1,1163 @@
+=== PAGE 1/70 ===
+CIS 6280 · FALL 2026
+WORLD MODELS
+LECTURE 14
+Fast Sampling and
+Interactive World Models
+Jiatao Gu University of Pennsylvania · October 22, 2026
+
+=== PAGE 2/70 ===
+COURSE CIS 6280 · LECTURE 14
+Course announcements
+Assignment 3 Release: Friday, October 30
+Due: November 18
+Final project Instructions and updates on Canvas
+Office hours Thursday, 4:30–5:30 PM, AGH 423
+CIS 6280 course materials 2 / 70
+
+=== PAGE 3/70 ===
+FLOW MAPS CIS 6280 · LECTURE 14
+Local updates and finite jumps
+Local velocity
+Repeat evaluations as the point moves.
+Finite-time map
+Predict the destination for a chosen interval.
+We will compare teacher-supervised maps with maps learned from data and local flow relations.
+Generation coordinate throughout this section: noise 0 to data 1.
+ =dτ dx  τ v(x  , τ)τ F  (x  ) =s,t s x  t
+ · Boffi et al., Flow Maps via Self-Distillation (2025) Lipman et al., Flow Matching 3 / 70
+
+=== PAGE 4/70 ===
+FLOW MAPS WITH A TEACHER CIS 6280 · LECTURE 14
+The flow map
+A finite-time destination along the
+generative flow.
+ Original Flow Maps trajectory geometry, excerpt.
+Here  are generation coordinates, not video positions.  follows the ODE from  to .
+ =dτ dx  τ v(x  , τ)τ
+F  (x  ) =s,t s x  t
+s, t F  
+s,t s t
+Boffi et al., Flow Maps via Self-Distillation (2025) 4 / 70
+
+=== PAGE 5/70 ===
+FLOW MAPS WITH A TEACHER CIS 6280 · LECTURE 14
+Sampling with a learned map
+The inputs specify the current point, its generation coordinate, and the requested destination.
+An exact long jump agrees with two shorter jumps along the same flow.
+x  ∼0 N (0, I),  =x^1 F  (x  , 0, 1)θ 0
+x  ≈t F  (x  , s, t)θ s
+F  (x  ) =s,t s F  F (x  ) , s ≤r,t( s,r s ) r ≤ t
+Boffi et al., Flow Maps via Self-Distillation (2025) 5 / 70
+
+=== PAGE 6/70 ===
+FLOW MAPS WITH A TEACHER CIS 6280 · LECTURE 14
+The teacher velocity
+The teacher is an already-trained flow-matching model:
+. : noise. : training data.
+Freeze the learned weights . Its prediction defines the teacher velocity:
+: teacher. : generation time. : conditioning, such as a text prompt.
+One teacher evaluation supplies a local velocity. A finite-time destination requires integration.
+L  (w) =FM E v  (r  , τ, C) − (y − n)∥ w τ ∥2
+r  =τ (1 − τ)n + τ y n y
+w⋆
+v  (x  , τ, C) :=T τ v  (x  , τ, C)w⋆ τ
+T τ C
+ · Lipman et al., Flow MatchingChen et al., π-Flow (ICLR 2026) 6 / 70
+
+=== PAGE 7/70 ===
+FLOW MAPS WITH A TEACHER CIS 6280 · LECTURE 14
+Teacher trajectories as targets
+The frozen teacher defines a trajectory. Integrate it to obtain an endpoint target:
+Teacher Integrate the velocity from  to  to obtain the target endpoint.
+Student Predict that same endpoint in one network evaluation.
+x  =t T ODESolve(v  , x  , s, t)T s
+L  =map E∥F  (x  , s, t) −θ s x  ∥t T 2
+s t
+ ·  · Boffi et al., Flow Maps via Self-Distillation (2025) Lipman et al., Flow MatchingSalimans and Ho, Progressive Distillation (2022) 7 / 70
+
+=== PAGE 8/70 ===
+FLOW MAPS WITH A TEACHER CIS 6280 · LECTURE 14
+BOOT predicts a trajectory from noise
+Fix the source at noise. Learn to predict any destination along the teacher flow.
+BOOT, Figure 3 excerpt. Left to right: toward data. Top: sequential integration. Bottom: direct student
+predictions.
+The student predicts a signal :
+: signal and noise weights.
+At the data endpoint,  generates an
+image in one evaluation.
+The same noise identifies the trajectory. The requested time selects the destination.
+y
+ 
+(n, t)θ
+ =x^t α  y  (n, t) +t θ σ  nt
+ ≈x^t F  (n)0,t
+α  , σ  
+t t
+y  (n, 1)θ
+Gu et al., BOOT (ICML 2024) 8 / 70
+
+=== PAGE 9/70 ===
+FLOW MAPS WITH A TEACHER CIS 6280 · LECTURE 14
+BOOT in the flow-map framework
+Use the same noise  and nearby generation times .
+Same
+noise → Student to → Frozen teacher
+Local correction to time →
+Fixed target
+Same
+noise → Student to direct prediction Train prediction
+Hold the upper target branch fixed. Update the lower student prediction.
+Here . BOOT matches the corresponding signals .
+No full teacher rollout is needed. A noise-end boundary loss anchors the learned trajectory.
+n 0 < s < t ≤ 1
+n
+s
+ =x^s F  (n, 0, s)θ t  x~t
+n
+t
+F
+ 
+(n, 0, t)θ
+ ≈x^t  x~t
+F  (n, 0, t) =θ α  y  (n, t) +t θ σ  nt y  θ
+Gu et al., BOOT (ICML 2024) 9 / 70
+
+=== PAGE 10/70 ===
+FLOW MAPS WITH A TEACHER CIS 6280 · LECTURE 14
+Why predict a velocity policy?
+BOOT predicts a destination
+One local teacher velocity does not give a long-jump target.
+BOOT constructs that target by bootstrapping neighboring
+times.
+π-Flow predicts a velocity rule
+One network call defines a cheap rule that returns a velocity
+as the sample and time change.
+Can one network call support many local updates that directly imitate the teacher?
+: student network. : reusable rule returning generation velocities. BOOT already supports one-call generation.
+Reuse a cheap rule for integration and supervise its local velocities directly.
+F  (n, 0, t) ≈θ x  t π  =s G  (x  , s, C)ϕ s
+ =dτ dx  τ π  (x  , τ), s ≤s τ τ ≤ t
+G  
+ϕ π  s
+ ·  · Gu et al., BOOT (ICML 2024) Chen et al., π-Flow (ICLR 2026) π-Flow official implementation 10 / 70
+
+=== PAGE 11/70 ===
+FLOW MAPS WITH A TEACHER CIS 6280 · LECTURE 14
+π-Flow training on its own trajectory
+Predict . Roll out a detached copy to sample .
+Start at xₛ
+Student rollout
+detached while sampling states
+Frozen teacher velocity
+Live policy velocity
+Same student-visited state and time
+Update  through the live policy. Hold the sampled state and teacher target fixed.
+: stop gradient. The loss compares local velocities at the same input, rather than final images.
+π  =s G  (x  , s, C)ϕ s  xˉτ
+L  =π-ID E   −   
+live student
+ π  (  , τ)s xˉτ
+fixed teacher target
+ sg[v  (  , τ, C)]T xˉτ
+2
+G  
+ϕ
+sg
+ · Chen et al., π-Flow (ICLR 2026) π-Flow official implementation 11 / 70
+
+=== PAGE 12/70 ===
+FLOW MAPS WITH A TEACHER CIS 6280 · LECTURE 14
+BOOT and π-Flow
+BOOT π-Flow
+Network output A signal prediction for a requested time Parameters of a reusable velocity rule
+Student states Reconstruct a state from the signal and initial noise Integrate the current velocity rule
+Teacher query A local denoising correction A local velocity at the visited state
+Inference Predict the clean endpoint directly Predict a rule, then integrate it cheaply
+Both use a pretrained teacher to supervise states produced by the student.
+π-Flow can cache a time-varying clean estimate (DX) or parameters of a state-dependent Gaussian mixture (GMFlow).
+ · Gu et al., BOOT (ICML 2024) Chen et al., π-Flow (ICLR 2026) 12 / 70
+
+=== PAGE 13/70 ===
+FLOW MAPS WITH A TEACHER CIS 6280 · LECTURE 14
+A common endpoint along a trajectory
+Instead of reusing a velocity rule, predict the endpoint from any point on the same trajectory.
+Consistency Models, Figure 1. Original time: data 0 to noise T. Our generation coordinate: noise 0 to data 1.
+A consistency model is an endpoint-map construction.
+f(x  , s) =s F  (x  ), f(x  , s) =s,1 s s f(x  , t)t
+f(x, 1) = x
+ · Song et al., Consistency Models (2023) Boffi et al., Flow Maps via Self-Distillation (2025) 13 / 70
+
+=== PAGE 14/70 ===
+FLOW MAPS WITH A TEACHER CIS 6280 · LECTURE 14
+Training the endpoint prediction
+Nearby input Use a teacher step to move along the trajectory
+Shared endpoint Make both endpoint predictions agree
+Stable target  stops gradients;  is a target copy
+: a small generation-time step. : a prediction-distance loss. The boundary remains .
+ =x~s+h ODEStep(v  , x  , s, s +T s h)
+L  =CD E d f  (x  , s), sg[f  (  , s + h)]( θ s θˉ x~s+h )
+sg θˉ
+h d f(x, 1) = x
+ · Song et al., Consistency Models (2023) Boffi et al., Flow Maps via Self-Distillation (2025) 14 / 70
+
+=== PAGE 15/70 ===
+FLOW MAPS WITH A TEACHER CIS 6280 · LECTURE 14
+Generating with the endpoint map
+A boundary-aware parameterization:
+One-evaluation sampling:
+The learned endpoint map turns a fresh noise draw into a generated sample.
+Consistency Models include both teacher-based distillation and direct training from data.
+f  (x, s) =θ x + (1 − s)g  (x, s), f  (x, 1) =θ θ x
+n ∼ N (0, I),  =x^1 f  (n, 0)θ
+ · Song et al., Consistency Models (2023) Boffi et al., Flow Maps via Self-Distillation (2025) 15 / 70
+
+=== PAGE 16/70 ===
+FLOW MAPS FROM DATA CIS 6280 · LECTURE 14
+Learning without a pretrained teacher
+Parameterize displacement as interval length times a learned vector .
+On a vanishing interval On a finite interval
+Learn the local field from flow-matching data Enforce compatible map relations or derivative identities
+A known regression signal anchors the dynamics The network extends the signal to larger jumps
+Self-consistency needs a data-connected anchor.
+u  
+θ
+F  (x, s, t) =θ x + (t − s)u  (x, s, t)θ
+ u(x, s, t) =
+t→s
+lim v(x, s)
+ · Boffi et al., Flow Maps via Self-Distillation (2025) Geng et al., MeanFlow (2025) 16 / 70
+
+=== PAGE 17/70 ===
+FLOW MAPS FROM DATA CIS 6280 · LECTURE 14
+Average velocity
+MeanFlow, original geometry. The orange chord represents a finite displacement. Original paper uses the opposite time direction.
+The integral follows the generative ODE trajectory. The tangent and interval average can differ.
+u(x  , s, t) =s  =t − s x  − x  t s   v(x  , τ) dτt − s 1 ∫ s t τ
+F  (x  ) =s,t s x  +s (t − s)u(x  , s, t)s
+Geng et al., MeanFlow (2025) 17 / 70
+
+=== PAGE 18/70 ===
+FLOW MAPS FROM DATA CIS 6280 · LECTURE 14
+The MeanFlow identity
+Hold the destination  fixed. Move the starting point  along the ODE.
+Product rule on the left. Differentiation of the lower integral limit on the right.
+t x
+ 
+s
+(t − s)u(x
+ 
+, s, t) =s v(x  , τ) dτ∫
+s
+t
+τ
+−u + (t − s)  u =ds d −v(x  , s)s
+ u = v + (t − s)  uds d
+Geng et al., MeanFlow (2025) 18 / 70
+
+=== PAGE 19/70 ===
+FLOW MAPS FROM DATA CIS 6280 · LECTURE 14
+The moving-input derivative
+Term What changes
+The starting-time argument
+The input point moves with velocity 
+. A Jacobian-vector product computes the derivative without constructing that full matrix.
+The destination coordinate t stays fixed during this derivative.
+ u(x  , s, t) =ds d s ∂  u(x  , s, t) +s s J  u(x  , s, t) v(x  , s)x s s
+∂  us
+J
+ 
+u vx v
+J  u =x ∂u/∂x
+Geng et al., MeanFlow (2025) 19 / 70
+
+=== PAGE 20/70 ===
+FLOW MAPS FROM DATA CIS 6280 · LECTURE 14
+A velocity target from training data
+Flow identity Constructible training signal
+The marginal velocity A sampled noise–image pair gives 
+The exact average-velocity function Use the current prediction  to construct a stopped target
+The training pair supplies a conditional regression signal for the unknown marginal field.
+r  =s (1 − s)n + sy, δ = y − n
+v(x, s) = E[δ ∣ r  =s x, s]
+v(x, s) δ
+u u  
+θ
+ · Geng et al., MeanFlow (2025) Geng et al., Improved Mean Flows (CVPR 2026) 20 / 70
+
+=== PAGE 21/70 ===
+FLOW MAPS FROM DATA CIS 6280 · LECTURE 14
+The MeanFlow training target
+With the current network fixed, the target is linear in  plus a fixed term. Conditional averaging replaces  by .
+ is evaluated at .  detaches the target.
+r  =s (1 − s)n + sy, δ = y − n
+D  u  =s θ ∂  u  +s θ J  u  δx θ
+u  =target δ + (t − s)D  u  s θ
+L
+ 
+=MF E∥u
+ 
+(r
+ 
+, s, t) −θ s sg[u
+ 
+]∥target 2
+δ δ v(x, s)
+D  u  
+s θ (r  , s, t)s sg
+Geng et al., MeanFlow (2025) 21 / 70
+
+=== PAGE 22/70 ===
+FLOW MAPS FROM DATA CIS 6280 · LECTURE 14
+MeanFlow training and sampling
+Training
+Sample
+Construct
+Differentiate JVP in direction 
+Update Regress the stopped identity target
+Sampling
+One network evaluation predicts the full displacement.
+A shorter interval uses .
+The training JVP does not run during sampling.
+y, n, s ≤ t
+r  =s (1 − s)n + sy, δ = y − n
+(δ, 1, 0)
+x
+ 
+∼0 N (0, I)
+ =x^1 x  +0 u  (x  , 0, 1)θ 0
+x  ≈t x  +s (t − s)u  (x  , s, t)θ s
+Geng et al., MeanFlow (2025) 22 / 70
+
+=== PAGE 23/70 ===
+FLOW MAPS FROM DATA CIS 6280 · LECTURE 14
+Flow Matching and iMF
+Both regress the same velocity target . The prediction is parameterized differently.
+Training input . : data. : Gaussian noise.
+Ordinary Flow Matching
+Network output: instantaneous velocity.
+Sampling: integrate local updates.
+Improved MeanFlow
+Network output: average velocity .
+Sampling: predict a finite jump using .
+In iMF, the derivative uses the modelʼs predicted velocity:
+iMF uses v-loss with u-prediction. At , the correction vanishes and the loss reduces to FM.
+y − n
+x = (1 − s)n + sy y n
+L
+ 
+=FM E∥v
+ 
+(x, s) −θ (y − n)∥2 L  =iMF E∥  −v~θ (y − n)∥2
+u  
+θ
+u  
+θ
+ =v~θ  −
+average-velocity prediction
+ u  (x, s, t)θ (t − s)  
+derivative correction
+ sg[D  u  ]s pred θ
+D
+ 
+u
+ 
+=s pred θ ∂  u  +s θ J  u  v  , v  (x, s) =x θ θ θ u  (x, s, s)θ
+t = s
+ · Lipman et al., Flow MatchingGeng et al., Improved Mean Flows (CVPR 2026) 23 / 70
+
+=== PAGE 24/70 ===
+DISTRIBUTION MATCHING CIS 6280 · LECTURE 14
+Matching outputs without fixing pairs
+Trajectory-based supervision Distribution matching
+Learn destinations or local relations along a generative flow The generated population should match the target
+population
+Compare corresponding outputs or relations along a flow Different noise-to-sample correspondences can be
+acceptable
+A fast generator still needs diverse, plausible samples. It need not reproduce every teacher trajectory.
+DMD supplies a distribution-level training signal using denoising models.
+ · Yin et al., DMD (CVPR 2024) Yin et al., DMD2 (NeurIPS 2024) 24 / 70
+
+=== PAGE 25/70 ===
+DISTRIBUTION MATCHING CIS 6280 · LECTURE 14
+The generated distribution
+The student generator. One call produces a clean candidate .
+The distribution of its outputs over fresh .
+The target distribution represented by the frozen teacher.
+: text or other conditioning. : teacher. The density of  is generally unavailable.
+z ∼ N (0, I), x = G
+ 
+(z, C)θ
+G  
+θ x
+q  (x ∣θ C) z
+p
+ 
+(x ∣T C)
+C T q  
+θ
+Yin et al., DMD (CVPR 2024) 25 / 70
+
+=== PAGE 26/70 ===
+DISTRIBUTION MATCHING CIS 6280 · LECTURE 14
+Comparing two populations
+Student outputs
+Gaussian corruption ↓
+Target outputs
+The same corruption rule ↓
+The comparison is between  and , rather than a clean image and its noisy version.
+x =S G  (z, C) ∼θ q  θ
+x  ∼τ S q  θ,τ
+x ∼T p  
+T
+x  ∼τ T p  T,τ
+K
+ 
+(x
+ 
+∣τ τ x) = N (x
+ 
+; α
+ 
+x, σ
+ 
+I)τ τ τ 2
+q  
+θ,τ p  T,τ
+Yin et al., DMD (CVPR 2024) 26 / 70
+
+=== PAGE 27/70 ===
+DISTRIBUTION MATCHING CIS 6280 · LECTURE 14
+The score of the corruption kernel
+Fix the noise level . For now,  can be either clean population.
+This derivative assumes a known clean source . A denoiser must average over its possible sources.
+τ p(x)
+s  (x  , τ) :=p τ ∇  log p (x  )x  
+τ τ τ
+log K  (x  ∣τ τ x) = const −  
+2σ
+ 
+τ2
+∥x  − α  x∥τ τ 2
+∇  log K  (x  ∣x  
+τ τ τ x) =  
+σ
+ 
+τ2
+α  x − x  
+τ τ
+x
+Yin et al., DMD (CVPR 2024) 27 / 70
+
+=== PAGE 28/70 ===
+DISTRIBUTION MATCHING CIS 6280 · LECTURE 14
+Averaging over possible clean sources
+Bayesʼ rule turns the population average into a posterior average over clean sources.
+p  (x  ) =τ τ p(x)K  (x  ∣∫ τ τ x) dx
+  
+∇  log p  (x  )x  
+τ τ τ =  
+p  (x  )τ τ
+p(x)∇  K  (x  ∣ x) dx∫ x  
+τ τ τ
+=  ∇  log K  (x  ∣ x) dx∫
+p(x∣x  )τ
+  
+p  (x  )τ τ
+p(x)K  (x  ∣ x)τ τ
+x  
+τ τ τ
+s  (x  , τ) =p τ  
+σ  
+τ2
+α
+ 
+E
+ 
+[x ∣ x
+ 
+] − x
+ 
+τ p τ τ
+Yin et al., DMD (CVPR 2024) 28 / 70
+
+=== PAGE 29/70 ===
+DISTRIBUTION MATCHING CIS 6280 · LECTURE 14
+Noise prediction estimates the score
+Squared-error noise prediction learns this conditional mean:
+Different clean populations give different denoisers and different scores, even at the same noisy input.
+ϵ =  ⟹σ  
+τ
+x  − α  xτ τ s  (x  , τ) =p τ −  
+σ  
+τ
+E  [ϵ ∣ x  ]p τ
+ =ϵ^p ∗ arg  E∥f(x  , τ) − f min τ ϵ∥ =2 E  [ϵ ∣p x  ]τ
+ (x  , τ) =s^p τ −  (x  , τ)/σ  ϵ^p τ τ
+Yin et al., DMD (CVPR 2024) 29 / 70
+
+=== PAGE 30/70 ===
+DISTRIBUTION MATCHING CIS 6280 · LECTURE 14
+Two score models
+DMD, original method figure. Read the two score branches first. The original method also includes paired regression.
+Frozen teacher Trainable fake score model
+Estimates Estimates 
+What the target population looks like What the current generator population looks like
+Both read the same noisy student sample . The fake model estimates a score, not a real/fake probability.
+s
+ 
+=T ∇ log p
+ 
+T,τ s
+ 
+≈ϕ ∇ log q
+ 
+θ,τ
+(x
+ 
+, τ, C)τ
+Yin et al., DMD (CVPR 2024) 30 / 70
+
+=== PAGE 31/70 ===
+DISTRIBUTION MATCHING CIS 6280 · LECTURE 14
+Why the generated-distribution score matters
+Target score
+Indicates where the target density increases locally.
+Distribution difference
+Compares the current generated density with the target
+density.
+At a match, the distribution correction should vanish, even though the target score need not be zero.
+s  (x  , τ)T τ
+s  (x  , τ) −ϕ τ s  (x  , τ)T τ
+q  =θ,τ p  ⟹T,τ s  −ϕ s  ≈T 0
+ · Yin et al., DMD (CVPR 2024) Yin et al., DMD2 (NeurIPS 2024) 31 / 70
+
+=== PAGE 32/70 ===
+DISTRIBUTION MATCHING CIS 6280 · LECTURE 14
+The two terms in reverse KL
+Fix one noise level  and the condition . Both populations use the same corruption rule.
+Target term Rewards outputs that the target distribution regards as plausible.
+Student term Accounts for how probability spreads across the generatorʼs outputs.
+τ C
+x  =τ α  G  (z, C) +τ θ σ  ϵ ∼τ q  θ,τ
+J  =τ KL(q  ∥p  ) =θ,τ T,τ E    −   z,ϵ
+student term
+ log q  (x )θ,τ τ
+target term
+ log p  (x  )T,τ τ
+Yin et al., DMD (CVPR 2024) 32 / 70
+
+=== PAGE 33/70 ===
+DISTRIBUTION MATCHING CIS 6280 · LECTURE 14
+Differentiating the target term
+The teacher distribution stays fixed. Changing  only moves the sample .
+Input derivative The score tells us how log density changes when the sample moves.
+Chain rule  maps a parameter change to a sample change.
+This contribution supplies the target score, with a minus sign in the loss gradient.
+θ x  
+τ
+s  (x  , τ) =T τ ∇  log p  (x  )x  
+τ T,τ τ
+∇  −E log p  (x  ) =θ[ T,τ τ ] −E  s  (x  , τ)[( ∂θ ∂x  τ ) ⊤ T τ ]
+∂x  /∂θτ
+Yin et al., DMD (CVPR 2024) 33 / 70
+
+=== PAGE 34/70 ===
+DISTRIBUTION MATCHING CIS 6280 · LECTURE 14
+Differentiating the student term
+Here, both the sample and its density change:
+Only the second term cancels in expectation. The student-score contribution remains.
+∇  log q  (x  ) =θ θ,τ τ  +
+sample moves
+  s (x  , τ)( ∂θ ∂x  τ ) ⊤ q τ  
+density changes at fixed input
+ ∂  log q  (y)  
+θ θ,τ ∣y=xτ
+  
+E  [∂  log q  (y)]y∼q  
+θ,τ θ θ,τ = q  (y) ∂  log q  (y) dy∫ θ,τ θ θ,τ
+= ∂  q  (y) dy∫ θ θ,τ
+= ∂  q  (y) dy = ∂  1 = 0θ∫ θ,τ θ
+Yin et al., DMD (CVPR 2024) 34 / 70
+
+=== PAGE 35/70 ===
+DISTRIBUTION MATCHING CIS 6280 · LECTURE 14
+The distribution-matching gradient
+Gradient
+The expression above differentiates the loss.
+Descent direction
+Gradient descent reverses that sign.
+Both scores read .  uses fixed noise-level weights .
+ =∂θ ∂x
+ 
+τ α   
+τ ∂θ
+∂G
+ 
+(z, C)θ
+∇  J =θ E   w  α   (  −  )  τ,z,ϵ τ τ ( ∂θ ∂G  θ ) ⊤
+student term
+ s  
+q
+target term
+s  
+T
+s  −q s  T s  −T s  q
+x  
+τ J = E  [w  J  ]τ τ τ w  ≥τ 0
+ · Yin et al., DMD (CVPR 2024) Yin et al., DMD2 (NeurIPS 2024) 35 / 70
+
+=== PAGE 36/70 ===
+DISTRIBUTION MATCHING CIS 6280 · LECTURE 14
+Updating the generator
+Evaluate both scores and hold their outputs fixed during this update:
+ stops gradients. This scalar implements the desired gradient; its value is not the KL value.
+Backpropagate through the student generator, without differentiating through either score network.
+d = sg w  α  (s  (x  , τ) − s  (x  , τ))[ τ τ ϕ τ T τ ]
+L  =surrogate d G  (z, C)⊤ θ
+∇  L  =θ surrogate  d( ∂θ ∂G  θ ) ⊤
+sg
+Yin et al., DMD (CVPR 2024) 36 / 70
+
+=== PAGE 37/70 ===
+DISTRIBUTION MATCHING CIS 6280 · LECTURE 14
+Learning the fake score
+Training images Fresh outputs from the current generator
+Known target The Gaussian noise  that we just added
+Updated weights Only , the fake denoising model
+=xˉ sg[G  (z, C)], x  =θ τ α  +τ xˉ σ  ϵτ
+L  (ϕ) =fake E (x  , τ, C) − ϵ∥ϵ^ϕ τ ∥2
+s
+ 
+(x
+ 
+, τ, C) =ϕ τ −
+ 
+(x
+ 
+, τ, C)/σ
+ 
+ϵ^ϕ τ τ
+ϵ
+ϕ
+ · Yin et al., DMD (CVPR 2024) Yin et al., DMD2 (NeurIPS 2024) 37 / 70
+
+=== PAGE 38/70 ===
+DISTRIBUTION MATCHING CIS 6280 · LECTURE 14
+The alternating training loop
+Update the generator Update the fake score 
+Generate a sample and add evaluation noise Draw fresh samples from the current generator
+Query the frozen teacher and fixed fake score Add known noise and train a denoiser
+Backpropagate the distribution-matching direction Backpropagate the denoising loss
+Keep teacher and fake-score weights fixed Keep generator and teacher weights fixed
+After training, keep  for sampling. The two score models only supply training signals.
+θ ϕ
+G
+ 
+θ
+ · Yin et al., DMD (CVPR 2024) Yin et al., DMD2 (NeurIPS 2024) 38 / 70
+
+=== PAGE 39/70 ===
+DISTRIBUTION MATCHING CIS 6280 · LECTURE 14
+DMD2
+DMD2, original training figure. Blue estimates the generated distribution; green adds a real-data adversarial signal.
+Original DMD Adds paired teacher-output regression to stabilize training
+DMD2 Removes that regression and trains the fake score fast enough to track the generator
+Additional signal A GAN discriminator compares generated outputs with real images
+The GAN component belongs to this recipe. It is not required by the DMD gradient identity.
+ · Yin et al., DMD (CVPR 2024) Yin et al., DMD2 (NeurIPS 2024) 39 / 70
+
+=== PAGE 40/70 ===
+DISTRIBUTION MATCHING CIS 6280 · LECTURE 14
+Few-step generation and its limits
+DMD2, original Figure 1: four-step SDXL samples. A mechanism example, not a current model
+ranking.
+Sampling
+Run only the distilled generator.
+Evaluation
+Check sample quality and diversity as well as latency.
+Training objectives
+The same inference budget can use different training
+constraints.
+Yin et al., DMD2 (NeurIPS 2024) 40 / 70
+
+=== PAGE 41/70 ===
+DRIFTING MODELS CIS 6280 · LECTURE 14
+Distribution matching directly from samples
+Real reference samples
+Examples of the distribution we want.
+Generated reference samples
+Examples of the generatorʼs current distribution.
+These two batches provide the training direction. No auxiliary denoising model needs to learn the student score.
+x = G  (z) ∼θ q  θ
+y  , … , y  ∼1 + N + p y  , … , y  ∼1 − M − q  θ
+ · Deng et al., Generative Modeling via Drifting (2026) Yin et al., DMD (CVPR 2024) 41 / 70
+
+=== PAGE 42/70 ===
+DRIFTING MODELS CIS 6280 · LECTURE 14
+A local average of real examples
+For the current output , assign larger weights to more similar real examples.
+: a similarity weight. : the weighted local mean of real examples.
+ points from the current output toward that local mean.
+x
+w  (x) =j +  ,  w  =
+ 
+k(x, y
+ 
+)∑ℓ ℓ +
+k(x, y  )j +
+j
+∑ j + 1
+μ  (x) =p  w  (x)y  
+j
+∑ j + j +
+V  (x) =p + μ  (x) −p x
+k(x, y) > 0 μ  (x)p
+V  
+p
++
+Deng et al., Generative Modeling via Drifting (2026) 42 / 70
+
+=== PAGE 43/70 ===
+DRIFTING MODELS CIS 6280 · LECTURE 14
+The current generator also has a local mean
+Apply the same calculation to the generated reference batch.
+What it measures Where the current generated samples concentrate near .
+Why it matters If generated and real populations already agree, the correction should stop.
+ itself points toward generated examples. Subtracting it will reverse that contribution.
+w  (x) =j −  , μ  (x) =
+ k(x, y  )∑ℓ ℓ −
+k(x, y
+ 
+)j −
+q
+ w  (x)y  
+j
+∑ j − j −
+V  (x) =q − μ  (x) −q x
+x
+V  
+q
+−
+ · Deng et al., Generative Modeling via Drifting (2026) Yin et al., DMD (CVPR 2024) 43 / 70
+
+=== PAGE 44/70 ===
+DRIFTING MODELS CIS 6280 · LECTURE 14
+The difference of the two local means
+Original Drifting figure: real references in blue, generated references in
+orange, current output in black.
+The two copies of  cancel. The net movement compares local
+real and generated populations.
+Equal populations give equal local means, so the population drift is zero. Finite batches add estimation noise.
+V  =p + μ  −p x
+V  =q − μ  −q x
+  
+V (x) = V  (x) − V  (x)p + q −
+= μ  (x) − μ  (x)p q
+x
+Deng et al., Generative Modeling via Drifting (2026) 44 / 70
+
+=== PAGE 45/70 ===
+DRIFTING MODELS CIS 6280 · LECTURE 14
+The drift supplies a frozen training target
+The residual equals . Gradient descent therefore trains the generator to follow the drift.
+: stop all gradients through the target, including the reference samples.
+x = G  (z), x  =θ target sg[x + V (x)]
+L =  E  ∥G  (z) −2 1 z θ x ∥target 2
+  
+∇  Lθ = E   (G  (z) − x  )z[( ∂θ ∂G  θ ) ⊤ θ target ]
+= −E   V (x)z[( ∂θ ∂G  θ ) ⊤ ]
+−V (x)
+sg
+Deng et al., Generative Modeling via Drifting (2026) 45 / 70
+
+=== PAGE 46/70 ===
+DRIFTING MODELS CIS 6280 · LECTURE 14
+The practical Drifting recipe
+The paper uses an exponential of unsquared distance, with additional batch and drift normalization.
+Training  is a frozen feature encoder. Gradients through its predicted features reach the generator.
+Sampling Run only the generator. The reference batches and encoder disappear.
+Next, a Gaussian teaching case makes the score connection explicit. The paperʼs kernel and full feature recipe require separate care.
+k(x, y) = exp(−∥x − y∥/h)
+L  =feat  E∥Φ(x) −2 1 sg[Φ(x) + V (Φ(x))]∥2
+Φ
+ · Deng et al., Generative Modeling via Drifting (2026) Turan et al., Gaussian drift as a score difference (2026) 46 / 70
+
+=== PAGE 47/70 ===
+DRIFTING MODELS CIS 6280 · LECTURE 14
+Gaussian weights define a smoothed density
+For the score connection, choose a Gaussian kernel with width .
+: a kernel density estimate from the real batch. The normalization gives exactly the weights used in .
+h > 0
+K  (x ∣h y) = N (x; y, h I), p  (x) =2 h   K  (x ∣N 1 j ∑ h y  )j +
+∇
+ 
+K
+ 
+(x ∣x h y) = K
+ 
+(x ∣h y)  
+h2
+y − x
+  
+∇  log p  (x)x h =  
+h K  (x ∣ y  )2 ∑j h j +
+ K  (x ∣ y  )(y  − x)∑j h j + j +
+=  =  
+h2
+μ  (x) − xp
+h2
+V  (x)p +
+p
+ 
+h μ
+ 
+p
+ · Turan et al., Gaussian drift as a score difference (2026) Deng et al., Generative Modeling via Drifting (2026) 47 / 70
+
+=== PAGE 48/70 ===
+DRIFTING MODELS CIS 6280 · LECTURE 14
+The generated batch supplies the student score
+Use the same Gaussian mixture calculation for the current generated examples.
+The student-distribution information is still present. A batch-based estimate replaces the auxiliary score network.
+Fresh generated references track the current generator. Kernel width, batch size and representation affect the estimate.
+q  (x) =h   K  (x ∣M 1 j ∑ h y  ), y  ∼j − j − q  θ
+  
+∇  log q  (x)x h =  
+h  K  (x ∣ y  )2 ∑j h j −
+ 
+K
+ 
+(x ∣ y
+ 
+)(y
+ 
+− x)∑j h j − j −
+=  =  
+h2
+μ  (x) − xq
+h2
+V  (x)q −
+ ·  · Turan et al., Gaussian drift as a score difference (2026) Deng et al., Generative Modeling via Drifting (2026) Yin et al., DMD (CVPR 2024) 48 / 70
+
+=== PAGE 49/70 ===
+DRIFTING MODELS CIS 6280 · LECTURE 14
+The Gaussian drift is a score difference
+DMD
+Two denoisers estimate the target and generated
+scores.
+Gaussian Drifting
+Kernel-weighted reference batches compute the same
+type of score difference.
+This proves the field-level connection. Matching the DMD parameter gradient also requires matching where we
+evaluate the field.
+V  (x) =p + h ∇  log p  (x), V  (x) =2 x h q − h ∇  log q  (x)2 x h
+ V (x) = h [∇  log p  (x) − ∇  log q  (x)]2 x h x h
+ · Turan et al., Gaussian drift as a score difference (2026) Yin et al., DMD (CVPR 2024) 49 / 70
+
+=== PAGE 50/70 ===
+DRIFTING MODELS CIS 6280 · LECTURE 14
+When the DMD parameter gradient matches
+Use population Gaussian smoothing and evaluate the drift at the same noisy student sample as DMD.
+Gaussian kernel, exact population scores and the same noisy query give the DMD-form gradient. The original clean-query recipe differs.
+u = G  (z) +θ hϵ ∼ q  , V (u) =h h (s  (u) −2 p  
+h s (u))q  h
+L
+ 
+=aligned
+ 
+E∥u −2h2
+1 sg[u + V (u)]∥2
+  
+∇
+ 
+L
+ 
+θ aligned = −  E  V (u)h2
+1 [( ∂θ ∂G
+ 
+θ )
+⊤
+]
+= E  (s  − s  ) = ∇  KL(q  ∥p  )[( ∂θ ∂G  θ ) ⊤ q  h p  h ] θ h h
+ ·  · Yin et al., DMD (CVPR 2024) Turan et al., Gaussian drift as a score difference (2026) Deng et al., Generative Modeling via Drifting (2026) 50 / 70
+
+=== PAGE 51/70 ===
+DISTRIBUTION MATCHING WITH FEATURE STATISTICS CIS 6280 · LECTURE 14
+FD-Loss: matching feature statistics
+A frozen encoder  represents real and generated images. Compare their feature means and covariances:
+Distribution signal Mean and covariance differences provide generator gradients.
+No extra score model Differentiate through generated-image features and their statistics.
+This is the Gaussian Fréchet distance in the chosen representation. Matching two moments does not identify every image distribution.
+Φ
+(μ  , Σ  ) for real data, (μ  , Σ  ) for generated imagesp p q q
+L
+ 
+=FD ∥μ
+ 
+−p μ
+ 
+∥ +q 2 tr Σ  + Σ  − 2(Σ  Σ  Σ  )[ p q p 1/2 q p 1/2 1/2]
+Yang et al., Representation Fréchet Loss (2026) 51 / 70
+
+=== PAGE 52/70 ===
+DISTRIBUTION MATCHING WITH FEATURE STATISTICS CIS 6280 · LECTURE 14
+A large population with a small gradient batch
+Reliable feature statistics need more samples than one affordable training batch.
+Stored population Keep recent generated features in a queue, or maintain running first and second moments.
+Current batch Generate fresh images and compute live features through the frozen encoder.
+Generator update Compute FD using the combined statistics. Backpropagate only through current-batch features.
+Statistics use a broad sample history. The gradient graph covers only the current batch.
+FD-Loss can post-train a fast generator or repurpose a multi-step model. Stale statistics and representation-specific optimization remain concerns.
+Yang et al., Representation Fréchet Loss (2026) 52 / 70
+
+=== PAGE 53/70 ===
+COMPARING TRAINING OBJECTIVES CIS 6280 · LECTURE 14
+Trajectory and distribution constraints
+Trajectory-based methods
+A representative paired objective preserves the
+teacherʼs noise-to-output correspondence.
+Distribution matching
+Different correspondences can satisfy the same
+population-level objective.
+Consistency and MeanFlow also constrain local or finite-time relations. They need not use an explicit paired endpoint loss.
+A correct output distribution does not uniquely determine which output belongs to each input noise.
+F  (z) ≈θ F  (z)T q  ≈θ p  T
+ · Boffi et al., Flow Maps via Self-Distillation (2025) Yin et al., DMD (CVPR 2024) 53 / 70
+
+=== PAGE 54/70 ===
+COMPARING TRAINING OBJECTIVES CIS 6280 · LECTURE 14
+What each objective makes easier
+Trajectory-based methods Distribution matching
+Training signal A target destination or a local flow relation A signal comparing two populations
+Main advantage Structured supervision for a chosen transformation Freedom to change the noise-to-output
+correspondence
+Main difficulty Accumulated target error or an incompatible teacher
+map
+Estimating the population mismatch reliably
+Typical cost Teacher trajectories, local evaluations, or JVPs Score tracking, adversarial training, or sample
+interactions
+Initialization and post-training can use different objectives. Causal video generation will make that distinction
+concrete.
+ ·  ·  · Boffi et al., Flow Maps via Self-Distillation (2025) Yin et al., DMD (CVPR 2024) Yin et al., DMD2 (NeurIPS 2024) Zhu et al., Causal Forcing (ICML 2026) 54 / 70
+
+=== PAGE 55/70 ===
+AUTOREGRESSIVE VIDEO CIS 6280 · LECTURE 14
+Two loops in video generation
+Video time Generate the next chunk, append it to history, then repeat.
+Generation coordinate Within each chunk, transform noise into a clean prediction.
+Fast sampling reduces the computation inside each next-chunk prediction.
+k
+ 
+∼Y^k q  (Y  ∣θ k  , C)Y^<k
+τ
+x  ∼k,0 N (0, I), x  =k,1  Y^k
+ · Huang et al., Self Forcing (NeurIPS 2025) Lipman et al., Flow Matching 55 / 70
+
+=== PAGE 56/70 ===
+AUTOREGRESSIVE VIDEO CIS 6280 · LECTURE 14
+A fast generator for the next chunk
+The fresh noise selects a possible continuation. The
+generated prefix supplies the current history.
+The same few-step generator runs again for the next
+chunk.
+Self Forcing, original project clip. Observe the continuously generated sequence, not
+just one frame.
+Errors in one generated chunk become part of the next input.
+ =Y^k G  (z  ,  , C)θ k Y^<k
+Huang et al., Self Forcing (NeurIPS 2025) 56 / 70
+
+=== PAGE 57/70 ===
+AUTOREGRESSIVE VIDEO CIS 6280 · LECTURE 14
+The history seen during training
+Training procedure Prefix supplied to the predictor
+Teacher Forcing Clean frames from a real training video
+Diffusion Forcing Real-video frames with independently sampled corruption
+levels
+Self Forcing Earlier outputs produced by the current generator
+Noise corruption can cover different noise levels without reproducing the modelʼs own content errors.
+Self-generated history changes the distribution of training inputs.
+Huang et al., Self Forcing (NeurIPS 2025) 57 / 70
+
+=== PAGE 58/70 ===
+AUTOREGRESSIVE VIDEO CIS 6280 · LECTURE 14
+Evaluating a generated video
+Online student
+Generate chunk  using only its available prefix.
+Offline supervision
+After rollout, evaluate the noisy full clip with a
+bidirectional teacher.
+: fresh video-shaped Gaussian noise. Both scores now describe distributions over complete clips.
+The teacherʼs training-time view does not give the deployed student access to future chunks.
+=V^ (  , … ,  ), V  =Y^1 Y^K τ α  +τ V^ σ  Eτ
+k
+s  (V  , τ, C), s  (V  , τ, C)T τ ϕ τ
+E
+ · Huang et al., Self Forcing (NeurIPS 2025) Yin et al., DMD (CVPR 2024) 58 / 70
+
+=== PAGE 59/70 ===
+AUTOREGRESSIVE VIDEO CIS 6280 · LECTURE 14
+Self Forcing rollout
+Self Forcing, original Figure 1. The right-hand procedure feeds generated outputs into later predictions during training.
+Cache the generated prefix as the rollout advances. Evaluate the resulting full clip.
+ =Y^1 G  (z  , C),  =θ 1 Y^2 G  (z  ,  , C), …θ 2 Y^1
+Huang et al., Self Forcing (NeurIPS 2025) 59 / 70
+
+=== PAGE 60/70 ===
+AUTOREGRESSIVE VIDEO CIS 6280 · LECTURE 14
+Distribution matching on the rollout
+Samples Complete rollouts from the causal student
+Supervision A distribution-level signal on the noisy complete video
+Self Forcing specifies the rollout procedure. DMD is one choice of holistic training objective.
+q  (V ∣θ C) =  q  (Y  ∣
+k=1
+∏
+K
+θ k Y  , C)<k
+J  =video E  w  KL(q  (V ∣ C) ∥ p  (V ∣ C))τ [ τ θ,τ T,τ ]
+score correction: s  (V  , τ, C) −ϕ τ s  (V  , τ, C)T τ
+ · Huang et al., Self Forcing (NeurIPS 2025) Yin et al., DMD (CVPR 2024) 60 / 70
+
+=== PAGE 61/70 ===
+AUTOREGRESSIVE VIDEO CIS 6280 · LECTURE 14
+Training within a memory budget
+Computation Gradient treatment
+Run the chunkʼs early denoising steps No gradient through these earlier sampling steps
+Use a randomly selected denoising exit Backpropagate through that final selected denoising call
+Condition on earlier generated chunks Detach their cached keys and values
+Evaluate the completed generated video Use the holistic objective to supervise the retained paths
+Random exits give different denoising steps a chance to receive supervision.
+The practical update does not backpropagate through all video history and all sampling steps.
+Huang et al., Self Forcing (NeurIPS 2025) 61 / 70
+
+=== PAGE 62/70 ===
+AUTOREGRESSIVE VIDEO CIS 6280 · LECTURE 14
+Rolling KV cache
+Self Forcing, original Figure 3. The rolling cache retains recent context without recomputing the full overlapping prefix.
+Reuse Keep attention keys and values for recent generated chunks
+Roll Drop the oldest entries when the context window fills
+A finite cache reduces computation. It does not guarantee persistent geometry or unlimited reliable memory.
+Huang et al., Self Forcing (NeurIPS 2025) 62 / 70
+
+=== PAGE 63/70 ===
+AUTOREGRESSIVE VIDEO CIS 6280 · LECTURE 14
+A teacher target the student cannot reproduce
+Bidirectional teacher
+Its current-chunk target can depend on future noise .
+Causal student
+It cannot read that future noise.
+Hold the student-visible input fixed. Vary the hidden future noise. The teacherʼs current target may change.
+Paired squared-error regression averages those conflicting targets.
+: full noise-to-video sampling computation. : its output chunk .
+The mismatch concerns a particular correspondence, not whether an AR model can represent the video distribution.
+Y  =k T [F  (z  , C)]  T 1:K k
+z  
+>k
+Y  =k S [F  (z  , C)]  θ ≤k k
+F [⋅]  
+k k
+Zhu et al., Causal Forcing (ICML 2026) 63 / 70
+
+=== PAGE 64/70 ===
+AUTOREGRESSIVE VIDEO CIS 6280 · LECTURE 14
+Paired regression averages hidden futures
+The student sees . Its paired teacher target also depends on hidden .
+A causal teacher removes this inaccessible dependence from the paired target. Distribution matching can instead
+relax the pairing.
+u = z , h =≤k z
+ 
+, T
+ 
+(u, h) =>k k [F
+ 
+(z
+ 
+, C)]
+ 
+T 1:K k
+u h
+f  (u) =k ∗ arg  E  ∥f(u) − f min h∣u T  (u, h)∥ =k 2 E[T  (u, h) ∣k u]
+E∥f(u) − T  ∥ =k 2 E∥f(u) − E[T  ∣k u]∥ +2 E∥T  −k E[T  ∣k u]∥2
+Zhu et al., Causal Forcing (ICML 2026) 64 / 70
+
+=== PAGE 65/70 ===
+AUTOREGRESSIVE VIDEO CIS 6280 · LECTURE 14
+Causal initialization and asymmetric DMD
+Train an AR teacher Learn next-chunk denoising with a causal information interface
+Distill its causal map Initialize the few-step AR student with compatible paired ODE targets
+Match full-video distributions Use a strong bidirectional teacher for the DMD post-training stage
+Causal Forcing, original qualitative comparison of initialization choices followed by DMD.
+Paired map supervision and distribution supervision can use different teacher architectures.
+ · Zhu et al., Causal Forcing (ICML 2026) Huang et al., Self Forcing (NeurIPS 2025) 65 / 70
+
+=== PAGE 66/70 ===
+TRAINING BEYOND A SHORT-VIDEO TEACHER CIS 6280 · LECTURE 14
+Self-Forcing++: the supervision horizon
+Self Forcing
+Train on self-generated clips that fit within the teacherʼs
+short video horizon.
+Self-Forcing++
+Train on long self-rollouts. Ask the short-video teacher to
+supervise sampled segments.
+Teacher horizon Short segment 
+Student training Long self-rollout 
+Student inference Long self-rollout
+Seeing generated history during training and seeing long generated history are different requirements.
+K
+L ≫ K
+ · Cui et al., Self-Forcing++ (2025) Huang et al., Self Forcing (NeurIPS 2025) 66 / 70
+
+=== PAGE 67/70 ===
+TRAINING BEYOND A SHORT-VIDEO TEACHER CIS 6280 · LECTURE 14
+Short windows from a long self-rollout
+Long student rollout
+Earlier history Selected window Later continuation
+The teacher evaluates only the selected segment
+: rollout length. : the teacherʼs segment length. : fresh Gaussian noise.
+=V^ (  , … ,  ), i ∼Y^1 Y^L Unif{1, … , L − K + 1}
+W  =i  , W  =Y^i:i+K−1 i,τ α  W  +τ i σ  Eτ
+DMD direction at this window: s
+ 
+(W
+ 
+, τ, C) −ϕ i,τ s
+ 
+(W
+ 
+, τ, C)T i,τ
+L K E
+ · Cui et al., Self-Forcing++ (2025) Huang et al., Self Forcing (NeurIPS 2025) 67 / 70
+
+=== PAGE 68/70 ===
+TRAINING BEYOND A SHORT-VIDEO TEACHER CIS 6280 · LECTURE 14
+Training on late, degraded contexts
+Long rollout Use a rolling KV cache during training, as at inference.
+Backward noise initialization Re-noise the studentʼs generated latents before teacher evaluation. The noisy input
+retains content from this rollout.
+Window supervision Apply distribution matching across sampled positions, including late segments.
+Re-noising is the DMD operation we already derived. The extension changes which student outputs receive supervision.
+Matching short windows does not guarantee that an object remains correct after a long occlusion.
+ · Cui et al., Self-Forcing++ (2025) Huang et al., Self Forcing (NeurIPS 2025) 68 / 70
+
+=== PAGE 69/70 ===
+FURTHER READING CIS 6280 · LECTURE 14
+Other distribution-matching methods
+Inductive Moment
+Matching (IMM)
+Learns generative jumps using distribution-level moment matching and bootstrap targets.
+Adversarial objectives A learned discriminator can supply another population comparison, as in the DMD2 recipe.
+These objectives can complement map-based initialization. Their training signals make different
+demands on features, batches and auxiliary models.
+ · Zhou et al., Inductive Moment Matching (ICML 2025) Yin et al., DMD2 (NeurIPS 2024) 69 / 70
+
+=== PAGE 70/70 ===
+VIDEO WORLD MODELS CIS 6280 · LECTURE 14
+Active research directions
+Long-term consistency How can supervision over short windows preserve identity and geometry across long
+gaps?
+Compatible supervision Which teacher information can an online causal student actually reproduce?
+Efficient credit assignment How can late errors improve earlier decisions without retaining an entire rollout graph?
+Controlled prediction How do we evaluate the consequences of new actions, beyond visual plausibility?
+Fast generation makes an interactive loop possible. Reliable world prediction adds requirements that these objectives
+do not settle.
+ ·  ·  · Zhu et al., Causal Forcing (ICML 2026) Huang et al., Self Forcing (NeurIPS 2025) Cui et al., Self-Forcing++ (2025) Self-Forcing++ project and limitations 70 / 70

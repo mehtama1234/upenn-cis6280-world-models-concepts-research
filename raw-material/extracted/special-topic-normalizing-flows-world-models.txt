@@ -1,0 +1,1030 @@
+=== PAGE 1/90 ===
+1
+1. No in-class course 
+Thursday 10/29 due to 
+unavailability of the 
+classroom; Zoom link will 
+be posted.
+2. Class 11/24 will be an 
+invited talk by Dr. Randall 
+Balestriero
+
+=== PAGE 2/90 ===
+Are Normalizing Flows
+Good Candidates for
+World Models?
+Jiatao Gu
+University of Pennsylvania  ·  AMI Labs
+2
+
+=== PAGE 3/90 ===
+Agents are changing our world
+OpenAI Operator / CUA / Gemini Robotics
+Digital agents Physical agents
+Operator · Computer use Gemini Robotics · Vision–language–action
+3
+
+=== PAGE 4/90 ===
+4
+A language model controls a real robot
+Task: place the red block inside the bowl
+GPT-6 Astra with camera observations and a robot tool interface
+Robocurve, September 2026  /  Motion only. Inference pauses omitted. Click to play.
+
+=== PAGE 5/90 ===
+5
+What happens between two motions?
+The visible output is a structured tool call
+Camera images + robot state
+Goal and recent interaction
+GPT-6
+Astra
+Internal reasoning
+is not exposed
+One tool call
+Public action note
+Current assessment + reason for moving
+Motion target
+Position, orientation or gripper setting
+IK + motion controller execute the target
+New observations return for the next call
+Robocurve, September 2026  /  Interface simplified from the original transcript
+
+=== PAGE 6/90 ===
+6
+Before the robot moves, what does it expect?
+Step 37: the fingers have closed around the block
+Current assessment
+Partial closure suggests contact.
+Reason for the action
+Lift to test whether the grasp holds.
+Expected observation
+The block should rise with the gripper.
+Robocurve, 2026. Public action rationale, paraphrased. Original CoT is not exposed.
+
+=== PAGE 7/90 ===
+7
+An action, an expected change, and a check
+Expected consequence → Execute action → Observe the result
+Before release: step 73 After release: step 79
+Open the gripper
+left_gripper = 1
+Intention: release
+the block into the bowl
+Observation: block
+rests inside the bowl
+Robocurve, September 2026  /  Public action notes paraphrased. The two frames bracket execution.
+
+=== PAGE 8/90 ===
+8
+Can predictions help choose the next action?
+“What should I do?” depends on “What might happen?”
+Current situation
+Predict the
+possible consequence
+Evaluate against
+the goal
+Candidate action
+World modeling
+Anticipate what may change
+Planning
+Use predictions
+to help choose actions
+The goal: learn predictions that are useful for decisions.
+Functional decomposition for this talk. Feedback can check and revise expectations.
+
+=== PAGE 9/90 ===
+9
+World models: three roles
+Simulator for learning
+Learn a policy in the model
+Predictor for planning
+Anticipate action 
+consequences
+World generator
+Create an interactive world
+Policy deployed in VizDoom
+Trained inside a learned model
+TD-MPC2 · online planning
+Simulation execution
+Genie 3
+Generated interactive world
+Today’s focus
+Ha & Schmidhuber, 2018 / Hansen et al., TD-MPC2, 2024 / Google DeepMind, Genie 3, 2025. Click to play.
+
+=== PAGE 10/90 ===
+Anticipating consequences before acting
+Craik, 1943, p. 61 / LeCun, Unsupervised Learning, May 2026, 09:10–09:22
+Kenneth Craik · 1943
+“a ‘small-scale model’ of external 
+reality and of its own possible 
+actions within its head”
+Yann LeCun · 2026
+“…allows an agentic system to anticipate
+the consequences of its own actions.”
+10
+12-second video
+
+=== PAGE 11/90 ===
+What is a world model?
+A world model predicts how the world may evolve.
+Planning uses these predictions to choose actions.
+Agent system
+Agent model
+World
+modeling
+Planning
+Harness
+Tool loop
++ context
+External Tools 
+(e.g., Simulator)
+Tool call
+Results
+11
+
+=== PAGE 12/90 ===
+World modeling as dynamics prediction
+Predict the next observation under a candidate action (if given)
+Observe xₜ Predict x ₁ₜ₊
+candidate aₜ
+x: observation or learned representation      a: action
+Planning compares futures under different action choices.
+12
+
+=== PAGE 13/90 ===
+A language model can predict symbolic consequences
+Hao et al., RAP, 2023, Fig. 4
+Goal: orange on red, and red on blue.
+PREDICTED STATES
+Explicit text-state prediction + tree search
+Orange onto red first → red becomes blocked.
+Red onto blue first → red stays clear.
+Then orange onto red → both goals hold.
+SELECTED PLAN
+Actions chosen by the planner
+1. Pick up red
+2. Stack red on blue
+3. Unstack orange from yellow
+4. Stack orange on red
+RAP system: LLM action proposals + state predictions + MCTS
+Initial state: orange on yellow; red and blue on the table.
+13
+
+=== PAGE 14/90 ===
+What do animals understand about the world?
+Hunt et al. 2021 / UC Berkeley  /  BBC Earth  /  Adolph / Science Friday
+How do animals learn consequences from observation and action?
+14
+
+=== PAGE 15/90 ===
+15
+What should prediction learn from these examples?
+1. Learn from natural signals
+Video: motion and persistence
+Audio: impact and material cues
+Interaction: actions and changes
+2. Represent more than words
+Pose and velocity
+Contact and occlusion
+Deformation and geometry
+These quantities need not be described in language.
+How to encode them is a separate modeling choice.
+LeCun, 2022 / Owens et al., Visually Indicated Sounds, 2016.
+
+=== PAGE 16/90 ===
+16
+Non-textual prediction: two valid modeling choices
+Video, audio, interaction
+Quantized tokens
+Finite vocabulary
+Categorical prediction
+Numerical representations
+Finite precision
+Density prediction at a chosen scale
+Autoregressive token models Diffusion / flow matching / normalizing flows
+This talk explores the second route. It is a choice, not a necessity.
+Discrete tokens and numerical latents are alternative interfaces to non-textual prediction.
+
+=== PAGE 17/90 ===
+Could thinking use continuous representations?
+Text tokens Continuous representation Text tokens
+… …
+Encoder
+Video, audio and interaction
+How should we predict the continuous part?
+17
+
+=== PAGE 18/90 ===
+A widely used route: diffusion and flow matching
+Lipman et al., Flow Matching, ICLR 2023
+Conditional transport paths
+noise ε
+data u
+Diffusion learns to denoise.
+Flow matching learns a velocity field.
+Generate by integrating the learned field
+Flow matching trains a continuous normalizing flow.
+18
+
+=== PAGE 19/90 ===
+19
+Video diffusion in a learned latent space
+Training: learn a denoising update
+Video + audio Autoencoders Noisy latents
+Transformer
+denoiser
+Noise level + conditioning
+Conditioning: prompt, observed frames or actions, depending on the model.
+Sampling: repeat the update from noise
+Gaussian noise Denoise Denoise Decode
+Video time: events in the clip.       Denoising time: generation updates.
+Veo 3 technical report, p. 1. Generic conditioning interface; not every model supports every condition.
+
+=== PAGE 20/90 ===
+20
+Video generation: Veo 3
+Google DeepMind, Veo 3 generated video + audio. Original eight-second demo.
+
+=== PAGE 21/90 ===
+21
+Action-conditioned video prediction
+Given: history + actions → Generate: future video
+Input robot actions
+3D action visualization
+Generated RGB
+History and new actions condition each new video chunk
+NVIDIA, Interactive World Simulation with Cosmos, 2026. Generated video. Click each clip to play.
+
+=== PAGE 22/90 ===
+22
+World-action models: DreamZero
+Given: observations + task + state → Generate: video + actions
+Observations + task
++ robot state
+Video diffusion
+model
+Future video +
+action chunk
+Predicted video Real robot execution
+Ye et al., DreamZero, 2026. Official demo pair. Real execution shown at 3× speed.
+
+=== PAGE 23/90 ===
+Transfusion: one model, two prediction objectives
+Zhou et al., Transfusion, 2024, Fig. 1
+Text tokens Continuous image patches
+Image patches are denoised together; text continues token by token.
+23
+
+=== PAGE 24/90 ===
+What choices and costs remain?
+Transfusion, 2024 / Kingma & Gao, 2023 / MAR, 2024
+Different objectives
+Text NLL + denoising loss
+Different scales and loss weights
+Time / noise weighting
+Where does finite capacity go?
+Mode coverage
+Are all valid futures retained,
+including low-frequency branches?
+Two inference loops
+Next sequence block
+Denoise → denoise → …
+24
+
+=== PAGE 25/90 ===
+One likelihood principle for mixed sequences
+Text tokens Continuous representation Text tokens
+… …
+Text: probability mass Continuous representation: density
+Representation and noise scale remain modeling choices.
+26
+
+=== PAGE 26/90 ===
+Continuous likelihood via change of variables
+Normalizing flows: Papamakarios et al., 2021
+An invertible map connects representations to a simple base density
+For a fixed preceding context
+Train by maximizing this log-density.
+27
+
+=== PAGE 27/90 ===
+Change of variables: the geometric picture
+Likelihood: map the observation to the base
+Base log-density + a correction for local volume.
+Sampling: draw from the base, then invert
+The same map supports both operations.
+Representation density Intermediate coordinates Simple base distribution
+28
+
+=== PAGE 28/90 ===
+Why structure the invertible transform?
+Dinh et al., Real NVP (2017), §3 29
+Density evaluation: x → z       Sampling: z → x
+Rows describe output coordinates. Columns describe input coordinates.
+We want an explicit inverse and a tractable log-determinant.
+The structure of the layer makes those operations simple.
+
+=== PAGE 29/90 ===
+Split the coordinates and copy one block
+Dinh et al., Real NVP (2017), §3 30
+Input block xA Output block zA
+copy exactly
+Input block xB Output block zB to be transformed
+The copied block provides the conditioning information.
+
+=== PAGE 30/90 ===
+The conditioner predicts shift and scale
+Dinh et al., Real NVP (2017), §3 31
+xA Conditioner hθ Shift μ   /   log-scale s
+One shift and scale per coordinate in block B.
+The conditioner reads xA. It does not read xB.
+
+=== PAGE 31/90 ===
+Normalize the other block
+Dinh et al., Real NVP (2017), §3 32
+xB Subtract μ(xA) Divide by exp(s(xA)) zB
+The same affine relation, rearranged:
+For fixed xA, each coordinate of B is shifted and rescaled.
+
+=== PAGE 32/90 ===
+Write the Jacobian in four blocks
+Dinh et al., Real NVP (2017), §3 33
+Block rows: zA, zB.     Block columns: xA, xB.
+Compute how each output block depends on each input block.
+
+=== PAGE 33/90 ===
+The copied block gives I and zero
+Dinh et al., Real NVP (2017), §3 34
+Since zA = xA:
+zA does not depend on xB, so the upper-right block is exactly zero.
+
+=== PAGE 34/90 ===
+Different coordinates in B do not mix directly
+Dinh et al., Real NVP (2017), §3 35
+Hold xA fixed: μj(xA) and sj(xA) are constants.
+The lower-right block is diagonal, with entries exp(−sj(xA)).
+
+=== PAGE 35/90 ===
+The lower-left block can be dense
+Dinh et al., Real NVP (2017), §3 36
+Apply the product rule with respect to xA,k:
+This block may be dense. The determinant will not require its entries.
+
+=== PAGE 36/90 ===
+Assemble the block-lower-triangular Jacobian
+Dinh et al., Real NVP (2017), §3 37
+The upper-right zero makes the matrix block lower triangular.
+The determinant depends only on the diagonal blocks.
+
+=== PAGE 37/90 ===
+The log-determinant becomes a sum
+Dinh et al., Real NVP (2017), §3 38
+For x → z, the log-determinant is −Σ sj(xA).
+
+=== PAGE 38/90 ===
+Insert the result into the likelihood
+Dinh et al., Real NVP (2017), §3 39
+For a standard Gaussian base:
+The volume correction is part of exact maximum-likelihood training.
+
+=== PAGE 39/90 ===
+Sample by undoing scale and shift
+Dinh et al., Real NVP (2017), §3 40
+Copy zA → xA Evaluate hθ(xA) Obtain μ and s
+Evaluate the conditioner, then undo the affine transformation.
+
+=== PAGE 40/90 ===
+Stack layers to transform every coordinate
+Dinh et al., Real NVP (2017), §3 41
+Layer 1
+Copy A, transform B
+Swap groups
+Layer 2
+Copy B, transform A
+Each layer has its own shift and scale network.
+All coordinates can change across the stack.
+Alternate the transformed group; add each layer’s log-determinant.
+
+=== PAGE 41/90 ===
+Autoregressive flow: condition on earlier inputs
+Papamakarios et al., MAF (2017), §3 · Zhai et al., TARFlow (2025) 42
+Earlier inputs x<i Predict μi and si Transform xi → zi
+Only earlier inputs determine the shift and scale for xi.
+
+=== PAGE 42/90 ===
+The Jacobian is triangular again
+Papamakarios et al., MAF (2017), §3 · Zhai et al., TARFlow (2025) 43
+No dependence on later inputs
+→ zeros above the diagonal
+The diagonal uses the affine
+derivative already derived.
+Reuse the affine derivative and the triangular-determinant rule.
+
+=== PAGE 43/90 ===
+Training is parallel; sampling is sequential
+Papamakarios et al., MAF (2017), §3 · Zhai et al., TARFlow (2025) 44
+Training: the entire input x is observed.
+All shifts and scales can be computed in one masked pass.
+Recover x₁
+from z₁
+Recover x₂
+from x₁ and z₂
+Recover x₃
+from x₁, x₂ and z₃
+Sampling conditions on the x-prefix already reconstructed.
+
+=== PAGE 44/90 ===
+Discrete likelihood vs continuous density
+Ho et al., Flow++, 2019, §3.1 · Loaiza-Ganem et al., 2022
+Discrete: probability mass Continuous: density
+Probability assigned to a symbol Same mass, smaller volume,
+higher density
+Density can exceed 1. With finite data, fitting ever-narrower peaks can inflate it.
+Choose a finite resolution for the representation.
+Fit the noise-smoothed distribution at that scale.
+45
+
+=== PAGE 45/90 ===
+Likelihood at a chosen resolution
+Shuangfei Zhai, Ruixiang Zhang, Preetum Nakkiran, David Berthelot, Jiatao Gu, et al. · TARFlow · ICML 2025, §§2.4–2.5
+Gaussian noise sets the modeling resolution.
+At scale σ, learn the density
+of the perturbed variable.
+Sample from qσ One score correction Clean estimate
+Tweedie posterior-mean estimate
+46
+
+=== PAGE 46/90 ===
+Scaling an invertible model
+Zhai et al., TARFlow, ICML 2025, §§2.1–2.3, 4
+Capacity
+Rich dependencies in
+high-dimensional visual data
+Structure
+An invertible map with
+a tractable log-determinant
+The challenge is an architecture that scales while providing both.
+TARFlow revisits this design with causal Transformers.
+47
+
+=== PAGE 47/90 ===
+TARFlow: Transformer autoregressive flows
+Image-patch autoregression
+Causal Transformers predict affine parameters.
+Noise-augmented likelihood
+Sample a noisy image; denoise with the model score.
+Shuangfei Zhai, Ruixiang Zhang, Preetum Nakkiran, David Berthelot, Jiatao Gu, et al. · TARFlow · ICML 2025 48
+
+=== PAGE 48/90 ===
+Why stacked AR flows are more expressive
+Proposition 1: alternating orderings with 3+ blocks give universal approximation.
+1 block
+Single Gaussian
+per conditional
+3+ blocks2 opposite orders
+Gaussian mixtures, except
+the final coordinate
+Removes the remaining
+coordinate restriction
+Expressivity with sufficient capacity; successful optimization is a separate question.
+Intermediate coordinates act as mixing variables (two-block case, d < D).
+Gu et al. · STARFlow · NeurIPS 2025 · Proposition 1
+ 49
+
+=== PAGE 49/90 ===
+STARFlow: two equivalent views of the same model
+Gu et al., STARFlow, NeurIPS 2025, §3.2 & Fig. 4
+1. Simple base prior
+The full flow maps codec latents x
+to a fixed Gaussian base z.
+2. Learned AR prior
+Shallow blocks map x to u.
+The deep block defines the AR prior.
+Score: x → u → z     Sample: z → u → x
+50
+
+=== PAGE 50/90 ===
+An invertible tokenizer + next-Gaussian prediction
+A useful view of the model
+Codec latents
+x
+Shallow invertible
+blocks fS
+Continuous tokens
+u
+Deep causal
+AR prior
+Reversible continuous tokenization, without quantization.
+Learn the coordinates and their conditional density together.
+Gu et al. · STARFlow · NeurIPS 2025 · Fig. 4 / §3.2 51
+
+=== PAGE 51/90 ===
+STARFlow: high-resolution image synthesis
+Deep–shallow blocks and pretrained codec latents
+ImageNet 256², FID-50K ↓
+TARFlow, pixels
+5.56  ·  1.3B
+Deep–shallow, pixels
+4.69  ·  1.4B
+STARFlow, latents
+2.40  ·  1.4B
+Left: 3.8B text-conditioned samples. Right: class-conditioned ImageNet models.
+52
+
+=== PAGE 52/90 ===
+Video prediction brings in temporal dynamics
+Gu et al., STARFlow-V, CVPR 2026
+Image density Next-frame density
+A rich visual distribution A rich visual distribution
+conditioned on the observed past
+Predict how the scene can evolve over time.
+Action-conditioned prediction will return in NFWM.
+53
+
+=== PAGE 53/90 ===
+STARFlow-V: local transforms, global autoregression
+Gu et al., STARFlow-V, CVPR 2026, §3.1 & Eq. 3.2
+The same density decomposition, now for video
+Codec latents
+x
+Local shallow
+flows
+u
+Global AR
+prior
+Attention restricted
+to each frame
+Past frames + earlier
+within-frame tokens
+Videos also use a learned causal denoiser; exact density applies before correction.
+54
+
+=== PAGE 54/90 ===
+STARFlow-V samples
+STARFlow-V
+Model-generated video montage
+55
+
+=== PAGE 55/90 ===
+One video model, three conditioning modes
+Shared architecture for text, image and video conditioning
+Text-to-video
+Sample a video from text.
+Image-to-video
+Encode a frame, then continue.
+Video-to-video
+V2V editing uses a
+fine-tuned checkpoint.
+Click an example to open the source demonstrations.
+Input clip Edited clip
+56
+
+=== PAGE 56/90 ===
+STARFlow-V: video-generation evidence
+Reported VBench text-to-video results
+MODEL TOTAL CAUSAL FAMILY
+Wan2.1 83.69 No Diffusion
+CogVideoX 80.91 No Diffusion
+STARFlow-V 78.67 Yes NF
+STARFlow-V with a GPT prompt rewriter: 79.70.
+A causal NF generates competitive videos; quality still has room to improve.
+Model sizes and training budgets differ.
+57
+
+=== PAGE 57/90 ===
+58
+Recent result: STARFlow-V scales smoothly
+More compute lowers NLL. Larger budgets favor larger models.
+STARFlow-V · recent experiments · 0.11B–8.26B parameters · Model FLOPs exclude the frozen encoder
+
+=== PAGE 58/90 ===
+59
+STARFlow-V: empirical compute-optimal scaling
+Nopt  ∝ C0.64–0.65 (L − 0.503)  ∝ C−0.065
+STARFlow-V · recent experiments · C: model FLOPs (frozen encoder excluded)
+
+=== PAGE 59/90 ===
+STARFlow2: multimodal generation
+Frozen VLM + trainable TARFlow
+Cross-stream connections align the two models.
+Text prediction + visual density modeling
+A shared FAE latent space; token-wise visual decoding.
+Shen et al. · STARFlow2 · NeurIPS 2026 60
+
+=== PAGE 60/90 ===
+STARFlow2: image generation and visual questions
+Shen et al. · STARFlow2 · NeurIPS 2026
+Text to image
+“A tiny astronaut explores a garden of
+oversized glowing mushrooms…”
+Image to text
+“How many dogs are there in the image?”
+“There are two dogs in the image.”
+61
+
+=== PAGE 61/90 ===
+STARFlow2: image editing from instructions
+Shen et al. · STARFlow2 · NeurIPS 2026
+Input image “Add a tiny
+captain’s hat…”
+“Add a tropical 
+island…”
+“Remove the
+sunglasses…”
+Three separate edits conditioned on the same input
+62
+
+=== PAGE 62/90 ===
+STARFlow2: interleaved visual thinking
+Shen et al. · STARFlow2 · NeurIPS 2026
+“If the yellow figurine on the far right is removed,
+how many cat-shaped figurines are left?”
+INPUT
+THINKING
+“By visually 
+inspecting
+the image, we can
+confirm the presence
+of several cat-
+shaped
+figurines…”
+Generated image
+ANSWER
+6
+63
+
+=== PAGE 63/90 ===
+The TARFlow family
+Project website: starflow-v.github.io
+Images, video, and interleaved multimodal generation
+Can likelihood-based prediction improve decisions?
+64
+
+=== PAGE 64/90 ===
+NFWM: predict, plan, and play
+NFWM · closed-loop control in Flappy Bird
+Imagine before acting
+Observe Predict futures Plan
+Candidate actions: flap or coast
+Score imagined trajectories.
+Execute the first action, then replan.
+A flow model can be used inside a control loop.
+65
+
+=== PAGE 65/90 ===
+From video prediction to action-conditioned prediction
+STARFlow-V → NFWM · action-conditioned prediction
+Video prediction Action-conditioned prediction
+What happens next? What happens if I take this action?
+Compare candidate actions by their predicted consequences.
+66
+
+=== PAGE 66/90 ===
+NFWM: invertible encoding and stochastic latent dynamics
+NFWM · ongoing work
+Observation
+xₜ
+Invertible
+encoder E
+Latent
+state zₜ
+Conditional
+dynamics
+History + action
+Train the encoder and dynamics jointly.
+67
+
+=== PAGE 67/90 ===
+A simple control recipe: freeze, read out reward, plan
+NFWM · basic reward-based control recipe
+Learn the model Freeze it Learn a reward 
+readout
+World model Frozen world model Reward model
+Sample actions Roll out futures Rank + refit Execute first
+action
+CEM repeats the first three steps; control repeats after each observation.
+68
+
+=== PAGE 68/90 ===
+69
+Planning with a learned model: one CEM iteration
+Start with the current observation and a distribution over action sequences
+1. Sample sequences
+flap  →  coast  →  coast
+coast  →  flap  →  coast
+coast  →  coast  →  flap
+2. Predict and score
+Frozen world model
++ reward readout
+Compare imagined returns
+3. Keep elites + refit
+Shift the action distribution
+toward high-return 
+sequences
+Repeat, then execute only the first action.
+Receive a new observation and plan again.
+CEM = cross-entropy method. Illustrative action sequences; no experimental scores are shown.
+
+=== PAGE 69/90 ===
+Shape the latent space for control
+NFWM · ongoing work
+Recovering an observation does not define distance to a goal.
+Neighboring latents
+z  , z ₁ₜ ₜ₊
+Inverse dynamics
+head
+Predicted action
+embedding
+Training signal shapes the encoder
+Make action-induced changes accessible in the representation.
+70
+
+=== PAGE 70/90 ===
+Plan actions with distance to an encoded goal
+NFWM · ongoing work
+Candidate
+action sequences
+Frozen latent
+world model
+Terminal
+latent mean
+CEM refines actions Sample intermediate 
+futures
+Compare to encoded goal
+The planner searches actions; the representation supplies the cost.
+71
+
+=== PAGE 71/90 ===
+Both density learning and geometry shaping matter
+NFWM · ongoing work
+Push-T planning success
+Full objective
+86%
+Without inverse dynamics
+34%
+Without NLL
+28%
+PCA is illustrative; planning success tests whether the geometry is useful.
+72
+PC2
+
+=== PAGE 72/90 ===
+One world-model framework, different uses
+NFWM · ongoing work
+NFWM
+imagined futures
+Goal planning
+CEM searches action sequences
+84.5% average on four deterministic tasks
+ Push-T
+Action ranking
+Compare candidate outcomes
+LIBERO
+Policy learning in imagination
+Update the policy using model rollouts
+Atari Boxing
+73
+
+=== PAGE 73/90 ===
+Teleport: identical context, different futures
+Task schematic · NFWM · ongoing work
+The hidden branch is chosen after the action sequence is fixed.
+Observed history
+(same context)
+Fixed action
+sequence
+Hidden
+branch
+Upper
+destination
+Lower
+destination
+One point prediction cannot represent both outcomes.
+An MSE predictor may average them.
+74
+
+=== PAGE 74/90 ===
+Teleport: distinct sampled future branches
+NFWM · ongoing work
+Gaussian in learned coordinates → nonlinear inverse → richer observed futures
+Same history + actions; distinct sampled branches.
+LeWM / SMWM: latent world-model baselines
+Fidelity remains limited: 22/50 samples assigned to a valid branch.
+75
+
+=== PAGE 75/90 ===
+Use imagined futures to rank actions
+NFWM · ongoing work
+50 candidate
+action sequences
+Frozen NFWM
+predict outcomes
+Goal distance ↓
+rank candidates
+Goal: place the mug on the plate.
+Photos: actual outcomes. Numbers: predicted goal distance ↓.
+Top-1: NFWM 36.0% vs random 26.04% (same candidate pool)
+76
+
+=== PAGE 76/90 ===
+Use imagined futures to train a policy
+NFWM · ongoing work
+Frozen NFWM Imagined rollouts Policy updates
+NFWM improves in all 3 seeds. Return: 77.37 ± 9.28 (mean ± SD).
+77
+
+=== PAGE 77/90 ===
+Two views of NFWM
+NFWM · ongoing work
+1. A conditional predictor 2. A learned space for prediction
+History + 
+actions
+Future
+distribution
+Observation
+Invertible
+tokenizer
+Model continuous futures
+in the chosen input space.
+Learn coordinates for stochastic
+latent dynamics and planning.
+Tested uses: goal planning, action ranking and policy learning.
+78
+
+=== PAGE 78/90 ===
+What changes when the encoder is invertible?
+NFWM discussion · JEPA: Assran et al., 2023; V-JEPA 2, 2025
+JEPA-style latent prediction NFWM
+Observation
+Learned
+representation
+Observation
+Invertible
+representation
+Predict a learned target.
+Recoverability is not required.
+Predict a conditional density.
+The input remains recoverable.
+Keep details recoverable; learn coordinates that simplify prediction.
+Reward and goal readouts choose which details matter for the task.
+79
+
+=== PAGE 79/90 ===
+Does the death signal survive imagination?
+NFWM · Flappy Bird side experiment
+Side experiment · frozen readout: P(death next), before collision
+World model Real frame 6-step imagined rollout
+NFWM 0.99 0.97
+MSE + SIGReg · invertible encoder 1.00 0.07
+MSE + SIGReg · ViT encoder 1.00 0.05
+Past first pipe: NFWM 10/10 · SIGReg + invertible 1/10 · SIGReg + ViT 0/10
+All readouts detect the real-frame signal; the gap appears after rollout.
+80
+
+=== PAGE 80/90 ===
+A continuous token space can connect to an LLM
+STARFlow2 · NeurIPS 2026 / NFWM · ongoing work
+Established: STARFlow2 Direction: NFWM + language
+Language model
+Continuous image tokens
+Language model
+Continuous predictive tokens
+Interleaved text and images Action-conditioned latent futures
+Shared principle: conditional likelihood, with the continuous volume correction.
+81
+
+=== PAGE 81/90 ===
+One framework, different predicted variables
+Conditional density modeling 82
+Model Input context Predicted output
+Video model Past video Future video
+Action-conditioned world 
+model
+Past video + actions Future video
+World-action model
+(conceptual)
+Past video Actions + future video
+State clearly what is conditioned on and what the model predicts.
+
+=== PAGE 82/90 ===
+Continuous thoughts before the answer
+Tu et al. · NF-CoT · 2026 · ongoing work
+NF-CoT: the same density framework, now for continuous thoughts.
+PROMPT THINKING ANSWER
+Prompt q u₁ u₂ u₃ … uₖ Answer tokens x
+One causal backbone · Gaussian thought head + categorical answer head
+Thoughts are learned from text rationales; answers remain text.
+83
+
+=== PAGE 83/90 ===
+Are normalizing flows good candidates?
+USEFUL STRUCTURE
+Exact likelihood
+Invertible coordinates
+CURRENT EVIDENCE
+Generation and
+simulated planning
+OPEN QUESTIONS
+Scaling, latency and calibration
+Closed-loop decision quality
+Promising candidates, with important empirical questions still open.
+84
+
+=== PAGE 84/90 ===
+Where should the computation go?
+Discussion · ongoing questions
+STARFlow-style flow
+Explicit inverse · autoregressive sampling
+Noise Token 1 Token 2 Token 3
+FM-trained continuous flow
+Learned vector-field integration
+Noise State 0 State 1 Output
+At the same budget, which predicts and decides better?
+85
+
+=== PAGE 85/90 ===
+86
+NF prediction in a JEPA space
+An open direction: learned abstractions with stochastic dynamics
+Video
+history
+JEPA
+encoder
+Conditional NF
+predictor
+Sampled future
+representations
+JEPA space sample
+Actions + noise
+JEPA learns the representation. NF models its possible futures.
+Planning still depends on what the encoder preserves.
+JEPA: Assran et al., 2023 / 2025 · Proposed hybrid: likelihood in feature space
+
+=== PAGE 86/90 ===
+What do probabilities buy an agent?
+Discussion · ongoing questions
+Event risk aggregates probability across possible futures
+History
++ actions
+Future A
+Future B
+Estimate
+event risk
+Choose
+action
+Calibration? Decision value?
+Schematic futures
+87
+
+=== PAGE 87/90 ===
+88
+Our recent work on evaluation
+How do we test world understanding?
+Video-Index
+Does the score require video understanding?
+InteractionBench
+Can a video assistant respond at the right time?
+96% retained after frame shuffling
+Median of full-video accuracy across
+51 benchmarks with temporal probes.
+Content, timing and silence
+Evaluate the complete streaming system:
+model, memory and response controller.
+Song et al. · Video-Index · 2026 Song et al. · InteractionBench · 2026
+
+=== PAGE 88/90 ===
+89
+Add a world model to an LLM-centered agent
+Agent system
+LLM agent model
+Execution harness
++ controllers
+Real environment
+Callable world model
+Candidate
+actions Possible consequences
+New observations return to 
+the agent
+Can better predictions improve the decisions of an existing agent?
+Future direction: a callable predictor within the agent system. Not a claim about Astra’s internals.
+
+=== PAGE 89/90 ===
+90
+LLMs as the interface, world models at the core
+An architecture hypothesis
+LLM · Human-language interface
+Predictive agent core
+Fast memory World model
+Planning
++ action
+Recall / context Possible futures
+Candidate actions
+Goals Explanations
+Real environment
+ActObserve → update memory
+Interaction updates state and memory; learning from accumulated experience is a separate process.
+
+=== PAGE 90/90 ===
+Thank you
+91

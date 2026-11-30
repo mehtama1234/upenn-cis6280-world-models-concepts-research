@@ -1,0 +1,860 @@
+=== PAGE 1/59 ===
+CIS 6280 · FALL 2026
+WORLD MODELS
+LECTURE 5
+Representation Learning I
+Jiatao Gu University of Pennsylvania · September 8, 2026
+
+=== PAGE 2/59 ===
+COURSE ANNOUNCEMENTS REPRESENTATION LEARNING I
+This Week: Representation Learning
+Today · Sep 8 Representation Learning I: data targets and view matching.
+Thursday · Sep 10 Representation Learning II: teachers, feature targets, and distribution constraints.
+Course materials Lecture pages and readings are linked from the course site.
+CIS 6280 · Fall 2026 course schedule
+
+=== PAGE 3/59 ===
+WHY REPRESENTATIONS MATTER REPRESENTATION LEARNING I
+A World Model Needs a Useful Description of the Scene
+Blue: pusher. Gray: block. Green: target pose.
+Object names
+“A pusher and a T-shaped block.”
+Spatial information
+Where the pusher is. Where the block is.
+How the block is turned.
+What would you record to predict the result of the next push?
+A useful description keeps the information the prediction needs.
+CIS 6280 · PushT scene from the course materials; classroom comparison
+
+=== PAGE 4/59 ===
+REPRESENTATION REPRESENTATION LEARNING I
+A Representation Expresses Information in a Chosen Form
+Pixels
+An array of RGB values.
+Measured coordinates
+Object pose and pusher position.
+Learned features
+Numbers produced by an encoder.
+e = E  (o)ϕ
+Learning the representation changes which relationships are easy to compute.
+ · Goodfellow, Bengio & Courville · Deep Learning, Ch. 15Ha & Schmidhuber · World Models (2018)
+
+=== PAGE 5/59 ===
+REPRESENTATION AND STATE RECALL LECTURE 4
+Observation Representations and Markov States
+Representation 
+Another form of observation information.
+It can include history and motion.
+No Markov assumption is required.
+State 
+The variable that evolves in the world model.
+Given the current state and action, earlier states do not
+change the next-state distribution.
+L4 assumes this evolution is Markov.
+z  
+t
+z  =t E  (o  ; o  , a  )ϕ t <t <t
+s  
+t
+s  ∼t+1 p  (⋅ ∣θ s  , a  )t t
+p(s  ∣t+1 s  , a  ) =0:t 0:t p(s  ∣t+1 s  , a  )t t
+Using temporal context does not automatically make a representation a Markov state.
+CIS 6280 · Lecture 4, “Markov State and Contextualized Representation” · course notation
+
+=== PAGE 6/59 ===
+REPRESENTATION REPRESENTATION LEARNING I
+Coordinates Can Make a Simple Readout Work
+Cartesian: (x, y) Polar: (r, θ)
+The class information is unchanged; a threshold on radius becomes sufficient.
+Goodfellow, Bengio & Courville · Deep Learning, Ch. 15
+
+=== PAGE 7/59 ===
+LINEAR PROBING REPRESENTATION LEARNING I
+How Do We Test Whether a Representation Is Good?
+Example: read the object's orientation
+Image → frozen encoder → feature 
+Frozen = encoder weights stay unchanged.
+Train a linear probe
+1. Fit: train only  on labeled images.
+Minimize squared error to the known orientation target.
+2. Test: predict angles in unseen scenes. Report angular error.
+For classification, predict class scores and train with cross-entropy.
+Compare encoders fairly: same labels, feature extraction, probe type, and test scenes.
+e
+ =y W e + b, y = (cos α, sin α)
+W , b
+A successful linear probe shows easy access. Failure does not prove the information is absent.
+ · Orientation example: CIS 6280Chen et al. · SimCLR (2020), linear evaluation
+
+=== PAGE 8/59 ===
+REPRESENTATION REPRESENTATION LEARNING I
+Global and Local Representations
+Global
+0.2 −0.7 …
+One vector for the whole image.
+Local
+e1 e2 e3
+e4 e5 e6
+e7 e8 e9
+One vector for each image region.
+Local features keep their spatial arrangement and can use whole-image context.
+ · Goodfellow, Bengio & Courville · Deep Learning, Ch. 15CIS 6280 · classroom construction; L3/L4 prerequisites
+
+=== PAGE 9/59 ===
+PROBING LOCAL FEATURES REPRESENTATION LEARNING I
+Linear and Attention Probing Read Features Differently
+Both freeze the encoder. Start from the same patch features .
+Linear probing
+Use fixed pooling, then a linear head.
+0.25
+e₁
+0.25
+e₂
+0.25
+e₃
+0.25
+e₄
+Train: only the final .
+Mean pooling is one choice. A fixed CLS feature is another.
+Attention / attentive probing
+Learn how to weight and combine patches.
+0.10
+e₁
+0.60
+e₂
+0.20
+e₃
+0.10
+e₄
+Train: attention pooling + final head.
+A learned query scores each patch. Weights depend on the input; vₖ are projected
+features.
+Illustrative weights, not measurements. Fit both probes with task labels. Test on the same held-out data.
+e  , … , e  
+1 K
+ =y W   e  +( K 1 k ∑ k) b
+W , b
+ =y W  α  v  +(
+k
+∑ k k) b
+Attentive probing learns a richer readout. Report the probe type when comparing scores.
+ · Single-head teaching schematicEl-Nouby et al. · AIM (2024), §4 / Eq. 4
+
+=== PAGE 10/59 ===
+REPRESENTATIONS FOR WORLD MODELS REPRESENTATION LEARNING I
+Features Provide Inputs for Future Prediction
+Observations Encoder 
+→
+Features Predictor 
+→
+Next observation
+The predictor also receives known actions.
+This week: learn the encoder and test its features. Later: learn the predictor from sequences.
+o  , … , o  
+0 t
+E
+ 
+ϕ
+z  , … , z  
+0 t
+F
+ 
+θ
+ ot+1
+ =ot+1 F  (z  , a  )θ ≤t ≤t
+The predictor can use earlier representations when the latest feature is insufficient.
+CIS 6280 · Lecture 4, “History and Representation” · classroom schematic
+
+=== PAGE 11/59 ===
+A ROBOT EXAMPLE REPRESENTATION LEARNING I
+Robot Representations Need Spatial Information
+Represent an image with point locations
+Colored marks are learned visual points.
+Why do location and orientation matter?
+Same T-shaped object. Same push to the right.
+A B
+Contact: stem Contact: crossbar
+Different contact locations can lead to different motion.
+Classroom schematic · orange dots mark first contact.e = (x  , y  , … , x  , y  )1 1 K K
+For prediction, preserve the positions and orientations that affect contact.
+ · Right: CIS 6280 classroom schematicFinn et al. · Deep Spatial Autoencoders (ICRA 2016)
+
+=== PAGE 12/59 ===
+INFORMATION WORTH PRESERVING REPRESENTATION LEARNING I
+Whether Lighting Matters Depends on the Target
+Downstream question Lighting change Desired behavior
+Where is the object relative to the pusher? Same geometry, different illumination Keep geometry easy to read
+What will the next RGB frame look like? Brightness and shadows affect pixels Retain or model appearance
+What object is present? Many lighting changes preserve identity Stable category information
+“Nuisance” is a relationship between a variation and a task.
+ · Goodfellow, Bengio & Courville · Deep Learning, Ch. 15Ha & Schmidhuber · World Models (2018)
+
+=== PAGE 13/59 ===
+INFORMATION WORTH PRESERVING REPRESENTATION LEARNING I
+Invariance and Equivariance Make Different Promises
+Invariance
+Ignore a transformation for a chosen readout.
+Equivariance
+Track a predictable change in the representation.
+E(T o) ≈ E(o) E(T o) ≈ ρ(T )E(o)
+A rotated object can keep its identity while its orientation changes.
+Goodfellow, Bengio & Courville · Deep Learning, Ch. 15
+
+=== PAGE 14/59 ===
+HOW REPRESENTATIONS ARE LEARNED REPRESENTATION LEARNING I
+Training a Neural Network Also Learns Its Representations
+ImageNet classification
+Training signal: human category labels.
+Image → learned features → predicted class.
+After training: nearby hidden features retrieve related images. AlexNet, Fig. 4.
+A native MLLM: Kimi K3
+MoonViT-V2
+Visual features learned
+from scratch through
+next-token prediction.
+Training signal: text to predict given image + text context.
+Image → visual features; features + text → next text token.
+The loss trains the vision encoder, projector, and language backbone together.
+Training updates both the output head and the layers producing its features.
+Useful representations can be learned while solving another task.
+ · Krizhevsky et al. · AlexNet (2012), Fig. 4 cropKimi K3 (2026) · §2.4, Fig. 2 vision-path crop
+
+=== PAGE 15/59 ===
+HOW REPRESENTATIONS ARE LEARNED REPRESENTATION LEARNING I
+Rewards and Future Observations Can Also Teach Features
+AlphaGo: learn to choose and evaluate moves
+Board → learned features → policy / value.
+Training signal: expert moves, then self-play and game
+outcomes.
+The original AlphaGo combines supervised learning and reinforcement learning.
+A world model: learn to predict observations
+Observation history + actions → learned features → future
+prediction.
+Training signal: what is actually observed next.
+If trained jointly, prediction error also updates the observation encoder.
+Representation learning occurs in supervised learning, RL, and predictive modeling.
+ ·  · Right: CIS 6280 training schematicSilver et al. · AlphaGo (2016) Google DeepMind, Go image
+
+=== PAGE 16/59 ===
+WHY THIS LECTURE FOCUSES ON UNLABELED EXPERIENCE REPRESENTATION LEARNING I
+Can We Learn from Experience
+Without Labeling Every Moment?
+Look, act, observe what changes, and interact.
+World models need more than object names
+What matters changes over time: pose, motion, contact, occlusion, and action
+consequences.
+Annotating every detail in every frame is costly. Rewards may also be sparse or
+tied to one task.
+Experience already contains relationships: neighboring moments, different
+views, and the outcomes of actions.
+Human learning also includes language, instruction, and social feedback. The photo motivates the
+question; it does not identify a single learning algorithm.
+This week: learn reusable representations from data without manual labels for every training target.
+ ·  · Photo: Nenad Stojković / Shixart1985CC BY 2.0Balestriero et al. · SSL Cookbook (2023)
+
+=== PAGE 17/59 ===
+LEARNING WITHOUT PRETRAINING LABELS REPRESENTATION LEARNING I
+Self-Supervised Learning Uses
+Data to Create Training Targets
+Apply a sampled 90° rotation
+Transformed
+image → Encoder → Rotation head
+The sampler knows the answer: 90°.
+E  
+ϕ
+L = CE(q  (E  (T  o)), 90 )ψ ϕ 90 ∘
+After pretraining: keep the encoder and fit a new readout for angle or geometry.
+ · Gidaris et al. · RotNet (2018) Caron et al. · DINO (2021)
+
+=== PAGE 18/59 ===
+AN SSL MAP REPRESENTATION LEARNING I
+Three Common SSL Families Organize the Learning Signal
+Family What supplies the training answer? Examples
+Reconstruction Recover original content or structure from partial / altered data
+Contrastive learning Which other view belongs with this example?
+Match learned targets A teacher feature, assignment, or another viewʼs embedding
+Rotation · Jigsaw · DAE · MAE · AIM
+SimCLR
+DINO · data2vec · JEPA
+Across families: identify the visible input, target, loss, and reused features.
+ · Balestriero et al. · A Cookbook of SSL (2023) CIS 6280 · classroom construction; L3/L4 prerequisites
+
+=== PAGE 19/59 ===
+RECONSTRUCTION · RECOVERING ORIGINAL INFORMATION RECONSTRUCTION
+Reconstruction-Based Learning
+Alter or hide information → predict the original content or structure.
+These are pretext tasks: training tasks constructed to learn reusable features.
+Rotate → recover orientation
+Target: rotation angle.
+The angle tells us how to undo the rotation.
+Shuffle → recover layout
+Target: permutation class.
+The permutation identifies the original layout.
+Mask → recover content
+Target: original pixels.
+The original image supplies the missing values.
+Altered input → encoder → features → predict the original information
+Structure recovery uses angle / layout labels; data reconstruction predicts pixels or tokens.
+ ·  ·  · RotNet (2018) Jigsaw (2016) MAE (2022) Photo from DINO · classroom transformations
+
+=== PAGE 20/59 ===
+CLASSIC PRETEXT TASKS RECONSTRUCTION
+The Patch Sampler Knows Their Relative Position
+Reference patch Query patch
+Where was the query relative to the
+reference?
+Two patches → Shared encoder → Pair classifier → Eight possible offsets
+Right. The sampler records the offset.
+Recognizing parts and their arrangement can help solve this task.
+ · Doersch et al. · Context Prediction (2015) Caron et al. · DINO (2021)
+
+=== PAGE 21/59 ===
+WHAT DID THE PRETEXT TASK TEACH? RECONSTRUCTION
+Position Prediction Can Produce Semantic Patch Neighbors
+Read one row: query → random features → supervised features → context-trained features.
+A new task—retrieval—reveals structure beyond predicting relative position.
+Doersch et al. · Context Prediction (2015)
+
+=== PAGE 22/59 ===
+CLASSIC PRETEXT TASKS RECONSTRUCTION
+RotNet Predicts the Rotation Applied to an Image
+We generate the target: 0°, 90°, 180°, or 270°.
+The encoder must retain cues that distinguish these
+transformations.
+Predicting rotation and matching rotated views impose different requirements.
+Gidaris et al. · RotNet (2018)
+
+=== PAGE 23/59 ===
+INTERPRETING LEARNED FEATURES RECONSTRUCTION
+Rotation Training Changes Where Features Respond
+Left group: supervised object recognition.
+Right group: rotation prediction.
+Compare the cat across network depths.
+The maps suggest object structure; a separate probe must test the variable we need.
+Gidaris et al. · RotNet (2018)
+
+=== PAGE 24/59 ===
+WHY TASK DESIGN MATTERS TASK DESIGN · ACROSS METHODS
+A Useful Task Hides the Answer but Preserves Clues
+Task: restore the original shape, T or L, from the visible input.
+1. Entire shape visible
+Copying is enough.
+Low error need not require understanding the
+whole shape.
+2. Middle hidden
+Structure helps fill the gap.
+The visible parts and their arrangement provide
+clues.
+3. Entire shape hidden
+?
+T or L? The input cannot tell.
+More difficulty can mean more guessing, rather
+than better features.
+Why can useful features emerge? When structure helps predict the hidden content, reducing error rewards features that
+encode that structure.
+Remove the copying shortcut while retaining enough evidence to make inference useful.
+Classroom thought experiment ·  · Vincent et al. · Denoising Autoencoders (2008) He et al. · MAE (2022)
+
+=== PAGE 25/59 ===
+CLASSIC PRETEXT TASKS RECONSTRUCTION
+Jigsaw Prediction Turns Spatial Layout into a Target
+Predict which sampled tile permutation was applied. Tiles with touching edges can expose a shortcut.
+The training task should reward useful relationships between image regions.
+Noroozi & Favaro · Jigsaw (2016)
+
+=== PAGE 26/59 ===
+READ A CONTROLLED EXPERIMENT RECONSTRUCTION
+Better Jigsaw Accuracy Can Mean Worse Transfer
+Keep normalization and color jitter fixed Jigsaw accuracy ↑ VOC detection mAP ↑
+No gap between tiles 98%
+Use a gap 88%
+47.7
+52.6
+Removing an easy cue hurts the puzzle score and improves detection in this experiment.
+Noroozi & Favaro · Jigsaw (2016)
+
+=== PAGE 27/59 ===
+CLASSIC PRETEXT TASKS RECONSTRUCTION
+Different Training Tasks Encourage Different Features
+Task Constructed target Possible useful evidence
+Relative position Neighbor class Part layout and scene geometry
+Rotation Applied angle Object orientation and upright structure
+Jigsaw Patch permutation Spatial arrangement
+Colorization Missing color channels Object and material context
+Inpainting Missing image region Shape and contextual completion
+ · Doersch et al. · Context Prediction (2015) Gidaris et al. · RotNet (2018)
+
+=== PAGE 28/59 ===
+PREDICT MISSING DATA RECONSTRUCTION
+Colorization Uses Context to Predict Missing Channels
+Author examples: grayscale → predicted color
+ A failure case (original column labels)
+The same grayscale evidence can support several plausible colors.
+Zhang et al. · Colorful Image Colorization (2016)
+
+=== PAGE 29/59 ===
+PREDICT MISSING DATA RECONSTRUCTION
+Inpainting Makes Context Useful for Filling a Hole
+The missing center must be inferred from surrounding
+evidence.
+Compare the two model outputs in the bottom row.
+The loss changes which errors the reconstruction is encouraged to avoid.
+Pathak et al. · Context Encoders (2016)
+
+=== PAGE 30/59 ===
+RECONSTRUCT CLEAN DATA FROM A CORRUPTED INPUT RECONSTRUCTION
+Denoising Autoencoders Learn to Recover Clean Inputs
+Corrupt the input; keep the clean original as the training target.
+Original training diagram · Vincent et al. (2008)
+The loss compares the reconstruction with clean x.
+1. Corrupt : remove some values.
+2. Encode : learn features.
+3. Decode : predict the clean input.
+Training updates the encoder and decoder.
+Other tasks can reuse the encoderʼs features.
+x → x
+y = f  ( )ϕ x
+z = g  (y)θ
+L  =DAE E  ℓ g  (f  ( )), xx,x[ ( θ ϕ x )]
+Copying corrupted values is insufficient: recovery must use dependencies in the data.
+Vincent et al. · Extracting and Composing Robust Features with Denoising Autoencoders · ICML 2008, Fig. 1
+
+=== PAGE 31/59 ===
+EVALUATE WHAT THE CODE PRESERVES RECONSTRUCTION
+A Decoded View Makes Lost Detail Visible
+Left: observed frame. Right: reconstruction through the visual code.
+Pick one task-relevant detail, then propose a measurement beyond visual similarity.
+Ha & Schmidhuber · World Models (2018)
+
+=== PAGE 32/59 ===
+MAE RECONSTRUCTION
+Masking Removes Most of the Image from the Encoder
+Author examples use 80% masking; the main training recipe uses 75%.
+He et al. · MAE (2022)
+
+=== PAGE 33/59 ===
+MAE: INSPECT THE OUTPUT RECONSTRUCTION
+A Plausible Reconstruction Can
+Differ from the Observed Image
+Each triplet: masked input → reconstruction → original. These examples use 80% masking.
+Recovering a plausible scene and preserving the exact observed detail are different tests.
+He et al. · MAE (2022)
+
+=== PAGE 34/59 ===
+MAE RECONSTRUCTION
+MAE Encodes the Visible Patches
+and Restores Their Positions
+4 of 16 patches visible
+1 · Encoder
+Only the four visible patches enter.
+2 · Decoder
+Visible features + mask tokens + all positions.
+3 · Pixel prediction
+Predict pixels; score the 12 masked patches.
+2 4
+5 6 7
+9 10 11 12
+13 14 16
+Mask tokens enter the lightweight decoder, after the expensive encoder.
+ · He et al. · MAE (2022) Caron et al. · DINO (2021)
+
+=== PAGE 35/59 ===
+MAE: AN INPUT EXPERIMENT RECONSTRUCTION
+Masking Controls How Much Evidence the Encoder Receives
+Masked patches
+12 / 16 (75.0%)
+Encoder receives 4 visible tokens.
+Change only the mask. Which details become unavailable?
+Resample mask
+Visible tokens go to the encoder; mask tokens are inserted later for the decoder.
+ · He et al. · MAE (2022) Caron et al. · DINO (2021)
+
+=== PAGE 36/59 ===
+MAE RECONSTRUCTION
+Only Masked Positions Contribute
+to This Reconstruction Loss
+Patch index k 1 2 3 4
+Original scalar target 1 2 3 4
+Encoder sees 1 — 3 —
+Decoder predicts
+Scored here No Yes No Yes
+ x1  x2  x3  x4
+T = {2, 4}, L =   ∥  −∣T ∣ 1 k∈T ∑ xk x  ∥  k target 2 2
+Visible patches supply context; masked patches supply the scored answers.
+He et al. · MAE (2022)
+
+=== PAGE 37/59 ===
+MAE: READ THE EVIDENCE RECONSTRUCTION
+MAEʼs Mask Ratio Is an Experimental Design Choice
+Top: update the whole encoder.
+Bottom: freeze it and fit a linear readout.
+Where is the useful range? Why do the two curves differ?
+A strong result after fine-tuning does not imply equally accessible frozen features.
+He et al. · MAE (2022)
+
+=== PAGE 38/59 ===
+MAE: CHOOSE THE MISSING REGION RECONSTRUCTION
+Mask Geometry Changes Which Clues Remain
+Compare scattered visibility, one missing block, and a regular grid.
+The same fraction of hidden pixels can leave very different spatial evidence.
+He et al. · MAE (2022)
+
+=== PAGE 39/59 ===
+USING A REPRESENTATION AFTER PRETRAINING RECONSTRUCTION
+Downstream Tasks Reuse the Pretrained Encoder
+Downstream task = the task we want to solve after pretraining.
+Image → pretrained encoder → task head → task prediction
+Boxes locate objects; colored masks outline them.
+Task illustration: Mask R-CNN, not an MAE output.
+Task What does the head predict?
+Classification An image category
+Object detection Object locations and categories
+Segmentation Labels or masks for image pixels
+Frozen encoder
+Train only the head: linear / attention probing.
+Fine-tuning
+Train the task head and update the encoder.
+Replace the reconstruction decoder with the task head; evaluate the task you need.
+ · He et al. · MAE (2022) Task illustration: Mask R-CNN (2017), Fig. 2 crop
+
+=== PAGE 40/59 ===
+AIM · IMAGE-ONLY AUTOREGRESSIVE PRETRAINING RECONSTRUCTION
+AIM Predicts the Next Patch in an Image Scan
+Original paper · Figure 2
+Read the figure from bottom to top
+Input: split the image into patches
+and choose an order: 1, 2, 3, …
+Target: shift by one position.
+The feature at patch i predicts patch i + 1.
+Prediction head: the MLP outputs
+the next patchʼs pixel values.
+The scored target must stay hidden from its predicting position.
+ =xi+1 H  (e  )θ i
+MAE hides a subset of patches. AIM predicts later patches from earlier context.
+El-Nouby et al. · Scalable Pre-training of Large Autoregressive Image Models (2024), Fig. 2
+
+=== PAGE 41/59 ===
+AIM RECONSTRUCTION
+AIM Hides Each Scored Target from Its Predicting Position
+Output row sees → x₁ x₂ x₃ x₄ x₅ Next target
+Input x1 ● ● — — — x₂ · excluded
+Input x2 ● ● — — — x3 · scored
+Input x3 ● ● ● — — x4 · scored
+Input x4 ● ● ● ● — x5 · scored
+Input x5 ● ● ● ● ● end
+Prefix S = 2: x₁ and x₂ see each other. Later rows see only their prefix and past/current inputs.
+The x₂ output predicts x₃ without seeing x₃. Prefix targets are excluded.
+El-Nouby et al. · AIM (2024)
+
+=== PAGE 42/59 ===
+AIM: SPATIAL FACTORIZATION RECONSTRUCTION
+An Image Scan Order Is a Choice Made for Training
+Raster
+ Spiral
+ Checkerboard
+ Fixed random
+For each pattern, identify which patch comes before patch 5.
+Autoregressive order in an image is not physical time.
+El-Nouby et al. · AIM (2024)
+
+=== PAGE 43/59 ===
+AIMV2 · MULTIMODAL AUTOREGRESSIVE PRETRAINING RECONSTRUCTION
+AIMv2 Learns from Image Patches and Paired Text
+Original paper · Figure 1
+Two targets, one training sequence
+Image positions:
+predict the next patchʼs pixels.
+Loss: pixel MSE.
+Text positions:
+predict the next caption token.
+Loss: cross-entropy.
+The image comes first; text prediction can use its visual
+features.
+L = L  +text αL  img
+Image and text prediction jointly train the vision encoder used downstream.
+Fini et al. · Multimodal Autoregressive Pre-training of Large Vision Encoders (2024; CVPR 2025), Fig. 1
+
+=== PAGE 44/59 ===
+AIMV2: READ AN ABLATION RECONSTRUCTION
+AIMv2 Tests What Image Prediction Adds to Captioning
+AIMv2: image + text objectives. Cap: caption-only baseline. Attentive probe: freeze encoder, train attention pooling + classifier.
+Compare objectives within a controlled setup before comparing headline scores.
+Fini et al. · AIMv2 (CVPR 2025)
+
+=== PAGE 45/59 ===
+DISCUSSION · LIMITS OF THE RECONSTRUCTION OBJECTIVE RECONSTRUCTION
+Does Reconstruction Learn the Features We Need?
+Masked input Reconstruction Original
+The training target is missing pixels.
+The downstream target might be an objectʼs category or location.
+Original MAE example; reconstruction alone does not evaluate its
+features.
+Which details deserve model capacity?
+Pixel loss scores texture and lighting as well as shape.
+Is there only one possible answer?
+Several completions may fit the same visible evidence.
+Are the features easy to reuse?
+A decoder can use information that a small task head may struggle to
+read.
+Another training signal: which views should have similar features?
+Reconstruction can learn strong features; its objective does not directly specify every downstream need.
+ · He et al. · MAE (2022), original reconstruction exampleBalestriero et al. · A Cookbook of SSL (2023)
+
+=== PAGE 46/59 ===
+CONTRASTIVE LEARNING · THE SHARED MECHANISM CONTRASTIVE LEARNING
+Contrastive Learning Identifies Which Views Belong Together
+Create different views, then learn features that identify the matching view among candidates.
+Embeddings of different views
+A₁: anchor A₂: positive
+higher similarityB₁: negative
+C₁: negative
+A₁ and A₂ come from the same image A.
+B₁ and C₁ come from other images. Positions are schematic.
+1. Construct the pairing
+Sample two views of one example.
+2. Encode and compare
+Map each view to an embedding; compute similarity.
+3. Favor the positive over negatives
+Train the matched view to receive the higher score.
+s(A  , A  ) >1 2 s(A  , B  ),  s(A  , C  )1 1 1 1
+The target is which views match. The loss compares embeddings, not reconstructed pixels.
+ · Classroom schematic of the instance-discrimination objectiveChen et al. · SimCLR (2020)
+
+=== PAGE 47/59 ===
+CONTRASTIVE LEARNING CONTRASTIVE LEARNING
+Two Crops of One Image Supply a Positive Pair
+View A₁ View A₂
+Both came from image A.
+Other images supply candidate
+mismatches.
+View → Backbone → Feature → Projector → Compare 
+E  
+ϕ e g  ψ u
+The loss compares u; downstream readouts commonly use e.
+ · Chen et al. · SimCLR (2020) Caron et al. · DINO (2021)
+
+=== PAGE 48/59 ===
+CONTRASTIVE VIEWS CONTRASTIVE LEARNING
+Augmentations Change the Evidence Shared by Two Views
+SimCLRʼs main recipe combines crop/resize, color
+distortion, and blur.
+Which transformation would harm an orientation or color-
+sensitive task?
+The figure surveys candidates; the main recipe does not use every pictured transform.
+Chen et al. · SimCLR (2020)
+
+=== PAGE 49/59 ===
+SIMCLR · A SHORTCUT YOU CAN SEE CONTRASTIVE LEARNING
+Why Does SimCLR Change Each Cropʼs Colors?
+Find the crop from the same source image as the anchor.
+Only crop the images
+Anchor
+ Candidate 1
+ Candidate 2
+“Pick the blue candidate” → Candidate 1.
+The rule gets this pair right without recognizing the tower.
+Change each cropʼs colors separately
+Anchor Candidate 1 Candidate 2
+“Pick the blue candidate” → Candidate 2.
+Now the same color rule selects the wrong image.
+Candidate 1 is still the positive. Its source image did not change.
+Illustrative crops and color changes; no trained model or measured scores are shown.
+Independent color changes make color alone less reliable for matching views.
+ · Chen et al. · SimCLR (2020), Sec. 3Photos: DINO (2021) · classroom transformations
+
+=== PAGE 50/59 ===
+SIMCLR CONTRASTIVE LEARNING
+Three Source Images Produce Six Views
+A₁ A₂ B₁ B₂ C₁ C₂
+Anchor A₁ chooses among five candidates: A₂, B₁, B₂, C₁, C₂.
+A₂ is positive. A₁ itself is excluded from the candidate set.
+ · Chen et al. · SimCLR (2020) Caron et al. · DINO (2021)
+
+=== PAGE 51/59 ===
+SIMCLR CONTRASTIVE LEARNING
+Each Row Is a Five-Candidate Classification Problem
+A₁ A₂ B₁ B₂ C₁ C₂
+A₁ × + − − − −
+A₂ + × − − − −
+B₁ − − × + − −
+B₂ − − + × − −
+C₁ − − − − × +
+C₂ − − − − + ×
+× · self-pair
+Excluded from the denominator.
++ · positive
+One per row, from the same source image.
+− · negative
+Four competing candidates in this toy batch.
+Both A₁ → A₂ and A₂ → A₁ are training terms.
+Chen et al. · SimCLR (2020)
+
+=== PAGE 52/59 ===
+SIMCLR CONTRASTIVE LEARNING
+Similarities Become a Probability for the Paired View
+Cosine scores → Positive weights → Normalize over k ≠ i → Probability 
+;  sets the scale. Sum over every candidate, including the paired view j.
+s  
+ik es  /τik p  ij
+ℓ  =i,j − log p  =ij − log  
+ exp(s  /τ)∑k=i ik
+exp(s  /τ)ij
+s  =ik cos(u  , u  )i k τ > 0
+This is a classification task whose correct candidate is supplied by view sampling.
+Chen et al. · SimCLR (2020)
+
+=== PAGE 53/59 ===
+SIMCLR · PROBABILITIES, GRADIENTS, AND REUSABLE FEATURES CONTRASTIVE LEARNING
+How the Contrastive Loss Trains the Representation
+Image → encoder → feature e → projector → vector u → contrastive loss
+Temperature changes the probabilities
+Temperature τ 1.0
+Clear positive Similar negative
+Positive probability = 0.405 · anchor loss = 0.905
+The loss changes the similarities
+Positive: gradient descent pushes its similarity up.
+Negatives: higher-probability negatives receive stronger
+pressure to move down.
+These gradients pass through the projector and encoder.
+Lower τ sharpens the current preference. It can favor a negative if that negative has the highest score.
+0.405
+positive
+s = 1
+0.149
+neg. 1
+s = 0
+0.149
+neg. 2
+s = 0
+0.149
+neg. 3
+s = 0
+0.149
+neg. 4
+s = 0
+ =∂s  
+k
+∂ℓ
+ 
+τ
+p  − 1[k = +]k
+The loss compares u; downstream tasks usually reuse e. Both are learned during pretraining.
+ · Interactive illustration with fixed example scoresChen et al. · SimCLR (2020)
+
+=== PAGE 54/59 ===
+NEGATIVES · THE PURPOSE CONTRASTIVE LEARNING
+Why Does Contrastive Learning Need Negatives?
+Suppose we only ask two views of each image to agree.
+Different observations
+→ The same encoder → c, c, c, ...
+One vector for every input
+Only pull positive pairs together
+The constant solution gets a perfect loss.
+It distinguishes nothing.
+Ask the positive to beat four negatives
+All candidates tied is a poor match.
+Better separation can lower the loss.
+ℓ  =pair ∥u −(1) u ∥ =(2) 2 0 p  =+ , ℓ =5 1 − log p  =+ log 5
+Can we learn without negatives? Yes, with another way to prevent collapse. Simply deleting negatives is insufficient.
+ · Chen et al. · SimCLR (2020) Grill et al. · BYOL (2020)
+
+=== PAGE 55/59 ===
+NEGATIVES · THE SAMPLING ASSUMPTION CONTRASTIVE LEARNING
+A Different Image Can Be a Bad Negative
+Imagine that a batch contains two nearby frames from the same robot video.
+Anchor: frame A Positive: another crop of A Negative: frame B, a moment later
+Training rule: match A with its crop.
+Lower Aʼs similarity to B because B has a different image ID.
+What we wanted: similar object configurations should
+remain easy to recognize as similar.
+More negatives add comparisons, but can also add false negatives, score computation, and communication.
+A false negative is a pair that the sampler separates even though it shares information we want to preserve.
+ ·  · Chen et al. · SimCLR (2020) Zhai et al. · SigLIP (2023) CIS 6280 · classroom schematic
+
+=== PAGE 56/59 ===
+NEGATIVES · ONE TRAINING STEP AT SCALE CONTRASTIVE LEARNING
+How Do 100 GPUs Share Negative Samples?
+100 GPUs × 256 images/GPU × 2 views/image = 51,200 vectors.
+GPU 0
+512 local vectors
+GPU 1
+512 local vectors
+GPU 99
+512 local vectors...
+all-gather: exchange vectors
+GPU 0’s vectors GPU 1’s vectors ... GPU 99’s vectors
+Each GPU can now compare against all 51,200 vectors.
+1. Score local anchors.
+Each GPU computes 512 × 51,200 similarities.
+Other GPUs compute their own anchor rows.
+2. Identify the matching view.
+Exclude the anchor itself. Keep 1 positive.
+The other 51,198 candidates are negatives.
+3. Backpropagate and synchronize. Return gradients through gathered vectors, then average the model gradients across GPUs.
+Negatives come from the other examples already in the batch. The exchange carries feature vectors.
+ · Chen et al. · SimCLR (2020) SimCLR · official distributed objective
+
+=== PAGE 57/59 ===
+CONTRASTIVE LEARNING · FROM TWO IMAGE VIEWS TO IMAGE–TEXT PAIRS CONTRASTIVE LEARNING
+CLIP Matches Images with Their Captions
+The positive is the observed image–caption pair. Other captions in the batch act as negatives.
+During training
+Two encoders form an image × text similarity matrix.
+Row and column softmax select the paired examples.
+After training
+Compare an image with class prompts such as
+“a photo of a dog” for zero-shot classification.
+Text supplies semantic supervision at scale. Captions may omit the geometry or motion a world model needs.
+Radford et al. · CLIP (2021)
+
+=== PAGE 58/59 ===
+SIGLIP · THE LOSS CHANGES, NEGATIVES REMAIN CONTRASTIVE LEARNING
+SigLIP Scores Each Image–Text Pair Independently
+CLIP: choose the paired caption
+A softmax compares one caption with
+all competing captions in its row.
+SigLIP: is this pair a match?
+y = +1 for observed pairs, −1 otherwise.
+s = cosine similarity; a > 0 and b are learned.
+One image, two separate decisions
+Caption paired with this image Label Loss encourages
+“A tower beside a river”
+Observed caption
++1 A higher matching score
+“A pair of giraffes”
+Unpaired caption
+−1 A lower matching score
+No batch-wide softmax denominator. Pair losses can be computed and accumulated block by block.
+ℓ  =ij − log σ(y  (a s  +ij ij b))
+SigLIP still uses negative pairs. Cross-device negatives still require communication, and false negatives remain.
+ · Zhai et al. · SigLIP (2023) Photo: DINO · illustrative captions
+
+=== PAGE 59/59 ===
+TWO LEARNING FAMILIES · AND THURSDAYʼS QUESTION LEARNED TARGETS · L6 BRIDGE
+So Far: What Do These Training Targets Miss?
+Reconstruction / information recovery Contrastive learning
+The training
+answer
+Original content or structure
+DAE · MAE · AIM / AIMv2
+Which examples should match?
+SimCLR · CLIP · SigLIP
+What can go
+wrong?
+Easy clues can solve the task.
+Pixel targets can reward irrelevant detail
+or have multiple plausible answers.
+Positive views can erase useful differences.
+False negatives can separate similar cases.
+Large pools cost computation and communication.
+The world-model
+test
+Does recovering the target expose
+position, contact, and motion?
+Do the pair labels preserve the
+differences that later predictions need?
+Thursday: Self-Distillation & Prediction in Feature Space
+DINO: match teacher outputs. data2vec: predict contextual features.
+JEPA family: predict features of hidden image regions or video.
+If the targets are learned too, how do we keep them informative without negatives?
+ ·  ·  ·  · He et al. · MAE (2022) Chen et al. · SimCLR (2020) Caron et al. · DINO (2021) Baevski et al. · data2vec (2022) Assran et al. · I-JEPA (2023)

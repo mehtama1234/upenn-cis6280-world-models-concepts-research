@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fast Sampling, Self Forcing, and Interactive Video World Models · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l14-fast-sampling-self-forcing-interactive · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>Fast Sampling, Self Forcing, and Interactive Video World Models</h1>
+        <p class="lead">Why does forcing a live video predictor to copy a whole-clip teacher frame by frame make its guesses blurry, and how can it learn to run far longer than the teacher?</p>
+        <div><span class="wm-tag">information</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-14-fast-sampling-interactive-world-models.txt</code> ·
+        <strong>SHA-256:</strong> <code>407680066918a7ae8f43e454e2d3ac2ad4d1378d133498d0a3e877f120cbd482</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">crowd</span><span class="wm-tag wm-tag-dark">peek</span><span class="wm-tag wm-tag-dark">guess</span><span class="wm-tag wm-tag-dark">window</span><span class="wm-tag wm-tag-dark">memory</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">A teacher that builds a whole movie at once can peek ahead at later random draws before settling on an early scene. A live predictor cannot peek ahead. Forcing it to copy one exact teacher frame makes it output a blurry average guess. Crowd matching fixes this problem. The live model only needs its full rollouts to look like real clips as a group, without copying exact pairings. During practice it feeds on its own past frames through a sliding memory. The short teacher then checks one random short window at a time along much longer runs.</p>
+        <p><strong>Answer-changing condition:</strong> If the teacher itself never peeks ahead, paired copying stops averaging over hidden futures. Still, if an object stays hidden longer than the checked window and sliding memory, short-window coaching alone will not keep it consistent.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> Distribution-matching methods (DMD/DMD2, Drifting Models, and FD-Loss) replace rigid noise-to-image pairing with population-level supervision, and Self Forcing, Causal Forcing, and Self-Forcing++ apply this to causal autoregressive video by rolling out the student&#x27;s own chunks during training, separating causal paired initialization from bidirectional population supervision, and supervising randomly sampled short windows across long rolling-cache rollouts.</li>
+          <li><strong>Why it helps:</strong> Comparing generated and target populations via score differences (s_phi - s_T), kernel local mean differences (mu_p - mu_q), or feature moments frees the fast student from copying an incompatible noise-to-output pairing; initializing from a causal teacher removes hidden future-noise averaging (E[T_k(u, h) | u]), and rolling out self-generated chunks with random-window supervision exposes the student to its own late degraded contexts within a fixed memory budget.</li>
+          <li><strong>Why that matters (information):</strong> A causal online student cannot access future noise z_{&gt;k} that a bidirectional teacher uses when producing a paired target, creating an irreducible information barrier under paired squared-error regression; meanwhile, a short-video teacher and finite rolling KV cache limit what long-range information is directly supervised.</li>
+          <li><strong>Simple picture:</strong> An improv actor cannot copy a movie actor&#x27;s exact line-by-line delivery when the movie actor already read the final page of the script; instead, the improv actor practices live scenes using only what happened so far, while a coach judges whether each short scene looks believable as a whole.</li>
+          <li><strong>Disproof test:</strong> If paired squared-error distillation from a bidirectional video teacher onto a causal student matched or beat causal-teacher initialization on sharpness, or if a student trained only on short 5-second clips showed zero degradation when rolled out for 60 seconds with a rolling KV cache, this explanation would be disproved.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> Imagine coaching a live radio play-by-play announcer using recordings of a studio narrator who watched the entire game before speaking. If you grade the live announcer on matching the narrator&#x27;s exact phrasing word for word, the live announcer hedges and sounds vague because they do not know who scores next; instead, you first train them on a live-only mentor, then judge whether random five-minute clips from their full broadcast sound like real broadcasts.</p>
+        <p><strong>What the analogy does not preserve:</strong> The analogy hides the exact score-difference identity behind DMD and Gaussian Drifting (where subtracting the student&#x27;s own score prevents collapse onto a single high-density mode), as well as the memory trick in Self Forcing that detaches earlier cached keys and values and backpropagates through only one randomly chosen denoising exit step.</p>
+        <p><strong>Transfer puzzle:</strong> A real-time music accompanist model must generate audio one bar at a time, and engineers want to distill it from an offline studio model that generates 8-bar songs jointly. When they train the live model with paired L2 loss on 8-bar teacher outputs, the live audio sounds muddy, and when they play 64-bar songs the harmony collapses after bar 16. How should they restructure distillation and rollout training?</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> The offline 8-bar teacher conditions early bars on future random choices unavailable to the causal accompanist, so paired L2 regression averages hidden futures into mud; replacing direct bidirectional pairing with causal-teacher initialization plus distribution matching over self-generated 64-bar rollouts supervised on random 8-bar windows solves both the hidden-future information barrier and the short-horizon mismatch.</p>
+          <ul>
+            <li><strong>Strong:</strong> Identifies the causal-vs-bidirectional information mismatch (paired L2 averages over unseen future noise), proposes causal initialization plus population-level distribution matching (e.g., DMD/Drifting) on self-generated rollouts, and uses random 8-bar window supervision with rolling context for 64-bar runs while noting long-range theme memory remains limited.</li>
+            <li><strong>Partial:</strong> Suggests training on self-generated rollouts or using an adversarial loss to reduce muddiness, but misses why paired L2 onto a bidirectional teacher is fundamentally incompatible or how a short 8-bar teacher can supervise 64-bar rollouts.</li>
+            <li><strong>Misconception:</strong> Claims that a larger causal network or more paired training data from the bidirectional teacher will eliminate the averaging blur, or that matching random 8-bar windows guarantees global 64-bar musical memory.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>Distribution Matching Distillation (DMD / DMD2)</strong> — Matching the student&#x27;s generated crowd to the teacher&#x27;s crowd by minimizing reverse KL via the difference between a trainable fake-score denoiser and a frozen teacher score (s_phi - s_T), without rigid input-output pairing.</li><li><strong>Drifting Models and Gaussian Score Equivalence</strong> — Computing the crowd-matching pull directly from real and generated sample batches via local mean difference V(x) = mu_p(x) - mu_q(x), which equals a smoothed score difference h^2[grad log p_h - grad log q_h] under a Gaussian kernel.</li><li><strong>Representation Frechet Loss (FD-Loss)</strong> — Matching the feature mean and covariance of generated images against real data inside a frozen encoder, using a queue or running moments so gradients only flow through the small current batch.</li><li><strong>Self Forcing and Rolling KV Cache</strong> — Training an autoregressive video student on its own generated prefix with detached cached keys and values and random denoising exits, then evaluating the full rollout with a bidirectional distribution-matching signal.</li><li><strong>Causal Forcing and Self-Forcing++</strong> — Causal Forcing avoids bidirectional hidden-future averaging by initializing from a causal AR teacher before asymmetric bidirectional DMD; Self-Forcing++ trains on long rollouts (L &gt;&gt; K) by re-noising and supervising random K-chunk windows.</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 24-39: DMD reverse KL derivation over noisy populations q_{theta,tau} and p_{T,tau}, score-difference gradient E[w_tau alpha_tau (dG_theta/dtheta)^T (s_q - s_T)], alternating fake-score training, and DMD2 removing paired regression plus adding a GAN discriminator.</li><li>Pages 41-50: Drifting Models batch local mean difference V(x) = mu_p(x) - mu_q(x), frozen target sg[x + V(x)], feature-space drifting, and exact Gaussian-kernel proof that V(x) = h^2[grad log p_h(x) - grad log q_h(x)] matching the DMD gradient when evaluated on noisy student samples.</li><li>Pages 51-52: FD-Loss Gaussian Frechet distance in frozen encoder space with a stored feature queue for broad population moments.</li><li>Pages 55-62: Self Forcing rollout training on self-generated history, full-clip bidirectional DMD supervision, memory-budget training (no grad on early steps, random denoising exit, detached KV cache), and Rolling KV cache (noting it does not guarantee persistent geometry, p. 62).</li><li>Pages 63-65: Causal Forcing proof that paired squared error against a bidirectional teacher T_k(u, h) regresses E[T_k(u, h) | u] over hidden future noise h = z_{&gt;k}, motivating causal AR teacher initialization followed by asymmetric bidirectional DMD.</li><li>Pages 66-70: Self-Forcing++ long self-rollouts (L &gt;&gt; K) supervised via re-noised random K-chunk windows W_i, plus open limits on long-occlusion persistence, credit assignment, and action evaluation (pp. 68, 70).</li></ul>
+        <p><strong>Evidence boundaries:</strong> The lecture derives DMD, Drifting, FD-Loss, Self Forcing, Causal Forcing, and Self-Forcing++ from Yin et al. (2024), Deng et al. (2026), Turan et al. (2026), Yang et al. (2026), Huang et al. (2025), Zhu et al. (2026), and Cui et al. (2025); it explicitly cautions that matching short windows does not guarantee object persistence across long occlusions and that fast visual generation alone does not certify action-conditioned physical accuracy (pp. 68, 70).</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>20 Lecture Briefs · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="kit/site.css">
+  <link rel="stylesheet" href="kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="index.html">Start</a>
+      <a href="themes.html">Themes &amp; Subthemes</a>
+      <a href="lectures.html">20 Lecture Briefs</a>
+      <a href="survey.html">35-Resource Survey</a>
+      <a href="labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">20 Source-Pinned Course Briefs</div>
+        <h1>Lectures 01–19 + Special Topic: Normalizing Flows</h1>
+        <p class="lead">Every packet passed <code>scripts/why_ladder.py validate</code> with zero Layer-1 jargon, zero circular result-words, and SHA-256 provenance pinned to the extracted lecture text.</p>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <table class="wm-table">
+        <thead><tr><th>Lecture Brief</th><th>Fundamental Limit</th><th>Everyday Question (Layer 1)</th><th>Source SHA-256</th></tr></thead>
+        <tbody>
+        <tr>
+          <td><a href="lectures/l01-world-models-overview.html"><strong>World Models: Learning an Internal Simulator to Act and Reason</strong></a></td>
+          <td><span class="wm-tag">feedback_or_delay</span></td>
+          <td>Why does a robot or software helper need an inner picture of what happens next instead of just reacting to what it sees right now?</td>
+          <td><code>6dfaecd7ec96</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/l02-probabilistic-formulation-rollouts.html"><strong>Probabilistic World Models: From Historical Roots to Latent Transitions</strong></a></td>
+          <td><span class="wm-tag">information</span></td>
+          <td>When you know the past views and pick a push, why should a world model give odds over several futures instead of guessing one single answer?</td>
+          <td><code>1f83531bd4cb</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/l03-environments-simulators-rollouts.html"><strong>Environments, Simulators, and Rollouts: Inside Executable Physics and the Sim-to-Real Gap</strong></a></td>
+          <td><span class="wm-tag">boundary_constraint</span></td>
+          <td>If a physics simulator runs the laws of motion fast and cleanly on a computer, why do plans trained inside it still fail on a real robot?</td>
+          <td><code>3dad7706e803</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/l04-state-space-models-belief-inference.html"><strong>State-Space Models and Belief Inference: Tracking Hidden Reality from Noisy Clues</strong></a></td>
+          <td><span class="wm-tag">information</span></td>
+          <td>How can an agent keep track of hidden motion like speed when its sensor only gives noisy clues about position?</td>
+          <td><code>5cbd543f9068</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/l05-self-supervised-representations-i.html"><strong>Self-Supervised Representations I: Learning Visual Structure Without Labels</strong></a></td>
+          <td><span class="wm-tag">sample_support</span></td>
+          <td>How can a system learn useful visual descriptions of where objects are and how they sit when nobody labels every picture?</td>
+          <td><code>7210f056d916</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/l06-jepa-masked-latent-prediction.html"><strong>Self-Supervised Representations II: JEPA and Masked Latent Prediction</strong></a></td>
+          <td><span class="wm-tag">incentive_or_proxy_gap</span></td>
+          <td>If a learner predicts its own summary of hidden image parts instead of raw pixels, what stops it from cheating by giving the exact same summary for every picture?</td>
+          <td><code>5cf14b5078b0</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/l07-vaes-gans-latent-generative.html"><strong>Generative Models I: VAEs, GANs, and Latent Image Generation</strong></a></td>
+          <td><span class="wm-tag">information</span></td>
+          <td>Why does predicting the single average picture fail when several outcomes are possible, and how do hidden-cause models keep both crisp detail and real choices?</td>
+          <td><code>7b95f7053664</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/l08-latent-world-models-rssm.html"><strong>Latent World Models: RSSM, PlaNet, and Compact Imagined Rollouts</strong></a></td>
+          <td><span class="wm-tag">feedback_or_delay</span></td>
+          <td>Why can a model that predicts one step ahead accurately still drift wildly when it imagines twelve steps into the future without looking at the real world?</td>
+          <td><code>e20fdfc95a17</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/l09-planning-control-mpc-cem-mppi.html"><strong>Planning and Control with World Models: MPC, CEM, and MPPI</strong></a></td>
+          <td><span class="wm-tag">waiting_or_movement</span></td>
+          <td>How can an agent use a frozen internal simulator to choose actions right now, and why does it throw away most of its plan after taking just one step?</td>
+          <td><code>545fd54a9e87</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/l10-policy-value-learning-dreamer.html"><strong>Policy and Value Learning in World Models: Dreamer and Actor-Critic Imagination</strong></a></td>
+          <td><span class="wm-tag">boundary_constraint</span></td>
+          <td>Why can looking only a few steps ahead pick the wrong move even with a good simulator, and how do a learned value score and reusable policy fix that?</td>
+          <td><code>ca6fe8219213</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/l11-dreamer-diffusion-flow-matching.html"><strong>From Dreamer Latent Rollouts to Diffusion and Flow Matching World Models</strong></a></td>
+          <td><span class="wm-tag">waiting_or_movement</span></td>
+          <td>Why can we neither plan every move from scratch forever nor turn pure static into a sharp picture in one lucky leap?</td>
+          <td><code>d4e564c9e5df</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/l12-video-diffusion-dit-guidance.html"><strong>Video Diffusion Models, Diffusion Transformers, and Guidance</strong></a></td>
+          <td><span class="wm-tag">boundary_constraint</span></td>
+          <td>How can one system paint an entire moving clip that follows a written prompt without running out of memory or losing motion across frames?</td>
+          <td><code>ddfc27b6ee3a</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/l13-video-world-models-diffusion-forcing.html"><strong>Video World Models, Diffusion Forcing, and Fast Sampling</strong></a></td>
+          <td><span class="wm-tag">feedback_or_delay</span></td>
+          <td>Why does turning an offline video generator into a live interactive world model immediately get stuck between slow responses and snowballing mistakes?</td>
+          <td><code>9202c6c830cf</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/l14-fast-sampling-self-forcing-interactive.html"><strong>Fast Sampling, Self Forcing, and Interactive Video World Models</strong></a></td>
+          <td><span class="wm-tag">information</span></td>
+          <td>Why does forcing a live video predictor to copy a whole-clip teacher frame by frame make its guesses blurry, and how can it learn to run far longer than the teacher?</td>
+          <td><code>407680066918</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/l15-3d-4d-world-representations.html"><strong>3D and 4D World Representations: From Radiance Fields to Pointmaps</strong></a></td>
+          <td><span class="wm-tag">information</span></td>
+          <td>Why can&#x27;t a flat picture tell you what a room looks like from the side, or what will happen when you push an object in it?</td>
+          <td><code>945edac2ed1e</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/l16-learning-3d-4d-pointworld.html"><strong>Learning 3D and 4D World Models: PointWorld and 3D Flow</strong></a></td>
+          <td><span class="wm-tag">sample_support</span></td>
+          <td>Why isn&#x27;t a system that can turn a video into a 3D replay already able to predict what will happen when a robot reaches in and pushes something?</td>
+          <td><code>e6c5145e4868</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/l17-robotics-mpc-supermimic-sim2real.html"><strong>World Models for Robotics I: MPC, Sim-to-Real, and SuperMimic</strong></a></td>
+          <td><span class="wm-tag">feedback_or_delay</span></td>
+          <td>Why can&#x27;t a robot just replay a recorded dance or walking plan like a video, without constantly checking its own body and adjusting?</td>
+          <td><code>529bbbe3efb3</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/l18-robotics-vla-world-action-models.html"><strong>World Models for Robotics II: VLAs and World Action Models</strong></a></td>
+          <td><span class="wm-tag">waiting_or_movement</span></td>
+          <td>If predicting future video helps a robot learn what its moves do, why shouldn&#x27;t the robot always dream up a full movie before every single move?</td>
+          <td><code>56511ee4961c</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/l19-llms-code-executable-world-models.html"><strong>LLMs and Code as Executable World Models</strong></a></td>
+          <td><span class="wm-tag">incentive_or_proxy_gap</span></td>
+          <td>Why can&#x27;t a language model reliably plan real-world actions just by talking through what it thinks will happen and grading its own plan?</td>
+          <td><code>c556d27b8417</code></td>
+        </tr>
+        <tr>
+          <td><a href="lectures/st-normalizing-flows-world-models.html"><strong>Normalizing Flows for Exact-Likelihood World Models</strong></a></td>
+          <td><span class="wm-tag">incentive_or_proxy_gap</span></td>
+          <td>Why can a reversible likelihood model keep track of branching futures and rare dangers that average-error predictors blur away, yet still need extra shaping to guide a robot?</td>
+          <td><code>9d872a98ad94</code></td>
+        </tr></tbody>
+      </table>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

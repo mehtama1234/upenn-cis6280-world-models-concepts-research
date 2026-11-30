@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D and 4D World Representations: From Radiance Fields to Pointmaps · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l15-3d-4d-world-representations · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>3D and 4D World Representations: From Radiance Fields to Pointmaps</h1>
+        <p class="lead">Why can&#x27;t a flat picture tell you what a room looks like from the side, or what will happen when you push an object in it?</p>
+        <div><span class="wm-tag">information</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-15-3d-4d-representations.txt</code> ·
+        <strong>SHA-256:</strong> <code>945edac2ed1e54affc2dcb63e1e0a35dee5146f17aeac3570d54d433afbea403</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">shape</span><span class="wm-tag wm-tag-dark">camera</span><span class="wm-tag wm-tag-dark">depth</span><span class="wm-tag wm-tag-dark">motion</span><span class="wm-tag wm-tag-dark">weight</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">A flat picture drops the depth of every point in a room. Because of that, one picture cannot pin down the full shape of an object or what sits behind it. To see the same room from a new camera angle, you need to store where surfaces sit in space, not just colors on a screen. Even a full shape is not enough to predict a push. Two objects can share the exact same shape while having different motion and weight. A useful world model separates the hidden state of the room from the camera that looks at it. It tracks shape, depth, motion, and weight directly, then draws a picture from whatever angle you choose.</p>
+        <p><strong>Answer-changing condition:</strong> If the camera never moves, nothing is hidden behind anything else, and you only need to replay a fixed video rather than predict a new push, flat pictures alone can suffice.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> Instead of keeping 3D geometry and motion implicit inside 2D video frames or video latents, explicit 3D and 4D world representations store scene geometry, surface connectivity, local radiance primitives, 3D point trajectories, deformation maps, and physical properties separately from the camera renderer. Specifically, the lecture traces the shift from pinhole projection and pointmaps through meshes, sparse voxel and signed distance fields, NeRF ray marching, and 3D Gaussian rasterization to 4D tracks, canonical deformations, and physical state variables.</li>
+          <li><strong>Why it helps:</strong> Separating world state from camera projection lets any new viewpoint query the same underlying 3D scene without re-guessing occluded geometry from flat images. Replacing per-sample neural ray queries with explicit 3D Gaussians projects each visible element once per view and blends its 2D footprint across covered tiles, eliminating repeated network evaluations along nearby rays. Explicitly storing velocities, mass, friction, restitution, elasticity, and flow maps supplies the causal state variables needed to advance time that appearance-only images omit.</li>
+          <li><strong>Why that matters (information):</strong> A single 2D image collapses every 3D point onto a viewing ray, discards forward depth, hides occluded surfaces, and conceals velocity, mass, inertia, and contact parameters. Without storing these missing quantities in an explicit spatial and physical state, two scenes with identical current images can evolve in opposite directions after the same action.</li>
+          <li><strong>Simple picture:</strong> Imagine looking at a single still photograph of a bowling ball and a hollow plastic ball painted identically on a table. The photograph shows their colors and outlines, but it hides how far away each sits, whether either is already rolling, and which one is heavy. A 3D and 4D world representation is like keeping a physical workshop notebook alongside the photo: it records each ball&#x27;s exact place in the room, its surface shape, its speed, and its weight so you can walk around the table or predict what happens when you push one.</li>
+          <li><strong>Disproof test:</strong> Show a system two scenes with identical current RGB appearances but opposite initial velocities or different masses and friction coefficients (as on slides 50-52). If an appearance-only representation predicts the correct post-contact trajectories across novel viewpoints and unseen pushes without inferring or storing 3D geometry, velocity, and material parameters, then explicit 3D/4D physical state separation is unnecessary.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> An architect&#x27;s scale model of a theater lets you crouch down to check the sightline from any seat, while a single brochure photo locks you into one viewpoint. Adding movable stage pieces with real weights turns that static model into a rehearsal space where you can test how hard a stagehand must push a prop.</p>
+        <p><strong>What the analogy does not preserve:</strong> A wooden scale model is already solid and continuous by physical construction, whereas a computer representation must choose discrete structures like points, triangles, grids, or smooth blobs, and must explicitly handle tearing, hiding behind other objects, and time steps.</p>
+        <p><strong>Transfer puzzle:</strong> A sports analyst has a single fixed overhead video of two identical-looking curling stones sliding near each other on ice, and wants to predict both how they will look from a rink-side camera and where they will end up after a collision.</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> The overhead video drops height and side-view appearance and hides stone mass and ice friction. Separating 3D geometry from the camera lets the analyst re-render from rink-side, while tracking velocity and contact parameters supplies the missing information needed to predict the collision.</p>
+          <ul>
+            <li><strong>Strong:</strong> Explains that switching to a rink-side view requires recovering 3D shape and depth separate from the overhead camera, and predicting the collision requires tracking each stone&#x27;s velocity, weight, and surface slip rather than relying on a single still frame.</li>
+            <li><strong>Partial:</strong> Notes that you need a 3D model to change camera angles, but assumes knowing the stones&#x27; shapes and positions in one frame is enough to predict the collision without velocity or friction.</li>
+            <li><strong>Misconception:</strong> Claims that higher-resolution video from the overhead camera alone automatically reveals both the rink-side view and the exact post-collision paths.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>Pinhole Camera Matrix (P_cam = K[R | t])</strong> — The mathematical recipe that turns a 3D room coordinate into a 2D picture location using camera position, orientation, focal scale, and image center.</li><li><strong>Pointmap (X_c(u, v) = d(u, v) K^-1 [u, v, 1]^T)</strong> — A table that assigns one 3D position to every picture dot by combining its viewing direction with its forward depth.</li><li><strong>Neural Radiance Field (NeRF, f_theta(x, d) = (c, sigma))</strong> — A continuous scene function that returns color and optical density at any 3D query point and viewing direction, rendered by marching and blending samples along each camera ray.</li><li><strong>3D Gaussian Splatting (3DGS)</strong> — An explicit collection of smooth 3D ellipsoid blobs with center, shape, opacity, and color that project once per view into 2D footprints and blend front-to-back across screen tiles.</li><li><strong>Scene Flow and Point Trajectories (X in R^{N x T x 3})</strong> — Tracking the 3D displacement or full multi-step path of named surface points in one fixed world coordinate frame over time.</li><li><strong>Canonical Shape and Deformation Map (x_t = Phi_t(x_ref))</strong> — Storing one reference shape and a time-dependent warping rule that moves reference points into their current positions, as in D-NeRF and 4D Gaussian Splatting.</li><li><strong>Neural Flow Maps</strong> — A hybrid representation using sparse grid features and a small network to store a fluid velocity field and integrate finite-time material transport paths inside a physics solver.</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 3-7: Contrast between implicit video world models and the explicit simulation loop (physics: (s_t, a_t) -&gt; s_{t+1}, observation: o_t = render/sense(s_t)).</li><li>Pages 11-15: Pinhole camera model, intrinsics K, extrinsics [R|t], depth maps, and pointmaps X_c(u,v) = d(u,v)K^{-1}[u,v,1]^T.</li><li>Pages 16-24: Spatial and neural representations: point clouds, triangle meshes (V, F) and rasterization, dense/sparse voxel grids, occupancy/SDF (d(x)=0), and neural fields.</li><li>Pages 25-36: NeRF volume rendering, NSVF sparse skipping, Instant-NGP hash grids, and 3D Gaussian Splatting projection (Sigma_px ~ J R Sigma R^T J^T) and tile rasterization.</li><li>Pages 37-49: 4D motion representations: optical flow, 3D scene flow, point trajectories, occlusion uncertainty, rigid/articulated/deformable motion, SE(3) pose, MoSE3, Neural Jacobian Fields, D-NeRF, and 4DGS.</li><li>Pages 50-60: Physical state (pose, velocity, mass, inertia, friction mu, restitution e, Young&#x27;s modulus E, Poisson&#x27;s ratio nu, density rho, viscosity eta) and Neural Flow Maps inside a physics solver.</li></ul>
+        <p><strong>Evidence boundaries:</strong> The lecture compares representation families conceptually and mathematically (formulas, trade-offs, and qualitative limitations such as mesh topology changes or occlusion uncertainty); it does not report benchmark leaderboards or quantitative speedups across datasets.</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

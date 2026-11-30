@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generative Models I: VAEs, GANs, and Latent Image Generation · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l07-vaes-gans-latent-generative · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>Generative Models I: VAEs, GANs, and Latent Image Generation</h1>
+        <p class="lead">Why does predicting the single average picture fail when several outcomes are possible, and how do hidden-cause models keep both crisp detail and real choices?</p>
+        <div><span class="wm-tag">information</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-07-generative-models-i.txt</code> ·
+        <strong>SHA-256:</strong> <code>7b95f70536649d6b422593521f21cfe3b7102e19e1552e563e27a15787e3fb0a</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">average</span><span class="wm-tag wm-tag-dark">choice</span><span class="wm-tag wm-tag-dark">cause</span><span class="wm-tag wm-tag-dark">budget</span><span class="wm-tag wm-tag-dark">guess</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">When two outcomes are equally likely, the single average guess lands right in the middle where neither real outcome exists. A hidden-cause model fixes this by picking a hidden choice first, then drawing the scene that matches that choice. To learn this from real pictures, one approach pairs a reader that infers the hidden cause with a drawer that rebuilds the picture under a tight information budget. Another approach trains a drawer against a judge that tries to spot fake pictures from real ones.</p>
+        <p><strong>Answer-changing condition:</strong> If the information budget is squeezed too tight, the reader drops all clues about the picture and outputs pure noise. If a judge-based drawer finds one safe look that fools the judge, it stops drawing the other valid choices.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> Instead of mapping each input to a single deterministic point prediction (which averages equally likely outcomes into an impossible mean), latent-variable generative models define an observation distribution through hidden causes—either via Variational Autoencoders (VAEs) trained by amortized variational inference maximizing the ELBO (reconstruction likelihood minus prior KL, using reparameterization z = mu(x) + sigma(x) * eps to pass gradients through sampling), Conditional VAEs (CVAEs), or Generative Adversarial Networks (GANs) trained via real-versus-generated discrimination—and connect observation compression to recurrent dynamics in Ha &amp; Schmidhuber&#x27;s World Models (2018).</li>
+          <li><strong>Why it helps:</strong> Separating an inferred latent cause from a decoder likelihood lets one simple prior distribution generate many distinct coherent observations, while reparameterization keeps encoder gradients flowing through sampled codes and the ELBO balances reconstruction fidelity against compatibility with the prior so new samples can be drawn without seeing a real image.</li>
+          <li><strong>Why that matters (information):</strong> An observation model must control how much input information passes into its latent code while still representing genuine uncertainty across multiple plausible outcomes. The VAE prior KL explicitly decomposes into input mutual information I_q(X; Z) plus aggregate prior mismatch D_KL(q_phi(z) || p(z)): too little information causes posterior collapse (z carries no clue about x even with nonzero variance), whereas an adversarial generator without coverage checks can suffer mode collapse and omit half of the valid outcomes.</li>
+          <li><strong>Simple picture:</strong> Imagine a sketch artist who must draw a car approaching a fork in the road where it turns left half the time and right half the time: a single average drawing puts a blurry ghost car straight into the wall, whereas a hidden-cause model first flips a coin for the driver&#x27;s choice and then draws a crisp car taking that chosen lane.</li>
+          <li><strong>Disproof test:</strong> Evaluate a trained VAE or GAN on three separate axes rather than reconstruction error alone: (1) check whether q_phi(z | x) actually changes with x and whether the decoder uses z (testing for posterior collapse where I_q(X; Z) ≈ 0), (2) draw unconditional samples from the prior p(z) and measure whether all modes of a known multi-modal dataset appear (testing for prior-aggregate mismatch or GAN mode collapse), and (3) transfer a controller trained inside a VAE + MDN-RNN dream to the real environment to test whether the policy exploits missing model information.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> A weather forecaster who knows a storm will either stay north or swing south: giving one average track right down the middle predicts rain in the one town that stays dry, whereas issuing two distinct scenario maps captures the real possibilities.</p>
+        <p><strong>What the analogy does not preserve:</strong> A weather map does not have to be compressed through a learned bottleneck trained on pixel errors, nor can a policy exploit a weather forecast by deliberately steering into unmodeled edge cases the way a controller trained inside an imperfect VAE + MDN-RNN world model can exploit simulator flaws.</p>
+        <p><strong>Transfer puzzle:</strong> A speech synthesis team trains a latent-variable audio model and notices that the latent vector has healthy unit variance across all clips, yet every reconstructed sentence sounds like the same generic monotone voice regardless of the input speaker. Why did checking latent variance fail to catch the problem?</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> In VAE posterior collapse, the conditional code q_phi(z | x) equals the standard normal prior N(0, I) for every input, so z still has full unit variance while carrying zero input information I_q(X; Z) = 0—just as Lecture 7 Slide 32 warns that posterior collapse is a loss of input information, not necessarily a constant vector.</p>
+          <ul>
+            <li><strong>Strong:</strong> Identifies posterior collapse: every input maps to the same random prior distribution, so variance looks nonzero even though the code carries no speaker-specific information and the decoder ignores it; suggests measuring mutual information or checking whether reconstructed audio changes when z is resampled or swapped across speakers.</li>
+            <li><strong>Partial:</strong> Recognizes that the decoder is ignoring the input or that the bottleneck is too strong, but confuses posterior collapse with a constant zero vector or fails to explain why variance can stay nonzero.</li>
+            <li><strong>Misconception:</strong> Assumes nonzero latent variance proves the encoder is preserving speaker identity, or concludes that adding more random noise will restore the missing speaker details.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>ELBO (Evidence Lower Bound) &amp; Amortized Variational Inference</strong> — A tractable training score that lower-bounds data log-likelihood by subtracting the KL gap between the encoder&#x27;s inferred hidden-cause distribution q_phi(z | x) and the prior p(z) from the decoder&#x27;s reconstruction log-likelihood.</li><li><strong>Reparameterization Trick</strong> — Writing a sampled hidden cause as z = mu_phi(x) + exp(l_phi(x)/2) * eps with parameter-free noise eps ~ N(0, I) so reconstruction errors can still update the encoder.</li><li><strong>Rate-Distortion Decomposition &amp; Posterior Collapse</strong> — Splitting average VAE KL into input information I_q(X; Z) plus aggregate prior mismatch D_KL(q_phi(z) || p(z)); posterior collapse happens when I_q(X; Z) ≈ 0 so the latent carries no clue about x even though it stays Gaussian.</li><li><strong>GAN (Generative Adversarial Network) &amp; Mode Collapse</strong> — A generator trained to fool a real-versus-generated discriminator without an explicit likelihood or encoder; mode collapse occurs when generated samples look convincing yet miss whole regions of valid outcomes.</li><li><strong>World Models (Ha &amp; Schmidhuber, 2018): V-M-C &amp; Model Exploitation</strong> — A three-part system pairing a frame VAE (Vision), an MDN-RNN predicting mixtures over future latents (Memory), and a CMA-ES controller (Control) that can exploit flaws in the learned dream if evaluated only inside the model.</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 8–10: Conditional mean g*(c) = E[Y|c] = 0 for Y in {-1, +1}; SIGReg frequency test C = (1/B) sum cos(omega u_b), S = (1/B) sum sin(omega u_b) showing distribution constraints do not identify task relevance.</li><li>Pages 15–28: T=0 SSM reduction p(s_0, o_0) -&gt; p_theta(z, x) = p(z) p_theta(x|z); fixed-variance Gaussian decoder NLL = scaled MSE + C; intractable marginal likelihood; amortized variational inference; exact ELBO identity log p_theta(x) = L_ELBO(x) + D_KL(q_phi(z|x) || p_theta(z|x)); closed-form Gaussian KL; reparameterization z = mu_phi(x) + exp(l_phi(x)/2) * eps.</li><li>Pages 29–35: Reconstruction vs. prior generation; SIGReg vs. VAE KL decomposition E_x D_KL(q_phi(z|x) || p(z)) = I_q(X;Z) + D_KL(q_phi(z) || p(z)) with 1D example (0 vs. log 2 nats); posterior collapse; rate-distortion D + beta R; CVAE L(x,c) = E_q log p_theta(x|z,c) - D_KL(q_phi(z|x,c) || p_theta(z|c)).</li><li>Pages 38–40: GAN minimax objective min_G max_D E[log D(x)] + E[log(1 - D(G(z)))]; contrast with SimCLR; mode collapse 50%/50% data vs. 100%/0% generator.</li><li>Pages 41–51: Schmidhuber (1990); Ha &amp; Schmidhuber (2018) World Models V (VAE) + M (MDN-RNN mixture p_psi(z_{t+1,j} | z_t, a_t, h_t)) + C (CMA-ES controller); CarRacing real-env control vs. VizDoom dream training; model exploitation; synthesis table of three collapse problems (noncontrastive, VAE posterior, GAN mode).</li></ul>
+        <p><strong>Evidence boundaries:</strong> The lecture clarifies that blurry outputs are not unavoidable in every VAE (depending on z information, likelihood family, and architecture), that evaluating reconstruction does not certify prior generation, and that a VAE alone is an observation model—not a complete world model—until paired with action-conditioned temporal dynamics and closed-loop control tests.</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

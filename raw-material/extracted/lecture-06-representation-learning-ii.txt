@@ -1,0 +1,1205 @@
+=== PAGE 1/73 ===
+CIS 6280 · FALL 2026
+WORLD MODELS
+LECTURE 6
+Representation Learning II
+Jiatao Gu University of Pennsylvania · September 10, 2026
+
+=== PAGE 2/73 ===
+L5 RECAP RECONSTRUCTION
+L5 Recap: Representations and MAE
+MAE: visible patches · reconstruction · original
+A representation:  — another way to represent an
+observation.
+Learning: the training task rewards some information.
+Testing: freeze the encoder; train a small readout.
+Where we stopped: hide patches and predict their pixels.
+Course announcements: Last class ended at MAE. Today begins with AIM.
+z =f  (o)θ
+Today: matching views and predicting learned feature targets.
+ · He et al. · MAE (2022) CIS 6280 · Fall 2026 02 / 73
+
+=== PAGE 3/73 ===
+RECONSTRUCTION · GENERAL OBJECTIVE RECONSTRUCTION
+Reconstruction-Based Learning
+Corrupted input · reconstruction · original target
+T: corrupt the input, e.g. hide patches or add noise.
+E: encode the corrupted input into features.
+D: reconstruct the original data from those features.
+ℓ: compare the reconstruction with the original x.
+For MAE, ℓ measures error only at the masked patches.
+L  =rec ℓ(D(E(T (x))), x)
+The encoder learns features that help recover information removed by T.
+ · He et al. · MAE (2022) El-Nouby et al. · AIM (2024) 03 / 73
+
+=== PAGE 4/73 ===
+AIM · ORIGINAL PAPER FIGURE RECONSTRUCTION
+AIM
+Original AIM architecture: an image is a sequence of patches.
+L  =AIM  ∥  (x  ) −
+i∈scored
+∑ x^i+1 ≤i x  ∥i+1 2
+The image encoder must use visible context to predict the next patch.
+El-Nouby et al. · AIM (2024) 04 / 73
+
+=== PAGE 5/73 ===
+AIM · INPUT VISIBILITY RECONSTRUCTION
+AIM: Attention Mask and Targets
+Output row sees → x₁ x₂ x₃ x₄ x₅ Next target
+Input x1 ● ● — — — x₂ · excluded
+Input x2 ● ● — — — x3 · scored
+Input x3 ● ● ● — — x4 · scored
+Input x4 ● ● ● ● — x5 · scored
+Input x5 ● ● ● ● ● end
+Prefix S = 2: x₁ and x₂ see each other. Later rows see only their prefix and past/current inputs.
+The x₂ output predicts x₃ without seeing x₃. Prefix targets are excluded.
+El-Nouby et al. · AIM (2024) 05 / 73
+
+=== PAGE 6/73 ===
+RECONSTRUCTION OBJECTIVES RECONSTRUCTION
+MAE vs. AIM
+MAE AIM
+Visible context Randomly retained patches Prefix and earlier patches
+Prediction target Masked patches Next patch in a chosen scan
+Output being scored Original pixel values Original pixel values
+Transfer Reuse the encoder Reuse the encoder
+Both can learn useful context. Neither objective directly names “contact,” “pose,” or “velocity.”
+The target is similar; the available evidence is different.
+ · He et al. · MAE (2022) El-Nouby et al. · AIM (2024) 06 / 73
+
+=== PAGE 7/73 ===
+RECONSTRUCTION · OBJECTIVE AND DOWNSTREAM TASK RECONSTRUCTION
+Pixel MSE and Task Relevance
+Large background
+Small contact region can determine the task.
+At equal per-pixel error: 9,000 background pixels contribute
+90× more than 100 contact pixels.
+With limited capacity, reducing a large predictable texture error can pay
+more than preserving a small task cue.
+L  =MSE   (  −P 1 p=1 ∑
+P
+x^p x  )p 2
+This is a mismatch of weights and task value, not a rule that MSE always ignores objects.
+ · He et al. · MAE (2022) CIS 6280 · Fall 2026 07 / 73
+
+=== PAGE 8/73 ===
+RECONSTRUCTION AND UNCERTAINTY RECONSTRUCTION
+Point Predictions and Conditional Means
+50% left 50% right
+Mean: neither answer
+This is the optimal deterministic answer under squared error.
+A distribution can assign probability to both possibilities.
+(c) =x^∗ E[x ∣c]
+Generative target: p
+ 
+(x
+ 
+∣ϕ T x
+ 
+)C
+Averaging answers and representing uncertainty are different learning problems.
+ · Wei et al. · DiffMAE (2023) CIS 6280 · Fall 2026 08 / 73
+
+=== PAGE 9/73 ===
+GENERATIVE RECONSTRUCTION · ORIGINAL RESULTS RECONSTRUCTION
+DiffMAE
+DiffMAE Figure 1 · successive denoising outputs
+Visible patches condition a sequence of denoising steps.
+A sampled completion can choose a coherent outcome.
+The encoder is also evaluated through downstream
+recognition.
+(We will talk about diffusion in later lectures.)
+Generative reconstruction can learn useful features; realism alone does not certify them.
+Wei et al. · DiffMAE (2023) 09 / 73
+
+=== PAGE 10/73 ===
+CONTRASTIVE LEARNING · PAIRED VIEWS CONTRASTIVE LEARNING
+Positive Pairs
+View 1 View 2
+The answer can be a relationship between observations, rather than the missing pixels.
+Contrastive learning asks: which views belong together?
+ · Chen et al. · SimCLR (2020) Caron et al. · DINO (2021) 10 / 73
+
+=== PAGE 11/73 ===
+CONTRASTIVE LEARNING · INTUITION CONTRASTIVE LEARNING
+Contrastive Learning
+Create different views, then learn features that identify the matching view among candidates.
+Embeddings of different views
+A₁: anchor A₂: positive
+higher similarityB₁: negative
+C₁: negative
+A₁ and A₂ come from the same image A.
+B₁ and C₁ come from other images. Positions are schematic.
+1. Construct the pairing
+Sample two views of one example.
+2. Encode and compare
+Map each view to an embedding; compute similarity.
+3. Favor the positive over negatives
+Train the matched view to receive the higher score.
+s(A
+ 
+,A
+ 
+) >1 2 s(A
+ 
+,B
+ 
+), s(A
+ 
+,C
+ 
+)1 1 1 1
+The target is which views match. The loss compares embeddings, not reconstructed pixels.
+ · Classroom schematic of the instance-discrimination objectiveChen et al. · SimCLR (2020) 11 / 73
+
+=== PAGE 12/73 ===
+CONTRASTIVE LEARNING · A CONCRETE BATCH CONTRASTIVE LEARNING
+Views, Anchors, and Candidates
+A₁ A₂ B₁ B₂ C₁ C₂
+Anchor ↓ / candidate → A₁ A₂ B₁ B₂ C₁ C₂
+A₁ — positive negative negative negative negative
+A₂ positive — negative negative negative negative
+For A₁: exclude itself, identify A₂, compare with four other-image views.
+ · Chen et al. · SimCLR (2020) Caron et al. · DINO (2021) 12 / 73
+
+=== PAGE 13/73 ===
+CONTRASTIVE LEARNING · OBJECTIVE CONTRASTIVE LEARNING
+InfoNCE
+j(i) is the paired view chosen by the sampler.
+τ controls how sharply the scores are compared.
+The positive is included in the denominator.
+The anchor itself is excluded.
+u  =i normalize(g  (f  (v  ))), s  =ϕ θ i ik u  u  
+i
+⊤
+k
+p  =ij  , ℓ  =
+ exp(s  /τ)∑k=i ik
+exp(s  /τ)ij
+i − logp  
+i,j(i)
+The model wins by making the paired view stand out among the candidates.
+Chen et al. · SimCLR (2020) 13 / 73
+
+=== PAGE 14/73 ===
+CONTRASTIVE LEARNING · INTERACTIVE EXAMPLE CONTRASTIVE LEARNING
+InfoNCE: Temperature
+Same similarities: positive = 1; each negative = 0.
+Scores ÷ τ → softmax → probabilities
+Larger τ
+τ = 1.0
+Scores / τ: 1, 0, 0, 0, 0
+A more even distribution
+Smaller τ
+τ =0.2
+Scores / τ: 5, 0, 0, 0, 0
+Positive probability: 97.4%
+Positive similarity ↑; negative similarities ↓.
+Encoder feature e → projector → u for the loss.
+Downstream tasks usually reuse e.
+40%
+positive
+15%
+neg. 1
+15%
+neg. 2
+15%
+neg. 3
+15%
+neg. 4
+97%
+positive
+1%
+neg. 1
+1%
+neg. 2
+1%
+neg. 3
+1%
+neg. 4
+Smaller τ amplifies score differences. More probability goes to the highest-scoring candidate.
+ =∂s  
+k
+∂ℓ
+ 
+τ
+p  − 1[k = +]k
+Chen et al. · SimCLR (2020) 14 / 73
+
+=== PAGE 15/73 ===
+CONTRASTIVE LEARNING · CONSTANT REPRESENTATIONS CONTRASTIVE LEARNING
+Representation Collapse
+Image A Image B
+Every positive pair agrees, but all images look identical in
+feature space.
+f(v) =c for every image and crop
+L  =+ ∥f(v  ) −1 f(v  )∥ =2 2 0
+ℓ =InfoNCE log(2N − 1) if all scores tie
+Negatives make the constant representation fail the matching task.
+ · Chen et al. · SimCLR (2020) Caron et al. · DINO (2021) 15 / 73
+
+=== PAGE 16/73 ===
+CONTRASTIVE LEARNING · NEGATIVE SAMPLING CONTRASTIVE LEARNING
+False Negatives
+Example downstream task: cat vs. dog classification.
+Training rule: only views from the same photo form a positive pair.
+Anchor
+Photo A · cat
+Reference image
+Positive
+Another crop of photo A
+Pull closer
+Same source photo
+Negative
+Photo B · another cat
+Push apart
+False negative:
+still the same class!
+Negative
+Photo C · dog
+Push apart
+Different class
+Another cat and a dog are both negatives under this training rule.
+A negative pair can share the very class we want the representation to recognize.
+ ·  · Photos, displayed as crops:  ( );  ( );  (public domain).SimCLRDebiased Contrastive Learning TheopolismeCC BY-SA 3.0Luke RogersCC BY-SA 4.0Puppy90210 16 / 73
+
+=== PAGE 17/73 ===
+CONTRASTIVE LEARNING · LOCAL AND GLOBAL BATCHES CONTRASTIVE LEARNING
+Distributed Contrastive Learning
+Each GPU keeps its images local and shares feature vectors for comparison.
+1. Encode local batches 2. Share features 3. Compute local losses
+GPU A
+GPU B
+batch A → encoder
+batch B → encoder
+all-gather
+all-gather
+Features from A + B
+Features from A + B
+A anchors vs. A + B
+local loss LA
+B anchors vs. A + B
+local loss LB
+Dots represent features. Each anchor has its own positive; other non-self candidates are negatives. Two GPUs shown for illustration.
+4. Backward and update
+Local losses →Feature gradients sum at each featureʼs owner GPU →Local encoder backpropagate into parameters →DDP synchronization average parameter gradients
+Share candidates, split the loss computation, and combine gradients for the same model update.
+ ·  · End-to-end SimCLR-style exampleSimCLRPyTorch · differentiable collectives 17 / 73
+
+=== PAGE 18/73 ===
+CONTRASTIVE LEARNING · RECOMMENDED READING CONTRASTIVE LEARNING
+Recommended Reading: MoCo v1 / v2 / v3
+MoCo = Momentum Contrast. Optional reading on negative dictionaries and training design.
+2019 / CVPR 2020
+A queue of recent features
+A slowly updated key encoder keeps the dictionary
+consistent.
+2020
+A stronger training recipe
+MLP projection head and stronger data
+augmentation.
+ICCV 2021
+Self-supervised ViTs
+Online predictor; current-batch negatives instead
+of a queue.
+MoCo v1 MoCo v2 MoCo v3
+MoCo remains contrastive: a momentum encoder changes the targets, while negatives still provide separation.
+ ·  ·  · Original paper first pagesHe et al. · MoCoChen et al. · MoCo v2Chen et al. · MoCo v3 18 / 73
+
+=== PAGE 19/73 ===
+IMAGE–TEXT CONTRASTIVE LEARNING CONTRASTIVE LEARNING
+CLIP
+CLIP Figure 1 · image–text contrastive pretraining and transfer
+The positive pair is an image and its paired caption. Both encoders receive gradients.
+Language changes what is shared: captions emphasize some visual properties and omit others.
+Radford et al. · CLIP (2021) 19 / 73
+
+=== PAGE 20/73 ===
+CLIP · DOWNSTREAM EVALUATION CONTRASTIVE LEARNING
+CLIP: Zero-Shot Classification
+An image to classify
+Encode “a photo of a giraffe,” “a photo of a boat,” and other
+candidate prompts.
+The candidate descriptions specify the decision.
+=k^ arg    sim(f  (x),f  (t  ))
+k
+max image text k
+A useful readout is concrete: inputs, candidate labels, and a score.
+ · Radford et al. · CLIP (2021) Caron et al. · DINO (2021) 20 / 73
+
+=== PAGE 21/73 ===
+IMAGE–TEXT PAIRWISE LOSS CONTRASTIVE LEARNING
+SigLIP
+One image, two candidate captions
+Image–text pair Training label Sigmoid score
+“A photo of a giraffe.” Match (+1) 0.88
+“A photo of a boat.” Mismatch (−1) 0.27
+Illustrative scores. They do not have to sum to 1.
+CLIP: softmax over candidate captions.
+SigLIP: a separate binary decision for each image–text pair.
+ℓ
+ 
+=ij − logσ(y
+ 
+s
+ 
+), y
+ 
+∈ij ij ij {−1, +1}
+Independent pair scores, with both positive and negative training pairs.
+ · Zhai et al. · SigLIP (2023) Image: Caron et al. · DINO (2021) 21 / 73
+
+=== PAGE 22/73 ===
+CONTRASTIVE LEARNING · SYNTHESIS CONTRASTIVE LEARNING
+Contrastive Learning: Strengths and Limitations
+Compared with
+reconstruction Contrastive learning Remaining limitation
+Prediction target Relations between views, rather than original
+pixels
+The chosen views determine which information is shared
+Feature emphasis No requirement to reproduce every pixel detail Useful color, pose or location cues may be suppressed by
+augmentation
+Collapse control Positive-versus-negative discrimination False negatives and large candidate comparisons
+A useful alternative to pixel targets, with strong assumptions about views and pair labels.
+ · Source paper Additional source 22 / 73
+
+=== PAGE 23/73 ===
+CONTRASTIVE LEARNING · SYNTHESIS CONTRASTIVE LEARNING
+Positive-Only Learning
+Agreement + image differences Agreement + collapse
+Different colors = different images All inputs share one feature
+L  =+ ∥f(v  ) −1 f(v  )∥2 2
+f(v) =c for every input ⟹ L  =+ 0
+Positive agreement alone does not rule out the constant solution.
+Source paper 23 / 73
+
+=== PAGE 24/73 ===
+REPRESENTATION-SPACE TARGETS · THIRD FAMILY LEARNED TARGETS
+Learned-Target Learning
+How can we match or predict learned representations
+without negative pairs—and still avoid collapse?
+Learning signal: a representation of another view, produced by a network that is also learning.
+The shared problem Two approaches we will study
+Naive matching allows every input to share one output Self-distillation: teacher targets and asymmetric updates.
+DINO: centering, sharpening and an EMA teacher.
+Agreement must preserve differences between inputs Distribution regularization: explicit constraints on feature variation.
+VICReg, SIGReg and LeJEPA.
+The ingredients can be combined. Each method needs both a useful matching task and a way to resist collapse.
+For every method: what is the target, and what prevents a constant representation?
+ · Source paper Additional source 24 / 73
+
+=== PAGE 25/73 ===
+JEPA · COMMON FRAMEWORK LEARNED TARGETS
+Joint-Embedding Predictive Architectures (JEPA)
+Yann LeCun · photo: Alain Herzog / EPFL · CC BY 4.0
+A common JEPA view of learned-target learning
+Encode both observations, then match or predict one
+representation from the other.
+DINO / BYOL: direct output agreement / prediction across views.
+data2vec, I-JEPA, V-JEPA: prediction of target features from partial
+context.
+LeJEPA: view agreement with distribution constraints.
+Direct matching is the simplified case; an explicit predictor and latent z are
+optional.
+One architectural perspective; different targets, prediction tasks and ways to prevent collapse.
+ · LeCun · A Path Towards Autonomous Machine Intelligence (2022), Fig. 12Photo: Alain Herzog / EPFL · CC BY 4.0 25 / 73
+
+=== PAGE 26/73 ===
+JEPA · ORIGINAL ARCHITECTURE LEARNED TARGETS
+JEPA: The Original Blueprint
+LeCun (2022) · Figure 12 · original JEPA blueprint
+x, y: two related observations.
+sₓ, sᵧ: their learned representations.
+Pred: predict the target representation.
+z: a choice among possibilities that x alone cannot determine.
+Example: a car approaching a fork can turn left or right. Different z values
+can represent those alternatives.
+Vary z over : the blue region is a set of possible predicted features.
+ =s~y Pred(s  ,z), E =x D(s  ,  )y s~y
+Z
+Low prediction error is not enough: retain information in the features and limit what z can carry.
+ · LeCun (2022) · §4.4–4.5, Fig. 12Further reading: Rohit Bandaru · JEPA Deep Dive 26 / 73
+
+=== PAGE 27/73 ===
+DINO · ORIGINAL TRAINING FIGURE LEARNED TARGETS
+DINO: Teacher–Student Training
+DINO Figure 2 · follow one teacher–student pair
+Teacher: global crop Student: another crop
+Self-distillation: the student learns from targets produced by
+its own moving teacher.
+The teacher starts as a copy of the student.
+Teacher parameters move slowly with the student; the current loss updates
+only the student.
+View pairing supplies the data relationship. A changing teacher supplies its current target.
+Caron et al. · DINO (2021) 27 / 73
+
+=== PAGE 28/73 ===
+DINO · PROBABILITY TARGETS LEARNED TARGETS
+DINO: The Output Vocabulary
+The head has K learned output slots: a “visual vocabulary” with no preset word or class meanings.
+q and p: teacher and student probabilities over these K slots; each vector sums to 1.
+Teacher q · crop 1 target Student p · crop 2 output
+0.7
+0.4
+Slot 1
+Student too low
+0.2
+0.4
+Slot 2
+Student too high
+0.1
+0.2
+Slot 3
+Student too high
+t, s: head scores. c, τ: centering and temperature, explained next.
+Randomly initialized, then learned. K = 3 here only for illustration.
+q = softmax  ( τ  
+T
+t −c ) p = softmax  (τ  
+S
+s )
+Training goal: student p closer to teacher q. The teacher target is fixed for this update.
+Caron et al. · DINO (2021) 28 / 73
+
+=== PAGE 29/73 ===
+DINO · OBJECTIVE DERIVATION LEARNED TARGETS
+DINO: Cross-Entropy Loss
+The last step uses . Teacher q is fixed during this update.
+L = −  q  logp  
+k
+∑ k k
+logp  =k  −τ  
+S
+s
+ 
+k log  e
+j
+∑ s  /τ  j S
+L = −   q  s  +τ  
+S
+1
+k
+∑ k k log  e
+j
+∑ s
+ 
+/τ
+ 
+j S
+ q  =∑k k 1
+A large teacher probability asks the student to allocate probability to that coordinate.
+Caron et al. · DINO (2021) 29 / 73
+
+=== PAGE 30/73 ===
+DINO · GRADIENT DERIVATION LEARNED TARGETS
+DINO: Logit Gradients
+Coordinate Teacher q Student p Gradient descent asks for
+1 0.70 0.40 Increase logit 1
+2 0.20 0.40 Decrease logit 2
+3 0.10 0.20 Decrease logit 3
+ =∂s  
+k
+∂L
+ 
+τ  
+S
+p  −q  
+k k
+The derivative of the log-sum-exp term is .p  /τ  
+k S
+The learning signal is a discrepancy between two viewsʼ probability vectors.
+Caron et al. · DINO (2021) 30 / 73
+
+=== PAGE 31/73 ===
+DINO · FAILURE MODES LEARNED TARGETS
+DINO: Collapse Modes
+Every image → the same one-hot vector
+Confident, yet no distinction between images.
+Every image → the same uniform vector
+Uncertain, and still no distinction between images.
+1
+1
+0
+2
+0
+3
+0.333
+1
+0.333
+2
+0.333
+3
+Matching the teacher is insufficient if the teacher target stops depending on the image.
+Caron et al. · DINO (2021) 31 / 73
+
+=== PAGE 32/73 ===
+DINO · TARGET STABILIZATION LEARNED TARGETS
+DINO: Centering
+Collapse risk: slot 1 gets the highest teacher score for every image.
+Teacher scores t
+Input Slot 1 Slot 2 Slot 3
+Image A 8 1 0
+Image B 7 3 1
+Image C 6 2 2
+Column mean 7 2 1
+→
+Centered scores t − c
+Input Slot 1 Slot 2 Slot 3
+Image A 1 −1 −1
+Image B 0 1 0
+Image C −1 0 1
+Same center c c = (7, 2, 1)
+Illustration: the running center has reached these column means. The highest-scoring slot can now differ by image.
+Across images: remove each slotʼs persistent bias.
+Within an image: sharpening (next) makes remaining differences more decisive.
+c ←m  c +c (1 −m  )  , q =c
+mean across images
+   t  
+B
+1
+b
+∑ b softmax  ( τ  
+T
+t −c )
+Centering counters a permanently favored slot. On its own, it can still yield uniform collapse.
+Caron et al. · DINO (2021) 32 / 73
+
+=== PAGE 33/73 ===
+DINO · TARGET TEMPERATURE LEARNED TARGETS
+DINO: Sharpening
+Same image B as before: centered teacher scores .
+Higher temperature: τT = 1
+21.2%
+Slot 1
+57.6%
+Slot 2
+21.2%
+Slot 3
+Lower temperature: τT = 0.2
+0.7%
+Slot 1
+98.7%
+Slot 2
+0.7%
+Slot 3
+→
+Same preferred slot; a stronger preference at lower temperature.
+Illustrative temperatures. Exactly tied scores would stay uniform at any temperature.
+t −c = (0, 1, 0)
+q = softmax((t −c)/τ  ),  =T q  
+1
+q  
+2 e1/τT
+Centering removes a shared bias across images. Sharpening strengthens each imageʼs remaining preference.
+Caron et al. · DINO (2021) 33 / 73
+
+=== PAGE 34/73 ===
+DINO · TEACHER-UPDATE DERIVATION LEARNED TARGETS
+DINO: EMA Teacher
+EMA = Exponential Moving Average.
+The teacher tracks a smoothed history of the studentʼs parameters.
+One parameter value · illustrative trajectory Student · gradient updates Teacher · EMA
+0 1 2 3 4 5 6 7 Step
+For m = 0.9: 90% previous teacher + 10% updated student.
+The current loss updates the student by gradient descent. The teacher changes only through EMA.
+θ  ←T mθ  +T (1 −m)θ  S
+A slowly moving target and different update rules for the two branches. EMA alone is not a collapse guarantee.
+Caron et al. · DINO (2021) 34 / 73
+
+=== PAGE 35/73 ===
+DINO · ORIGINAL EXPERIMENTAL EVIDENCE LEARNED TARGETS
+DINO: Teacher Ablation
+DINO Figure 6 · teacher/student features and teacher-update comparison
+Read the evaluation metric: k-NN classification on learned features.
+Under this recipe, the EMA teacher provides stronger features than the contemporaneous student.
+Caron et al. · DINO (2021) 35 / 73
+
+=== PAGE 36/73 ===
+DINO · TRAINING OPERATIONS LEARNED TARGETS
+DINO: Training Step
+Locate each operation in the original diagram.
+1  q = teacher(global_view).center().sharpen()
+2  p = student(other_view).softmax()
+3  loss = cross_entropy(q.detach(), p)
+4  update student by backpropagation
+5  update teacher parameters by EMA
+6  update center from teacher logits
+Conceptual pseudocode: the real center update uses raw teacher logits.
+Student gradients, teacher EMA, and center statistics are different operations.
+Caron et al. · DINO (2021) 36 / 73
+
+=== PAGE 37/73 ===
+DINO · MULTI-CROP TRAINING LEARNED TARGETS
+DINO: Local-to-Global Matching
+Global view
+Local view
+Local-to-global matching rewards information that predicts the teacherʼs larger-view target.
+For a world model: test whether pose and contact survive, even when object identity is stable.
+Caron et al. · DINO (2021) 37 / 73
+
+=== PAGE 38/73 ===
+DINO · QUALITATIVE RESULTS LEARNED TARGETS
+DINO: Qualitative Results
+Original DINO examples · image / attention-map pairs
+Each map shows attention from the image-level token to image patches. Brighter regions have higher attention weights.
+Training uses no segmentation masks. These maps show qualitative structure; downstream probes test usefulness.
+Caron et al. · DINO (2021) 38 / 73
+
+=== PAGE 39/73 ===
+DINO · ORIGINAL VIDEO LEARNED TARGETS
+DINO: Attention Maps
+Official DINO demonstration · play a short excerpt; static frame retained in PDF.
+Coherent attention is evidence to inspect; a downstream test determines what can be read out.
+ · DINO · official attention videoCaron et al. · DINO (2021) 39 / 73
+
+=== PAGE 40/73 ===
+BYOL · BOOTSTRAP YOUR OWN LATENT LEARNED TARGETS
+BYOL: Asymmetric Prediction
+Grill et al. (2020) · Figure 2 · qθ is the predictor; z denotes projected features
+Online branch: an extra predictor qθ.
+Target branch: EMA weights + stop-gradient.
+DINO: match output probabilities.
+BYOL: predict the other viewʼs continuous features.
+Normalize both vectors, then compare.
+Also train with the two views swapped.
+L =   − sg    
+∥q  (z  )∥  
+θ θ 2
+q  (z  )θ θ (∥z ∥  
+ξ
+′ 2
+z  
+ξ
+′
+)
+2
+2
+Predictor on one branch; a stopped, slowly updated target on the other. No negative pairs.
+Grill et al. · BYOL (2020), Figure 2 and §3 40 / 73
+
+=== PAGE 41/73 ===
+CONTEXTUAL TEACHER TARGETS LEARNED TARGETS
+data2vec
+data2vec · Figure 1 from the original paper
+Earlier recipe → masked prediction DINO data2vec
+Input relationship Different crops of one image Masked student input; unmasked teacher input
+Training target and loss Softmax output distribution
+Cross-entropy matching
+Continuous teacher features
+Regression at masked positions
+Teacher target: average normalized features from several upper layers. Each position includes context from the full input.
+Like BYOL, continuous teacher targets; now predict masked positions in the input.
+Baevski et al. · data2vec (2022), Figure 1 and §3 41 / 73
+
+=== PAGE 42/73 ===
+IMAGE FEATURE PREDICTION · ORIGINAL ARCHITECTURE LEARNED TARGETS
+I-JEPA
+Shared with data2vec: masked feature prediction, full-input teacher targets, and an EMA teacher.
+I-JEPA · Figure 3 · follow one colored target block
+1. Encoder + predictor
+data2vec: masked sequence through encoder + linear output head.
+I-JEPA: visible-only context encoder + separate position-conditioned
+Transformer predictor.
+2. Context and target blocks
+data2vec already uses block masking for images.
+I-JEPA explicitly pairs informative context with several large target regions.
+3. Teacher features
+data2vec: average several normalized upper layers.
+I-JEPA: target-encoder output at selected positions.
+A closely related learning principle, with a different prediction architecture and masking design.
+ · Assran et al. · I-JEPA (2023) Comparison: original data2vec (2022) 42 / 73
+
+=== PAGE 43/73 ===
+I-JEPA · CONTEXT AND TARGET POSITIONS LEARNED TARGETS
+I-JEPA: Prediction Objective
+Original Figure 3 · follow the blue target block
+1 Visible context
+C: the image patches the student can see.
+2 Prediction at the blue positions
+T: the hidden positions we ask about.
+The colored tokens specify where to predict.
+3 Teacher features at the same positions
+Encode the full image, then select T.
+Average feature error at the requested positions.
+sg: the teacher receives no gradient from this loss.
+1
+2
+3
+h  =C f  (x  )θ C
+  =y^T g  (h  , pos(T ))ϕ C
+y  =T Norm([f  (x)]  )θˉ T
+L =   ∥  −∣T ∣ 1 k∈T ∑ prediction (2)    y^k  ∥  
+teacher (3)
+ sg(y  )k 2 2
+Assran et al. · I-JEPA (2023) 43 / 73
+
+=== PAGE 44/73 ===
+I-JEPA · CONTEXT AND TARGET GEOMETRY LEARNED TARGETS
+I-JEPA: Mask Design
+I-JEPA Figure 4 · actual context and target masks
+A tiny scattered hole may be filled with local texture clues.
+A larger coherent target can require information about the
+surrounding object.
+Enough visible context must remain to make prediction
+informative.
+Difficulty alone is not the goal: the missing content must be inferable from useful context.
+Assran et al. · I-JEPA (2023) 44 / 73
+
+=== PAGE 45/73 ===
+I-JEPA · ORIGINAL EXPERIMENTAL EVIDENCE LEARNED TARGETS
+I-JEPA: Masking Ablation
+I-JEPA Table 6 · preserve the target and context settings when comparing rows
+The paper compares mask configurations through downstream recognition performance.
+Use the table to assess a masking recipe, not to infer that one geometric change explains everything.
+Assran et al. · I-JEPA (2023) 45 / 73
+
+=== PAGE 46/73 ===
+I-JEPA · AN ADDITIONAL GENERATIVE DECODER LEARNED TARGETS
+I-JEPA: Feature Visualization
+I-JEPA Figure 6 · feature visualizations produced by an additional generative decoder
+These pixels come from a separately trained decoder; I-JEPA itself predicts features.
+Assran et al. · I-JEPA (2023) 46 / 73
+
+=== PAGE 47/73 ===
+VIDEO REPRESENTATIONS · MOTION DIRECTION LEARNED TARGETS
+Temporal Information in Representations
+Same final image. Different motion directions.
+Earlier Later Now · identical images
+Clip A
+moving right →
+Clip B
+← moving left
+One frame
+The puck is at the center.
+Its previous direction is ambiguous.
+Ordered frames
+A: left → center. B: right → center.
+The sequence reveals the direction.
+Goal for video representations: retain motion direction from the ordered frames.
+Controlled classroom illustration · same object, camera and background; only position changes. Final images are identical. 47 / 73
+
+=== PAGE 48/73 ===
+VIDEO FEATURE PREDICTION LEARNED TARGETS
+V-JEPA
+V-JEPA 2 · original self-supervised video illustration
+Student sees a masked clip; teacher sees the full clip.
+Original V-JEPA uses an L1 feature distance. The target contains
+spatiotemporal context.
+L =   ∥   −∣T ∣ 1 k∈T ∑ y^k sg(y  )∥  k 1
+Masking video creates a feature-completion task; it does not automatically create a causal forecaster.
+ · Bardes et al. · V-JEPA (2024) Meta · V-JEPA 2 (2025) 48 / 73
+
+=== PAGE 49/73 ===
+VIDEO PREDICTION · AVAILABLE EVIDENCE LEARNED TARGETS
+Masked Completion vs. Causal Forecasting
+Task What the predictor can observe What it predicts
+Masked completion Visible regions before and after a hole Features at missing locations
+Causal forecasting History up to time t, plus supplied actions Features after time t
+A clip can contain future context even when some frames or regions are hidden.
+Inspect the attention mask and conditioning, not just the word “predict.”
+ · Bardes et al. · V-JEPA (2024) LeWorldModel (2026) 49 / 73
+
+=== PAGE 50/73 ===
+V-JEPA 2.1 · DOWNSTREAM EVALUATION LEARNED TARGETS
+V-JEPA 2.1: Global and Dense Features
+Input
+image / video
+V-JEPA 2
+ViT-g
+V-JEPA 2.1
+ViT-G
+Figure 1 · patch-feature PCA comparison
+Color key: patch feature → 3 PCA components → RGB.
+Colors are feature coordinates, not class labels.
+ViT-L ablation SSv2 accuracy ↑ ADE20K mIoU ↑
+V-JEPA 2 baseline 72.8 22.2
++ context loss 62.5 33.8
++ multi-level
+prediction
+72.1 38.6
+SSv2 measures action classification. ADE20K measures image segmentation. Neither is a control-success score.
+The target locations and layers affect which information is easy to read out.
+Mur-Labadia et al. · V-JEPA 2.1 (2026) 50 / 73
+
+=== PAGE 51/73 ===
+FROM VIDEO PREDICTION TO COLLAPSE CONTROL LEARNED TARGETS
+Collapse Control: Methods So Far
+Models Main ingredients Role in the training recipe
+MAE / AIM Targets from the original data A useful prediction must depend on the input.
+SimCLR / CLIP / SigLIP Positive and negative comparisons Identical outputs cannot separate matching from non-matching pairs.
+DINO EMA + stop-gradient Centering + sharpening Slow targets; balanced output usage and confident targets.
+BYOL EMA + stop-gradient Online-only predictor Asymmetric branches and updates for feature agreement.
+data2vec EMA + stop-gradient Normalized teacher features Stabilized, scale-controlled regression targets.
+I-JEPA / V-JEPA EMA + stop-gradient Context-to-target predictor Asymmetric feature prediction, with recipe-specific normalization.
+EMA: slow teacher updates. Stop-gradient: hold the target fixed during the current backward pass.
+Learned-target methods depend on the complete training recipe. No listed ingredient is a universal guarantee.
+ ·  · earlier method sources in speaker notesVICReg (2022) LeJEPA / SIGReg (2025) 51 / 73
+
+=== PAGE 52/73 ===
+FROM TRAINING RECIPES TO DISTRIBUTION CONSTRAINTS DISTRIBUTION CONSTRAINTS
+Explicit Constraints on Feature Variation
+All images: one point Variation across images
+Each dot represents an image embedding; its views can agree in either picture.
+Schematic distributions.
+Agreement alone
+Every image can share one representation.
+An explicit constraint
+Penalize a batch of features with no variation.
+Z: embeddings from different images.
+A constant Z must pay a nonzero regularization cost.
+L = L  +agreement λR(Z)
+The next question is what to constrain—and which collapsed solutions the constraint rules out.
+ · Bardes et al. (2022) Balestriero & LeCun (2025) 52 / 73
+
+=== PAGE 53/73 ===
+EXPLICIT COLLAPSE CONTROL · TERMINOLOGY DISTRIBUTION CONSTRAINTS
+VICReg
+Variance–Invariance–Covariance Regularization
+VICReg · original Figure 1 · encoder f, expander h, training embeddings Z and Z′
+V · Variance
+Across images:
+each feature coordinate should vary.
+I · Invariance
+Within one image:
+its two views should agree.
+C · Covariance
+Across coordinates:
+discourage redundant variation.
+Related reading:  · Cross-correlation between views → identity matrix.Barlow Twins (2021)
+VCReg: the V + C regularization strategy. VICReg also includes I, the view-agreement term.
+ · Bardes et al. · VICReg, Figure 1 VCReg: variance–covariance regularization 53 / 73
+
+=== PAGE 54/73 ===
+VICREG · THE VARIANCE–COVARIANCE REGULARIZER DISTRIBUTION CONSTRAINTS
+VCReg: Variance and Covariance
+VCReg = Variance–Covariance Regularization. Here: the V + C terms used in VICReg.
+V: a floor on coordinate variation
+Same value for every image Variation across images
+one coordinate of the feature vector
+C: a penalty on coordinate redundancy
+Redundant coordinates Less linear redundancy
+i, j: feature coordinates. sj2: variance of coordinate j across images. Cij: covariance of coordinates i and j.
+d: feature dimension; γ: minimum standard deviation; ε: numerical stabilizer.
+R  =V   max(0,γ −d 1 j ∑  )s  +ϵj 2 R  =C   C  
+d
+1
+i=j
+∑ ij 2
+V + C constrain second-order statistics. They do not specify the full distribution.
+ · Bardes et al. · VICReg (2022) Balestriero & LeCun · LeJEPA (2025) 54 / 73
+
+=== PAGE 55/73 ===
+VCREG · BATCH STATISTICS DISTRIBUTION CONSTRAINTS
+VCReg: Batch Statistics
+Z has B rows and d columns. Each row is an image; each column is a feature coordinate.
+EXAMPLE: B = 3 IMAGES, D = 2 FEATURES
+Image n Feature 1 Feature 2
+1 1 2
+2 2 4
+3 3 6
+Column mean 2 4
+n indexes images.
+i and j index feature coordinates.
+Feature 2 is twice feature 1: the two columns vary together across
+images.
+# Z: [B, d], B > 1
+Zc = Z - Z.mean(dim=0)
+C = Zc.T @ Zc / (B - 1)
+Diagonal: variances 1 and 4 → V.
+Off-diagonal: covariance 2 → C penalty.
+C squares and sums the off-diagonal entries, then divides by d.
+C =   ∈[1 2 2 4] Rd×d
+Both V and C use a batch of images. The covariance matrix compares feature columns.
+ · Bardes et al. · VICReg, §4.1 VICReg · official implementation 55 / 73
+
+=== PAGE 56/73 ===
+DISTRIBUTION CONSTRAINTS · A CONCRETE SHORTCUT DISTRIBUTION CONSTRAINTS
+VCReg: What Moments Miss
+196 images at (0, 0)
+one outlier one outlier
+one outlier
+one outlier
+A constructed 2D example · dot size indicates overlap.
+200 image embeddings
+196 are identical; four are far away.
+The four outliers supply all the variance.
+Variance floor γ = 1; usual small ε.
+98% of the images have the same features.
+z  ∈outlier {(±a, 0), (0, ±a)}, a =  199/2
+Cov  (Z) =sample I  ⇒2 R  =V R  =C 0
+Passing variance and covariance checks is not enough. We also need to inspect distribution shape.
+ · Balestriero & LeCun · LeJEPA (2025) CIS 6280 · Fall 2026 56 / 73
+
+=== PAGE 57/73 ===
+DISTRIBUTION CONSTRAINTS · MOTIVATION DISTRIBUTION CONSTRAINTS
+Distribution Constraints: Shape and Cost
+Issue What we have seen What we want
+Distribution shape A few outliers can supply all the variance while most
+images share one feature vector.
+A check that detects concentration, beyond variance
+and covariance.
+Computation Direct covariance builds a d × d matrix of feature pairs. A check that remains practical as the feature
+dimension grows.
+Example: d = 8,192 → about 67 million covariance entries → 256 MiB in float32 for the matrix alone.
+SIGReg: project the batch in several directions, then compare each projected distribution with a Gaussian reference.
+Check a richer distribution shape through simple projections. Both approaches still use batch statistics.
+ · Bardes et al. · VICRegBalestriero & LeCun · LeJEPA / SIGReg 57 / 73
+
+=== PAGE 58/73 ===
+DISTRIBUTION CONSTRAINTS · ORIGINAL METHOD FIGURE DISTRIBUTION CONSTRAINTS
+SIGReg
+Sketched Isotropic Gaussian Regularization
+LeJEPA Figure 2 · project embeddings and compare with a Gaussian reference
+Sketched
+Use sampled one-dimensional projections.
+Isotropic Gaussian
+A bell-shaped reference with the same spread in
+every direction.
+Regularization
+Add a loss for mismatch with that reference.
+A difficult high-dimensional comparison becomes many simple one-dimensional comparisons.
+Balestriero & LeCun · LeJEPA (2025) 58 / 73
+
+=== PAGE 59/73 ===
+SIGREG · GAUSSIAN REFERENCE DISTRIBUTION CONSTRAINTS
+SIGReg: Gaussian Intuition
+The reference is a spread-out Gaussian cloud: centered at zero, with the same spread in every direction.
+Colored curves: projected features · Black curves: Gaussian reference
+LeJEPA Figure 2 · detail
+One image → one feature vector.
+A batch of B images gives B points.
+Choose one direction.
+Each image becomes one number: B images → B numbers.
+Compare those B numbers as a group.
+For a Gaussian cloud, each direction gives a bell-shaped
+distribution.
+Identical features produce one pile of values. Checking several directions also reveals dependence that coordinate axes can miss.
+The Gaussian target describes variation across images in a batch. View matching still supplies the learning task.
+Balestriero & LeCun · LeJEPA / SIGReg 59 / 73
+
+=== PAGE 60/73 ===
+SIGREG · IMPLEMENTATION DISTRIBUTION CONSTRAINTS
+SIGReg: Implementation
+Project the feature dimension. Keep the batch dimension.
+Tensor Shape Meaning
+Z B × d B images, d features each
+A d × K K sampled unit directions
+U = Z @ A B × K One projected value per image and direction
+Read one column of U:
+B values from B different images.
+Compare that column with a standard Gaussian. Repeat for all K columns and
+average the penalties.
+# Conceptual pseudocode, one view
+Z = encoder_projector(images)  # [B, d]
+A = random_unit_directions(d, K)
+U = Z @ A                     # [B, K]
+# Each test uses B values in a column
+penalties = gaussian_test(U, axis=0)
+regularizer = penalties.mean()
+gaussian_test: SIGRegʼs differentiable distribution test; use the linked
+implementation.
+Add the regularizer to view matching.
+Backpropagate through U and Z.
+For each direction, compare B image values together—not the d coordinates of a single image.
+ · Balestriero & LeCun · LeJEPA / SIGRegLeJEPA · official minimal implementation 60 / 73
+
+=== PAGE 61/73 ===
+VIEW MATCHING AND DISTRIBUTION CONSTRAINTS DISTRIBUTION CONSTRAINTS
+LeJEPA
+Le = Latent-Euclidean · JEPA = Joint-Embedding Predictive Architecture
+View 1 View 2
+Within one image: bring its view embeddings together.
+Across different images: keep a specified distribution of
+embeddings.
+The minimal recipe learns both sides directly, without an
+EMA teacher.
+VICReg: view agreement + VC penalties. LeJEPA: view agreement + SIGReg.
+ · Balestriero & LeCun · LeJEPA (2025) LeJEPA · official minimal code 61 / 73
+
+=== PAGE 62/73 ===
+LEJEPA · TRAINING OBJECTIVE DISTRIBUTION CONSTRAINTS
+LeJEPA: View Matching and Regularization
+Operation Which embeddings are compared? What a constant encoder does
+View matching Different views of one image n Makes the loss zero
+Distribution constraint Different images n at each view index v Fails to resemble a spread-out Gaussian
+μ  =n   z  , L  =V 1 v ∑ n,v match   ∥z  −BVd 1 n,v ∑ n,v μ  ∥n 2
+L = (1 −λ)L
+ 
++match
+  
+R
+ (z  )V λ v ∑ SIGReg 1:B,v
+The two terms act along different axes of the training batch.
+ · Balestriero & LeCun · LeJEPA (2025) LeJEPA · official minimal code 62 / 73
+
+=== PAGE 63/73 ===
+SIGREG · DISTRIBUTED BATCHES DISTRIBUTION CONSTRAINTS
+SIGReg: A Batch Across GPUs
+One global batch can be split across several GPUs.
+GPU 1 GPU 2 Global batch
+Images 64 local images 64 other images B = 128 images
+One shared direction 64 projected values 64 projected values A distribution estimated from all 128 values
+What is shared? Compact sums + count Compact sums + count Add the sums and divide by the total count
+1. Use the same directions and test settings on every GPU.
+2. Combine the summaries for each direction to compute the global loss.
+3. Keep the communication differentiable so gradients reach each GPUʼs encoder.
+SIGRegʼs test is built from sums across images, so the summaries can be combined without exchanging every feature vector.
+The batch axis counts images across GPUs; the feature axis still describes each image.
+ · Balestriero & LeCun · LeJEPA / SIGRegLeJEPA · official minimal implementation 63 / 73
+
+=== PAGE 64/73 ===
+LEJEPA · ORIGINAL EXPERIMENTAL EVIDENCE DISTRIBUTION CONSTRAINTS
+LeJEPA: Distribution and Training Experiments
+LeJEPA Figure 6 · optimizing sample points under distribution penalties
+ LeJEPA Figure 1 · representation-training stability evidence
+Left: a direct point-distribution experiment. Right: model-training behavior under the paperʼs settings.
+Better distribution control addresses collapse; task readouts still decide what the features are useful for.
+Balestriero & LeCun · LeJEPA (2025) 64 / 73
+
+=== PAGE 65/73 ===
+COLLAPSE CONTROL · METHODS AND LIMITS DISTRIBUTION CONSTRAINTS
+Collapse Control: A Summary
+Method Collapse control Remaining limitation
+DINO / BYOL /
+predictive JEPA
+Teacher updates and asymmetry;
+output shaping in DINO
+The safeguards depend on the recipe.
+VICReg Feature variance + decorrelation,
+alongside view agreement
+Second-order statistics can miss
+severe concentration.
+LeJEPA View agreement + SIGReg
+SIGReg matches projected batch distributions to a Gaussian.
+Finite batches and directions limit the check.
+The chosen views determine what is shared.
+Batch dependence: statistical penalties depend on which examples are measured together.
+Avoiding collapse does not establish that the representation preserves useful information.
+ · Bardes et al. · VICRegBalestriero & LeCun · LeJEPA / SIGReg 65 / 73
+
+=== PAGE 66/73 ===
+COLLAPSE CONTROL · DENSE REPRESENTATIONS DISTRIBUTION CONSTRAINTS
+Regularization of Dense Video Features
+B clips · T time steps · H × W token grid · D features per token
+Where is the constraint applied? Cost / scope
+Whole clip: covariance
+One M-dimensional vector per clip
+M × M matrix; direct computation O(BM²)
+Spatial and temporal coordinates included
+Each token: variance / covariance
+D-dimensional vectors
+D × D statistics
+No direct constraint on the full joint distribution across positions
+Whole clip: SIGReg
+K random projections of M-dimensional vectors
+Projection cost O(BMK); no M × M matrix
+Finite samples and directions still limit what is checked
+Illustrative clip: 8 × 14 × 14 × 512 → M = 802,816.
+A full covariance matrix alone needs about 2.6 TB in float32.
+Z ∈ R , M =B×T ×H×W ×D THWD
+Well-distributed token features can still be identical across space and time within each clip.
+ · Bardes et al. · VICRegBalestriero & LeCun · LeJEPA / SIGReg 66 / 73
+
+=== PAGE 67/73 ===
+SYNTHESIS · TRAINING TARGETS WORLD MODELS · SYNTHESIS
+Three Families of Representation Learning
+Training family What counts as the answer? Main opportunity What can go wrong?
+Reconstruction Original data / missing pixels Keep rich spatial detail; model
+conditional outcomes
+Task-irrelevant error can dominate; point
+estimates average
+Contrastive The paired view among candidates Emphasize information shared across
+chosen views
+False negatives; augmentation removes useful
+differences
+Learned
+targets
+Another encoding of a view or
+hidden content
+Choose a more abstract prediction
+space
+Collapse; target can erase useful distinctions
+Choose the target, visible evidence, and collapse control together. No family guarantees a world-model-ready representation.
+ ·  ·  ·  · He et al. · MAE (2022) Chen et al. · SimCLR (2020) Caron et al. · DINO (2021) Assran et al. · I-JEPA (2023) Balestriero & LeCun · LeJEPA (2025) 67 / 73
+
+=== PAGE 68/73 ===
+REPRESENTATION LEARNING FOR WORLD MODELS WORLD MODELS · SYNTHESIS
+Downstream Evaluation
+Examples of different visual readouts
+Needed information A concrete test
+Object category Frozen global linear probe
+Object location /
+contact
+Frozen local features + small spatial
+head
+Motion direction Frozen clip features + direction
+classifier
+Future consequences Later: action-conditioned prediction
+and control
+Specify the input and readout before saying “these features understand the world.”
+ ·  · He et al. · MAE (2022) Mur-Labadia et al. · V-JEPA 2.1 (2026) CIS 6280 · Fall 2026 68 / 73
+
+=== PAGE 69/73 ===
+RECENT WORK · TARGETS AND OBJECTIVES WORLD MODELS · SYNTHESIS
+JEPA Variants
+Example What is predicted or matched? Additional constraint / objective
+I-JEPA / V-JEPA Hidden contextual image/video features EMA target + recipe-specific masking and normalization
+LeJEPA Embeddings of views of the same image SIGReg distribution constraint
+VL-JEPA Text embeddings conditioned on visual input Bidirectional InfoNCE uses negative comparisons
+LLM-JEPA Latent predictions alongside language learning Token cross-entropy remains in the training objective
+To assess a new variant, read its target, conditioning, and complete objective—not only its name.
+ ·  ·  ·  · Assran et al. · I-JEPA (2023) Bardes et al. · V-JEPA (2024) Balestriero & LeCun · LeJEPA (2025) VL-JEPA (2025) LLM-JEPA (2025) 69 / 73
+
+=== PAGE 70/73 ===
+RECENT WORK · PREDICTION AND GENERATION WORLD MODELS · SYNTHESIS
+Generative Reconstruction and Feature Prediction
+DiffMAE · generative reconstruction revisited
+DiffMAE: denoising reconstruction can support
+representation learning.
+D-JEPA: combine denoising / generative objectives with
+feature learning.
+VarJEPA: represent predictive uncertainty; evidence
+depends on its tested domains.
+A distribution can preserve alternatives. A learned feature target can reduce detail. These are compatible design choices.
+ ·  · Wei et al. · DiffMAE (2023) D-JEPAVarJEPA (2026) 70 / 73
+
+=== PAGE 71/73 ===
+CAUSAL WORLD MODELS · ONE-SLIDE PREVIEW WORLD MODELS · SYNTHESIS
+LeWorldModel
+LeWorldModel Figure 1 · original training pipeline
+ =z^t+1 p  (z  ,a  ), L =ϕ ≤t ≤t L  +future feature λR  SIGReg
+Same regularizer, a different task: actions and past observations predict future features.
+LeWorldModel (2026) 71 / 73
+
+=== PAGE 72/73 ===
+APPLICATIONS · REPRESENTATION AND CONTROL WORLD MODELS · SYNTHESIS
+V-JEPA 2: Robot Demonstration
+Official V-JEPA 2 robot demonstration · action-conditioned system.
+A representation benchmark measures accessible
+information.
+A robot result also depends on action-conditioned training,
+prediction, planning and execution.
+V-JEPA 2ʼs control system includes additional action-
+conditioned training.
+Keep the evidence chain explicit: features → learned dynamics → the evaluated control system.
+Meta · V-JEPA 2 (2025) 72 / 73
+
+=== PAGE 73/73 ===
+WORLD MODELS · NEXT LECTURE WORLD MODELS · SYNTHESIS
+Next Lecture: Predictors and Generative Models
+From what information to represent to how to predict with it.
+LECTURES 5–6 · REPRESENTATIONS
+The prediction space
+What information should the encoder retain?
+Which training targets produce useful features?
+How can we prevent collapse and evaluate the result?
+NEXT LECTURE · PREDICTION AND GENERATION
+Predictor design
+Architectures, conditioning, and prediction structure.
+Generative model foundations
+Conditional distributions, multiple possible outcomes, and
+sampling.
+A different focus and a different test
+Useful features for downstream tasks → accurate conditional predictions and plausible outcomes.
+The representation sets the prediction space; the predictor models relationships and uncertainty within it.
+CIS 6280 · Fall 2026 73 / 73

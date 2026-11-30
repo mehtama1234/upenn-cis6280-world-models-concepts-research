@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video World Models, Diffusion Forcing, and Fast Sampling · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l13-video-world-models-diffusion-forcing · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>Video World Models, Diffusion Forcing, and Fast Sampling</h1>
+        <p class="lead">Why does turning an offline video generator into a live interactive world model immediately get stuck between slow responses and snowballing mistakes?</p>
+        <div><span class="wm-tag">feedback_or_delay</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-13-video-world-models-fast-sampling.txt</code> ·
+        <strong>SHA-256:</strong> <code>9202c6c830cfef7bfe6e3034509f7f3cb55dcf9cf5c9f2ae47c646182510ae25</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">chunk</span><span class="wm-tag wm-tag-dark">delay</span><span class="wm-tag wm-tag-dark">echo</span><span class="wm-tag wm-tag-dark">shortcut</span><span class="wm-tag wm-tag-dark">drift</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">An offline movie maker sees the whole clip at once, but a live world must react to each new action right away. Splitting time into one short chunk at a time cuts waiting delay, yet each new chunk must build on earlier guesses. Small mistakes then echo forward and cause steady drift, because training only showed spotless real past clips. Even worse, cleaning every chunk takes many slow passes, so live play needs a trained shortcut that jumps across curved steps in one or a few tries.</p>
+        <p><strong>Answer-changing condition:</strong> If the task never accepts new actions mid-clip and does not care about response time, offline full-clip generation avoids causal drift. If the true clean-up path were perfectly straight, a plain large step would work without training a shortcut.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> Interactive video world models replace whole-clip bidirectional generation with causal chunk-by-chunk autoregression using KV caching and Diffusion Forcing (independent per-position noise levels), while trajectory-based fast samplers (Progressive Distillation, Reflow, Flow Maps, BOOT, pi-Flow, Consistency Models, and MeanFlow/iMF) replace many small ODE steps with learned finite jumps or reusable velocity policies.</li>
+          <li><strong>Why it helps:</strong> Generating causal chunks lets new user or agent actions take effect without waiting for a full clip, independent per-position noise levels expose the causal predictor to uncertain prefixes and allow staggered refinement, and learning finite-time maps, interval average velocities (MeanFlow), or cached velocity policies (pi-Flow) slashes the number of expensive network evaluations inside every single chunk.</li>
+          <li><strong>Why that matters (feedback_or_delay):</strong> Interactive simulation is governed by a nested feedback-and-delay bottleneck: waiting to generate long blocks delays action response, feeding a model&#x27;s own imperfect chunks back as history compounds drift, and running dozens of denoising evaluations per chunk multiplies latency on every new action.</li>
+          <li><strong>Simple picture:</strong> A live sports broadcaster cannot wait until the game finishes to narrate the first quarter, nor pause ten seconds before every sentence; they report in short live chunks, adapt when an earlier call was slightly off, and use practiced shorthand phrases instead of drafting every word twenty times.</li>
+          <li><strong>Disproof test:</strong> If a causal model trained only with clean real prefixes (Teacher Forcing) showed zero error drift over long self-fed rollouts, or if taking a single large Euler step from an ordinary local velocity network matched a learned Flow Map or MeanFlow jump on curved paths, this explanation would fail.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> Think of sketching a flipbook live while someone calls out sudden turns for the main character. If you try to draw twenty pages ahead, you react with a huge delay; if you draw one page at a time, a slight slip in how you drew page three echoes into page four and causes drift; and if every page requires thirty pencil erasures, the audience waits forever.</p>
+        <p><strong>What the analogy does not preserve:</strong> The analogy does not capture that Diffusion Forcing adds independent random noise to real past frames during training, which is still not identical to seeing the model&#x27;s own structured content mistakes, nor that MeanFlow learns finite jumps from scratch using an exact calculus identity via Jacobian-vector products.</p>
+        <p><strong>Transfer puzzle:</strong> An autonomous drone uses a learned simulator to preview camera frames as a pilot moves the joystick, generating 2-second blocks with 40 refinement passes per block. Pilots complain that turns feel sluggish and that after 10 seconds the predicted trees melt into mush. Which two mechanisms are failing, and what changes target each?</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> Long 2-second blocks plus 40 refinement passes per block create severe interactive delay, while conditioning on clean training histories creates feedback drift once the simulator feeds on its own imperfect frames; shorter causal chunks with KV caching, noisy or self-rollout prefix training, and learned finite-jump samplers address both.</p>
+          <ul>
+            <li><strong>Strong:</strong> Separates the outer-loop latency/drift problem (shorter causal chunks, noisy-prefix or rollout-aware training) from the inner-loop evaluation cost (finite-jump flow maps, average-velocity MeanFlow, or reusable velocity policies like pi-Flow instead of naive big Euler steps).</li>
+            <li><strong>Partial:</strong> Proposes shrinking block size and reducing refinement steps to 4, but overlooks that naive large steps miss curved flows and that clean-prefix training still drifts during rollouts.</li>
+            <li><strong>Misconception:</strong> Assumes that switching the network output to predict a clean frame directly (like JiT) makes it a one-step generator, or that Gaussian-noise robustness automatically eliminates generated-history drift.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>Causal Chunk Autoregression with KV Caching</strong> — Generating one short video chunk at a time with bidirectional refinement inside the chunk, while reusing cached past-chunk keys and values so earlier frames do not need recomputation.</li><li><strong>Teacher Forcing vs. Diffusion Forcing</strong> — Training on clean real history (Teacher Forcing) versus training with independent noise levels per time position (Diffusion Forcing) to enable noisy-prefix conditioning and staggered refinement.</li><li><strong>Flow Map F_{s,t} and BOOT</strong> — A learned shortcut mapping directly from generation time s to destination time t, which BOOT trains from noise using local teacher corrections instead of full teacher rollouts.</li><li><strong>pi-Flow (Velocity Policy)</strong> — Spending one expensive network call to predict a cheap reusable rule (such as a dynamic clean-estimate grid or Gaussian mixture) that drives many fast integration substeps.</li><li><strong>MeanFlow and Improved MeanFlow (iMF)</strong> — Learning interval average velocity u(x_s, s, t) without a pretrained teacher by combining local flow-matching data with the MeanFlow derivative identity u = v + (t - s) du/ds via JVPs.</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 23-30: Action-conditioned video world models p_theta(o_{t+1:t+H} | h_t, a_{t:t+H-1}), causal chunk autoregression with KV caching, Teacher Forcing loss, and the real-history vs. generated-history mismatch (p. 30).</li><li>Pages 31-35: Diffusion Forcing independent per-position noise levels tau_i, staggered refinement vs. autoregressive rollout, and the distinction between Gaussian-corruption tolerance and generated-history error tolerance (p. 33).</li><li>Pages 36-40: Nested sampling cost (network evaluations x cost per evaluation), why large Euler steps miss curved flows (p. 39), and why direct clean-image regression (JiT) learns E[y | r_tau, C] rather than a one-step trajectory endpoint map (p. 40).</li><li>Pages 41-55: Progressive Distillation, Reflow straight pairing, Flow Maps F_{s,t} semigroup consistency, BOOT neighboring-time bootstrapping, pi-Flow DX/GMFlow reusable velocity policies, and Consistency Models.</li><li>Pages 56-67: MeanFlow interval average velocity u(x_s, s, t), MeanFlow identity u = v + (t - s) du/ds via JVP, diagonal local flow-matching anchor (t = s), iMF predicted-velocity JVP, and conditioning few-step maps on guidance scale w.</li></ul>
+        <p><strong>Evidence boundaries:</strong> The lecture covers causal chunk video world models (Diffusion Forcing, Causal-rCM, Self Forcing preview) and trajectory-based fast sampling (Progressive Distillation, Reflow, Flow Maps, BOOT, pi-Flow, Consistency, MeanFlow, iMF); it notes that streaming visual quality does not prove action accuracy (p. 35) and defers distribution-matching objectives (DMD, Drifting, Self Forcing training) to Lecture 14 (p. 68).</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

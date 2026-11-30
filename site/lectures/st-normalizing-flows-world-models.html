@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Normalizing Flows for Exact-Likelihood World Models · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-st-normalizing-flows-world-models · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>Normalizing Flows for Exact-Likelihood World Models</h1>
+        <p class="lead">Why can a reversible likelihood model keep track of branching futures and rare dangers that average-error predictors blur away, yet still need extra shaping to guide a robot?</p>
+        <div><span class="wm-tag">incentive_or_proxy_gap</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/special-topic-normalizing-flows-world-models.txt</code> ·
+        <strong>SHA-256:</strong> <code>9d872a98ad94f355a236695e9ef16f70dad726b8262d300aa5b45f0909d5fd78</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">reversible</span><span class="wm-tag wm-tag-dark">stretch</span><span class="wm-tag wm-tag-dark">blur</span><span class="wm-tag wm-tag-dark">branches</span><span class="wm-tag wm-tag-dark">goal</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">When one action can lead to two different outcomes, an average-error predictor splits the difference into an impossible blur. A reversible model maps each scene to simple random numbers and tracks every local stretch. That lets it score exact probabilities and sample distinct branches instead of averaging them. Keeping the map reversible also prevents small safety cues from vanishing during multi-step imagination. Still, exact scene scoring alone does not tell a planner how far a state sits from a goal. Training must also shape the map around how actions move things.</p>
+        <p><strong>Answer-changing condition:</strong> If continuous data are not smoothed to a chosen finite scale, exact scoring can cheat by building razor-thin spikes on training examples. At the same compute budget, one-by-one sampling can also lag behind parallel samplers in speed or visual polish.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> Normalizing-flow world models (TARFlow, STARFlow, STARFlow-V, STARFlow2, and NFWM) replace multi-step diffusion loops and non-invertible MSE predictors with invertible autoregressive Transformer flows trained by exact continuous log-likelihood at a chosen noise resolution, paired with an inverse-dynamics head in NFWM to shape the invertible latent geometry for control.</li>
+          <li><strong>Why it helps:</strong> Triangular Jacobians make exact log-density and its volume correction computable in one parallel pass during training, unifying discrete text probability and continuous visual density under one likelihood principle; meanwhile, invertible noise-smoothed density preserves multimodal future branches and rare failure signals (like imminent collision), and adding an inverse-dynamics loss aligns latent distances with action-induced state changes for CEM planning.</li>
+          <li><strong>Why that matters (incentive_or_proxy_gap):</strong> Training proxies often diverge from real decision needs: unsmoothed continuous density can cheat by spiking arbitrarily high on finite data, plain MSE predictors average distinct future branches and wash out rare collision signals during rollouts, and pure reconstruction likelihood does not define a goal distance useful for control (Push-T planning drops from 86% to 34% without inverse dynamics and 28% without NLL).</li>
+          <li><strong>Simple picture:</strong> A careful mapmaker uses a reversible grid that never erases small landmarks like hidden cliffs, marks how much each square stretches so probabilities stay honest, and adds road-travel signs so distance on the map actually matches how hard it is to steer from here to the goal.</li>
+          <li><strong>Disproof test:</strong> If an NFWM trained without inverse-dynamics geometry shaping matched the 86% Push-T planning rate, or if a deterministic MSE+SIGReg predictor preserved multimodal Teleport branches and the 6-step Flappy Bird collision readout (0.97 vs. 0.05-0.07) without invertible exact-density training, this explanation would be disproved.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> Think of packing a fragile diorama into a labeled moving box that can be unpacked back to the exact original layout without losing a single piece. If you only take a blurry average photo of two possible room layouts, you lose both rooms and miss a small tripwire on the floor; a reversible packing list keeps every piece intact, yet you still need a floor plan showing which moves bring a chair closer to its target spot.</p>
+        <p><strong>What the analogy does not preserve:</strong> The analogy does not show the mathematical Jacobian log-determinant volume correction that keeps continuous densities normalized, nor does it show that STARFlow splits work into shallow reversible blocks plus a deep causal autoregressive prior so training stays parallel while sampling becomes sequential.</p>
+        <p><strong>Transfer puzzle:</strong> A medical ICU simulator predicts patient vital signs over the next 6 hours under a chosen drug dose. When trained with squared-error loss on compressed embeddings, it predicts smooth average curves that miss sudden rare blood-pressure crashes during 6-step rollouts, and when switched to a pure density model without action-effect supervision, planners struggle to rank doses by distance to a healthy target state. What two changes resolve these failures?</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> Both failures come from a proxy gap between the training loss and decision utility: squared error averages multimodal outcomes and drops rare crash signals over rollouts, while pure density lacks action-aligned goal geometry; an invertible noise-smoothed density model preserves distinct branches and crash cues, and adding an inverse-dynamics objective aligns latent distance with drug-action effects.</p>
+          <ul>
+            <li><strong>Strong:</strong> Recommends a noise-smoothed invertible density model to capture multimodal futures and preserve rare crash cues across rollouts, plus an inverse-dynamics shaping loss so latent distance reflects reachable action progress toward the healthy goal.</li>
+            <li><strong>Partial:</strong> Identifies that squared error averages multimodal outcomes and suggests a probabilistic model, but omits either the finite noise resolution needed for continuous density or the geometry-shaping term needed for goal-distance planning.</li>
+            <li><strong>Misconception:</strong> Claims that maximizing continuous density without noise smoothing is always well-behaved on finite data, or that perfect observation recoverability automatically gives a good distance measure for planning.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>Change of Variables and Triangular Jacobian Log-Determinant</strong> — Scoring exact continuous probability by mapping data to a simple base distribution and summing the log stretch factors, which collapses to a fast sum (-sum s_j) for affine coupling and autoregressive layers.</li><li><strong>Noise-Augmented Likelihood and Tweedie Denoising</strong> — Choosing a finite Gaussian noise scale sigma so continuous density cannot cheat with infinite spikes, then applying one score-based clean-up step after sampling.</li><li><strong>TARFlow, STARFlow, and STARFlow-V</strong> — Causal Transformer autoregressive flows that stack alternating-order blocks (3+ blocks for universal approximation) and split into shallow reversible blocks plus a deep causal AR prior for high-resolution image and video synthesis.</li><li><strong>Normalizing Flow World Model (NFWM) + Inverse Dynamics Head</strong> — An action-conditioned invertible latent world model that pairs exact conditional density with an inverse-dynamics head predicting action embeddings from neighboring latents so CEM goal distance works.</li><li><strong>Multimodal Branching and Rollout Signal Survival</strong> — Empirical tests showing NFWM samples distinct branches in Teleport and keeps a 0.97 frozen death-signal readout across 6-step Flappy Bird rollouts where MSE+SIGReg drops to 0.05-0.07.</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 24-27: Contrasting diffusion&#x27;s separate text/denoising losses and two inference loops with a single continuous-plus-discrete likelihood principle via change of variables.</li><li>Pages 28-43: Step-by-step derivation of Real NVP affine coupling layers, block-lower-triangular Jacobian, log-determinant -sum s_j(x_A), and autoregressive flows (MAF / TARFlow) where training is parallel and sampling is sequential.</li><li>Pages 44-48: Why unsmoothed continuous density can inflate infinitely narrow peaks on finite data, Gaussian noise smoothing at resolution sigma with Tweedie posterior-mean denoising (TARFlow, ICML 2025), and STARFlow Proposition 1 (3+ alternating-order blocks give universal approximation).</li><li>Pages 49-62: STARFlow deep-shallow reversible continuous tokenizer (ImageNet 256^2 FID 2.40 at 1.4B), STARFlow-V local shallow flows + global AR prior (VBench 78.67 / 79.70 vs. Wan2.1 83.69 and CogVideoX 80.91; compute-optimal scaling N_opt proportional to C^{0.64-0.65}), and STARFlow2 interleaved text-and-visual density.</li><li>Pages 64-79: NFWM closed-loop CEM control, inverse-dynamics geometry shaping lifting Push-T planning to 86% vs. 34% without inverse dynamics and 28% without NLL (p. 71), Teleport multimodal branching (22/50 valid branch fidelity, pp. 73-74), LIBERO Top-1 action ranking 36.0% vs. 26.04% random (p. 75), Atari Boxing return 77.37 +- 9.28 (p. 76), and Flappy Bird 6-step death-signal readout 0.97 (10/10 past first pipe) vs. 0.05-0.07 for MSE+SIGReg (p. 79).</li><li>Pages 83-87: Open questions on scaling, autoregressive latency vs. flow-matching integration, calibration, and benchmark caveats (Video-Index retains 96% median score after frame shuffling, p. 87).</li></ul>
+        <p><strong>Evidence boundaries:</strong> The talk presents published results for TARFlow (ICML 2025), STARFlow (NeurIPS 2025), STARFlow-V (CVPR 2026), and STARFlow2 (NeurIPS 2026) alongside explicitly labeled ongoing work for NFWM and NF-CoT; it candidly flags remaining gaps in STARFlow-V video quality vs. non-causal diffusion (78.67 vs. 83.69 VBench), Teleport sample fidelity (22/50), and open scaling/latency/calibration questions (pp. 56, 74, 83-84).</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

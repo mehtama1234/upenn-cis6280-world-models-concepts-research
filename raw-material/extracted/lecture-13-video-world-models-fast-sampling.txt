@@ -1,0 +1,930 @@
+=== PAGE 1/68 ===
+CIS 6280 · FALL 2026
+WORLD MODELS
+LECTURE 13
+Video World Models and Fast Sampling
+Jiatao Gu University of Pennsylvania · October 20, 2026
+
+=== PAGE 2/68 ===
+COURSE CIS 6280 · LECTURE 13
+Course announcements
+Assignment 3 Release postponed to Friday, October 30
+Final project Instructions and updates on Canvas
+Office hours Thursday, 4:30–5:30 PM, AGH 423
+CIS 6280 course materials 2 / 68
+
+=== PAGE 3/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+The image generator we already have
+Training Generation
+Construct a noisy mixture of an image and noise Start from new noise; repeatedly evaluate the learned field
+Supply the condition Integrate from  to 
+: clean image. : Gaussian noise. : text or another supplied condition.
+r  =τ (1 −τ)n +τy, n ∼ N (0,I)
+L  =FM E∥v  (r  ,τ,C) −θ τ (y −n)∥2
+C τ = 0 τ = 1
+y n C
+ · Lipman et al., Flow MatchingLi and He, JiT (2025) 3 / 68
+
+=== PAGE 4/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+The complete text-to-image system
+Text encoder Turn the prompt into conditioning features 
+Generator Refine a noisy image or latent using the condition and guidance
+Image output Decode a generated latent, or directly return pixels
+Text conditioning, generation space, architecture, and sampler are separate choices.
+C
+x  ≈τ+Δτ x  +τ Δτv  (x  ,τ,C)θ guided τ
+ · Wan Team, Wan (2025) Lipman et al., Flow Matching 4 / 68
+
+=== PAGE 5/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+Text-to-video generation
+Wan2.1 generated clip, reproduced from the Self Forcing comparison page.
+How does one conditional generator produce a coherent sequence?
+ · Wan Team, Wan (2025) Huang et al., Self Forcing (2025) 5 / 68
+
+=== PAGE 6/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+One distribution over a video
+Frame 1
+ Frame 2
+ Frame 3
+ Frame 4
+ Frame 5
+: a complete clip. : video length. : supplied text or visual evidence.
+Sampling independent images would discard the relationships between frames.
+p  (V ∣θ C), V = (y , … ,y )(1) (T )
+V T C
+ · Ho et al., Video Diffusion Models (2022) Wan Team, Wan (2025) 6 / 68
+
+=== PAGE 7/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+Video time and generation time
+Generation coordinate Frame 1 Frame 2 Frame 3
+ · noise
+ · generated clip
+Across a row: video position. Down the table: progress in generating the candidate frames .
+A joint sampling step updates every video position together.
+τ = 0 y  
+0
+(1) y  
+0
+(2) y  
+0
+(3)
+0 <τ < 1 y  
+τ
+(1) y  
+τ
+(2) y  
+τ
+(3)
+τ = 1 y  
+1
+(1) y  
+1
+(2) y  
+1
+(3)
+y  
+τ
+(i)
+ · Wan Team, Wan (2025) Ho et al., Video Diffusion Models (2022) 7 / 68
+
+=== PAGE 8/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+A representation for a video
+Wan, Figure 5: an autoencoder compresses spatial and temporal dimensions.
+Train the reconstruction system, then hold it fixed while learning the generative prior.
+Temporal compression reduces the tensor processed at every sampling step.
+Z  =data E(V ), =V~ D(Z  )data
+Wan Team, Wan (2025) 8 / 68
+
+=== PAGE 9/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+Space-time tokens
+: latent time, height, and width. : channels.
+Input to the transformer Information
+Patch embeddings Continuous features from the noisy video latent
+Space-time coordinates Where each token lies in the clip
+Generation coordinate How far generation has progressed
+Z  ∈τ RT  ×H  ×W  ×d  z z z z
+T  ,H  ,W  
+z z z d  z
+τ
+Wan Team, Wan (2025) 9 / 68
+
+=== PAGE 10/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+The video transformer
+Wan, Figure 10. Self-attention reads video tokens; cross-
+attention reads text.
+Video self-attention
+Connect locations within the candidate clip
+Text cross-attention
+Read the supplied prompt features
+Time modulation
+Inject the generation coordinate into the blocks
+One network evaluation predicts an update tensor for the whole candidate.
+Wan Team, Wan (2025) 10 / 68
+
+=== PAGE 11/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+Spatial, temporal, and joint attention
+Spatial
+time ↓   space →
+Q
+Other locations in the same frame
+Temporal
+time ↓   space →
+Q
+The same location across frames
+Full space-time
+time ↓   space →
+Q
+All locations across all frames
+Q is one query token. Colored cells show the keys it may read.
+A moving object can occupy different spatial locations in successive frames.
+ · Ho et al., Video Diffusion Models (2022) Wan Team, Wan (2025) 11 / 68
+
+=== PAGE 12/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+The cost of full space-time attention
+Attention pattern Token-pair interactions
+Spatial, within each temporal position
+Temporal, at each spatial position
+Full space-time attention
+Alternating spatial and temporal attention factorizes the computation. Joint attention connects space and time in one
+operation.
+Compression and sparse attention make longer or higher-resolution clips more affordable.
+L temporal positions, P  spatial tokens per position, N =LP
+O(LP )2
+O(PL )2
+O(L P ) =2 2 O(N )2
+ ·  · Ho et al., Video Diffusion Models (2022) Wan Team, Wan (2025) MiniMax H3 official release (checked Oct. 19, 2026) 12 / 68
+
+=== PAGE 13/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+Temporal access in joint attention
+Query
+position Key 1 Key 2 Key 3 Key 4 Key 5
+1 ✓ ✓ ✓ ✓ ✓
+2 ✓ ✓ ✓ ✓ ✓
+3 ✓ ✓ ✓ ✓ ✓
+4 ✓ ✓ ✓ ✓ ✓
+5 ✓ ✓ ✓ ✓ ✓
+Click a query row. Cells show permitted access, not attention weights.
+A candidate frame can use both earlier and later candidate frames at the same generation coordinate.
+Temporal masking is a separate choice from spatial–temporal factorization.
+ · Wan Team, Wan (2025) Ho et al., Video Diffusion Models (2022) 13 / 68
+
+=== PAGE 14/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+Training the joint video generator
+Construct An encoded video, same-shaped noise , and a coordinate 
+Condition Supply features  from the paired prompt
+Learn Predict the velocity tensor across the complete clip
+Z  =data E(V ), Z  =τ (1 −τ)η +τZ  data
+L = E∥v  (Z  ,τ,C) −θ τ (Z  −data η)∥2
+η τ
+C
+ · Wan Team, Wan (2025) Lipman et al., Flow Matching 14 / 68
+
+=== PAGE 15/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+Generating the complete clip
+Repeated network evaluations refine the full latent clip; decoding comes afterward.
+Z  ∼τ=0 N (0,I)
+Z  ≈τ+Δτ Z  +τ Δτv  (Z  ,τ,C)θ guided τ
+=V^ D(Z  )τ=1
+ · Wan Team, Wan (2025) Lipman et al., Flow Matching 15 / 68
+
+=== PAGE 16/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+Image-to-video conditioning
+Wan, Figure 18: image features and a masked visual condition accompany the noisy video latent.
+A supplied reference narrows appearance and layout. The model generates possible subsequent motion.
+The remaining frames can still be generated jointly.
+Wan Team, Wan (2025) 16 / 68
+
+=== PAGE 17/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+The complete video pipeline
+Observed-video encoder: training only Generation starts at the Gaussian-noise inlet ↓
+Wan, Figure 9. The observed clip on the left supplies training latents; generation does not require that clip.
+Learning Generation
+Encode observed clips; learn a conditional field Draw noise; refine a latent clip; decode
+Videos supply temporal evidence The sampler determines repeated network evaluations
+Wan Team, Wan (2025) 17 / 68
+
+=== PAGE 18/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+Seedance: motion across shots
+Seedance 2.0 official T2V example: figure skating. Generated footage, classroom 1080p copy.
+A rotating subject, a moving camera, and changes of shot all have to remain coherent.
+ · Seedance 2.0 official examples (2026) Seedance 2.5 official page (checked Oct. 19, 2026) 18 / 68
+
+=== PAGE 19/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+Seedance: generation from references
+Seedance 2.0 official R2V example, with reference material shown in the source demonstration. Classroom 720p copy.
+The condition can specify a storyboard, a character, a scene, and props.
+ · Seedance 2.0 official examples (2026) Seedance 2.0 report (2026) 19 / 68
+
+=== PAGE 20/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+The published Seedance training recipe
+Training evidence Curate motion and audiovisual alignment; describe both the visual event and its sound.
+Joint generation Let video and audio representations interact inside the generative transformer.
+Output refinement Fine-tune on selected examples, optimize human-preference rewards, and distill for faster
+generation.
+Documented in Seedance 1.5 Pro. The cited 2.5 product page does not specify a full training recipe.
+Architecture determines what can interact. Data and training determine what the interaction learns.
+ ·  · Seedance 1.5 Pro technical report Seedance 2.0 report (2026) Seedance 2.5 official page (checked Oct. 19, 2026) 20 / 68
+
+=== PAGE 21/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+MiniMax H3: a shared generation backbone
+Given references
+Text / visual meaning · visual VAE latents · audio VAE latents
+↓
+Condition tokens
+New Gaussian noise
+Not the reference inputs
+↓
+Output candidates: video + audio tokens
+↓ Combined token sequence ↓
+33B dense single-stream Transformer
+Shared attention and FFN; modality-specific inputs, outputs, and modulation
+Video VAE decoder → video Audio VAE decoder → stereo sound
+A common token sequence lets reference content, video, and audio inform generation.
+ · MiniMax H3 official release (checked Oct. 19, 2026) MiniMax H3 released weights and license 21 / 68
+
+=== PAGE 22/68 ===
+VIDEO GENERATION CIS 6280 · LECTURE 13
+The released H3 model and the complete system
+Context-IR
+Interpret and organize multimodal
+instructions
+Hosted
+→
+H3-Base
+Generate 768p video and stereo
+audio
+Released weights
+→
+Regenerate-2K
+Refine the result using the original
+context
+Hosted
+The release documentation describes full-attention inference; native sparse attention is not included in the initial
+release.
+A released base model and a hosted product can differ in their conditioning and refinement stages.
+ · MiniMax H3 official release (checked Oct. 19, 2026) MiniMax H3 released weights and license 22 / 68
+
+=== PAGE 23/68 ===
+INTERACTIVE VIDEO PREDICTION CIS 6280 · LECTURE 13
+Video models as world models
+Video learning provides Interactive prediction additionally asks
+A representation of visible appearance and change What happens from this observed history?
+A distribution over possible visual events How does the future depend on the supplied interaction?
+The predicted world can be represented through observations, without an explicit physical state vector.
+For an interactive world model, specify the evidence and actions that condition its predictions.
+ · Wan Team, Wan (2025) Chen et al., Diffusion Forcing (2024) 23 / 68
+
+=== PAGE 24/68 ===
+INTERACTIVE VIDEO PREDICTION CIS 6280 · LECTURE 13
+Predicting futures from experience and interaction
+Evidence Observed history and previous actions
+Candidate actions The interactions whose consequences we want to predict
+Future observations A distribution of possible visual outcomes over horizon 
+Action conditioning requires suitable data and tests of the predicted consequences.
+h  =t (o  ,a  )≤t <t
+p  (o  ∣θ t+1:t+H h  ,a  )t t:t+H−1
+h  
+t
+H
+ · Chen et al., Diffusion Forcing (2024) Zheng et al., Causal-rCM (2026) 24 / 68
+
+=== PAGE 25/68 ===
+INTERACTIVE VIDEO PREDICTION CIS 6280 · LECTURE 13
+Joint prediction and online interaction
+Joint future block Online interaction
+Condition on the known history and a supplied action
+sequence
+Receive an action, predict a segment, then accept another
+action
+Bidirectional computation can operate within the unknown
+future block
+Already displayed outputs constrain the next prediction
+Regenerating a block can revise candidate frames Long blocks can delay the effect of new controls
+Future chunks can use bidirectional attention while successive chunks follow causal order.
+ · Huang et al., Self Forcing (2025) Zheng et al., Causal-rCM (2026) 25 / 68
+
+=== PAGE 26/68 ===
+INTERACTIVE VIDEO PREDICTION CIS 6280 · LECTURE 13
+Autoregression across video chunks
+Across chunks Within a chunk
+Generate the next block from the available prefix Use diffusion or flow matching over its continuous tensor
+Condition on controls available for that block Refine all current-block tokens together
+Encode the observed history  into the initial context. : a future latent chunk; : its controls; : other conditions.
+B  =1:K (B  , … ,B  )1 K
+p  (B  ∣θ 1:K h  ,A,C) =t  p  (B  ∣
+k=1
+∏
+K
+θ k h  ,B  ,A  ,C)t <k ≤k
+h  
+t B  k A  k C
+ · Huang et al., Self Forcing (2025) Zheng et al., Causal-rCM (2026) 26 / 68
+
+=== PAGE 27/68 ===
+INTERACTIVE VIDEO PREDICTION CIS 6280 · LECTURE 13
+Sampling the next video chunk
+Inner loop Denoise or integrate the current chunk
+Commit Decode or emit the generated segment 
+Outer loop Keep the observed history; append this future chunk and receive new controls
+There are now two loops: generation steps inside a chunk, and rollout across chunks.
+Z  ∼τ=0 (k) N (0,I)
+ =dτ dZ  τ (k) v  (Z  ,τ,h  ,  ,A  ,C)θ τ (k) t B^<k ≤k
+ B^k
+ · Huang et al., Self Forcing (2025) Zheng et al., Causal-rCM (2026) 27 / 68
+
+=== PAGE 28/68 ===
+INTERACTIVE VIDEO PREDICTION CIS 6280 · LECTURE 13
+Causal access across chunks
+Query chunk Key 1 Key 2 Key 3 Key 4 Key 5
+1 ✓ — — — —
+2 ✓ ✓ — — —
+3 ✓ ✓ ✓ — —
+4 ✓ ✓ ✓ ✓ —
+5 ✓ ✓ ✓ ✓ ✓
+Click a query row. Cells show permitted access, not attention weights.
+The current chunk can read its prefix and itself. Later chunks remain unavailable.
+KV caching reuses prefix features across current-chunk denoising steps.
+Huang et al., Self Forcing (2025) 28 / 68
+
+=== PAGE 29/68 ===
+INTERACTIVE VIDEO PREDICTION CIS 6280 · LECTURE 13
+Teacher forcing: learn from the real prefix
+Context Noisy network input Velocity target
+Observed history and clean real prefix
+The loss trains a conditional generator, not a deterministic next-frame regressor.
+Z  =τ (k) (1 −τ)η  +k τB  k
+L  =TF E∥v  (Z  ,τ,h  ,B  ,A  ,C) −θ τ (k) t <k ≤k (B  −k η  )∥k 2
+B
+ 
+<k
+Z  
+τ
+(k) B  −k η  k
+ · Huang et al., Self Forcing (2025) Zheng et al., Causal-rCM (2026) 29 / 68
+
+=== PAGE 30/68 ===
+INTERACTIVE VIDEO PREDICTION CIS 6280 · LECTURE 13
+Real history and generated history
+During teacher-forced training During a simulator rollout
+Previously generated 
+Consistent context from a recorded video A prefix that may contain model errors
+Learn the next-block conditional on data Continue from the consequences of earlier predictions
+A small error can alter the context of every later prediction.
+Causal factorization does not remove the train–rollout mismatch.
+B  
+<k
+ B^<k
+ · Huang et al., Self Forcing (2025) Zheng et al., Causal-rCM (2026) 30 / 68
+
+=== PAGE 31/68 ===
+INTERACTIVE VIDEO PREDICTION CIS 6280 · LECTURE 13
+Diffusion forcing: different noise levels
+Diffusion Forcing, Figure 2. Squares: observations at different noise levels. Circles: recurrent memory.
+Paper: larger corruption index  → more noise. Here: larger  → cleaner.
+Sample noise levels independently across positions; supply each level to the causal model.
+Z  =τ  
+i
+(i) (1 −τ  )η  +i i τ  B  i i
+k τ
+Chen et al., Diffusion Forcing (2024) 31 / 68
+
+=== PAGE 32/68 ===
+INTERACTIVE VIDEO PREDICTION CIS 6280 · LECTURE 13
+Noise schedules across a sequence
+Diffusion Forcing, Figure 3 excerpt. Across: video position. Down: denoising progress. Darker: noisier.
+Left: autoregressive rollout Right: staggered refinement
+Finish the next position before moving on Refine several future positions at different noise levels
+Earlier positions become clean context More distant positions can remain more uncertain
+ · Chen et al., Diffusion Forcing (2024) Huang et al., Self Forcing (2025) 32 / 68
+
+=== PAGE 33/68 ===
+INTERACTIVE VIDEO PREDICTION CIS 6280 · LECTURE 13
+What context does training provide?
+Self Forcing, Figure 1, excerpt: real history, corrupted real history, and self-generated history.
+Teacher forcing Diffusion forcing Self-rollout training
+Clean real prefix Corrupted real prefix The modelʼs own generated prefix
+Gaussian-corruption robustness and robustness to generated-history errors are different questions.
+ · Huang et al., Self Forcing (2025) Zheng et al., Causal-rCM (2026) 33 / 68
+
+=== PAGE 34/68 ===
+INTERACTIVE VIDEO PREDICTION CIS 6280 · LECTURE 13
+Why teacher forcing remains useful
+A clear
+conditional target
+Learn next-block generation from available clean history
+Parallel offline training Use packed clean context and noisy targets with causal masks
+Separate rollout
+refinement
+Later training can expose the model to its own histories
+Causal-rCM (2026) combines offline learning on real prefixes with refinement on generated prefixes.
+Teacher forcing and rollout training can serve different stages of one system.
+Zheng et al., Causal-rCM (2026) 34 / 68
+
+=== PAGE 35/68 ===
+INTERACTIVE VIDEO PREDICTION CIS 6280 · LECTURE 13
+Streaming generation
+Self Forcing: a published autoregressive rollout. Streaming output alone does not establish action accuracy.
+History consistency, response to controls, and latency need separate evaluation.
+Huang et al., Self Forcing (2025) 35 / 68
+
+=== PAGE 36/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+The cost of another prediction
+Flow Matching paper: successive states during image generation.
+A streaming video model repeats this computation for every new chunk.
+We return to images to study how to reduce expensive network evaluations.
+sampling cost  ≈  network evaluations  ×  cost per evaluation
+ · Lipman et al., Flow MatchingHuang et al., Self Forcing (2025) 36 / 68
+
+=== PAGE 37/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+Two routes to fewer evaluations
+Existing model, better sampler A model trained for few-step generation
+Keep the learned velocity or denoising field fixed Change the learned mapping or training objective
+Approximate its generative dynamics more efficiently Learn a finite jump or a reusable velocity policy
+DDIM / ODE solvers Flow maps, consistency, π-Flow, distribution matching
+Both reduce sampling work, but only the second route changes what the network learns.
+ · Geng et al., MeanFlow (2025) Boffi et al., Flow Maps via Self-Distillation (2025) 37 / 68
+
+=== PAGE 38/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+Two main learning approaches
+Trajectory-based methods Distribution matching
+Learn relationships along a generative trajectory Match generated samples to a target distribution
+Constrain maps, derivatives, consistency, or policy velocities Do not require a fixed sample-by-sample correspondence
+Flow maps / Consistency / MeanFlow / π-Flow DMD / IMM / Drifting
+These describe the main training constraint. Hybrid objectives can combine them.
+Distillation versus training from scratch is a separate choice.
+ ·  ·  ·  · Boffi et al., Flow Maps via Self-Distillation (2025) Chen et al., π-Flow (ICLR 2026) Yin et al., Distribution Matching Distillation Zhou et al., Inductive Moment Matching (2025) Deng et al., Drifting
+Models (2026) 38 / 68
+
+=== PAGE 39/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+A large step can miss the trajectory
+Current sample
+Sampling trajectory
+Endpoint along
+the flow
+One large Euler step
+Different endpoint
+The model predicts a local velocity. As the sample moves, that direction can change.
+Taking a larger step alone does not make a reliable one-step generator.
+x  ≈τ+Δτ x  +τ Δτv  (x  ,τ)θ τ
+Geng et al., MeanFlow (2025) 39 / 68
+
+=== PAGE 40/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+Why a clean-image prediction still needs sampling
+JiT: the direct network output is a clean-image
+prediction.
+Denoising regression learns a conditional estimate:
+One noisy input can be compatible with many clean images.
+A trajectory endpoint map instead selects the endpoint reached from this
+particular starting point.
+Changing the output parameterization does not train a one-step sampler.
+ (r  ,τ,C) ≈y^ τ E[y ∣r  ,τ,C]τ
+ · Li and He, JiT (2025) Geng et al., MeanFlow (2025) 40 / 68
+
+=== PAGE 41/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+Progressive distillation
+The teacher takes two deterministic DDIM steps. Train the student to reach the same result in one step.
+Frozen teacher
+Student
+One DDIM step One DDIM step
+Intermediate state
+One DDIM step
+Same input Match teacher output
+: a complete student DDIM update from generation coordinate  to . : the frozen teacher target.
+Use the trained student as the next teacher, then halve the sampling step count again.
+L
+ 
+=endpoint E
+ 
+S
+ 
+(x
+ 
+,s,t) −x
+  
+θ s t
+T 2
+S  
+θ s t x  
+t
+T
+Salimans and Ho, Progressive Distillation (2022) 41 / 68
+
+=== PAGE 42/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+Reflow
+Generate a pair
+New FM training
+Current generator
+Noise Generated image
+Straight interpolation
+ is the image generated from . Keep this pair together when training the new velocity network .
+Initial FM: independently paired noise and data. Reflow: each noise and its own generated image.
+The new pairing encourages straighter trajectories for more accurate coarse sampling.
+yT n v  
+ϕ
+r
+ 
+=τ (1 −τ)n +τyT
+L  =reflow E  v  (r  ,τ) − (y −n)  ϕ τ T 2
+Liu et al., Rectified Flow / Reflow (2022) 42 / 68
+
+=== PAGE 43/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+The flow map
+A finite-time destination along the
+generative flow.
+ Original Flow Maps trajectory geometry, excerpt.
+Here  are generation coordinates, not video positions.  follows the ODE from  to .
+ =dτ dx  τ v(x  ,τ)τ
+F  (x  ) =s,t s x  t
+s,t F  
+s,t s t
+Boffi et al., Flow Maps via Self-Distillation (2025) 43 / 68
+
+=== PAGE 44/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+Sampling with a learned map
+One evaluation Several evaluations
+Ask for the full noise-to-data jump Ask for a sequence of shorter learned jumps
+The random input supplies diversity Approximation quality can improve with refinement
+The network receives both the current coordinate and the destination coordinate.
+x
+ 
+∼0 N (0,I),
+ 
+=x^1 F
+ 
+(x
+ 
+, 0, 1)θ 0
+x  =t  
+i+1 F  (x  ,t  ,t  )θ t  i i i+1
+ · Boffi et al., Flow Maps via Self-Distillation (2025) Geng et al., MeanFlow (2025) 44 / 68
+
+=== PAGE 45/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+Consistent finite-time jumps
+No elapsed
+generation time
+The map returns its input
+An intermediate
+coordinate 
+A long jump agrees with two consecutive shorter jumps
+These identities describe the map, not a particular teacher network.
+F  (x) =s,s x
+F  (x) =s,t F  F (x) , s ≤r,t( s,r ) r ≤t
+r
+Boffi et al., Flow Maps via Self-Distillation (2025) 45 / 68
+
+=== PAGE 46/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+Learning a map from teacher trajectories
+Teacher Compute the destination using a trained field 
+Student Predict that destination in one evaluation
+Pairing Keep the starting point and teacher destination matched
+This target preserves a specific input-output correspondence.
+x  =t T ODESolve(v  ,x  ,s,t)T s
+L  =map E∥F  (x  ,s,t) −θ s x  ∥t T 2
+v  
+T
+ · Boffi et al., Flow Maps via Self-Distillation (2025) Salimans and Ho, Progressive Distillation (2022) 46 / 68
+
+=== PAGE 47/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+BOOT: predicting a teacher trajectory
+Fix the source at noise. Learn to predict any destination along the teacher flow.
+BOOT, Figure 3 excerpt. Left to right: toward data. Top: sequential integration. Bottom: direct student
+predictions.
+The student predicts a signal :
+: signal and noise weights.
+At the data endpoint,  generates an
+image in one evaluation.
+The same noise identifies the trajectory. The requested time selects the destination.
+y
+ 
+(n,t)θ
+ =x^t α  y  (n,t) +t θ σ  nt
+ ≈x^t F  (n)0,t
+α  ,σ  
+t t
+y  (n, 1)θ
+Gu et al., BOOT (ICML 2024) 47 / 68
+
+=== PAGE 48/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+BOOT: bootstrapping neighboring times
+BOOT, Figure 2. Original paper notation: s is cleaner than t. Blue: shared student. Orange: frozen teacher.
+Local target Predict a signal, reconstruct its noisy state, and apply a short teacher update.
+Student update From the same noise, predict the next signal and match the stopped target.
+Training needs noise and optional prompts, not real images. A noise-end boundary loss anchors the trajectory.
+Local teacher corrections replace complete teacher rollouts during training.
+Gu et al., BOOT (ICML 2024) 48 / 68
+
+=== PAGE 49/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+π-Flow: a policy for the generation trajectory
+π-Flow, Figure 2. The expensive network predicts a policy that is reused during integration.
+One network call predicts compact policy parameters. The policy returns a generation velocity, not an environment
+action.
+A few network calls can support many inexpensive integration substeps.
+π  =s G  (x  ,s,C),  =ϕ s dτ dx  τ π  (x  ,τ), s ≤s τ τ ≤t
+ · Chen et al., π-Flow (ICLR 2026) π-Flow official implementation 49 / 68
+
+=== PAGE 50/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+A fixed policy produces changing velocities
+The DX policy predicts clean estimates on a time grid, then interpolates between them.
+Policy Cached network output Calculation at each substep
+Dynamic clean estimate (DX) A grid of clean-image estimates Interpolate  and evaluate the
+velocity
+Gaussian mixture (GMFlow) Mixture weights, means, and variance Compute a clean estimate from the
+cached mixture and current 
+The GMFlow policy lets the denoising estimate respond to the current state.
+Within a segment, fixed policy parameters produce velocities that change with state and time.
+π  (x  ,τ) =s DX τ  , s ≤1 −τ
+  (τ) −x  y^s τ τ < 1
+  
+(τ)y^s
+(x  ,τ)τ
+ · Chen et al., π-Flow (ICLR 2026) π-Flow official implementation 50 / 68
+
+=== PAGE 51/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+The teacher velocity
+Start with a model pretrained using the usual flow-matching objective:
+. : noise. : training data.
+Freeze its learned weights . Query it at the student-visited state:
+: teacher. : student rollout state. : generation time. : conditioning.
+Teacher inference supplies the local velocity target. No full teacher rollout is required.
+L  (θ) =FM E v  (r  ,τ,C) − (y −n)∥ θ τ ∥2
+r
+ 
+=τ (1 −τ)n +τy n y
+θ⋆
+v  (  ,τ,C) :=T xˉτ v  (  ,τ,C)θ⋆ xˉτ
+T  xˉτ τ C
+ · Lipman et al., Flow MatchingChen et al., π-Flow (ICLR 2026) 51 / 68
+
+=== PAGE 52/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+π-Flow training on its own rollout
+Visit Integrate the detached student policy to obtain its own intermediate states.
+Imitate Match the policy velocity to , the frozen teacher network output at the same state.
+: teacher.  stops gradients through the rollout and teacher target.
+Update the live policy using both velocities evaluated at the same student-visited state.
+π  =s G  (x  ,s,C), π  =ϕ s s D sg[π  ]s
+ =xˉτ sg[ODESolve(π  ,x  ,s,τ)]s D s
+L
+ 
+=π-ID E π  (  ,τ) − sg[v  (  ,τ,C)]∥ s xˉτ T xˉτ ∥2
+v  
+T
+T sg
+ · Chen et al., π-Flow (ICLR 2026) π-Flow official implementation 52 / 68
+
+=== PAGE 53/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+Consistency: one endpoint along a trajectory
+Instead of reusing a velocity rule, predict the endpoint from any point on the same trajectory.
+Consistency Models, Figure 1. Original time: data 0 to noise T. Our generation coordinate: noise 0 to data 1.
+A consistency model is an endpoint-map construction.
+f(x  ,s) =s F  (x  ), f(x  ,s) =s,1 s s f(x  ,t)t
+f(x, 1) =x
+ · Song et al., Consistency Models (2023) Boffi et al., Flow Maps via Self-Distillation (2025) 53 / 68
+
+=== PAGE 54/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+A consistency-distillation target
+Nearby input Use a teacher step to move along the trajectory
+Shared endpoint Make both endpoint predictions agree
+Stable target  stops gradients;  is a target copy
+: a small generation-time step. : a prediction-distance loss. The boundary remains .
+ =x~s+h ODEStep(v  ,x  ,s,s +T s h)
+L  =CD Ed f  (x  ,s), sg[f  (  ,s +h)]( θ s θˉ x~s+h )
+sg θˉ
+h d f(x, 1) =x
+ · Song et al., Consistency Models (2023) Boffi et al., Flow Maps via Self-Distillation (2025) 54 / 68
+
+=== PAGE 55/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+Generating with the endpoint map
+A boundary-aware parameterization:
+One-evaluation sampling:
+The learned endpoint map turns a fresh noise draw into a generated sample.
+f  (x,s) =θ x + (1 −s)g  (x,s), f  (x, 1) =θ θ x
+n ∼ N (0,I),  =x^1 f  (n, 0)θ
+ · Song et al., Consistency Models (2023) Boffi et al., Flow Maps via Self-Distillation (2025) 55 / 68
+
+=== PAGE 56/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+Learning without a pretrained teacher
+Parameterize displacement as interval length times a learned vector .
+On a vanishing interval On a finite interval
+Learn the local field from flow-matching data Enforce compatible map relations or derivative identities
+A known regression signal anchors the dynamics The network extends the signal to larger jumps
+Self-consistency needs a data-connected anchor.
+u  
+θ
+F  (x,s,t) =θ x + (t −s)u  (x,s,t)θ
+ u(x,s,t) =
+t→s
+lim v(x,s)
+ · Boffi et al., Flow Maps via Self-Distillation (2025) Geng et al., MeanFlow (2025) 56 / 68
+
+=== PAGE 57/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+MeanFlow: average velocity over an interval
+Instantaneous velocity Average velocity 
+Tangent direction at the current point Net displacement divided by the interval length
+Describes an infinitesimal change Describes a finite jump
+The integral follows the generative ODE trajectory, not an arbitrary straight training pair.
+u(x  ,s,t) =s  =t −s x  −x  t s   v(x  ,τ)dτt −s 1 ∫ s t τ
+F  (x  ) =s,t s x  +s (t −s)u(x  ,s,t)s
+v u
+Geng et al., MeanFlow (2025) 57 / 68
+
+=== PAGE 58/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+A finite displacement and a local direction
+MeanFlow, Figure 3. Purple: local direction; orange: interval displacement. Original r,t correspond to our two interval coordinates.
+A long displacement need not point along the initial tangent.
+The average-velocity network must know both where the interval starts and where it ends.
+A finite jump can follow a curved flow without tracing every intermediate point.
+Geng et al., MeanFlow (2025) 58 / 68
+
+=== PAGE 59/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+Deriving the MeanFlow identity
+Hold the destination  fixed. Move the starting point  along the ODE.
+Product rule on the left. Differentiation of the lower integral limit on the right.
+t x  
+s
+(t −s)u(x  ,s,t) =s v(x  ,τ)dτ∫
+s
+t
+τ
+−u + (t −s)  u =ds d −v(x  ,s)s
+ u =v + (t −s)  uds d
+Geng et al., MeanFlow (2025) 59 / 68
+
+=== PAGE 60/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+The derivative follows the moving input
+Term What changes
+The starting-time argument
+The input point moves with velocity 
+. A Jacobian-vector product computes the derivative without constructing that full matrix.
+The destination coordinate t stays fixed during this derivative.
+ u(x  ,s,t) =ds d s ∂  u(x  ,s,t) +s s J  u(x  ,s,t)v(x  ,s)x s s
+∂  us
+J  uvx v
+J  u =x ∂u/∂x
+Geng et al., MeanFlow (2025) 60 / 68
+
+=== PAGE 61/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+The velocity available from training data
+Flow identity Constructible training signal
+The marginal velocity A sampled noise–image pair gives 
+The exact average-velocity function Use the current prediction  to construct a stopped target
+The training pair supplies a conditional regression signal for the unknown marginal field.
+r  =s (1 −s)n +sy, δ =y −n
+v(x,s) = E[δ ∣r  =s x,s]
+v(x,s) δ
+u u  
+θ
+ · Geng et al., MeanFlow (2025) Geng et al., Improved Mean Flows (CVPR 2026) 61 / 68
+
+=== PAGE 62/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+A trainable MeanFlow target
+With the current network fixed, the target is linear in  plus a fixed term. Conditional averaging replaces  by .
+ is evaluated at .  detaches the target.
+r  =s (1 −s)n +sy, δ =y −n
+D  u  =s θ ∂  u  +s θ J  u  δx θ
+u  =target δ + (t −s)D  u  s θ
+L  =MF E∥u  (r  ,s,t) −θ s sg[u  ]∥target 2
+δ δ v(x,s)
+D  u  
+s θ (r  ,s,t)s sg
+Geng et al., MeanFlow (2025) 62 / 68
+
+=== PAGE 63/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+The training computation
+Sample A data image , noise , and , including diagonal examples
+Construct The mixture  and pair velocity 
+Evaluate Average velocity and its JVP in direction 
+Update Match the detached identity target
+Diagonal examples recover local flow matching. Finite intervals teach larger jumps.
+y n s ≤t
+r  
+s δ =y −n
+(δ, 1, 0)
+t =s : u  =target δ, L  =local ∥u  (r ,s,s) −θ s δ∥2
+ · Geng et al., MeanFlow (2025) Boffi et al., Flow Maps via Self-Distillation (2025) 63 / 68
+
+=== PAGE 64/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+One-step and few-step generation
+MeanFlow, Figure 1: a published one-evaluation ImageNet
+sample.
+For a shorter jump:
+Inference uses the learned average velocity; it does not compute the training JVP.
+x  ∼0 N (0,I)
+ =x^1 x  +0 u  (x  , 0, 1)θ 0
+x
+ 
+≈t x
+ 
++s (t −s)u
+ 
+(x
+ 
+,s,t)θ s
+Geng et al., MeanFlow (2025) 64 / 68
+
+=== PAGE 65/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+iMF: predict the derivative direction
+Use the predicted marginal velocity  inside the JVP. The sampled pair velocity  appears only as the regression
+target.
+The prediction now depends on the noisy input, without using its paired target direction.
+v
+ 
+(x,s) =θ u
+ (x,s,s), D  u  =θ s pred θ ∂  u  +s θ J  u  v  x θ θ
+ 
+=v~θ u  −θ (t −s) sg[D  u  ]s pred θ
+L  =v E∥  −v~θ δ∥2
+v  
+θ δ
+Geng et al., Improved Mean Flows (CVPR 2026) 65 / 68
+
+=== PAGE 66/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+Guidance in a few-step generator
+Condition Specify the desired content
+Guidance scale Specify how strongly generation follows that condition
+Learned jump Train the map to represent the corresponding guided transformation
+iMF treats guidance settings as explicit conditioning variables.
+A guided endpoint map is not generally a linear combination of unguided endpoint maps.
+F  (x  ,s,t,C,w)θ s
+C
+w
+ · Geng et al., Improved Mean Flows (CVPR 2026) Geng et al., MeanFlow (2025) 66 / 68
+
+=== PAGE 67/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+What a fast model learns
+Object Meaning
+Velocity Local motion along a generative flow
+Flow map A finite-time destination on that flow
+Endpoint map The data-end destination
+Average velocity Displacement divided by interval length
+Velocity policy A compact rule reused across integration substeps
+Finite jumps and reusable policies reduce expensive network evaluations.
+v(x  ,s)s
+F  (x  )s,t s
+f(x  ,s)s
+u(x
+ 
+,s,t)s
+π  (x  ,τ)s τ
+ ·  · Boffi et al., Flow Maps via Self-Distillation (2025) Geng et al., MeanFlow (2025) Chen et al., π-Flow (ICLR 2026) 67 / 68
+
+=== PAGE 68/68 ===
+FAST SAMPLING CIS 6280 · LECTURE 13
+Next: distribution matching
+Must a fast generator preserve the
+same noise-to-image correspondence?
+Todayʼs constraint Another possibility
+Learn a trajectoryʼs destination or its velocity policy Make the generated sample distribution match the target
+Compare paired predictions, flow relations, or local velocities Compare distributions without fixing every correspondence
+This opens a different route to few-step generation, and can complement trajectory-based training.
+ ·  ·  · Yin et al., Distribution Matching Distillation Zhou et al., Inductive Moment Matching (2025) Deng et al., Drifting Models (2026) Zheng et al., Causal-rCM (2026) 68 / 68

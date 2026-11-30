@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>World Models for Robotics II: VLAs and World Action Models · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l18-robotics-vla-world-action-models · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>World Models for Robotics II: VLAs and World Action Models</h1>
+        <p class="lead">If predicting future video helps a robot learn what its moves do, why shouldn&#x27;t the robot always dream up a full movie before every single move?</p>
+        <div><span class="wm-tag">waiting_or_movement</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-18-world-models-for-robotics-ii.txt</code> ·
+        <strong>SHA-256:</strong> <code>56511ee4961caaab5211975c1b14c9509061a70b5689a3ac502c1cddb4cc4f17</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">movie</span><span class="wm-tag wm-tag-dark">move</span><span class="wm-tag wm-tag-dark">wait</span><span class="wm-tag wm-tag-dark">practice</span><span class="wm-tag wm-tag-dark">live</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">Watching how a scene changes after a push gives a robot rich clues during practice. It learns whether a block actually lifts when the fingers close or slips back onto the table. The catch is that drawing a full future movie takes time. While the robot sits still to wait for that movie to finish, real objects can slide or tip over. Newer robot designs split practice from live control. During practice, the robot learns from both the move and the next video frames. During live control, it skips drawing the movie and outputs the next move right away.</p>
+        <p><strong>Answer-changing condition:</strong> If the scene stays completely still while the robot pauses to think, waiting for a visual plan can pay off. That holds when checking the movie prevents costly mistakes a fast reflex would miss.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> Vision-Language-Action (VLA) policies (RT-2, OpenVLA, pi_0, pi_0.5, pi_0.7, GR00T N1.5) map camera views and language directly to action tokens or flow-matched action chunks, while World-Action Models (VERA, DreamZero, Dream-1, UWM, LingBot-VA, Fast-WAM) expand the target to jointly model future visual outcomes and actions p(a_t, o_{t+1} | o_t, g_t)—with Fast-WAM decoupling training from deployment so the policy learns from future video targets during training but skips future-video denoising at run time.</li>
+          <li><strong>Why it helps:</strong> Supervising a policy on paired future observations or features teaches its shared representation what physical changes follow each command and lets unified models like UWM and DreamDojo reuse action-free human or robot videos during training. Blocking action tokens from reading future-video tokens (as in Fast-WAM) or overlapping prediction with motor execution (as in LingBot-VA) eliminates the extra denoising wait before each robot move, cutting chunk latency from 810 ms to 190 ms on the authors&#x27; towel-folding setup while keeping the representation gains of video supervision.</li>
+          <li><strong>Why that matters (waiting_or_movement):</strong> While a robot waits for a video world model to denoise detailed future frames, the physical world keeps moving and contact geometry can change before the command arrives. Separating training-time video supervision from deployment-time action generation directly removes that decision-time waiting bottleneck without paying to synthesize unnecessary pixel detail at every control step.</li>
+          <li><strong>Simple picture:</strong> Imagine a chef training an apprentice by watching cooking videos together and pausing to guess what the pan will look like after each stir. During real dinner service, though, the apprentice cannot stop for ten seconds before every stir to sketch a full-color painting of the pan—the garlic would burn while they draw. The apprentice keeps the instincts learned from studying videos during training, and at service time simply glances at the pan and moves the spoon right away.</li>
+          <li><strong>Disproof test:</strong> Compare a Fast-WAM policy (video loss during training, direct action output at 190 ms) against an imagine-then-act WAM (denoising full future video at 810 ms) on dynamic manipulation tasks under the same wall-clock decision-time budget. If generating full future video frames before every action chunk yields higher task success and contact recovery despite the added wait time—and beats lighter 3D-point (PointWorld) or latent-feature (V-JEPA 2-AC) predictors at the same budget—then the waiting-time bottleneck claimed here is overstated.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> A tennis player studies slow-motion match videos during practice to learn how different swings curve the ball, but during a live match they react directly to the incoming ball rather than mentally replaying a full slow-motion clip before every swing.</p>
+        <p><strong>What the analogy does not preserve:</strong> A human player cannot cleanly switch off mental imagery by masking one layer of neurons, whereas a model like Fast-WAM structurally blocks the action stream from reading future-video tokens so video generation can be dropped cleanly at run time.</p>
+        <p><strong>Transfer puzzle:</strong> An autonomous warehouse forklift team adds a high-resolution video predictor to their steering model; during offline training it helps the model recognize pallet shifts, but on the live warehouse floor the forklift now brakes late and bumps racks.</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> Just like imagine-then-act manipulation models that jump from 190 ms to 810 ms per chunk, generating high-resolution future frames on the live floor introduces a waiting bottleneck while the forklift is moving. Keeping video prediction as a training-only objective (or predicting compact 3D points/features instead of full pixels) removes the live delay.</p>
+          <ul>
+            <li><strong>Strong:</strong> Identifies that live video generation adds decision-time wait while the forklift keeps moving, and proposes decoupling training from deployment (keep future-video supervision in training, skip pixel generation at run time) or switching to compact 3D/feature predictions.</li>
+            <li><strong>Partial:</strong> Notices that the video predictor is too slow for the live forklift, but suggests dropping video data completely from training instead of keeping it as a training-only learning signal.</li>
+            <li><strong>Misconception:</strong> Assumes the late braking means the video predictor needs higher resolution or longer predicted clips to see the racks more clearly.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>Vision-Language-Action Policy (VLA: RT-2, OpenVLA, pi_0, pi_0.5, GR00T N1.5)</strong> — A robot policy pi_theta(A | o_t, g_t) that maps camera views and language instructions directly into discrete action tokens or flow-matched continuous action chunks.</li><li><strong>World-Action Model (WAM: DreamZero, Dream-1, LingBot-VA)</strong> — A model that jointly learns actions and their visual outcomes p_theta(a_{t:t+H-1}, o_{t+1:t+H} | o_t, g_t) so demonstrations supervise both what the robot did and what changed on camera.</li><li><strong>Unified World Model (UWM)</strong> — A single diffusion model with independent noise clocks for actions and video, allowing one set of weights to run as forward dynamics, inverse dynamics, a policy, or an action-free video predictor.</li><li><strong>Inverse Dynamics from Visual Plans (VERA)</strong> — Generating a target future video first and then using a robot-specific inverse model (such as a learned pixel-to-action Jacobian) to infer the commands that realize that motion.</li><li><strong>Fast-WAM (Decoupled Video Training, Direct Action Inference)</strong> — Training jointly on future video and actions while blocking the action head from reading future-video tokens, so deployment skips video denoising and runs at 190 ms instead of 810 ms.</li><li><strong>Latent Feature World Models (DINO-WM, V-JEPA 2-AC)</strong> — Forward models that predict compact visual feature grids instead of raw pixels, letting a planner score candidate commands by feature distance to a goal image.</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 3-18: VLA progression from discrete action tokens (RT-2, OpenVLA 7B on 970,000 Open X-Embodiment episodes) to continuous flow-matching action chunks (pi_0, pi_0.5 subtask prediction, pi_0.7 goal images, GR00T N1.5 with FLARE future-feature loss).</li><li>Pages 19-28: Forward world models vs. WAMs (pi_WAM marginalizing over o_{t+1}) and VERA visual planning + inverse dynamics via learned pixel-action Jacobian.</li><li>Pages 29-38: Joint video-action models (DreamZero, Dream-1 cross-embodiment IK, and UWM independent diffusion clocks supporting 4 inference modes and action-free video training).</li><li>Pages 39-53: Video simulators for evaluation and data generation (DreamDojo checkpoint scoring, DreamGen synthetic demos) compared with 3D-point (PointWorld, PointWAM) and latent-feature (DINO-WM, V-JEPA 2-AC) planners.</li><li>Pages 54-63: Fast-WAM (190 ms direct action chunk vs. 810 ms imagine-then-act on towel folding), RoboTwin 2.0 controlled ablation (helps on familiar clean tasks, inconsistent under visual changes), LingBot-VA overlapped execution, and the training-vs-deployment distinction.</li></ul>
+        <p><strong>Evidence boundaries:</strong> The 190 ms vs. 810 ms latency numbers come specifically from Fast-WAM&#x27;s towel-folding setup (slide 59), and the controlled video-loss ablation (slide 55) is reported specifically on RoboTwin 2.0 where gains were inconsistent under visual shifts; the lecture frames video generation at deployment as an open decision-time budget trade-off rather than a universal win.</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

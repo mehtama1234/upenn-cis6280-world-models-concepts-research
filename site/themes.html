@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Themes &amp; Subthemes · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="kit/site.css">
+  <link rel="stylesheet" href="kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="index.html">Start</a>
+      <a href="themes.html">Themes &amp; Subthemes</a>
+      <a href="lectures.html">20 Lecture Briefs</a>
+      <a href="survey.html">35-Resource Survey</a>
+      <a href="labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">Themes, Subthemes &amp; 3-Lens Triangulation</div>
+        <h1>CIS 6280 Thematic Atlas</h1>
+        <p class="lead">Every lecture and external resource mapped into 5 themes, 18 subthemes, 6 fundamental limits, and Academia vs. Industrial Lab vs. Industry signals.</p>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+        <section class="wm-card" style="margin-bottom:1.75rem;">
+          <div class="wm-kicker">Theme 01 · Lectures L1:lecture-01-world-models-overview, L2:lecture-02-world-models-history-foundations-probabilistic-formulation, L3:lecture-03-environments-simulators-rollouts, L4:lecture-04-state-space-models</div>
+          <h2>Foundations, Probabilistic Formulations &amp; State-Space Inference</h2>
+          <p><em>How does an agent infer what is really happening in the world when it only sees noisy, partial snapshots?</em></p>
+          <div class="wm-grid" style="margin:1rem 0;">
+            <div class="wm-prov"><strong>Academia Signal:</strong> Formalizes world models inside the POMDP and state-space tradition: hidden state vs. partial observation, transition and emission distributions, Kalman filtering/smoothing, and Solomonoff-style induction linking compression and prediction to causal structure.</div>
+            <div class="wm-prov"><strong>Industrial Lab Signal:</strong> Splits overloaded &#x27;world model&#x27; claims into three functional projections of the POMDP loop—Renderers (pixels), Simulators (state), and Planners (actions)—while warning that open-loop one-step accuracy hides closed-loop compounding drift.</div>
+            <div class="wm-prov"><strong>Industry Signal:</strong> Production control and autonomous driving stacks still rely on explicit state estimation, deterministic reset/step simulator contracts, and closed-loop validation harnesses (such as Wayve&#x27;s Simulation 2.0) rather than unverified pixel playback.</div>
+            <div class="wm-prov"><strong>Gap Diagnosis:</strong> Classical state-space models offer exact belief updates and observability guarantees only under known, low-dimensional dynamics, whereas modern neural predictors operate on high-dimensional streams where hidden state identity and rollout drift remain unverified.</div>
+          </div>
+          <table class="wm-table">
+            <thead><tr><th>Subtheme</th><th>Fundamental Limit</th><th>Key Methods</th><th>Open Problem</th></tr></thead>
+            <tbody>
+            <tr>
+              <td><strong>POMDP Loop &amp; Functional Taxonomy (Renderers, Simulators, Planners)</strong></td>
+              <td><span class="wm-tag">information</span></td>
+              <td>POMDP agent-environment loop, World Labs Renderer/Simulator/Planner taxonomy, Forward vs. inverse dynamics models, Solomonoff induction &amp; causal invariance</td>
+              <td>No single architecture currently satisfies visual rendering fidelity, physically exact state simulation, and reliable action planning simultaneously without trading one off against the others.</td>
+            </tr>
+            <tr>
+              <td><strong>Trajectory Distributions, One-Step vs. Rollout Objectives &amp; Compounding Error</strong></td>
+              <td><span class="wm-tag">feedback_or_delay</span></td>
+              <td>Joint trajectory factorization, One-step teacher-forced likelihood vs. multi-step rollout loss, Exposure bias mitigation, Model bias diagnostics in MBRL</td>
+              <td>Models trained on one-step ground-truth prefixes accumulate small prediction errors once fed their own outputs in closed-loop rollouts, causing imagined trajectories to leave the training data support.</td>
+            </tr>
+            <tr>
+              <td><strong>Environment Interfaces, Reset/Step Contracts &amp; Closed-Loop Rollout Harnesses</strong></td>
+              <td><span class="wm-tag">boundary_constraint</span></td>
+              <td>Gymnasium reset/step/observation/action spaces, Vectorized environment rollouts, World-on-rails counterfactual evaluation, World model harness state tracking</td>
+              <td>Standard RL interfaces assume clean resettable Markov transitions, whereas real-world and biological systems require persistent state harnesses that track interventions without arbitrary resets.</td>
+            </tr>
+            <tr>
+              <td><strong>Linear-Gaussian State-Space Models, Filtering, Smoothing &amp; Observability</strong></td>
+              <td><span class="wm-tag">information</span></td>
+              <td>Linear-Gaussian SSM (LGSSM), Kalman filter &amp; Rauch-Tung-Striebel smoother, Extended &amp; Unscented Kalman filters, Observability and belief-state inference</td>
+              <td>Extending exact Bayesian belief tracking from low-dimensional linear-Gaussian sensors to high-dimensional multimodal pixel and tactile streams without losing calibrated uncertainty.</td>
+            </tr></tbody>
+          </table>
+        </section>
+        <section class="wm-card" style="margin-bottom:1.75rem;">
+          <div class="wm-kicker">Theme 02 · Lectures L5:lecture-05-representation-learning-i, L6:lecture-06-representation-learning-ii, L7:lecture-07-generative-models-i, L8:lecture-08-latent-world-models, L9:lecture-09-planning-control-world-models, L10:lecture-10-policy-value-world-models</div>
+          <h2>Self-Supervised Representations, Latent Dynamics &amp; Model-Based Control</h2>
+          <p><em>What should a world model keep and what should it discard so it can plan in imagination without wasting capacity on unpredictable pixel noise?</em></p>
+          <div class="wm-grid" style="margin:1rem 0;">
+            <div class="wm-prov"><strong>Academia Signal:</strong> Contrasts pixel reconstruction (VAEs, World Models 2018) against non-reconstructive latent prediction (contrastive InfoNCE, BYOL, I-JEPA, V-JEPA, DINO-WM) and proves how latent belief states (RSSM) enable planning (CEM/MPPI) and actor-critic learning in imagination (Dreamer).</div>
+            <div class="wm-prov"><strong>Industrial Lab Signal:</strong> Meta AI&#x27;s V-JEPA 2 and NYU&#x27;s DINO-WM show that predicting in pretrained or self-supervised visual feature spaces supports zero-shot goal-image robot planning without pixel decoding or reward shaping, while DeepMind&#x27;s DreamerV3 shows a single normalized RSSM configuration solving 150+ tasks including Minecraft diamonds from scratch.</div>
+            <div class="wm-prov"><strong>Industry Signal:</strong> Real-world deployment favors compact latent models when sample budgets are tight (DayDreamer learning quadruped walking in 1 hour of real experience), yet planning over imperfect learned models still suffers from model exploitation when optimizers find unrealistic high-reward latent shortcuts.</div>
+            <div class="wm-prov"><strong>Gap Diagnosis:</strong> Latent predictive models avoid wasting capacity on stochastic textures, but without pixel grounding or physical constraints they can collapse or omit subtle contact details needed for dexterous control.</div>
+          </div>
+          <table class="wm-table">
+            <thead><tr><th>Subtheme</th><th>Fundamental Limit</th><th>Key Methods</th><th>Open Problem</th></tr></thead>
+            <tbody>
+            <tr>
+              <td><strong>Contrastive, Masked &amp; Autoregressive Feature Learning and Linear Probing</strong></td>
+              <td><span class="wm-tag">information</span></td>
+              <td>InfoNCE &amp; contrastive objectives, SimCLR, MoCo, BYOL, Barlow Twins, Masked &amp; autoregressive visual pretraining, Linear and nonlinear probes</td>
+              <td>Probing shows what information a representation preserves statically, but high probe accuracy does not guarantee that dynamics remain predictable or controllable in that feature space.</td>
+            </tr>
+            <tr>
+              <td><strong>Joint-Embedding Predictive Architectures (I-JEPA, V-JEPA 2, DINO-WM, LeWM)</strong></td>
+              <td><span class="wm-tag">information</span></td>
+              <td>Joint-Embedding Predictive Architecture (JEPA), Stop-gradient target encoders, Action-conditioned latent prediction (V-JEPA 2), Frozen DINOv2 patch-feature dynamics (DINO-WM), Energy-Based Models (EBMs)</td>
+              <td>Preventing representation collapse while handling multimodal, stochastic futures in latent space without reverting to pixel reconstruction or brittle hand-tuned regularizers.</td>
+            </tr>
+            <tr>
+              <td><strong>VAEs, ELBO, Posterior Collapse, World Models (2018) &amp; RSSM</strong></td>
+              <td><span class="wm-tag">information</span></td>
+              <td>Variational Autoencoders &amp; ELBO, Reparameterization trick &amp; Beta-VAE, VQ-VAE &amp; TD-VAE, GANs (explicit vs. implicit generation), V-M-C World Models (Ha &amp; Schmidhuber 2018), Recurrent State-Space Model (RSSM)</td>
+              <td>Balancing compression against fidelity: tight KL bottlenecks cause posterior collapse and discard small task-critical objects, while loose bottlenecks overfit to background clutter.</td>
+            </tr>
+            <tr>
+              <td><strong>MPC, CEM, MPPI, Dreamer / DreamerV3 &amp; Imagination-Augmented Planning</strong></td>
+              <td><span class="wm-tag">sample_support</span></td>
+              <td>Model Predictive Control (MPC), Cross-Entropy Method (CEM) &amp; MPPI, Gradient-based action optimization, Imagination-Augmented Agents (I2A), Dreamer / DreamerV3 actor-critic in imagination</td>
+              <td>Planning and policy optimization inside an imperfect learned model exploit model errors over long horizons—finding hallucinated reward shortcuts that fail when executed in the real environment.</td>
+            </tr></tbody>
+          </table>
+        </section>
+        <section class="wm-card" style="margin-bottom:1.75rem;">
+          <div class="wm-kicker">Theme 03 · Lectures L11:lecture-11-dreamer-diffusion-flow-matching, L12:lecture-12-video-diffusion-models, L13:lecture-13-video-world-models-fast-sampling, L14:lecture-14-fast-sampling-interactive-world-models, ST15-16:special-topic-normalizing-flows-world-models</div>
+          <h2>Generative Video World Models, Fast Sampling &amp; Interactive Rollouts</h2>
+          <p><em>How can a slow video generator become a real-time, action-responsive simulator that stays coherent beyond a few seconds?</em></p>
+          <div class="wm-grid" style="margin:1rem 0;">
+            <div class="wm-prov"><strong>Academia Signal:</strong> Connects VAEs to score-based diffusion, DDIM, flow matching, and normalizing flows; diagnoses autoregressive video drift through teacher forcing vs. diffusion forcing, Self Forcing, Causal Forcing, and few-step distillation (flow maps, BOOT, pi-Flow, consistency, MeanFlow, DMD, Drifting, FD-Loss).</div>
+            <div class="wm-prov"><strong>Industrial Lab Signal:</strong> Interactive video world models such as Google DeepMind&#x27;s Genie (up to Genie 4) and Wayve&#x27;s GAIA-4 demonstrate real-time natural-language and action-conditioned world rollouts, moving video generation from passive clips toward closed-loop simulation.</div>
+            <div class="wm-prov"><strong>Industry Signal:</strong> Real-time control and interactive gaming impose hard latency budgets (e.g., 7 Hz closed-loop control in DreamZero or interactive frame rates in Genie), forcing heavy distillation and KV/causal attention engineering while video renderers still struggle with physical exactness.</div>
+            <div class="wm-prov"><strong>Gap Diagnosis:</strong> Internet-scale RGB video gives generative renderers abundant training data, but 2D frame-by-frame generation lacks persistent 3D state and exact physics, causing visual drift or physically impossible dynamics under novel actions.</div>
+          </div>
+          <table class="wm-table">
+            <thead><tr><th>Subtheme</th><th>Fundamental Limit</th><th>Key Methods</th><th>Open Problem</th></tr></thead>
+            <tbody>
+            <tr>
+              <td><strong>Diffusion, DDIM, Flow Matching &amp; Normalizing Flows as World Backbones</strong></td>
+              <td><span class="wm-tag">waiting_or_movement</span></td>
+              <td>Denoising Diffusion &amp; DDIM, Flow Matching, Normalizing Flows (invertible exact likelihood), Classifier-free guidance</td>
+              <td>Iterative ODE/SDE denoising trades generation quality directly against inference latency, while exact-likelihood normalizing flows face architectural expressivity limits at video scale.</td>
+            </tr>
+            <tr>
+              <td><strong>U-Net vs. DiT, Spatial-Temporal Attention &amp; Latent Video Generation</strong></td>
+              <td><span class="wm-tag">waiting_or_movement</span></td>
+              <td>3D U-Net &amp; Diffusion Transformer (DiT), Factorized vs. full spatial-temporal attention, Latent vs. pixel-space video modeling, Bidirectional text-to-video &amp; image-to-video</td>
+              <td>Quadratic attention cost over long video horizons limits memory length, so models forget objects or room layouts once they leave the short context window.</td>
+            </tr>
+            <tr>
+              <td><strong>Teacher Forcing, Diffusion Forcing, Self Forcing &amp; Causal Rollout Stability</strong></td>
+              <td><span class="wm-tag">feedback_or_delay</span></td>
+              <td>Action-conditioned autoregressive video, Teacher forcing vs. Diffusion forcing, Self Forcing &amp; Causal Forcing, Self-Forcing++</td>
+              <td>Aligning training-time noise schedules with inference-time autoregressive generation so that minutes-long interactive rollouts neither freeze nor dissolve into artifacts.</td>
+            </tr>
+            <tr>
+              <td><strong>Flow Maps, Consistency, MeanFlow, Distribution Matching &amp; Interactive Simulators</strong></td>
+              <td><span class="wm-tag">waiting_or_movement</span></td>
+              <td>Flow maps, BOOT, pi-Flow, Consistency models &amp; MeanFlow, Distribution Matching Distillation (DMD), Drifting &amp; FD-Loss, Genie interactive worlds</td>
+              <td>Distilling 50-step video diffusion models into 1–4 steps for real-time interactive play or robot control without losing action responsiveness or physical coherence.</td>
+            </tr></tbody>
+          </table>
+        </section>
+        <section class="wm-card" style="margin-bottom:1.75rem;">
+          <div class="wm-kicker">Theme 04 · Lectures L15:lecture-15-3d-4d-representations, L16:lecture-16-learning-3d-4d-world-models</div>
+          <h2>Spatial, 3D/4D &amp; Multi-Scale Physical World Models</h2>
+          <p><em>Why do 2D video frames break down when you move around a corner, and what 3D/4D structures keep geometry and physics consistent over time?</em></p>
+          <div class="wm-grid" style="margin:1rem 0;">
+            <div class="wm-prov"><strong>Academia Signal:</strong> Formalizes explicit vs. implicit 3D/4D world representations—point clouds, meshes, voxels, neural fields, radiance fields (NeRF), 3D Gaussian splats, pointmaps, and persistent 4D point trajectories—enabling geometry-consistent prediction and planning (e.g., PointWorld).</div>
+            <div class="wm-prov"><strong>Industrial Lab Signal:</strong> Fei-Fei Li and World Labs position simulation as the linchpin between rendering and planning: Marble exports both Gaussian splats for visual exploration and collision meshes for physics engines, while GenBio AI&#x27;s AIDO Cell extends unified persistent world state to multi-scale cell biology.</div>
+            <div class="wm-prov"><strong>Industry Signal:</strong> Digital twins, VFX, robotics training, autonomous driving, and drug discovery require geometrically exact, editable, and physics-engine-compatible state rather than plausible-looking pixels, yet 3D annotated assets and multi-physics data remain orders of magnitude scarcer than internet video.</div>
+            <div class="wm-prov"><strong>Gap Diagnosis:</strong> AI-generated 3D geometry can look visually convincing while containing self-intersections, wrong scale, or missing material parameters that cause downstream physics engines to fail.</div>
+          </div>
+          <table class="wm-table">
+            <thead><tr><th>Subtheme</th><th>Fundamental Limit</th><th>Key Methods</th><th>Open Problem</th></tr></thead>
+            <tbody>
+            <tr>
+              <td><strong>Points, Meshes, Voxels, NeRF, Gaussian Splats &amp; Persistent 4D Point Trajectories</strong></td>
+              <td><span class="wm-tag">boundary_constraint</span></td>
+              <td>Point clouds, meshes &amp; voxels, Neural Radiance Fields (NeRF), 3D Gaussian Splatting, Persistent point trajectories, visibility &amp; deformation frames</td>
+              <td>Choosing a unified 3D/4D representation that is both differentiable for neural learning and structurally exact (watertight, collision-valid, material-aware) for rigid, deformable, and fluid physics.</td>
+            </tr>
+            <tr>
+              <td><strong>Pointmaps, Native vs. Video-Based 3D Generation, Marble &amp; PointWorld</strong></td>
+              <td><span class="wm-tag">sample_support</span></td>
+              <td>Pointmap reconstruction, Native 3D vs. video-lifted spatial generation, Multimodal 3D scene editing (Marble), 4D future point-trajectory prediction &amp; PointWorld planning</td>
+              <td>3D and 4D datasets with explicit geometry, mass, friction, and contact annotations are vastly scarcer than 2D RGB video, creating a severe sample-support bottleneck for physical simulators.</td>
+            </tr>
+            <tr>
+              <td><strong>Multi-Scale Scientific &amp; Closed-Loop Physical Simulators (Cell Biology &amp; Driving)</strong></td>
+              <td><span class="wm-tag">boundary_constraint</span></td>
+              <td>Shared multi-scale latent cellular state (AIDO Cell), Intervention-conditioned state perturbation &amp; multimodal readouts, Closed-loop sensor simulation grounded in real logs (GAIA-4)</td>
+              <td>Propagating interventions coherently across coupled scales (from molecular pathways to whole-cell morphology, or from ego-car braking to reactive traffic agents) without breaking conservation or causal constraints.</td>
+            </tr></tbody>
+          </table>
+        </section>
+        <section class="wm-card" style="margin-bottom:1.75rem;">
+          <div class="wm-kicker">Theme 05 · Lectures L17:lecture-17-world-models-for-robotics-i, L18:lecture-18-world-models-for-robotics-ii, L19:lecture-19-llms-as-world-models, TBD:evaluating-world-models-utility-robustness-open-problems</div>
+          <h2>Robotics, World-Action Models, LLM Agents &amp; Evaluation</h2>
+          <p><em>How do we turn imagined futures into reliable physical actions and symbolic reasoning—and how do we test whether a world model actually helps?</em></p>
+          <div class="wm-grid" style="margin:1rem 0;">
+            <div class="wm-prov"><strong>Academia Signal:</strong> Maps the spectrum from classical physics MPC (MIT Cheetah 3) and sensorimotor self-supervision (Malik) through sim-to-real domain randomization, Vision-Language-Action policies (OpenVLA), coupled World-Action Models (Zhang et al., DreamZero), and code/language as executable world models.</div>
+            <div class="wm-prov"><strong>Industrial Lab Signal:</strong> DreamZero shows that jointly predicting future video and robot actions on a 14B video diffusion backbone runs at 7 Hz closed-loop and achieves over 2x generalization on unseen tasks over VLAs, with cross-embodiment transfer from 10–20 minutes of video-only demos or 30 minutes of new-robot play data.</div>
+            <div class="wm-prov"><strong>Industry Signal:</strong> Most impressive robot demos remain confined to short-horizon, constrained laboratory setups; production deployment faces acute robot-demonstration scarcity, sim-to-real contact gaps, and the lack of standardized utility-based evaluation metrics.</div>
+            <div class="wm-prov"><strong>Gap Diagnosis:</strong> Visual quality metrics (like video fidelity) and open-loop prediction loss are weak proxies for closed-loop decision utility; a prettier world model often fails worse at control than a compact task-relevant dynamics model.</div>
+          </div>
+          <table class="wm-table">
+            <thead><tr><th>Subtheme</th><th>Fundamental Limit</th><th>Key Methods</th><th>Open Problem</th></tr></thead>
+            <tbody>
+            <tr>
+              <td><strong>Proprioception, Touch, Classical MPC, DayDreamer &amp; Sim-to-Real Transfer</strong></td>
+              <td><span class="wm-tag">sample_support</span></td>
+              <td>Proprioception &amp; tactile state estimation, Classical MPC (MIT Cheetah 3), Direct real-world MBRL (DayDreamer), SuperMimic &amp; domain randomization, Sensorimotor cross-modal prediction (Malik)</td>
+              <td>Bridging contact-rich sim-to-real gaps without requiring hazardous trial-and-error on physical hardware or brittle hand-tuned domain randomization ranges.</td>
+            </tr>
+            <tr>
+              <td><strong>Vision-Language-Action Policies (OpenVLA) vs. World-Action Models (DreamZero)</strong></td>
+              <td><span class="wm-tag">feedback_or_delay</span></td>
+              <td>7B OpenVLA pretrained on 970k Open X-Embodiment episodes, Joint video-and-action World-Action Models (DreamZero), Explicit/latent/joint/auxiliary WAM couplings, Cross-embodiment video-to-action transfer</td>
+              <td>VLAs generalize semantically but fail on unseen physical motions; WAMs improve physical generalization via dense video prediction but face steep compute/latency constraints for high-frequency closed-loop control.</td>
+            </tr>
+            <tr>
+              <td><strong>LLMs &amp; Code as Executable World Models, Agentic RL &amp; World Model Evaluation</strong></td>
+              <td><span class="wm-tag">incentive_or_proxy_gap</span></td>
+              <td>Language as state, action, prediction &amp; reward, Code as executable world models, Agentic RL &amp; robotics reasoning, Closed-loop utility &amp; robustness benchmarks</td>
+              <td>Measuring whether a world model genuinely improves downstream planning, counterfactual safety, and out-of-distribution robustness rather than merely scoring well on visual fidelity or next-token/next-frame proxies.</td>
+            </tr></tbody>
+          </table>
+        </section></main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

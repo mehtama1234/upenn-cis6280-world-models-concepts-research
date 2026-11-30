@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>World Models for Robotics I: MPC, Sim-to-Real, and SuperMimic · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l17-robotics-mpc-supermimic-sim2real · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>World Models for Robotics I: MPC, Sim-to-Real, and SuperMimic</h1>
+        <p class="lead">Why can&#x27;t a robot just replay a recorded dance or walking plan like a video, without constantly checking its own body and adjusting?</p>
+        <div><span class="wm-tag">feedback_or_delay</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-17-world-models-for-robotics-i.txt</code> ·
+        <strong>SHA-256:</strong> <code>529bbbe3efb37a281df1a068327fe9409c98147d45c583a1474a072be1a2cc8c</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">command</span><span class="wm-tag wm-tag-dark">delay</span><span class="wm-tag wm-tag-dark">slip</span><span class="wm-tag wm-tag-dark">sense</span><span class="wm-tag wm-tag-dark">adjust</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">Sending a command to a robot joint is not the same as reaching that position. Heavy limbs and motors always respond with a small delay, and a foot can slip the moment it touches the floor. Because of that, a robot cannot plan a long move once and walk blind. One way to stay upright is to predict a few steps ahead, carry out only the very first tiny command, sense where the body really ended up, and adjust the plan right away. Another way is to practice in a fast pretend world across many weights, floor grips, and motor delays. That practice builds a fast reflex rule that reads live body signals and knows how to adjust on the real robot.</p>
+        <p><strong>Answer-changing condition:</strong> If a robot arm moves slowly in empty air with stiff gears, no outside bumps, and no floor or object contact, a pre-computed motion script can work with very little adjustment.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> Rather than treating a desired reference motion as a motor command or relying solely on slow, non-differentiable black-box RL in a simulator, robotics world models predict how physical state evolves under feasible commands in two distinct ways: online receding-horizon MPC (such as MIT Cheetah 3 choosing foot forces and replanning from fresh measurements) and offline differentiable surrogate training (such as SuperMimic fitting a GPU dynamics model to simulator transitions, backpropagating return gradients through predicted states to train a proprioceptive policy, and bridging sim-to-real via system identification and domain randomization).</li>
+          <li><strong>Why it helps:</strong> Executing only the first short interval of an MPC plan and immediately re-measuring the robot&#x27;s actual tilt, joint angles, and contact state prevents small model errors and unexpected slips from compounding over a horizon. For policy learning, fitting a differentiable GPU world model to simulator transitions lets the actor receive direct analytic sensitivities of predicted motion with respect to its commands instead of noisy score-function estimates, while calibrating baseline physics and randomizing mass, friction, and actuator delay forces one shared policy to handle hidden hardware variations from sensor history alone.</li>
+          <li><strong>Why that matters (feedback_or_delay):</strong> A physical robot&#x27;s actuators lag behind commanded setpoints, contact forces flip discontinuously when a foot lifts or slides, and both model-fitting error and sim-to-real mismatch separate predicted motion from real hardware. Without tight sensor feedback loops, receding-horizon replanning, and training across actuator delays and contact variations, any open-loop command sequence drifts into instability or falls.</li>
+          <li><strong>Simple picture:</strong> Imagine balancing a broomstick upright on your open palm while walking across a room that might have a slippery patch. You cannot plan every wrist twitch in advance and close your eyes because your hand lags slightly and the floor might shift. Either you look at the broom every split second and pick a new tiny push (online planning), or you practice on brooms of slightly different weights and slickness until your reflexes react instantly to what your hand feels (a trained policy).</li>
+          <li><strong>Disproof test:</strong> Turn off sensor re-measurement in MIT Cheetah 3 MPC so the robot executes an entire planned foot-force sequence open-loop, or deploy a SuperMimic policy trained without actuator delay and friction randomization onto a real Unitree G1 on a slippery surface. If the robot stays balanced and tracks reference motions without feedback corrections or delay/friction tolerance, then the feedback-and-delay constraint claimed here is wrong.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> Driving a car on a windy highway with slightly worn tires requires nudging the steering wheel every moment based on what you see and feel, rather than locking the wheel to a pre-drawn map before leaving the driveway.</p>
+        <p><strong>What the analogy does not preserve:</strong> A human driver already has a built-in feel for steering and does not separate offline simulator training from online force optimization, whereas robotics systems explicitly choose between online trajectory optimization (MPC) and offline differentiable policy training with domain randomization.</p>
+        <p><strong>Transfer puzzle:</strong> An engineering team builds a drone that delivers packages in gusty outdoor wind; their simulation matches indoor flights closely, yet the drone drifts off course whenever it runs a full five-second planned motor script outdoors.</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> Just like a walking robot facing actuator lag and floor slip, the drone faces wind disturbances and motor response delay that separate predicted states from real hardware. Short-horizon replanning from live inertial readings, paired with calibrating motor lag and randomizing wind and payload mass during policy training, addresses the same feedback-and-delay limit.</p>
+          <ul>
+            <li><strong>Strong:</strong> Explains that executing a five-second script open-loop lets wind and motor delay compound, and recommends either short-horizon replanning from live inertial measurements or training a feedback policy across randomized payload mass, wind gusts, and motor delays.</li>
+            <li><strong>Partial:</strong> Suggests making the indoor physics simulator more detailed, without noting that open-loop five-second execution will still drift under unmeasured outdoor gusts and actuator delay.</li>
+            <li><strong>Misconception:</strong> Claims that once the drone&#x27;s indoor simulator error reaches zero, a five-second pre-planned motor script will fly accurately outdoors without live sensor feedback.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>Proprioception and State Estimation</strong> — Measuring a robot&#x27;s own joint angles, joint speeds, body tilt, and foot contact over time to estimate what the body is actually doing right now.</li><li><strong>Model Predictive Control (MPC)</strong> — Using a predictive model online to pick the best short sequence of feasible commands, executing only the first brief slice, measuring the real result, and replanning.</li><li><strong>Differentiable World-Model Policy Gradient (dJ_hat/ds_hat * ds_hat/da * da/dtheta)</strong> — Passing math derivatives backward through a fixed learned dynamics model so the policy learns directly how tweaking a command changes predicted future motion and return.</li><li><strong>SuperMimic</strong> — A humanoid motion-tracking framework that fits a fast GPU dynamics surrogate to simulator transitions, trains a reusable policy through imagined rollouts, and deploys only the proprioceptive actor on the real Unitree G1.</li><li><strong>System Identification and Domain Randomization</strong> — Calibrating simulator mass, friction, and actuator delay to real hardware measurements while training one shared policy across a range of remaining physical variations.</li><li><strong>Residual Dynamics Model (f_physics + Delta_omega)</strong> — Predicting the next state by adding a learned correction term on top of a baseline physics equation.</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 5-15: Closed-loop robot interface, proprioception (q, q_dot), IMU, tactile sensing, contact-aided state estimation, forward kinematics vs. dynamics, action interfaces, and contact force balance m v_dot = F_hand + F_friction.</li><li>Pages 17-26: Learning dynamics (one-step weighted loss, multi-step rollouts, probabilistic PETS distribution, teacher forcing vs. Self Forcing / DMD, physics vs. learned vs. residual models).</li><li>Pages 27-35: MIT Cheetah 3 Convex MPC (foot-force optimization, friction and swing-foot constraints, leg-controller torque conversion, receding-horizon measure-plan-execute-replan loop) and PointWorld comparison.</li><li>Pages 36-44: World models for policy learning (imagined rollouts, value critic V_psi, score-function vs. differentiable dynamics gradients, and world model present in training but absent at deployment).</li><li>Pages 45-58: SuperMimic on Unitree G1 (simulator data collection with physical context xi, GPU surrogate fitting, actor gradient through learned dynamics, 64x imagined-step annotation vs. PPO-WM, and H100 throughput vs. MuJoCo Warp).</li><li>Pages 59-65: Two gaps (model fitting error vs. sim-to-real mismatch), system identification, domain randomization max_theta E_{xi~p_train}[J(theta; xi)], and closed-loop hardware evaluation.</li></ul>
+        <p><strong>Evidence boundaries:</strong> The lecture notes explicitly on slides 57-58 that the 64x annotation compares imagined steps to comparable return and that the SONIC compute comparison uses different GPU hardware and training data, so it does not establish performance on arbitrary unseen motions.</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

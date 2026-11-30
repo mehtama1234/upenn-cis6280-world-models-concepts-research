@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Self-Supervised Representations II: JEPA and Masked Latent Prediction · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l06-jepa-masked-latent-prediction · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>Self-Supervised Representations II: JEPA and Masked Latent Prediction</h1>
+        <p class="lead">If a learner predicts its own summary of hidden image parts instead of raw pixels, what stops it from cheating by giving the exact same summary for every picture?</p>
+        <div><span class="wm-tag">incentive_or_proxy_gap</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-06-representation-learning-ii.txt</code> ·
+        <strong>SHA-256:</strong> <code>5cf14b5078b0a8caeadd31fba49bc8d2bbdbfe46bb251f491969ee191e12952d</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">summary</span><span class="wm-tag wm-tag-dark">cheat</span><span class="wm-tag wm-tag-dark">spread</span><span class="wm-tag wm-tag-dark">direction</span><span class="wm-tag wm-tag-dark">hidden</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">Predicting raw pixels can waste effort on huge backgrounds while missing a tiny contact spot. Predicting a compact summary of hidden parts avoids copying every pixel, yet opens a giant cheat. If the learner writes the exact same summary for every picture, its guess matches perfectly with zero error. To stop that cheat without outside negative pairs, one method uses a slower moving teacher that stays centered and sharp. Another method checks the spread of summaries across many pictures along random direction lines, forcing them into a smooth bell shape.</p>
+        <p><strong>Answer-changing condition:</strong> Even when summaries spread nicely across pictures and never collapse to one point, the learner can still fail. It fails if it spreads pictures using an irrelevant detail instead of the motion or contact cues the real job needs.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> Instead of predicting raw missing pixels or comparing against large pools of negative pairs, learned-target methods (JEPA, DINO, BYOL, data2vec, I-JEPA, V-JEPA, VICReg, LeJEPA) predict one network&#x27;s learned feature representation from another view or visible context, pairing that agreement loss with collapse safeguards—either asymmetric exponential-moving-average (EMA) teachers with stop-gradient and centering/sharpening, or explicit batch distribution constraints like variance-covariance penalties (VCReg) and sketched 1D Gaussian projections (SIGReg).</li>
+          <li><strong>Why it helps:</strong> Predicting abstract feature targets lets the representation discard unpredictable pixel-level texture (where 9,000 background pixels can outweigh 100 contact pixels by 90x under equal per-pixel MSE), while EMA asymmetry or SIGReg distribution matching penalizes trivial constant or outlier-concentrated embeddings so different scenes must occupy distinct regions of feature space.</li>
+          <li><strong>Why that matters (incentive_or_proxy_gap):</strong> Whenever the training target is itself produced by a learning network without negative pairs, the loss has a severe proxy gap: outputting the exact same constant vector for every input achieves zero prediction error while erasing all scene information. Even second-order variance and covariance checks (VCReg) can be gamed by placing 196 of 200 images at the origin and 4 outliers far away, so controlling collapse requires inspecting distribution shape (SIGReg) and verifying task usefulness with downstream readouts.</li>
+          <li><strong>Simple picture:</strong> Imagine two teammates grading each other&#x27;s summaries of different photos without an outside answer key: if they cheat by writing the word &#x27;same&#x27; on every card, they agree 100% of the time yet record nothing about the photos; to stop that cheat, you either freeze one teammate&#x27;s slower notebook and rebalance its favorite words (DINO/JEPA) or require their stack of cards across many photos to spread smoothly across every direction on a board (SIGReg).</li>
+          <li><strong>Disproof test:</strong> Train a learned-target encoder with only view or masked-feature agreement and turn off both EMA/stop-gradient asymmetry and distribution regularization (or construct a batch where 98% of points sit at the origin with 4 symmetric outliers under VCReg): if the loss still drives embeddings to collapse or if SIGReg-trained embeddings encode only an irrelevant Gaussian noise variable that scores at chance on frozen spatial, motion-direction, or action-conditioned control probes, then low prediction and regularization loss did not close the task-relevance gap.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> A coach judging players&#x27; scouting notes without seeing the game tape: to prevent players from copying a single blank template so all notes match, the coach insists that notes across different games must cover a wide, balanced spread of distinct descriptions.</p>
+        <p><strong>What the analogy does not preserve:</strong> A human coach can read whether the spread of notes actually describes plays on the field, whereas a statistical spread check like SIGReg only sees the shape of numbers across a batch—it cannot tell whether that spread encodes object position or meaningless background noise without a separate task test.</p>
+        <p><strong>Transfer puzzle:</strong> A quality team checks whether 200 factory sensors are giving diverse readings by verifying only that the average spread (variance) across sensors equals 1 and that pairs of sensor channels are uncorrelated. Why could 98% of the sensors still be stuck outputting zero without triggering an alarm?</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> Just as in Lecture 6&#x27;s VCReg counterexample (196 embeddings at (0, 0) and 4 outliers at (±a, 0), (0, ±a) yielding unit sample covariance I_2 and zero VCReg penalty), four extreme outlier sensors can supply the entire required variance while 196 sensors are completely collapsed; checking projected distribution shape across random directions (SIGReg) detects that concentration.</p>
+          <ul>
+            <li><strong>Strong:</strong> Explains that second-order variance and correlation constraints can be satisfied by a tiny handful of extreme outliers while 196 sensors sit stuck at zero, and proposes checking the full distribution shape (such as projecting onto multiple directions and testing for concentration against a smooth reference).</li>
+            <li><strong>Partial:</strong> Recognizes that outliers can distort variance, but does not explain how zero covariance can also hold simultaneously or how a distribution-shape check catches the pile-up.</li>
+            <li><strong>Misconception:</strong> Assumes that unit variance and zero correlation guarantee every sensor is smoothly spread out and informative.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>JEPA (Joint-Embedding Predictive Architecture: I-JEPA, V-JEPA, LeJEPA)</strong> — A framework that encodes two related observations (or visible context and hidden target blocks) and predicts the target&#x27;s learned summary in feature space rather than decoding raw pixels.</li><li><strong>Self-Distillation with EMA Teacher, Stop-Gradient, Centering, and Sharpening (DINO, BYOL, data2vec)</strong> — Preventing trivial agreement by updating a teacher slowly from student weights (theta_T &lt;- m theta_T + (1-m) theta_S), blocking gradients through the teacher, subtracting a running mean bias (centering), and lowering teacher temperature (sharpening).</li><li><strong>VICReg / VCReg (Variance-Invariance-Covariance Regularization)</strong> — An explicit batch penalty enforcing a variance floor per coordinate and zero off-diagonal covariance across coordinates, which scales as O(B d^2) and can still be fooled by outlier-driven concentration.</li><li><strong>SIGReg (Sketched Isotropic Gaussian Regularization)</strong> — Projecting a batch of B embeddings onto K random unit directions (U = Z A) and penalizing each 1D column&#x27;s mismatch to a standard Gaussian, catching shape concentration in O(B M K) cost without forming an M x M covariance matrix.</li><li><strong>Masked Completion vs. Causal Forecasting (V-JEPA vs. LeWorldModel)</strong> — Masked video completion can peek at visible frames before and after a hole, whereas causal forecasting (like LeWorldModel: z_hat_{t+1} = p_phi(z_{&lt;=t}, a_{&lt;=t}) with SIGReg) predicts future features strictly from past observations and actions.</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 7–9: Pixel MSE vs. task relevance (9,000 background pixels = 90x weight over 100 contact pixels); conditional mean blurring under squared error x_hat*(c) = E[x|c] vs. DiffMAE (2023).</li><li>Pages 23–26: Positive-only collapse f(v) = c =&gt; L_+ = 0; LeCun (2022) JEPA blueprint s_tilde_y = Pred(s_x, z) with latent z for forks/alternatives.</li><li>Pages 27–40: DINO (Caron et al., 2021) K-slot output vocabulary, cross-entropy gradient (p_k - q_k)/tau_S, one-hot vs. uniform collapse, centering c &lt;- m_c c + (1-m_c) mean(t_b), sharpening tau_T, EMA teacher theta_T &lt;- m theta_T + (1-m) theta_S; BYOL (Grill et al., 2020) asymmetric predictor.</li><li>Pages 41–50: data2vec (2022), I-JEPA (Assran et al., 2023) visible context C -&gt; predictor g_phi(h_C, pos(T)) vs. stopped EMA teacher targets Norm([f_{theta_bar}(x)]_T), motion-direction clip ambiguity, V-JEPA (2024) L1 loss, masked completion vs. causal forecasting, V-JEPA 2.1 (2026) ViT-L ablation (SSv2 72.8 -&gt; 72.1, ADE20K mIoU 22.2 -&gt; 38.6).</li><li>Pages 52–66: VICReg / VCReg (Bardes et al., 2022) R_V and R_C formulas; 200-image outlier counterexample (196 at origin, 4 at ±sqrt(199/2) giving Cov(Z)=I_2 and R_V=R_C=0); SIGReg / LeJEPA (Balestriero &amp; LeCun, 2025) U = Z @ A, L = (1-lambda)L_match + lambda R_SIGReg, distributed sum sharing, dense video clip cost O(BM^2) (~2.6 TB for M=802,816) vs. O(BMK).</li><li>Pages 69–72: JEPA variants table (I-JEPA, V-JEPA, LeJEPA, VL-JEPA, LLM-JEPA), DiffMAE/D-JEPA/VarJEPA, LeWorldModel (2026) causal preview L = L_future_feature + lambda R_SIGReg, V-JEPA 2 robot demonstration evidence chain.</li></ul>
+        <p><strong>Evidence boundaries:</strong> The lecture emphasizes that no single collapse-control ingredient is a universal guarantee, that avoiding collapse does not establish task-relevant information (which must be tested by downstream probes), and that masked video completion is not automatically a causal action-conditioned forecaster.</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

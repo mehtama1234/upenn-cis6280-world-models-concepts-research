@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learning 3D and 4D World Models: PointWorld and 3D Flow · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l16-learning-3d-4d-pointworld · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>Learning 3D and 4D World Models: PointWorld and 3D Flow</h1>
+        <p class="lead">Why isn&#x27;t a system that can turn a video into a 3D replay already able to predict what will happen when a robot reaches in and pushes something?</p>
+        <div><span class="wm-tag">sample_support</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-16-learning-3d-4d-world-models.txt</code> ·
+        <strong>SHA-256:</strong> <code>e6c5145e4868ca196a25cfa53eee862bb9ed082f731ae4beee6d0ec21df4d5a3</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">replay</span><span class="wm-tag wm-tag-dark">action</span><span class="wm-tag wm-tag-dark">contact</span><span class="wm-tag wm-tag-dark">future</span><span class="wm-tag wm-tag-dark">check</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">Turning a recorded video into a 3D scene is a replay job because the motion has already happened on camera. Predicting the future before a robot moves is a different problem. You cannot just look at where points were; you have to learn how an action changes what happens next. To do that, the system places the visible room and the planned robot move on the same 3D map so it can see where contact will happen. During training, it learns from recorded moves and what followed them. At run time, it predicts a short slice of the future, lets the robot move briefly, and runs a fresh check so small errors do not grow.</p>
+        <p><strong>Answer-changing condition:</strong> If the scene never changes when touched, or you only want to move a camera around a recorded event without taking any new action, a 3D replay system is enough.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> Rather than stopping at static 3D reconstruction (DUSt3R, VGGT, CUT3R, NeRF, 3DGS) or hindsight 4D tracking over already-recorded video (St4RTrack, SpatialTrackerV2, D4RT), action-conditioned 3D world models like PointWorld express both the observed scene and the proposed robot motion as 3D points in one shared coordinate frame and predict future 3D point displacements (point flow) in a single forward pass before any future frames exist.</li>
+          <li><strong>Why it helps:</strong> Using 3D geometry and tracking models during training turns recorded videos and robot commands into point-correspondence targets without needing manual 3D labels, while keeping point identity fixed separates actual surface motion from camera motion. Putting scene points and forward-kinematics robot action trajectories in the same 3D frame lets the model directly read where contact will occur and forecast short motion chunks that a planner can score and execute in a closed reobservation loop.</li>
+          <li><strong>Why that matters (sample_support):</strong> A model trained only to reconstruct observed views or replay recorded videos has no training signal for how a scene responds to a new intervention. Learning action-conditioned 3D dynamics requires paired evidence of actions and resulting surface displacements, and finite interaction coverage plus unobserved friction or compliance still leave uncertainty whenever a proposed action departs from supported experience.</li>
+          <li><strong>Simple picture:</strong> Think of the difference between watching a replay of a pool shot and calling a new shot before you strike the cue ball. A replay tracker can trace where every ball rolled because the video already happened. A forecasting model like PointWorld puts the current table layout and your planned cue-stick path on the same 3D map, predicts where each ball will move next, and checks the table again after a short tap so small mistakes do not pile up.</li>
+          <li><strong>Disproof test:</strong> Hold the initial 3D scene observation fixed and feed two distinct robot actions—one that pushes into an object and one that passes beside it (as on slide 45). If a model trained only on passive multiview video or view-synthesis data predicts the correct contact-induced 3D point displacements without paired action-response training data, or if open-loop predictions stay accurate across long multi-contact rollouts without reobserving, then the sample-support and closed-loop constraints claimed here are wrong.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> A sports coach drawing arrows on game film knows exactly where every player ran because the play is already recorded. Drawing a brand-new play on a whiteboard before kickoff requires knowing from past practice how defenders react when a runner cuts left or right, and adjusting as soon as the play unfolds.</p>
+        <p><strong>What the analogy does not preserve:</strong> Human players respond to intent and rules across the whole field, whereas a 3D point dynamics model predicts local geometric displacements of sampled surface points over short chunks and still misses hidden weight, friction, or unseen backs of objects.</p>
+        <p><strong>Transfer puzzle:</strong> A surgical training team built a system that reconstructs clean 3D animations of past laparoscopic videos, and now expects the same model to preview how tissue will stretch when a trainee pulls a new clamp path.</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> Reconstructing recorded surgery has all future frames available as hindsight evidence, whereas previewing a new clamp pull is an intervention forecast that requires paired pull-and-deformation training examples, shared tool-tissue geometry, and frequent visual checks.</p>
+          <ul>
+            <li><strong>Strong:</strong> Distinguishes hindsight 3D replay from action-conditioned forecasting, notes that predicting tissue stretch requires paired tool-action and tissue-response examples in a shared 3D frame, and points out that hidden tissue stiffness and long rollouts require short-horizon reobservation.</li>
+            <li><strong>Partial:</strong> Recognizes that predicting a new clamp pull is harder than replaying video, but assumes adding more passive surgical videos without paired tool-action labels will solve the forecast.</li>
+            <li><strong>Misconception:</strong> Assumes that because the system outputs accurate 3D tissue motion on recorded videos, it already understands how tissue responds to any new tool motion.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>Feed-Forward Pointmap Models (DUSt3R, VGGT, CUT3R)</strong> — Learned networks that map raw images directly to 3D point positions and cameras, either across image collections or via a recurrent persistent state updated as new views arrive.</li><li><strong>4D Perception and Tracking (St4RTrack, SpatialTrackerV2, D4RT)</strong> — Models that recover 3D geometry and follow the same named surface points across an already-observed video, separating object motion from camera motion.</li><li><strong>3D Point Flow (X_hat_{i,t+k} = X_{i,t} + Delta X_hat_{i,k})</strong> — Predicting the future 3D displacement of each initially sampled scene point while keeping its point identity fixed, rather than generating an unordered new cloud.</li><li><strong>PointWorld</strong> — An action-conditioned 3D world model that places RGB-D scene points and forward-kinematics robot action trajectories in one shared 3D frame to predict short chunks of scene motion in a single forward pass.</li><li><strong>Movement-Weighted Robust Loss (L_motion = sum w_{i,k} rho(X_hat_{i,t+k} - X*_{i,t+k}))</strong> — A training objective that compares predicted and tracked future 3D locations on valid correspondences while upweighting moving points so stationary backgrounds do not drown out the learning signal.</li><li><strong>View Query vs. Intervention Query</strong> — The distinction between asking what the same event looks like from another camera versus asking how the future changes under two different actions.</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 3-7 &amp; 40: Contrast between tracking observed motion (I_{&lt;=t} and target event available) and forecasting unobserved future motion (I_{&gt;t} not provided at inference).</li><li>Pages 8-24: Learning 3D geometry via reference 3D supervision (DUSt3R, VGGT, VGGT-Omega scene registers, CUT3R recurrent state h_t = U(h_{t-1}, I_t)) vs. image-supervised per-scene fitting (NeRF, 3DGS clone/split/prune).</li><li>Pages 25-29: Spatial generation (Hunyuan3D 2.1, TRELLIS.2, GEN3C 3D cache, Lyra 2.0 persistent spatial memory) and view query vs. intervention query.</li><li>Pages 30-39: Learning observed 4D motion (D-NeRF, 4DGS, St4RTrack dual pointmaps and reprojection, SpatialTrackerV2 joint refinement, D4RT query q=(u,v,t_src,t_tgt,t_cam)).</li><li>Pages 41-56: Future 3D forecasting (VPM, PointWAM, 3DPWM, and PointWorld: robot forward kinematics as 3D action points, single-pass point flow prediction, movement-weighted loss, closed-loop planning).</li><li>Pages 57-61: Limits of point predictions (partial observation, chunk temporal scope, rollout error, unobserved friction/compliance) and four evaluation checks (correspondence, action response, long rollouts, closed-loop use).</li></ul>
+        <p><strong>Evidence boundaries:</strong> The lecture lays out architectures, training signals, equations, and conceptual distinctions across 3D/4D learning papers; it does not report numerical benchmark tables or head-to-head accuracy comparisons between PointWorld, VPM, PointWAM, and 3DPWM.</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

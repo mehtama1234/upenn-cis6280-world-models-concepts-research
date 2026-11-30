@@ -1,0 +1,191 @@
+[
+  {
+    "stem": "lecture-01-world-models-overview",
+    "pdf_file": "lecture-01-world-models-overview.pdf",
+    "pdf_sha256": "d0cbc1ce7bd9be462a9e2e6b8e852f99d080c53b013db6f7ea4386df6f45d135",
+    "extracted_file": "raw-material/extracted/lecture-01-world-models-overview.txt",
+    "extracted_sha256": "6dfaecd7ec96dd1a2408e7d245c205f9ef96b026ac6bcbeb580b490a7a0e372e",
+    "pages": 63,
+    "chars": 20514
+  },
+  {
+    "stem": "lecture-02-world-models-history-foundations-probabilistic-formulation",
+    "pdf_file": "lecture-02-world-models-history-foundations-probabilistic-formulation.pdf",
+    "pdf_sha256": "ae6bf23b7cc4a7c8748f1e0172ff2edcc972ce09a2eed96222f2c0f0fe49b4fb",
+    "extracted_file": "raw-material/extracted/lecture-02-world-models-history-foundations-probabilistic-formulation.txt",
+    "extracted_sha256": "1f83531bd4cbdfd6f1270b1e1416fc3ebf66f6c6dc12c22ed61aa2835bc65029",
+    "pages": 81,
+    "chars": 36759
+  },
+  {
+    "stem": "lecture-03-environments-simulators-rollouts",
+    "pdf_file": "lecture-03-environments-simulators-rollouts.pdf",
+    "pdf_sha256": "c1084bec6dff950eb6a6040d73a1b7d25d2bbfe5a4f3ba12660f687a556afa35",
+    "extracted_file": "raw-material/extracted/lecture-03-environments-simulators-rollouts.txt",
+    "extracted_sha256": "3dad7706e803d256f27cf219c9a5bda53e7ea1a5c17f84e7bc5df8ae95b080e0",
+    "pages": 64,
+    "chars": 36210
+  },
+  {
+    "stem": "lecture-04-lgssm-handwritten-notes",
+    "pdf_file": "lecture-04-lgssm-handwritten-notes.pdf",
+    "pdf_sha256": "b29d3bd61a873591f20eeb2163c81b77b80a59620d555614f6b1e194e47db244",
+    "extracted_file": "raw-material/extracted/lecture-04-lgssm-handwritten-notes.txt",
+    "extracted_sha256": "136cdcb6e9e263d7d0207cdef7888a2f18810f7855d55e5f61cdb263f9cff922",
+    "pages": 3,
+    "chars": 1229
+  },
+  {
+    "stem": "lecture-04-state-space-models",
+    "pdf_file": "lecture-04-state-space-models.pdf",
+    "pdf_sha256": "6ad120a162d12ca87b6af16b3ea9bc7db14886284b0ffd9851485112854c3a8e",
+    "extracted_file": "raw-material/extracted/lecture-04-state-space-models.txt",
+    "extracted_sha256": "5cbd543f906800e104f4aaaea1d145b5d5ce2b1b0369c1f747736579685f8d3b",
+    "pages": 56,
+    "chars": 29127
+  },
+  {
+    "stem": "lecture-05-representation-learning-i",
+    "pdf_file": "lecture-05-representation-learning-i.pdf",
+    "pdf_sha256": "b6213cc45b6c5c249c4bfbd7f40ecf6a3a1d04beac40ef3785f3c8e7e2370679",
+    "extracted_file": "raw-material/extracted/lecture-05-representation-learning-i.txt",
+    "extracted_sha256": "7210f056d916da5d4afedab8a7da824be9ef8bc7713da4b173a053471053c630",
+    "pages": 59,
+    "chars": 32552
+  },
+  {
+    "stem": "lecture-06-representation-learning-ii",
+    "pdf_file": "lecture-06-representation-learning-ii.pdf",
+    "pdf_sha256": "b62ae5a0d8121a88b88058601d10b79bf8df1784c28d059c68392c848cf27ecc",
+    "extracted_file": "raw-material/extracted/lecture-06-representation-learning-ii.txt",
+    "extracted_sha256": "5cf14b5078b0a8caeadd31fba49bc8d2bbdbfe46bb251f491969ee191e12952d",
+    "pages": 73,
+    "chars": 44761
+  },
+  {
+    "stem": "lecture-07-generative-models-i",
+    "pdf_file": "lecture-07-generative-models-i.pdf",
+    "pdf_sha256": "2e9fc5ba9511c732a0f4e811a9374ae9b5c4ebc9991a82bfdd113d49b04fdd25",
+    "extracted_file": "raw-material/extracted/lecture-07-generative-models-i.txt",
+    "extracted_sha256": "7b95f70536649d6b422593521f21cfe3b7102e19e1552e563e27a15787e3fb0a",
+    "pages": 52,
+    "chars": 34432
+  },
+  {
+    "stem": "lecture-08-latent-world-models",
+    "pdf_file": "lecture-08-latent-world-models.pdf",
+    "pdf_sha256": "20cf4fb761f3703b90f0797b498ffdf77fb124cb7a916634736391e1e32e3472",
+    "extracted_file": "raw-material/extracted/lecture-08-latent-world-models.txt",
+    "extracted_sha256": "e20fdfc95a17c014a2b9f3c531e8ec66290bef56bae46dd4c5bb6b5186a2b9ad",
+    "pages": 67,
+    "chars": 35966
+  },
+  {
+    "stem": "lecture-09-planning-control-world-models",
+    "pdf_file": "lecture-09-planning-control-world-models.pdf",
+    "pdf_sha256": "936a620b2481d01bf48f7fbdd624d4a32871195b8dde2f40533cf5d996c76fb6",
+    "extracted_file": "raw-material/extracted/lecture-09-planning-control-world-models.txt",
+    "extracted_sha256": "545fd54a9e87aa0e4a35873d51d64448dcd19b9d3f40dcee69df00dff2516896",
+    "pages": 58,
+    "chars": 31409
+  },
+  {
+    "stem": "lecture-10-policy-value-world-models",
+    "pdf_file": "lecture-10-policy-value-world-models.pdf",
+    "pdf_sha256": "4eeb72d498acb2f841abeb84845d63066a3dfcf3d69308abde63f6c9132af58c",
+    "extracted_file": "raw-material/extracted/lecture-10-policy-value-world-models.txt",
+    "extracted_sha256": "ca6fe82192136135a902ec60ae59971d4ffb5e6048768a045e9b6cc53a56c270",
+    "pages": 72,
+    "chars": 25312
+  },
+  {
+    "stem": "lecture-11-dreamer-diffusion-flow-matching",
+    "pdf_file": "lecture-11-dreamer-diffusion-flow-matching.pdf",
+    "pdf_sha256": "edc48e4a206828d9e58b51bff5e973aa4bdb85fb43f74dd5a3915d0d183cff2c",
+    "extracted_file": "raw-material/extracted/lecture-11-dreamer-diffusion-flow-matching.txt",
+    "extracted_sha256": "d4e564c9e5dfbaa6f51e1bf377c115f48d0919a14c0e387a5805530e49c10657",
+    "pages": 61,
+    "chars": 29629
+  },
+  {
+    "stem": "lecture-12-video-diffusion-models",
+    "pdf_file": "lecture-12-video-diffusion-models.pdf",
+    "pdf_sha256": "20328d422a6625da8525caa57713067e7557563ec254b0c313ad9c27b00fa301",
+    "extracted_file": "raw-material/extracted/lecture-12-video-diffusion-models.txt",
+    "extracted_sha256": "ddfc27b6ee3ab00ab7553f9d297fe73c1440eae78ebd22d5fc83278cee9d0fa8",
+    "pages": 61,
+    "chars": 28571
+  },
+  {
+    "stem": "lecture-13-video-world-models-fast-sampling",
+    "pdf_file": "lecture-13-video-world-models-fast-sampling.pdf",
+    "pdf_sha256": "0273f15cb0be5849813017990856c8f8add2d3c9614515d6527b05997cef01a8",
+    "extracted_file": "raw-material/extracted/lecture-13-video-world-models-fast-sampling.txt",
+    "extracted_sha256": "9202c6c830cfef7bfe6e3034509f7f3cb55dcf9cf5c9f2ae47c646182510ae25",
+    "pages": 68,
+    "chars": 34612
+  },
+  {
+    "stem": "lecture-14-fast-sampling-interactive-world-models",
+    "pdf_file": "lecture-14-fast-sampling-interactive-world-models.pdf",
+    "pdf_sha256": "2d061e47feecd55ba0981b61e36c5056b30ac56dbf3af976381d7dd112611aee",
+    "extracted_file": "raw-material/extracted/lecture-14-fast-sampling-interactive-world-models.txt",
+    "extracted_sha256": "407680066918a7ae8f43e454e2d3ac2ad4d1378d133498d0a3e877f120cbd482",
+    "pages": 70,
+    "chars": 39851
+  },
+  {
+    "stem": "lecture-15-3d-4d-representations",
+    "pdf_file": "lecture-15-3d-4d-representations.pdf",
+    "pdf_sha256": "f539bbd92c731297337b6d3d6684561db165d16a3c8095b25554ce4a2579a158",
+    "extracted_file": "raw-material/extracted/lecture-15-3d-4d-representations.txt",
+    "extracted_sha256": "945edac2ed1e54affc2dcb63e1e0a35dee5146f17aeac3570d54d433afbea403",
+    "pages": 60,
+    "chars": 32626
+  },
+  {
+    "stem": "lecture-16-learning-3d-4d-world-models",
+    "pdf_file": "lecture-16-learning-3d-4d-world-models.pdf",
+    "pdf_sha256": "f5cae7a265e0dfe5d8a32306b26b058c6de5acf5a6b763af81f51c193f4727e9",
+    "extracted_file": "raw-material/extracted/lecture-16-learning-3d-4d-world-models.txt",
+    "extracted_sha256": "e6c5145e4868ca196a25cfa53eee862bb9ed082f731ae4beee6d0ec21df4d5a3",
+    "pages": 63,
+    "chars": 32082
+  },
+  {
+    "stem": "lecture-17-world-models-for-robotics-i",
+    "pdf_file": "lecture-17-world-models-for-robotics-i.pdf",
+    "pdf_sha256": "05afea4a48b0f970b92706f5eac3dcb627c4445401ea996ed2145b4069bc53b2",
+    "extracted_file": "raw-material/extracted/lecture-17-world-models-for-robotics-i.txt",
+    "extracted_sha256": "529bbbe3efb37a281df1a068327fe9409c98147d45c583a1474a072be1a2cc8c",
+    "pages": 66,
+    "chars": 34215
+  },
+  {
+    "stem": "lecture-18-world-models-for-robotics-ii",
+    "pdf_file": "lecture-18-world-models-for-robotics-ii.pdf",
+    "pdf_sha256": "ae970cdf4b4a37df630816a23367998607a25b40faff239ec591a74f40611f08",
+    "extracted_file": "raw-material/extracted/lecture-18-world-models-for-robotics-ii.txt",
+    "extracted_sha256": "56511ee4961caaab5211975c1b14c9509061a70b5689a3ac502c1cddb4cc4f17",
+    "pages": 63,
+    "chars": 33080
+  },
+  {
+    "stem": "lecture-19-llms-as-world-models",
+    "pdf_file": "lecture-19-llms-as-world-models.pdf",
+    "pdf_sha256": "7b478db401e90cfc1baaf3fca7f1db23ed9d45f875d3b2d9b3e26b2c06c93f4c",
+    "extracted_file": "raw-material/extracted/lecture-19-llms-as-world-models.txt",
+    "extracted_sha256": "c556d27b8417f240944ada7d7b3ecbe824454a8003a8dbd9d467ad9bb58a272f",
+    "pages": 52,
+    "chars": 26166
+  },
+  {
+    "stem": "special-topic-normalizing-flows-world-models",
+    "pdf_file": "special-topic-normalizing-flows-world-models.pdf",
+    "pdf_sha256": "44d6f865b4aeb1a741dbc0546fceac603b7485afa132dee164f7ab4ece6a179c",
+    "extracted_file": "raw-material/extracted/special-topic-normalizing-flows-world-models.txt",
+    "extracted_sha256": "9d872a98ad94f355a236695e9ef16f70dad726b8262d300aa5b45f0909d5fd78",
+    "pages": 90,
+    "chars": 28058
+  }
+]

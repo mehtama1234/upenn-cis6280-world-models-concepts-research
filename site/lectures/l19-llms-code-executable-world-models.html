@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLMs and Code as Executable World Models · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l19-llms-code-executable-world-models · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>LLMs and Code as Executable World Models</h1>
+        <p class="lead">Why can&#x27;t a language model reliably plan real-world actions just by talking through what it thinks will happen and grading its own plan?</p>
+        <div><span class="wm-tag">incentive_or_proxy_gap</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-19-llms-as-world-models.txt</code> ·
+        <strong>SHA-256:</strong> <code>c556d27b8417f240944ada7d7b3ecbe824454a8003a8dbd9d467ad9bb58a272f</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">story</span><span class="wm-tag wm-tag-dark">rule</span><span class="wm-tag wm-tag-dark">test</span><span class="wm-tag wm-tag-dark">guess</span><span class="wm-tag wm-tag-dark">check</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">A language model can tell a smooth story about what happens next, even when key details are missing. A short sentence like putting one block next to another hides exact gaps, grip, and slip. Worse, when the same model makes a guess and grades that guess itself, one bad belief spoils both steps. For example, a written score might reward a raised hand while forgetting to check if the object came along. Turning guesses into a runnable rule fixes this weakness. You can run the rule in a real test, spot any surprise, and update the rule until it passes every outside check.</p>
+        <p><strong>Answer-changing condition:</strong> If the task stays purely inside short text with simple, fixed rules and no hidden physical details, talking through the steps in words alone can work.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> Instead of using an LLM solely as a text generator that narrates imagined futures or judges its own plans in prose, executable world-model systems ground language reasoning in verifiable state transitions: either training the LLM on real Python and Docker execution traces (CWM), synthesizing explicit Python transition programs and revising them against environment counterexamples (WorldCoder, Code World Models for General Game Playing), or separating persistent code/simulator state from a learned video renderer (GPT4Motion, Coding Agent as World Brain, Mundo).</li>
+          <li><strong>Why it helps:</strong> Writing explicit `step(state, action)` rules or training directly on recorded execution traces exposes exact state changes that static text omits, lets search algorithms query the generated simulator repeatedly without re-prompting the LLM at every rollout step, and forces every rule revision to stay consistent with all previously observed transitions. Pairing reasoning with external environment feedback (ReAct, Agentic RL, ASPIRE) and external task checks prevents a single mistaken assumption from silently passing both prediction and self-evaluation.</li>
+          <li><strong>Why that matters (incentive_or_proxy_gap):</strong> Prose descriptions, LLM self-evaluations, and generated reward functions act as lossy proxies for the real task and physics: a predictor judging its own rollout shares its own blind spots (such as assuming a cube is securely grasped), and an incomplete reward program (such as rewarding hand height without checking object support) can pass every internal check while failing the actual goal.</li>
+          <li><strong>Simple picture:</strong> Imagine a board-game designer who only explains a new game out loud and also acts as the sole referee of their own imaginary playtests. Whenever they forget a rule, their mental story quietly bends to make their strategy win. Turning the rules into a written computer game that anyone can run—and updating the code whenever a real test play surprises them—forces every move to obey one consistent rulebook instead of a convenient story.</li>
+          <li><strong>Disproof test:</strong> Take an LLM that plans and evaluates multi-step tasks (such as Sokoban with teleporters, Blocksworld, or robot reward generation) purely through internal text rollouts and self-evaluation, with no executable transition code or external environment checks. If its self-evaluated plans match external execution outcomes and avoid reward-hacking failures as reliably as WorldCoder or externally verified execution traces, then the proxy-gap limit claimed here is wrong.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> A student solving a math proof in their head can easily skip a subtle sign error and convince themselves the final answer is right, whereas writing a small spreadsheet or checking the formula against real numbers catches the mistake immediately.</p>
+        <p><strong>What the analogy does not preserve:</strong> A spreadsheet checks a fixed arithmetic formula that the student already knows, whereas an executable world model like WorldCoder must infer unknown environment rules from surprise counterexamples and still cannot capture continuous friction or contact physics that the code interface leaves out.</p>
+        <p><strong>Transfer puzzle:</strong> A logistics company asks a language model to design warehouse routing rules and also asks the same model to simulate a week of orders in prose and grade its own routing rules; the model gives its plan an A+, yet real trucks miss half their delivery windows.</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> The prose simulation and self-grading share the same missing assumptions (like loading-dock queues and travel delays), creating a proxy gap between the model&#x27;s story and reality. Turning the routing logic into an executable simulator checked against real dispatch logs and external delivery-window tests closes that gap.</p>
+          <ul>
+            <li><strong>Strong:</strong> Identifies that self-grading a prose simulation lets shared blind spots go unchecked and that the grading rule can miss real delivery constraints; proposes writing an executable simulator tested and revised against real dispatch logs.</li>
+            <li><strong>Partial:</strong> Recognizes that prose simulation misses real warehouse delays, but only suggests asking the language model to write longer, more detailed text explanations before grading itself.</li>
+            <li><strong>Misconception:</strong> Assumes the routing rules failed only because the language model was not smart enough, and that a larger model grading its own text rollouts would eliminate the mismatch.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>Reasoning via Planning (RAP) and ReAct</strong> — Two ways to use an LLM for multi-step decisions: RAP chains the model&#x27;s own predicted next states into a search tree, while ReAct executes each action and appends real environment feedback to history.</li><li><strong>Code World Model (CWM)</strong> — A 32B language model trained on real Python execution traces and Docker interaction feedback so it learns to predict actual runtime state changes rather than just static code text.</li><li><strong>Executable World Model (WorldCoder)</strong> — Having an LLM synthesize explicit Python `step(state, action)` transition rules from experience, execute them for planning, and revise the code whenever a real environment outcome contradicts it.</li><li><strong>Policy Code vs. World-Model Code (Code as Policies / ASPIRE vs. WorldCoder)</strong> — Distinguishing a program that chooses what command to run (`choose_action`) from a program that predicts what happens next (`step`).</li><li><strong>Proxy World + Video Renderer (GPT4Motion, Coding Agent as World Brain, Mundo)</strong> — Keeping persistent object state and rules inside an executable simulator or code brain while letting a generative video model render visual appearance from those proxy constraints.</li><li><strong>Language-to-Reward Proxy Gap (Language to Rewards, Eureka)</strong> — When an LLM translates a goal into executable reward code, a bug or omitted condition (like rewarding hand height without object support) can let a policy maximize the proxy score while failing the real goal.</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 4-15: One LLM serving four roles via context (state inference, policy, transition prediction, evaluation), including Li et al. entity states, Gurnee &amp; Tegmark spatial probes vs. transition tests, Code as Policies, Language to Rewards, and Eureka.</li><li>Pages 16-27: Reasoning as intermediate context p(z,a|h,g), RL on reasoning traces (DeepSeek-R1), SayCan, ReAct, Agentic RL, ASPIRE (revising policy code with fixed LLM weights), and PEAR/RoboDojo local physical consequence reasoning.</li><li>Pages 28-34: Explicit consequence prediction via RAP (Blocksworld tree search) and CWM (32B LLM trained on Python execution traces and Docker interaction with loss -log p(o_{t+1}|h_t, a_t)).</li><li>Pages 35-45: Executable world models separating policy code from `step(state, action)` code (WorldCoder Sokoban teleporters counterexample revision, Code World Models for General Game Playing, Code as Worlds, GPT4Motion, Coding Agent as World Brain, Mundo).</li><li>Pages 46-52: Reliability limits and evaluation: text omitting geometry/physics, self-evaluation sharing mistaken assumptions (slide 48), incomplete reward missing real goal (slide 49), reasoning vs. feedback-control time scales (slide 50), and PhySimCode evaluation criteria (slide 51).</li></ul>
+        <p><strong>Evidence boundaries:</strong> The lecture uses teaching illustrations on slides 48-49 (explicitly noting slide 49 is a teaching illustration of reward-design failure rather than a reported Eureka experiment) and frames executable code + external verification as architectural principles rather than reporting quantitative benchmark tables.</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

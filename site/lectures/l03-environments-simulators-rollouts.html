@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Environments, Simulators, and Rollouts: Inside Executable Physics and the Sim-to-Real Gap · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l03-environments-simulators-rollouts · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>Environments, Simulators, and Rollouts: Inside Executable Physics and the Sim-to-Real Gap</h1>
+        <p class="lead">If a physics simulator runs the laws of motion fast and cleanly on a computer, why do plans trained inside it still fail on a real robot?</p>
+        <div><span class="wm-tag">boundary_constraint</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-03-environments-simulators-rollouts.txt</code> ·
+        <strong>SHA-256:</strong> <code>3dad7706e803d256f27cf219c9a5bda53e7ea1a5c17f84e7bc5df8ae95b080e0</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">rules</span><span class="wm-tag wm-tag-dark">step</span><span class="wm-tag wm-tag-dark">contact</span><span class="wm-tag wm-tag-dark">delay</span><span class="wm-tag wm-tag-dark">gap</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">A physics simulator is a world built from chosen rules, not a copy of reality. Each time a helper picks a move, the engine breaks that move into tiny time steps. It checks where shapes touch, computes a brief push at each contact, and updates spin and speed. Even tiny gaps between those rules and real life grow over a rollout. Real parts bend, real commands suffer delay, and a tiny shift in contact can flip sliding into sticking. Tweaking numbers inside rigid rules cannot add missing physics.</p>
+        <p><strong>Answer-changing condition:</strong> If the simulator itself is the final target world, such as a pure video game or software testbed, there is no real-world gap and simulated rollouts suffice.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> An executable physics simulator (demonstrated via PushT in Gymnasium and Pymunk) turns each high-level policy action into a multi-stage transition pipeline—relative target conversion, K=10 physics substeps per 100 ms control interval, PD feedback control, semi-implicit Euler integration, broad/narrow contact detection, normal/friction impulse resolution, and multi-pass contact solver iterations—making experience repeatable, branchable, and parallelizable while exposing the exact structural sources of the sim-to-real gap.</li>
+          <li><strong>Why it helps:</strong> Inspecting every link inside env.step(action) reveals exactly which physical assumption—missing compliance, uncalibrated mass/friction, 50-100 ms loop delay, finite step size, or a sharp contact mode boundary between sliding and sticking—causes a simulated rollout to diverge from physical reality, guiding targeted hybrid fixes instead of blind tuning.</li>
+          <li><strong>Why that matters (boundary_constraint):</strong> A rigid-body simulator is an exact oracle only for its specified equations; changing numerical parameter values cannot create a physical mechanism missing from its model form, and finite time steps or solver passes can flip which contact mode activates at a boundary.</li>
+          <li><strong>Simple picture:</strong> A crisp wind-tunnel scale model of a paper airplane lets you test a hundred wing folds in minutes, but if the model treats paper as stiff metal, no amount of tweaking weight numbers will reproduce a wing bending in a real gust.</li>
+          <li><strong>Disproof test:</strong> Take a real pushing task with compliant rubber contact and 80 ms actuator latency; if tuning only rigid-body mass and friction parameters in a zero-delay Pymunk simulator eliminates rollout divergence across off-center pushes without adding delay or compliance, the model-form boundary claim is disproved.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> Practicing parallel parking in a driving video game lets you reset and try fifty angles safely, yet the real car feels different because real tires flex, steering lags slightly, and wet pavement changes grip abruptly.</p>
+        <p><strong>What the analogy does not preserve:</strong> A human driver naturally adapts on the fly to tire flex and steering lag using broad prior experience, whereas a policy trained strictly in simulation can actively exploit tiny numerical bugs or contact solver artifacts that do not exist in physical reality.</p>
+        <p><strong>Transfer puzzle:</strong> An aerospace team calibrates a drone landing simulator by dropping the drone straight down onto a flat pad until simulated and real bounce heights match. When they deploy the landing policy in crosswinds with tilted landings, the real drone flips over. Why did matching the vertical drop fail to close the gap?</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> Just as a single center push in PushT fails to separate mass, friction, and damping or expose off-center rotation and contact mode flips, a pure vertical drop neither excites lateral friction/spin parameters nor tests the sharp stick-slip boundary.</p>
+          <ul>
+            <li><strong>Strong:</strong> Explains that a vertical drop leaves horizontal friction, rotational inertia, and tilted contact mode boundaries unexcited, and notes that unmodeled compliance or control delay can flip the active contact behavior during tilted landings.</li>
+            <li><strong>Partial:</strong> Notes that the simulator was not tested in crosswinds or tilted drops, but does not identify parameter non-identifiability or sharp contact mode switches as the underlying mechanism.</li>
+            <li><strong>Misconception:</strong> Claims the team simply needs a smaller numerical time step or more vertical drop trials, missing that unexcited modes and missing physical mechanisms cannot be fixed by repeating the same experiment.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>Environment interface vs. transition mechanism</strong> — The clean wrapper (like Gymnasium&#x27;s reset and step) that defines actions, observations, and rewards, separated from the engine (like Pymunk) that actually advances physical state.</li><li><strong>Semi-implicit Euler integration</strong> — Updating velocity first and then advancing position with that new velocity, which is more stable for mechanical motion and changes the exact substep when first contact occurs.</li><li><strong>Contact impulse (J) and lever arm (r)</strong> — A brief collision force compressed into one instantaneous velocity jump that changes both straight-line speed (J / m) and spin ((r x J) / I) when hitting off-center.</li><li><strong>Contact mode boundary</strong> — The sharp switch between separating, sliding, and sticking where a tiny shift in approach flips the active equations and causes gradients to jump or vanish.</li><li><strong>Sim-to-real gap</strong> — The mismatch between a simulator&#x27;s specified world and physical reality, entering through sensing, uncalibrated parameters, missing model forms, loop delay, and numerical contact modes.</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 4-15: PushT rigid-body roles (static boundary, kinematic pusher, dynamic T-block, goal overlay), internal state s_t vs pixel observation o_t, Gymnasium reset/step wrapper, and why simulation enables control, branching, scale, and inspection.</li><li>Pages 16-32: Exact env.step(action) pipeline — relative target p* = p_t + 100 a_t, Pymunk Body/Shape/Space, PD control a_cmd = k_p(p* - p) - k_d v, semi-implicit Euler vs Forward Euler contact timing, and two clocks (10 Hz control interval = 100 ms vs K=10 physics substeps of dt=10 ms).</li><li>Pages 33-44: Contact physics — broad-phase bounding boxes and narrow-phase geometry, contact point c / normal n / tangent t, closing speed v_n = v_rel . n, off-center lever arm torque Delta omega = (r x J) / I, effective mass normal impulse, Coulomb friction |j_t| &lt;= mu j_n, and space.iterations = 10 multi-contact solver passes.</li><li>Pages 45-55: Extension from 2D PushT to 3D articulated robots (position + rotation matrix/quaternion, revolute/prismatic joint coordinates q, forward kinematics FK(q), motor torque, MuJoCo/Genesis) and rollout generation (reset, branch, repeat, parallelize).</li><li>Pages 56-64: Five sources of the sim-to-real gap (sensing/state estimation, parameter non-identifiability from a single center push, rigid vs compliant model form, 50-100 ms physical delay, sharp contact mode boundaries) plus coverage vs speed tradeoffs and four hybrid remedies.</li></ul>
+        <p><strong>Evidence boundaries:</strong> The lecture dissects 2D rigid-body simulation (PushT/Pymunk) in full mathematical detail and introduces 3D articulated concepts (quaternions, forward kinematics, MuJoCo/Genesis) at recognition level without deriving 3D Lagrangian dynamics or training a learned neural surrogate yet.</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

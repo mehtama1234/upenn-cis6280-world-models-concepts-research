@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Policy and Value Learning in World Models: Dreamer and Actor-Critic Imagination · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l10-policy-value-learning-dreamer · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>Policy and Value Learning in World Models: Dreamer and Actor-Critic Imagination</h1>
+        <p class="lead">Why can looking only a few steps ahead pick the wrong move even with a good simulator, and how do a learned value score and reusable policy fix that?</p>
+        <div><span class="wm-tag">boundary_constraint</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-10-policy-value-world-models.txt</code> ·
+        <strong>SHA-256:</strong> <code>ca6fe82192136135a902ec60ae59971d4ffb5e6048768a045e9b6cc53a56c270</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">horizon</span><span class="wm-tag wm-tag-dark">tail</span><span class="wm-tag wm-tag-dark">habit</span><span class="wm-tag wm-tag-dark">score</span><span class="wm-tag wm-tag-dark">search</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">An online planner runs a fresh search over candidate moves at every step, yet it can only look ahead to a short horizon. Any payoff past that cutoff stays invisible. As a result, the search grabs a small early prize and misses a much larger tail reward later. Learning a value score fixes that blind spot by estimating the total reward left after the horizon ends. Learning a reusable policy turns those imagined trials into a fast habit. The agent can then pick moves right away without searching from scratch each time.</p>
+        <p><strong>Answer-changing condition:</strong> A fixed policy habit can fail if the value score is trained on inaccurate imagined futures. It can also fall behind fresh online search when the task goal changes completely at test time, such as swapping to a new goal photo.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> Instead of re-running a finite-horizon action search from scratch at every decision (like CEM in LeWorldModel with goal distance or PlaNet with RSSM predicted rewards), Dreamer learns a reusable policy (actor pi_phi) and a value function (critic V_psi) directly inside imagined RSSM rollouts—bootstrapping a terminal value V_psi(x_hat_{t+H}) to capture return beyond the finite imagination horizon H and updating the actor by differentiating imagined returns through reparameterized actions and learned dynamics.</li>
+          <li><strong>Why it helps:</strong> Adding a learned terminal value function estimates long-term return past the H-step imagination cutoff so the agent does not pick short-sighted traps, while training a shared actor network turns repeated imagined rollouts into an instant state-to-action mapping instead of paying N-plan CEM search at every real step.</li>
+          <li><strong>Why that matters (boundary_constraint):</strong> Every finite-horizon rollout hits a hard horizon boundary at step H: in Lecture 10&#x27;s worked example (H = 2, gamma = 0.9), Plan A scores (5, 0) with tail 0 for total 5, while Plan B scores (0, 0) with tail 10 for total 8.1—so any pure H-step planner blind to the boundary picks the worse Plan A, and online search must still spend heavy compute at every decision (e.g. LeWM&#x27;s N = 300 plans x 30 rounds).</li>
+          <li><strong>Simple picture:</strong> Playing chess with a two-move lookahead: if you only count pieces captured in the next two moves, you grab a pawn and walk into checkmate on move three; learning a board-strength score (value) tells you how good the position is after two moves, and practicing hundreds of imagined games builds fast instincts (policy) so you do not have to search every move from scratch.</li>
+          <li><strong>Disproof test:</strong> Compare a pure finite-horizon CEM planner (H = 2, no terminal value) against a value-bootstrapped planner or Dreamer actor-critic on a delayed-payoff task where the best move yields zero immediate reward for H steps before a large tail payoff: if the critic fails to rank the delayed-payoff state higher than the myopic trap, or if an actor differentiated through RSSM dynamics loses performance when transferred back to the real environment due to model bias, then the value boundary or imagined-dynamics gradients are miscalibrated.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> Saving for a house while budgeting only two weeks ahead: if your budget stops at Friday&#x27;s paycheck, skipping a workshop to grab a quick overtime shift looks richer, until a long-term career value estimate shows that the workshop pays off far more after the two-week cutoff.</p>
+        <p><strong>What the analogy does not preserve:</strong> A human budgeter uses a fixed calendar and known wages, whereas Dreamer trains its value critic via bootstrapping on its own imagined RSSM rollouts (holding model weights fixed while backpropagating actor gradients through reparameterized actions and transitions), so errors in the learned reward head or latent dynamics can bias both the critic and the actor.</p>
+        <p><strong>Transfer puzzle:</strong> A battery-grid controller uses an accurate 2-hour simulator and runs a fresh action search every 5 minutes to maximize revenue over the next 2 hours. Every afternoon it drains the battery early for moderate prices and arrives empty right before the evening price surge 3 hours away. How do adding a terminal value function and a learned policy address both its myopic bidding and its heavy 5-minute search cost?</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> The 2-hour cutoff creates the exact same horizon boundary as Lecture 10&#x27;s Plan A (5, 0, tail 0 -&gt; 5) vs. Plan B (0, 0, tail 10 -&gt; 8.1): a terminal value function V(state_at_2h) prices the stored charge left at the boundary so the controller saves power for the evening surge, while distilling imagined rollouts into a policy removes the need to run heavy multi-round search every 5 minutes.</p>
+          <ul>
+            <li><strong>Strong:</strong> Identifies the 2-hour horizon boundary as the cause of myopic draining, explains how a learned terminal value function estimates post-horizon revenue (preserving charge for the surge), and explains how training a reusable policy in imagination replaces expensive per-step search with fast action selection.</li>
+            <li><strong>Partial:</strong> Suggests extending the simulator horizon or adding a value estimate, but does not explain how value bootstrapping bridges the finite cutoff or how a learned policy differs from per-decision CEM search.</li>
+            <li><strong>Misconception:</strong> Assumes increasing the number of CEM search rounds or candidate plans within the same 2-hour window will discover the 3-hour evening surge.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>Value Function &amp; Horizon Bootstrapping (V_psi, G_hat_H)</strong> — Estimating expected remaining discounted return from state x_t = (h_t, s_t) so a finite H-step imagined return G_hat_H(U) = sum_{k=0}^{H-1} gamma^k r_hat_{t+k+1} + gamma^H V_psi(x_hat_{t+H}) accounts for payoffs beyond the horizon boundary.</li><li><strong>Dreamer Actor-Critic in Imagination</strong> — Using a learned RSSM to roll out imagined trajectories, training a critic V_psi on bootstrapped imagined returns (with stop-gradient targets), and updating a reparameterized actor a_t = g_phi(x_t, eps_t) by differentiating G_hat_H directly through actions, latent states, rewards, and values with model and critic weights held fixed.</li><li><strong>RSSM Reward Supervision (PlaNet / Dreamer)</strong> — Adding a learned reward predictor r_hat_t = rho(h_t, s_t) trained by squared error against recorded env.step rewards—shaping the shared latent state (h_t, s_t) alongside observation NLL and prior/posterior KL so imagined plans can be scored without real env.step calls.</li><li><strong>LeWM Goal-Cost CEM vs. PlaNet Reward CEM vs. Dreamer Policy</strong> — LeWM trains jointly with prediction MSE + SIGReg (no target detach, no reward labels) and plans with CEM (N=300, N_e=30, H=5, up to 30 rounds) to minimize ||z_hat_{t+H} - z_goal||^2; PlaNet plans with CEM to maximize predicted RSSM reward sum; Dreamer amortizes behavior into reusable actor and critic networks.</li><li><strong>Policy Gradient vs. Differentiating Through Imagined Dynamics</strong> — Standard policy gradient increases the log-probability of higher-advantage actions (grad_phi log pi_phi(a_t | x_t) A_t), whereas Dreamer propagates pathwise gradients directly through the learned transition model f_theta(x_t, a_t, xi_t) and value head.</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 3–5: Flappy Bird CEM receding-horizon replanning vs. PushT full-plan execution (LeWM 2026, Fig. 5) vs. Dreamer (2020) policy/value; four agent interfaces (Representation, Dynamics, Objective, Action selection).</li><li>Pages 7–20: Revisit of I-JEPA (EMA + stop-gradient), LeJEPA/SIGReg (random projections h = Z u), and VAE (reparameterization + reconstruction + KL); contrast table between JEPA and VAE.</li><li>Pages 21–34: Training vs. planning optimization variables; LeWM (Maes et al., 2026) causal AdaLN predictor, aligned targets pred[:, :-1] vs. emb[:, 1:], no target detach (gradients through prediction and target paths), L = L_pred + 0.1 * L_SIGReg, PushT Table 7 ablation (pixel loss did not improve planning).</li><li>Pages 35–43: PlaNet (Hafner et al., ICML 2019) sparse Reacher reward r = 1[d &lt;= 0.06], RSSM reward predictor r_hat_t = rho(h_t, s_t), chain-rule gradient flowing into shared latent state, joint RSSM loss (obs NLL + reward NLL + KL(q || p)), comparison table of LeWM terminal goal cost vs. PlaNet predicted return.</li><li>Pages 44–65: Complete CEM algorithm (indices t, h, k, i; Gaussian proposal refit = MLE over elites), worked 2-step numeric example (p_next = p + v, v_next = v + a; elites (1,-1) and (0.5,-0.5) -&gt; mu_new = (0.75, -0.75), J = 0.175, sigma_new = (0.25, 0.25)), CEM failure modes (missing modes, Gaussian mean between incompatible good plans, model error), LeWM PushT budget (N=300, N_e=30, H=5, up to 30 rounds).</li><li>Pages 66–72: Dreamer (Hafner et al., ICLR 2020) vs. CEM/PlaNet comparison table; finite-horizon value bootstrapping G_hat_H(U) with worked example (H=2, gamma=0.9: Plan A (5,0) tail 0 -&gt; 5 vs. Plan B (0,0) tail 10 -&gt; 8.1); one-step critic target y_t = r_hat_{t+1} + gamma(1 - d_{t+1}) sg[V_psi(x_hat_{t+1})]; policy gradient recap; Dreamer pathwise actor update differentiating E[G_hat_H] through reparameterized actions, states, rewards, and values.</li></ul>
+        <p><strong>Evidence boundaries:</strong> The lecture notes that this session revisits L6–L9 to support Assignment 2 and introduces one-step critic bootstrapping and Dreamer&#x27;s pathwise actor update, while explicitly deferring the full derivation of multi-step lambda-returns to after fall break; it also notes that LeWM&#x27;s PushT ablation (pixel loss not helping planning) is specific to that experiment.</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

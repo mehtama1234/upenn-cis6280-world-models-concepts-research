@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zero-GPU Labs · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="kit/site.css">
+  <link rel="stylesheet" href="kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="index.html">Start</a>
+      <a href="themes.html">Themes &amp; Subthemes</a>
+      <a href="lectures.html">20 Lecture Briefs</a>
+      <a href="survey.html">35-Resource Survey</a>
+      <a href="labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">Zero-GPU Deterministic Verification Labs</div>
+        <h1>Measured Local Reruns Across All 5 Themes</h1>
+        <p class="lead">Reproducible pure-Python simulations in <code>experiments/run_all.py</code> testing each theme's core causal claim without GPUs or external packages.</p>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+        <section class="wm-card" style="margin-bottom:1.25rem;">
+          <div class="wm-kicker">exp1_kalman_vs_open_loop · information</div>
+          <h3>Kalman Belief-State Filtering vs. Open-Loop Rollout</h3>
+          <p>Closed-loop belief filtering cuts position RMSE well below both raw noisy sensing and unanchored open-loop rollouts.</p>
+          <div style="margin-top:0.85rem;">
+            <div class="wm-bar-row">
+              <div class="wm-bar-label"><span>Open-Loop Rollout RMSE</span><strong>3.3985</strong></div>
+              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:100.0%"></div></div>
+            </div>
+            <div class="wm-bar-row">
+              <div class="wm-bar-label"><span>Raw Noisy Observation RMSE</span><strong>0.4507</strong></div>
+              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:13.3%"></div></div>
+            </div>
+            <div class="wm-bar-row">
+              <div class="wm-bar-label"><span>Kalman Belief Filter RMSE</span><strong>0.2208</strong></div>
+              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:6.5%"></div></div>
+            </div></div>
+        </section>
+        <section class="wm-card" style="margin-bottom:1.25rem;">
+          <div class="wm-kicker">exp2_jepa_vs_pixel_distractor · information</div>
+          <h3>Latent Action-Prediction (JEPA) vs. Pixel Reconstruction Under Distractors</h3>
+          <p>When high-variance background distractors dominate pixel variance, reconstruction bottlenecks spend all capacity on noise while action-conditioned latent prediction captures 2/2 controllable dimensions.</p>
+          <div style="margin-top:0.85rem;">
+            <div class="wm-bar-row">
+              <div class="wm-bar-label"><span>Pixel-Recon Bottleneck Planning MSE</span><strong>1.0</strong></div>
+              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:100.0%"></div></div>
+            </div>
+            <div class="wm-bar-row">
+              <div class="wm-bar-label"><span>JEPA Latent-Prediction Planning MSE</span><strong>0.0001</strong></div>
+              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:4.0%"></div></div>
+            </div></div>
+        </section>
+        <section class="wm-card" style="margin-bottom:1.25rem;">
+          <div class="wm-kicker">exp3_self_forcing_and_flow_steps · feedback_or_delay</div>
+          <h3>Autoregressive Rollout Drift (Teacher vs. Self Forcing) &amp; Flow-Map Sampling</h3>
+          <p>Training on self-generated rollouts bounds 50-step drift, while 2-step flow maps match 50-step ODE accuracy at 25x fewer function evaluations.</p>
+          <div style="margin-top:0.85rem;">
+            <div class="wm-bar-row">
+              <div class="wm-bar-label"><span>Teacher Forcing (50-step Drift)</span><strong>4.2374</strong></div>
+              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:100.0%"></div></div>
+            </div>
+            <div class="wm-bar-row">
+              <div class="wm-bar-label"><span>Self Forcing (50-step Drift)</span><strong>0.3806</strong></div>
+              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:9.0%"></div></div>
+            </div>
+            <div class="wm-bar-row">
+              <div class="wm-bar-label"><span>Naive 2-Step Euler Error</span><strong>0.5183</strong></div>
+              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:12.2%"></div></div>
+            </div>
+            <div class="wm-bar-row">
+              <div class="wm-bar-label"><span>Distilled 2-Step Flow Map Error</span><strong>0.0064</strong></div>
+              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:4.0%"></div></div>
+            </div></div>
+        </section>
+        <section class="wm-card" style="margin-bottom:1.25rem;">
+          <div class="wm-kicker">exp4_3d_consistency_vs_2d_drift · boundary_constraint</div>
+          <h3>360-Degree Loop-Closure Consistency: Persistent 3D Points vs. 2D Frame Rollout</h3>
+          <p>Maintaining explicit 3D geometry preserves camera loop-closure consistency, whereas 2D frame-by-frame prediction drifts by over 10 pixels on a 360-degree turn.</p>
+          <div style="margin-top:0.85rem;">
+            <div class="wm-bar-row">
+              <div class="wm-bar-label"><span>2D Frame Rollout Loop Error (px)</span><strong>11.21</strong></div>
+              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:100.0%"></div></div>
+            </div>
+            <div class="wm-bar-row">
+              <div class="wm-bar-label"><span>3D Persistent PointWorld Error (px)</span><strong>1.02</strong></div>
+              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:9.1%"></div></div>
+            </div></div>
+        </section>
+        <section class="wm-card" style="margin-bottom:1.25rem;">
+          <div class="wm-kicker">exp5_sim2real_and_wam_planning · sample_support</div>
+          <h3>Sim-to-Real Friction Shift: Nominal Policy vs. Domain Randomization vs. Adaptive WAM</h3>
+          <p>When real-world actuator gain drops to 0.45x nominal, an online-adapted world-action model closes the sim-to-real gap faster than both nominal policies and static domain randomization.</p>
+          <div style="margin-top:0.85rem;">
+            <div class="wm-bar-row">
+              <div class="wm-bar-label"><span>Nominal Policy (Sim-Only) Cost</span><strong>0.1452</strong></div>
+              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:100.0%"></div></div>
+            </div>
+            <div class="wm-bar-row">
+              <div class="wm-bar-label"><span>Domain-Randomized Policy Cost</span><strong>0.0689</strong></div>
+              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:47.5%"></div></div>
+            </div>
+            <div class="wm-bar-row">
+              <div class="wm-bar-label"><span>Online-Adapted WAM Cost</span><strong>0.0162</strong></div>
+              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:11.2%"></div></div>
+            </div></div>
+        </section></main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

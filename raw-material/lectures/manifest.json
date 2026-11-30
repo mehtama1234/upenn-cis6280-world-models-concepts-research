@@ -1,0 +1,128 @@
+[
+  {
+    "file": "lecture-01-world-models-overview.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-01-world-models-overview.pdf",
+    "bytes": 40100013,
+    "sha256": "d0cbc1ce7bd9be462a9e2e6b8e852f99d080c53b013db6f7ea4386df6f45d135"
+  },
+  {
+    "file": "lecture-02-world-models-history-foundations-probabilistic-formulation.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-02-world-models-history-foundations-probabilistic-formulation.pdf",
+    "bytes": 32254186,
+    "sha256": "ae6bf23b7cc4a7c8748f1e0172ff2edcc972ce09a2eed96222f2c0f0fe49b4fb"
+  },
+  {
+    "file": "lecture-03-environments-simulators-rollouts.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-03-environments-simulators-rollouts.pdf",
+    "bytes": 5436022,
+    "sha256": "c1084bec6dff950eb6a6040d73a1b7d25d2bbfe5a4f3ba12660f687a556afa35"
+  },
+  {
+    "file": "lecture-04-lgssm-handwritten-notes.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-04-lgssm-handwritten-notes.pdf",
+    "bytes": 1610068,
+    "sha256": "b29d3bd61a873591f20eeb2163c81b77b80a59620d555614f6b1e194e47db244"
+  },
+  {
+    "file": "lecture-04-state-space-models.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-04-state-space-models.pdf",
+    "bytes": 7111120,
+    "sha256": "6ad120a162d12ca87b6af16b3ea9bc7db14886284b0ffd9851485112854c3a8e"
+  },
+  {
+    "file": "lecture-05-representation-learning-i.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-05-representation-learning-i.pdf",
+    "bytes": 37950984,
+    "sha256": "b6213cc45b6c5c249c4bfbd7f40ecf6a3a1d04beac40ef3785f3c8e7e2370679"
+  },
+  {
+    "file": "lecture-06-representation-learning-ii.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-06-representation-learning-ii.pdf",
+    "bytes": 34188219,
+    "sha256": "b62ae5a0d8121a88b88058601d10b79bf8df1784c28d059c68392c848cf27ecc"
+  },
+  {
+    "file": "lecture-07-generative-models-i.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-07-generative-models-i.pdf",
+    "bytes": 4520285,
+    "sha256": "2e9fc5ba9511c732a0f4e811a9374ae9b5c4ebc9991a82bfdd113d49b04fdd25"
+  },
+  {
+    "file": "lecture-08-latent-world-models.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-08-latent-world-models.pdf",
+    "bytes": 7920210,
+    "sha256": "20cf4fb761f3703b90f0797b498ffdf77fb124cb7a916634736391e1e32e3472"
+  },
+  {
+    "file": "lecture-09-planning-control-world-models.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-09-planning-control-world-models.pdf",
+    "bytes": 3007948,
+    "sha256": "936a620b2481d01bf48f7fbdd624d4a32871195b8dde2f40533cf5d996c76fb6"
+  },
+  {
+    "file": "lecture-10-policy-value-world-models.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-10-policy-value-world-models.pdf",
+    "bytes": 5641272,
+    "sha256": "4eeb72d498acb2f841abeb84845d63066a3dfcf3d69308abde63f6c9132af58c"
+  },
+  {
+    "file": "lecture-11-dreamer-diffusion-flow-matching.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-11-dreamer-diffusion-flow-matching.pdf",
+    "bytes": 18329924,
+    "sha256": "edc48e4a206828d9e58b51bff5e973aa4bdb85fb43f74dd5a3915d0d183cff2c"
+  },
+  {
+    "file": "lecture-12-video-diffusion-models.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-12-video-diffusion-models.pdf",
+    "bytes": 8267237,
+    "sha256": "20328d422a6625da8525caa57713067e7557563ec254b0c313ad9c27b00fa301"
+  },
+  {
+    "file": "lecture-13-video-world-models-fast-sampling.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-13-video-world-models-fast-sampling.pdf",
+    "bytes": 6674613,
+    "sha256": "0273f15cb0be5849813017990856c8f8add2d3c9614515d6527b05997cef01a8"
+  },
+  {
+    "file": "lecture-14-fast-sampling-interactive-world-models.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-14-fast-sampling-interactive-world-models.pdf",
+    "bytes": 8815566,
+    "sha256": "2d061e47feecd55ba0981b61e36c5056b30ac56dbf3af976381d7dd112611aee"
+  },
+  {
+    "file": "lecture-15-3d-4d-representations.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-15-3d-4d-representations.pdf",
+    "bytes": 10803616,
+    "sha256": "f539bbd92c731297337b6d3d6684561db165d16a3c8095b25554ce4a2579a158"
+  },
+  {
+    "file": "lecture-16-learning-3d-4d-world-models.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-16-learning-3d-4d-world-models.pdf",
+    "bytes": 16843299,
+    "sha256": "f5cae7a265e0dfe5d8a32306b26b058c6de5acf5a6b763af81f51c193f4727e9"
+  },
+  {
+    "file": "lecture-17-world-models-for-robotics-i.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-17-world-models-for-robotics-i.pdf",
+    "bytes": 7391293,
+    "sha256": "05afea4a48b0f970b92706f5eac3dcb627c4445401ea996ed2145b4069bc53b2"
+  },
+  {
+    "file": "lecture-18-world-models-for-robotics-ii.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-18-world-models-for-robotics-ii.pdf",
+    "bytes": 10835846,
+    "sha256": "ae970cdf4b4a37df630816a23367998607a25b40faff239ec591a74f40611f08"
+  },
+  {
+    "file": "lecture-19-llms-as-world-models.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/lecture-19-llms-as-world-models.pdf",
+    "bytes": 5764119,
+    "sha256": "7b478db401e90cfc1baaf3fca7f1db23ed9d45f875d3b2d9b3e26b2c06c93f4c"
+  },
+  {
+    "file": "special-topic-normalizing-flows-world-models.pdf",
+    "url": "https://jiataogu.me/cis6280-world-models/lectures/special-topic-normalizing-flows-world-models.pdf",
+    "bytes": 7464946,
+    "sha256": "44d6f865b4aeb1a741dbc0546fceac603b7485afa132dee164f7ab4ece6a179c"
+  }
+]

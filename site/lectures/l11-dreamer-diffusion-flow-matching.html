@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From Dreamer Latent Rollouts to Diffusion and Flow Matching World Models · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l11-dreamer-diffusion-flow-matching · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>From Dreamer Latent Rollouts to Diffusion and Flow Matching World Models</h1>
+        <p class="lead">Why can we neither plan every move from scratch forever nor turn pure static into a sharp picture in one lucky leap?</p>
+        <div><span class="wm-tag">waiting_or_movement</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-11-dreamer-diffusion-flow-matching.txt</code> ·
+        <strong>SHA-256:</strong> <code>d4e564c9e5dfbaa6f51e1bf377c115f48d0919a14c0e387a5805530e49c10657</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">sketch</span><span class="wm-tag wm-tag-dark">static</span><span class="wm-tag wm-tag-dark">guide</span><span class="wm-tag wm-tag-dark">path</span><span class="wm-tag wm-tag-dark">guess</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">Thinking ahead step by step is slow, so a short mental sketch stops before the game ends. A value guess fills in what happens after that cutoff, and a learned habit lets you act right away without searching again. Building a rich picture faces a matching wall: turning pure static into a clear scene in one jump is too hard. Instead, you learn a steady guide that nudges static along a smooth path toward a clean image. Once the starting static is picked, following that guide without fresh random bumps lets you take fewer steps along the path.</p>
+        <p><strong>Answer-changing condition:</strong> If the mental model mispredicts future rewards, or if many different clean scenes pass through the same blurry middle point and bend the average path, short cuts and large steps will drift off target.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> Dreamer replaces repeated online action search with a reusable actor-critic trained inside short RSSM imaginations using a tail-value predictor V_psi(x_H) and reparameterized dynamics gradients; in parallel, generative modeling moves from one-shot VAEs to progressive noise-to-data chains (DDPM), deterministic skip-level sampling without retraining (DDIM), and continuous velocity-field regression along straight noise-to-data pairs (Flow Matching).</li>
+          <li><strong>Why it helps:</strong> In Dreamer, adding a tail-value estimate covers rewards past the rollout cutoff H, and differentiating returns through reparameterized actions and transitions propagates exact local action-to-return sensitivity into a reusable policy instead of re-searching from scratch at every step; in DDIM and Flow Matching, removing fresh per-step noise and learning a continuous motion field lets a single initial noise draw follow a deterministic path with far fewer network evaluations.</li>
+          <li><strong>Why that matters (waiting_or_movement):</strong> Repeatedly searching action sequences at every decision step or taking hundreds of tiny random reverse denoising steps burns sequential compute and wall-clock time before a usable action or clean observation appears; amortizing behavior into a policy and turning noisy random walks into directed deterministic motion directly reduces this sequential waiting and movement cost.</li>
+          <li><strong>Simple picture:</strong> Instead of redrawing a full travel route from scratch at every street corner, a driver memorizes good turn habits and a map of remaining trip time; similarly, instead of shuffling randomly through a blizzard one inch at a time, a hiker follows a steady compass arrow straight toward camp.</li>
+          <li><strong>Disproof test:</strong> If a short-horizon Dreamer actor without a tail-value predictor matched full-horizon returns, or if taking large deterministic DDIM or Flow Matching steps produced the same sample quality as small steps even on sharply curved conditional velocity fields, the claimed mechanisms would fail.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> Consider an artist restoring a heavily speckled photograph while also learning to drive a familiar commute. At first the driver checks a map at every turn, which wastes time; after practice, a quick glance at the road triggers the right turn and a rough sense of remaining travel time. Likewise, the artist removes heavy static in stages, and once the clean-up direction is clear, takes larger confident brush strokes instead of tiny jittery dabs.</p>
+        <p><strong>What the analogy does not preserve:</strong> The analogy hides that in Flow Matching, straight training lines between random static and real photos still average into curved generation paths whenever multiple pairs cross the same middle point, and in Dreamer, gradients flow backward through the imagined model while holding the model weights frozen.</p>
+        <p><strong>Transfer puzzle:</strong> A warehouse robot planner currently runs 200 simulated delivery rollouts before every single turn, and its synthetic floor-map generator takes 1,000 tiny random-noise refinement steps to produce one plausible obstacle layout. How do you speed up both loops without losing long-term delivery quality or layout variety?</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> Both bottlenecks come from paying repeated sequential movement cost at decision or generation time; amortizing search into a value-backed policy removes per-turn search, and switching to deterministic skip-step updates or a velocity field shifts randomness to the initial draw so fewer sequential evaluations are needed.</p>
+          <ul>
+            <li><strong>Strong:</strong> Identifies both amortizing per-turn search with a reusable policy plus a tail-value estimate for truncated rollouts, and replacing per-step random noise with a deterministic path or velocity field where initial noise alone supplies diversity.</li>
+            <li><strong>Partial:</strong> Suggests cutting the rollout horizon or taking fewer refinement steps directly, but misses the tail-value cutoff bias or assumes fresh noise at every step is required for diverse layouts.</li>
+            <li><strong>Misconception:</strong> Claims that predicting the clean layout in one step automatically removes the need for multi-step refinement, or that training on straight noise-to-data lines guarantees straight generation paths.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>Value Model V_psi(x_H) and Return Target G_t</strong> — The single-number guess of remaining future reward after a short imagined sketch ends, combined with predicted rewards inside the rollout to form a fixed regression target.</li><li><strong>Reparameterized Dynamics Gradient</strong> — Holding the random draw fixed so the imagined return can be differentiated backward through the action and frozen world model to update only the policy weights.</li><li><strong>DDPM Reverse ELBO and Noise Prediction</strong> — Training a shared denoiser to match the tractable clean-conditioned Gaussian reverse mean across corruption levels, simplified to predicting the added noise.</li><li><strong>Deterministic DDIM Sampling (eta = 0)</strong> — Keeping the same single-level noisy distributions while removing fresh per-step noise so a chosen shorter subsequence of steps generates diverse outputs from the initial draw alone.</li><li><strong>Conditional Flow Matching (CFM)</strong> — Regressing a continuous velocity field v_theta(r_tau, tau) onto straight noise-to-data displacements (y - z) so Euler integration moves static to data along a learned path.</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 7-15: Return R_t, rollout cutoff H, tail value V_psi(x_H), computed target G_0, and value regression loss L_V(psi) = E[1/2 (V_psi(x_t) - sg(G_t))^2].</li><li>Pages 17-24: Reusable actor-critic vs. per-decision CEM, score-function vs. dynamics gradient, fixed theta/psi with active action derivatives, and reparameterization for tanh Gaussian actions and RSSM prior transitions.</li><li>Pages 29-30: Dreamer Figure 4 horizon sensitivity with and without value prediction, and true episode termination vs. rollout cutoff H.</li><li>Pages 32-46: Hierarchical VAE view of DDPM, Gaussian forward marginal y_j = sqrt(alpha_bar_j) y_0 + sqrt(1 - alpha_bar_j) epsilon, tractable reverse posterior q(y_{j-1} | y_j, y_0), ELBO weighted mean MSE, and equivalent mu/epsilon/x_0/v parameterizations.</li><li>Pages 47-52: DDIM non-unique cross-level coupling, deterministic eta = 0 update reusing predicted clean and noise components, and shorter subsequence sampling without retraining.</li><li>Pages 53-60: Flow Matching velocity ODE dr_tau/dtau = v_theta(r_tau, tau), linear interpolation r_tau = (1 - tau)z + tau y, CFM objective E||v_theta(r_tau, tau) - (y - z)||^2, conditional expectation v*(r, tau) = E[y - z | r_tau = r], and curved trajectories from straight training pairs.</li></ul>
+        <p><strong>Evidence boundaries:</strong> The lecture establishes the mathematical derivations and conceptual trade-offs of Dreamer, DDPM, DDIM, and Flow Matching from Hafner et al. (2020), Ho et al. (2020), Song et al. (2020), and Lipman et al. (2023); it explicitly notes that Dreamer prediction errors corrupt both critic and actor targets (p. 28) and defers connecting diffusion and flow matching directly into interactive video world models to later lectures (p. 61).</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,1339 @@
+=== PAGE 1/64 ===
+CIS 6280 · FALL 2026
+WORLD MODELS
+LECTURE 3
+Environments · Simulators · Rollouts
+PushT · LeWorldModel
+Jiatao Gu University of Pennsylvania · September 1, 2026
+1
+
+=== PAGE 2/64 ===
+LECTURE 2 REVIEW POSSIBLE FUTURES
+What Could Happen Next?
+History available now
+What futures are plausible?
+Several futures may fit the same history
+Specify future actions to ask an action-conditioned question.
+2
+
+=== PAGE 3/64 ===
+LECTURE 2 REVIEW PREDICTION QUERY
+Four Choices Define a Future Query
+history available now · hₜ future actions · aₜ:ₜ₊H₋₁
+quantity to predict · Y
+horizon · H future steps
+p  Y  ∣ h  ,  a  
+θ( t+1:t+H t t:t+H−1)
+3
+
+=== PAGE 4/64 ===
+PUSHT PHYSICS BODIES AND ROLES
+The Physical World in PushT
+static boundary
+fixed in the world
+kinematic pusher
+follows commanded motion
+dynamic T-block
+responds to contact
+goal overlay
+scores the task; no collision
+A rigid body keeps its shape while the whole body translates and rotates.
+4
+
+=== PAGE 5/64 ===
+LECTURE 2 REVIEW THE NEXT OBSERVATION
+Where Does the Next Observation Come From?
+o  
+t
+apply action
+a  
+t
+?
+action: move pusher right
+contact moves + rotates the T
+o  
+t+1
+Reality or a simulator must produce this transition.
+5
+
+=== PAGE 6/64 ===
+OBSERVATION IS NOT STATE INSIDE THE SIMULATOR
+The Simulator Advances State, Then Produces Pixels
+COMPLETE INTERNAL SIMULATOR STATE
+sₜ contains different bodies with different roles
+Kinematic pusher position pₜ and velocity vₜ controller prescribes its motion
+Dynamic T-block pose (xₜ, yₜ, φₜ), linear velocity, angular velocity ωₜ contact physics determines its response
+render
+/ sense
+→
+AGENT OBSERVATION
+oₜ = pixels
+Shows appearance, but may hide velocity and
+body role.
+physics: (sₜ, aₜ) → sₜ₊₁ observation: oₜ = render / sense(sₜ)
+6
+
+=== PAGE 7/64 ===
+PUSHT ONE PHYSICAL EVENT
+One Push in PushT
+Watch the contact: why does the T both translate and rotate?
+action → contact → pose change
+7
+
+=== PAGE 8/64 ===
+MECHANICAL STATE POSE AND MOTION
+Pose and Motion
+pusher position
+pusher velocity
+T position + orientation
+linear velocity
+angular velocity
+same pose now + different velocity → different next pose
+For this simulator, sₜ stores both pose and motion.
+8
+
+=== PAGE 9/64 ===
+DYNAMIC T-BLOCK TRANSLATION AND ROTATION
+Translation and Rotation
+force through the T center
+force on T
+linear acceleration
+off-center force
+force on T
+linear + angular acceleration
+Force changes the Tʼs linear motion; mass resists that change.
+F = ma
+Torque is the turning effect of force; rotational inertia resists
+angular acceleration.
+τ = Iα
+9
+
+=== PAGE 10/64 ===
+FIRST CONTACT IMPULSE PREVIEW
+Contact Transfers Motion
+contact point
+impulse J
+r
+Δv
+Δω
+J = F dt∫
+Impulse is the contact force accumulated over a very short time.
+Δv  =T J/m  T
+Δω
+ 
+=T (r × J)/I
+ 
+T
+J changes translation. An off-center impulse, with lever arm r, also
+changes spin.
+Rigid-body simulation compresses a short, deformable real contact
+into an instantaneous impulse approximation.
+10
+
+=== PAGE 11/64 ===
+GYMNASIUM BASICS BEFORE ENV.STEP
+env Is an Object That Owns a World
+import gymnasium as gym
+class PushTEnv(gym.Env):
+    def reset(self, *, seed=None, options=None):
+        self.state = make_initial_state()
+        return observe(self.state), {}
+    def step(self, action):
+        self.state = transition(self.state, action)
+        obs = observe(self.state)
+        return obs, reward(self.state), \
+               False, False, {}
+env = PushTEnv()
+CLASS
+PushTEnv(gym.Env)
+Defines a world behind Gymnasiumʼs standard reset/step interface.
+OWNED STATE
+self.state
+The environment object stores the world that actions will change.
+INSTANCE
+env = PushTEnv()
+env.step(action) calls the step method on this particular world.
+11
+
+=== PAGE 12/64 ===
+ONE COMPLETE TRANSITION THE MAP FOR TODAY
+Inside One env.step(action)
+STATE + ACTION
+Describe the world
+and choose a
+push.
+(s  , a  )t t →
+TARGET
+Convert the action
+into a pusher
+target.
+p⋆ →
+CONTROL
+Repeatedly correct
+the pusher motion.
+a  
+P D →
+MOTION
+integrate
+Advance velocity
+and position by dt.
+→
+CONTACT
+detect
+Find where the
+pusher touches the
+T.
+→
+RESPONSE
+Update translation
+and rotation.
+J →
+NEXT STATE
+Return
+observation,
+reward, and
+termination.
+s  
+t+1
+PushT is our compact route through a full physics-simulation pipeline.
+12
+
+=== PAGE 13/64 ===
+SIMULATION AS A MODEL SPECIFIED, EXECUTABLE, PREDICTIVE
+A Physics Simulator Is a World Model
+state + action + physical parameters → next state
+s
+ 
+=t+1 F
+ 
+(s
+ 
+, a
+ 
+; θ)physics t t
+Predictive: it answers what happens after an action.
+Executable: we can call it repeatedly to generate a
+future.
+Physics-based: its transition rule is specified by
+mechanics, geometry, and numerical algorithms—not
+learned from data.
+Still a model: rigid bodies, friction, time steps, and
+parameters are approximations of reality.
+13
+
+=== PAGE 14/64 ===
+WHY SIMULATION? EXPERIMENTS AT SOFTWARE SPEED
+Why Run the World in Software?
+CONTROL
+Choose the initial state
+Repeat exactly the same condition,
+including hidden velocity and random
+seed.
+INTERVENTION
+Try another action
+Branch from one state and compare
+counterfactual futures.
+SCALE
+Generate rollouts
+Run many trials faster, cheaper, and
+more safely than on a robot.
+INSPECTION
+See every variable
+Read pose, velocity, contacts, and
+forces that a camera may hide.
+Physics laws make a compact transition rule possible; numerical simulation turns that rule into repeated experiments.
+14
+
+=== PAGE 15/64 ===
+SOFTWARE ROLES ONE CONCRETE IMPLEMENTATION
+Roles Persist Across Different Software Implementations
+→ →
+DECISION MAKER
+Policy
+Reads an observation and selects
+an action.
+ROLE 1
+Environment interface
+Defines actions, observations, reward, reset, and
+termination.
+This lecture: a Gymnasium-compatible PushT
+environment
+Could instead be: another API or a robot bridge
+ROLE 2
+Transition mechanism
+Advances the internal state using physics or
+another world process.
+This lecture: Pymunk rigid-body simulation
+Could instead be: another engine or the real world
+Gymnasium and Pymunk are todayʼs concrete choices—not the definition of an environment or simulator.
+15
+
+=== PAGE 16/64 ===
+PUSHT ACTION TWO NUMBERS, ONE TARGET DISPLACEMENT
+The Action Is a 2D Relative Target Vector
+a  =t (a  , a  )x y
+p =⋆ p  +t 100 a  t
+Two components: horizontal and vertical target
+displacement.
+Dimensionless: the values are scaled by the
+environment; they are not pixels, Newtons, or an
+angle.
+Relative: the target starts from the pusherʼs
+current position.
+Held fixed: one target is used throughout the ten
+physics substeps of this action.
+16
+
+=== PAGE 17/64 ===
+PUSHT ACTION A CONCRETE CALCULATION
+From Action to Pusher Target
+100 units
+current pusher target p*
+p  =t (273, 195)
+a  =t (1, 0)
+p =⋆ (273, 195) + 100(1, 0)
+p =⋆ (373, 195)
+17
+
+=== PAGE 18/64 ===
+PYMUNK THE THREE CORE OBJECTS
+Pymunk Stores Bodies, Shapes, and a Space
+BODY
+Motion state
+Position, angle, linear velocity, angular velocity,
+mass, and inertia.
+SHAPE
+Collision geometry
+Circle or polygon geometry plus friction and
+elasticity, attached to a body.
+SPACE
+The simulated world
+Holds bodies and shapes; space.step(dt)
+advances motion and resolves contacts.
+BLUE PUSHER
+kinematic body + circle
+Controller prescribes motion.
+→
+T-BLOCK
+dynamic body + polygons
+Contact determines response.
+→
+PUSHT WORLD
+one space
+Every substep advances all registered objects.
+18
+
+=== PAGE 19/64 ===
+INSTRUCTOR DEMONSTRATION GOOGLE COLAB
+Build the PushT World in Colab
+import pymunk
+# 1. The space is our 2D simulated world.
+space = pymunk.Space()
+# 2. The pusher: motion prescribed by control.
+pusher_body = pymunk.Body(
+    body_type=pymunk.Body.KINEMATIC)
+pusher_shape = pymunk.Circle(pusher_body, 15)
+# 3. The T-block: motion determined by physics.
+t_body = pymunk.Body(mass=1.0, moment=moment)
+t_shape = pymunk.Poly(t_body, vertices)
+# 4. Register objects before stepping the world.
+space.add(pusher_body, pusher_shape,
+          t_body, t_shape)
+WATCH FOR
+Body + Shape
+Motion state and collision geometry are created separately.
+THEN
+Add to Space
+The engine can only update objects registered in the simulated
+world.
+NEXT ACT
+Move toward p*
+We will add the feedback controller and step the same world.
+Open the course Colab ↗
+19
+
+=== PAGE 20/64 ===
+FEEDBACK CONTROL TARGET → MOTION
+How Does the Pusher Reach the Target?
+current position p
+fixed target p*
+position error e
+The error points from the current pusher position toward the
+target.
+e = p −⋆ p
+A target is a reference
+The controller must repeatedly turn the remaining error into
+motion.
+measure error → correct motion → measure again
+20
+
+=== PAGE 21/64 ===
+FEEDBACK CONTROL USE THE LATEST STATE
+Feedback Corrects the Motion at Every Step
+OBSERVE
+Read p and v
+Where is the pusher now, and how
+fast is it moving?
+→
+target p* stays fixed
+COMPARE
+Compute error
+Use the latest position.
+→
+CORRECT
+Update motion
+Use the current error and velocity.
+→
+ADVANCE
+Step the world
+Obtain a new p and v.
+read the new state and repeat
+One action holds p* fixed; feedback is recomputed from the latest state.
+21
+
+=== PAGE 22/64 ===
+PD CONTROL P = PROPORTIONAL
+P Responds to Position Error
+same target
+small error → small P
+large error → large P
+P MEANS
+Proportional
+The correction points toward the target and scales
+with the remaining distance.
+a  =P k  e =p k  (p −p ⋆ p)
+kp is a gain. A larger value makes the controller pull
+toward the target more aggressively.
+22
+
+=== PAGE 23/64 ===
+PD CONTROL D = DERIVATIVE
+D Responds to the Current Velocity
+same position · same target · different velocity
+slow v
+small damping
+fast v
+large damping
+D MEANS
+Derivative
+Because the target is fixed, moving toward it reduces the
+error. The D term pushes against that velocity.
+=e˙ −v
+a  =D k  =de˙ −k  vd
+kd is a gain. A larger value applies stronger damping and
+suppresses overshoot.
+23
+
+=== PAGE 24/64 ===
+PD CONTROL COMBINE P AND D
+The PD Controller Produces an Acceleration Command
+This PushT implementation combines the two corrections:
+P · target pull D · velocity damping
+a  =cmd k  (p −p ⋆ p) − k  vd
+k
+ 
+(p −p ⋆ p) −k  vd
+A visible first step
+e = 50 px, v = 0
+k  =p 100 s , k  =−2 d 20 s−1
+a  =cmd 100(50) − 20(0) = 5000 px/s2
+Controller ownership
+The controller reads the current pusher state and computes a command. The
+simulator has not advanced yet.
+PD is a feedback structure
+Acceleration is the output chosen by this implementation. Other robotics
+controllers can use the same P and D structure to command:
+torque velocity force
+24
+
+=== PAGE 25/64 ===
+PYMUNK BODY ROLES WHO OBEYS WHICH UPDATE RULE?
+The Pusher Is Kinematic in Pymunk
+KINEMATIC BODY
+Blue pusher
+The controller prescribes its motion. Contact does not determine the pusher's
+acceleration.
+# course implementation
+pusher.velocity += a_cmd * dt
+For the pusher, the code updates velocity directly. It bypasses solving pusher
+acceleration from a force using .F = ma
+DYNAMIC BODY
+Gray T-block
+Pymunk determines its response from mass, inertia, existing motion, and
+contact impulses.
+The PD command is not applied directly to the T-block. The pusher must first
+make contact.
+Δv  =T J/m  T
+Δω  =T (r × J)/I  T
+PD command → pusher velocity → contact impulse → T-block motion
+25
+
+=== PAGE 26/64 ===
+MOTION OVER TIME CONTINUOUS DESCRIPTION
+Velocity and Position Evolve Over Time
+position p(t)
+velocity v
+a_cmd
+A continuous curve describes what happens between stored frames.
+Velocity is the rate of position change.
+ 
+=p˙ v
+Acceleration is the rate of velocity change.
+=v˙ a  
+cmd
+The dot means “change per second.” These two
+equations are the controllerʼs continuous-time motion
+model.
+26
+
+=== PAGE 27/64 ===
+NUMERICAL INTEGRATION ONE EXECUTABLE STEP
+How a Computer Advances One Small Step
+WORKED FIRST STEP1 · UPDATE VELOCITY
+Acceleration accumulates over a short duration.
+v ← v + a  dtcmd
+2 · UPDATE POSITION
+The updated velocity advances the pusher position.
+p ← p + vdt
+e = 50 px, v = 0
+a  =cmd 100e − 20v = 5000 px/s2
+Δv = a  dt =cmd 50 px/s
+dt = 0.01 s
+In the course code, the visible line updates velocity;
+space.step(dt) performs the position advance.
+27
+
+=== PAGE 28/64 ===
+NUMERICAL INTEGRATION CONTACT TIMING
+We Use Semi-Implicit Euler: Velocity First, Then Position
+Same initial state, acceleration, and dt—but a different discrete transition.
+Forward Euler
+EXPLICIT EULER · POSITION FIRST
+Acceleration changes v now, but position responds in the next substep.
+COMPARISON
+p ← p + vdt
+v ← v + a dt
+no contact yet
+Semi-Implicit Euler
+SYMPLECTIC EULER · VELOCITY FIRST
+The new velocity moves the pusher immediately and is usually more stable for
+mechanical motion at the same dt.
+USED HERE
+v ← v + a dt
+p ← p + vdt
+first contact
+Why one substep matters: crossing a contact boundary switches  to , changing impulse, torque, and the later rollout.J = 0 J = 0
+28
+
+=== PAGE 29/64 ===
+TWO CLOCKS POLICY CONTROL AND PHYSICS
+One Action Contains Ten Physics Steps
+action begins · target fixed action ends after 100 ms
+1
+PD
+step(dt)
+2
+PD
+step(dt)
+3
+PD
+step(dt)
+4
+PD
+step(dt)
+5
+PD
+step(dt)
+6
+PD
+step(dt)
+7
+PD
+step(dt)
+8
+PD
+step(dt)
+9
+PD
+step(dt)
+10
+PD
+step(dt)
+CONTROL CLOCK
+10 Hz → 100 ms
+The environment asks the policy for ten actions per second.
+PHYSICS CLOCK
+dt = 10 ms · K = 10
+During one action, feedback is recomputed and space.step(dt) is called ten times.
+100 ms is an interface choice, not a law of physics. A shorter interval reacts more often; a longer interval gives each action a
+longer effect and changes the rollout.
+29
+
+=== PAGE 30/64 ===
+CAUSAL OWNERSHIP ONE PHYSICS SUBSTEP
+Who Updates What?
+CONTROLLER Read  and compute Uses the latest pusher state and the fixed target.p, v a  cmd
+COURSE WRAPPER pusher.velocity += a_cmd * dt Integrates the acceleration-form controller.
+PYMUNK SPACE space.step(dt)
+Advances every body, finds contacts,
+and changes the dynamic T through
+impulses.
+ENVIRONMENT Read the next state The pusher and T-block both have updated pose and motion.
+Every substep contains one controller update and one complete Space step; space.step(dt) does not update only the T-
+block.
+30
+
+=== PAGE 31/64 ===
+INSTRUCTOR DEMONSTRATION TARGET → FIRST CONTACT
+From Target to First Contact
+# Once per 100 ms action:
+target = pusher.position + 100 * Vec2d(*action)
+dt = 0.10 / 10
+# Ten physics substeps:
+for step in range(10):
+    # Feedback uses the latest pusher state.
+    error = target - pusher.position
+    a_cmd = kp * error - kd * pusher.velocity
+    # Acceleration command changes velocity.
+    pusher.velocity += a_cmd * dt
+    # Pymunk advances every body and contact.
+    space.step(dt)
+    if first_contact():
+        break  # freeze this frame for S31
+FROZEN FIRST-CONTACT FRAME
+first contact · substep 5
+start
+the same frame opens S31
+Open step_action() + show_rollout() in Colab ↗
+31
+
+=== PAGE 32/64 ===
+LIVE SIMULATION · PYMUNK 2D Real Pymunk 7.3.0 ready
+One action becomes a target; K physics steps produce the next state
+One persistent world · one 0.10 s action at a time
+Run continues from the current state; Run again branches from the
+previous state.
+pusher T-block T goal pusher p*
+previous run
+frame 0 / 10 · t = 0.00 s
+PUSHER TRACKING
+setpoint 62 px away · not en…
+FIRST CONTACT
+—
+T OUTCOME
+waiting
+1 Action vector
+direction + magnitude · release to select
+ACTION
+(0.62, 0.00)
+center = zero action
+2 Experiment code
+edit Python values, then run the same world
+editable config.py reset code
+# Edit values, then Run
+action_scale = 100  # px / action
+substeps = 10       # K in 0.10 s
+block_mass = 1.0    # T mass
+friction = 0.85     # contact
+damping = 0.0       # 0=stop, 1=no drag
+kp = 100            # pull to p*
+kd = 20             # brake
+p* shift = (62, 0) px dt = 0.10 / 10 = 0.010 s
+Run Reset world
+World reset. The next action starts from the canonical initial state.
+action →pusher target →K × space.step(dt) →contact →next state
+T-BLOCK GOAL
+pusher p*
+Ready to run one 0.10 s transition.
+▶
+Run again from previous state
++x−x
++y
+−y
+32
+
+=== PAGE 33/64 ===
+FIRST CONTACT · SAME FROZEN FRAME READ THE ENGINE INPUTS
+What Must Pymunk Know at First Contact?
+Frozen at the first contact simulated clock paused
+first contact
+pusher motion
+current T motion
+Same scene, same instant, same state as S30
+Now zoom from the visible motion into the engine.
+Pymunk reads geometry, motion, and material properties from the frozen state before it computes a response.
+GEOMETRY
+Circle + T polygons
+Their exact shapes and current poses tell Pymunk where contact can
+occur.
+MOTION
+Linear + angular velocity
+The touching points may be moving toward each other, apart, or along the
+surface.
+PHYSICAL PROPERTIES
+Mass, inertia, friction, elasticity
+These determine how strongly each body responds after contact is found.
+33
+
+=== PAGE 34/64 ===
+CONTACT SEARCH CHEAP CANDIDATES → EXACT GEOMETRY
+How Does Pymunk Locate the Contact?
+1 · Give each shape a simple outer box
+Most boxes do not overlap.
+2 · Keep possible pairs
+overlapping boxes → check this pair
+possible contact, not proof
+3 · Check the real boundaries
+exact circle–polygon contact
+output: local contact geometry
+recognition term: broad phase = possible pairs recognition term: narrow phase = exact shapes
+Pymunk spends exact geometry work only on pairs that might touch.
+34
+
+=== PAGE 35/64 ===
+CONTACT GEOMETRY POINT · NORMAL · TANGENT
+The Contact Point and Surface Normal
+Microscope view of the exact same contact
+contact point c
+normal n
+defined here: pusher → T
+tangent t
+pusher circle T surface The normal is a geometry direction.
+It does not report where either body is moving.
+Point c
+Where the two exact boundaries meet.
+Normal n
+The local direction that separates the surfaces. Its sign
+follows the chosen body order.
+Tangent t
+A direction along the touching surface, perpendicular to n.
+35
+
+=== PAGE 36/64 ===
+RELATIVE MOTION AT THE CONTACT PROJECT ONTO THE NORMAL
+Are the Shapes Closing or Separating?
+Velocity of the point on the T
+Translation and rotation both move the contact point.
+Closing · vₙ < 0
+n distance is shrinking
+normal response is needed
+Separating · vₙ ≥ 0
+same n distance is growing
+contact does not pull
+them back
+The geometry supplies n; the current state supplies motion. Their dot product decides whether the contact is closing.
+v  =T ,c v  +T ω  ×T r
+Relative velocity at contact
+v  =rel v  +T ω  ×T r − v  pusher
+Keep only the normal component
+One signed number tells whether this contact is approaching.
+v  =n v  ⋅rel n
+36
+
+=== PAGE 37/64 ===
+CONTACT LOCATION SAME PUSH · DIFFERENT ROTATION
+Where the Pusher Hits Changes the Rotation
+Center hit
+same J
+r
+r × J ≈ 0 → almost no rotation
+Upper hit
+same J
+r
+r × J < 0 → clockwise
+Lower hit
+same J
+r
+r × J > 0 → counter-clockwise
+Contact location enters through r: the same rightward impulse can translate the T equally while changing its rotation.
+37
+
+=== PAGE 38/64 ===
+RIGID-BODY CONTACT MODEL A SHORT FORCE PULSE → ONE IMPULSE
+From a Short Force Pulse to an Impulse
+Real deformable contact
+Surfaces compress and recover.
+force F(t)
+short, finite duration
+Rigid-body approximation
+impulse event J
+just before just after
+same pose at the event · velocity may jump
+same area, same accumulated push
+A velocity jump is a reasonable rigid-body approximation. Real materials deform over time; this
+model preserves the total impulse while omitting deformation, vibration, sound, and heat.
+J = F (t) dt∫
+38
+
+=== PAGE 39/64 ===
+APPLY THE IMPULSE TO THE T ONE EVENT · TWO UPDATES
+The Impulse Updates Translation and Rotation
+impulse J on T
+r
+Δv of T
+clockwise Δω of Tpusher is kinematic
+these equations update the dynamic T
+The T's center velocity changes in the impulse direction.
+Δv  =T J/m  T
+Because the hit is above center, the T also turns clockwise.
+Δω  =T (r × J)/I  T
+One contact impulse updates both parts of the T state: linear
+velocity and angular velocity.
+39
+
+=== PAGE 40/64 ===
+CHOOSE THE NORMAL IMPULSE CLOSING SPEED · EFFECTIVE MASS
+How Much Impulse Is Needed?
+START WITH A CENTER HIT
+closing speed vₙ = −2 m/s
+T mass m = 2 kg
+rebound e = 0
+Center contact
+all response is translation
+Off-center contact
+translation + rotation
+The engine chooses enough impulse to remove inward relative motion, accounting for both translation and rotation.
+For a center hit, the impulse changes only the contact's straight-line
+speed:
+That removes the 2 m/s inward speed without adding rebound.
+j = −m v  =n 4 N s
+Contacts can push, not pull. The max with zero makes j = 0 when the
+bodies are already separating.
+Effective mass at this contact means: how easily can this touching point move along n?
+The rotational term appears because an off-center impulse can also turn the T.
+j = max 0,  ( 1/m + (r × n) /I2
+−(1 + e)v  
+n )
+40
+
+=== PAGE 41/64 ===
+MOTION ALONG THE SURFACE SAME APPROACH · DIFFERENT FRICTION
+What Happens Along the Surface?
+Low friction
+same diagonal pusher motion
+relative sliding remains
+pusher slips along the T
+Higher friction
+same diagonal pusher motion
+surface motion transfers to T
+contact moves together for now
+Friction changes what motion the pusher transmits along the T surface—and therefore changes the future trajectory.
+Along the surface
+Tangent t
+The direction of relative sliding at this contact.
+Brief sideways push
+Friction impulse Jₜ
+It acts against the current relative slide and transfers
+surface motion.
+Sticking: enough to stop sliding now. Sliding: reaches
+the limit and motion remains.
+∣j  ∣ ≤t μj  n
+41
+
+=== PAGE 42/64 ===
+MULTIPLE CONTACTS ONE SHARED T STATE
+Two Contacts Act on the Same T-Block
+One T, two simultaneous contacts
+wall
+J₁ J₂
+both contacts read and update the same vₜ, ωₜ
+Why one independent answer per contact fails
+J₁ changes the T's v and ω
+the wall now sees a different relative contact velocity
+J₂ changes the T's v and ω again
+the pusher contact now sees a different relative velocity
+the two answers are coupled through the T
+Contacts that share a rigid body also share its velocity and angular velocity; correcting one contact changes the others.
+42
+
+=== PAGE 43/64 ===
+INSIDE ONE PHYSICS STEP REPEATED CONTACT CORRECTIONS
+How Pymunk Coordinates Several Contacts
+space.iterations = 10
+space.step(dt)
+One outer call advances the simulated clock by dt.
+One physics substep
+time t time t + dt
+Pass 1 uses the current velocities
+pusher ↔ T T ↔ wall others
+Pass 2 reads the velocities updated by pass 1
+pusher ↔ T T ↔ wall … 10
+↻ repeat passes 3 … 10 over the same contacts updated velocities · still inside the same t → t + dt interval
+The ten internal passes do not add physical time.
+Physics substep
+Calls space.step(dt) and advances time by dt.
+Solver iteration
+Refines contact and joint impulses within that same step.
+43
+
+=== PAGE 44/64 ===
+INSTRUCTOR DEMONSTRATION PREDICT → TRACE → COMPARE
+Does Our Prediction Match Pymunk?
+# Freeze the same upper-contact case.
+trace = show_contact(case="upper")
+# Read the quantities in causal order.
+print(trace.geometry)
+print(trace.relative_motion)
+print(trace.impulse)
+print(trace.state_change)
+Before running: predict three signs—closing or separating, impulse zero or
+positive, clockwise or counter-clockwise.
+This is a teaching trace around Pymunk outputs, not Pymunk's internal source
+code.
+STATIC TRACE · case = "upper"
+Open the course Colab · show_contact ↗
+geometry
+contact = (384.0, 195.0)
+normal = (+1.000, +0.000)
+relative motion
+v_normal = -0.82 m/s  # closing
+contact impulse on T
+J = (+0.91, +0.06) N·s
+state change of T
+Δv = (+0.91, +0.06) m/s
+Δω = -0.37 rad/s  # clockwise
+geometry locates contact vₙ confirms closing J prevents overlap Δv, Δω update state
+44
+
+=== PAGE 45/64 ===
+PUSHT → ROBOT MANIPULATION A 2D VIEW OF A 3D TASK
+PushT Gives Us a 2D View of Robot Pushing
+PushT · top-down plane
+pusher = robot tool T-block = object
+restore 3D structure
+Robot pushing · table in 3D
+links + joints
+tool
+3D object
+Still present: action → tool motion → contact → object response
+Added in 3D: height · full orientation · links · joints · actuators
+45
+
+=== PAGE 46/64 ===
+3D RIGID-BODY STATE CONFIGURATION
+A 3D Object Has a Position and an Orientation
+Where is the object, and which way does it face?
+world x
+world z
+world y
+position p = (x, y, z)
+orientation = how the object's axes point
+3D configuration
+position
+p = (x, y, z)
+orientation
+stored as a rotation matrix R
+or a quaternion
+representation names only — no derivation today
+46
+
+=== PAGE 47/64 ===
+3D RIGID-BODY STATE MOTION
+Motion in 3D Has Linear and Angular Velocity
+linear velocity v
+angular velocity ω Linear velocity
+v = (vₓ, vᵧ, v_z)
+direction and speed of translation
+Angular velocity
+ω = (ωₓ, ωᵧ, ω_z)
+axis of rotation + rotation rate
+how orientation is changing now
+A free rigid body's state records configuration (p, R) and motion (v, ω).
+47
+
+=== PAGE 48/64 ===
+ARTICULATED ROBOTS RIGID BODIES CONNECTED BY MOTION RULES
+Joints Connect Rigid Links into a Robot
+rigid link rigid link
+joint permits selected motion
+joint
+tool
+Link
+one rigid body segment
+Joint
+a rule for relative motion
+for example: rotate or slide
+Articulated robot
+links connected by joints
+the tool moves with the chain
+48
+
+=== PAGE 49/64 ===
+ARTICULATED ROBOTS JOINT COORDINATES
+Joint Coordinates Record the Robot Configuration
+Revolute joint
+qᵢ = joint angle
+measured in radians or degrees
+Prismatic joint
+qᵢ = sliding distance
+measured in meters
+Collect every joint
+q = (q₁, …, qₙ)
+current joint configuration
+q̇ = (q̇₁, …, q̇ₙ)
+how fast each value changes
+PushT already used the same idea
+T-block configuration: (x, y, θ) motion: (vₓ, vᵧ, ω) θ is already an angle
+49
+
+=== PAGE 50/64 ===
+ROBOT CONTROL TARGETS BECOME PHYSICAL EFFORT
+A Controller Turns a Target into Motor Torque
+The action interface chooses what kind of target the policy specifies.
+Joint target
+q* desired joint values
+Tool target
+x*tool desired tool pose
+Controller
+compares target
+with measured state
+example: joint PD control
+Output
+motor torque τ
+physical effort
+Robot
+motion
++
+contact
+Measured robot state
+joint state: q, q̇
+tool pose = FK(q)
+forward kinematics: geometry from joints to tool
+recognition only — no derivation
+Controller output — PushT kinematic pusher: acceleration command · dynamic robot: motor torque
+50
+
+=== PAGE 51/64 ===
+3D SIMULATION ENGINES SPATIAL CONTACT + ARTICULATED DYNAMICS
+Robot Simulation Needs a 3D Articulated Engine
+normal n
+tangent t₁
+tangent t₂
+object–table contact
+What changes from 2D to 3D?
+• one contact normal remains
+• sliding has two independent directions
+t₁ and t₂ span the tangent plane
+• tool, object, table, links, and joints interact
+• orientation and angular velocity are fully 3D
+same simulation logic; a richer state and contact problem
+Pymunk
+2D rigid bodies · a good fit for PushT
+MuJoCo
+articulated 3D robot simulation
+Genesis
+another articulated 3D engine
+51
+
+=== PAGE 52/64 ===
+FROM SIMULATION TO DECISIONS TWO DIFFERENT MAPS
+Policy Chooses Actions, Simulator Generates Consequences
+POLICY
+What should I do now?
+The policy reads the current observation and selects an action.
+observation o → action a
+a  ∼t π  (⋅ ∣φ o  )t
+SIMULATOR
+What happens if I do it?
+The simulator advances the physical state; the environment returns the
+resulting observation and reward.
+state s + action a → next state
+s  =t+1 F  (s  , a  )sim t t
+policy decides → simulator responds → policy observes
+52
+
+=== PAGE 53/64 ===
+ROLLOUTS DECISION → CONSEQUENCE → DECISION
+A Rollout Alternates Decisions and Transitions
+policy chooses environment advances
+o₀
+observe
+policy π
+chooses a₀
+env.step(a₀)
+returns o₁, r₀
+o₁
+observe
+policy π
+chooses a₁
+step
+repeat…
+one rollout: continue until termination or a chosen horizon
+τ = (o  , a  , r  , o  , a  , r  , …)0 0 0 1 1 1
+53
+
+=== PAGE 54/64 ===
+GENERATING EXPERIENCE CONTROLLED EXPERIMENTS AT SCALE
+Simulation Makes Experience Repeatable and Scalable
+1
+Reset
+Start a new rollout from a controlled initial condition or seed.
+reset(seed=7) →o₀
+2
+Branch
+Return to the same starting state and compare different actions.
+same state → a / a′ →two futures
+3
+Repeat
+Collect many episodes across starts, actions, and policy versions.
+seed 1 seed 2 seed 3
+4
+Parallelize
+Advance many independent simulator instances at the same time.
+env 1 env 2 … env N
+A simulator turns policy interaction into a controllable data-generation process: the same experiment
+can be repeated, varied, and scaled.
+54
+
+=== PAGE 55/64 ===
+LEARNING FROM ROLLOUTS EXPERIENCE → PREFERENCE → UPDATE
+Policy Learning Uses Simulated Experience
+compare_runs(policy, seeds) static course code
+def compare_runs(policy, seeds):
+    returns = []
+    for seed in seeds:
+        obs, _ = env.reset(seed=seed)
+        total = 0.0
+        for _ in range(HORIZON):
+            action = policy(obs)
+            obs, reward, terminated, \
+                truncated, _ = env.step(action)
+            total += reward
+            if terminated or truncated:
+                break
+        returns.append(total)
+    return returns
+Open the course Colab ↗
+1 · Simulator supplies experience
+Repeated transitions produce observations, actions, rewards, and next
+observations.
+↓
+2 · Reward supplies preference
+Returns tell us which simulated outcomes better satisfy the task objective.
+↓
+3 · Learning updates the policy
+The algorithm changes policy parameters so future actions obtain better
+returns.
+The simulator is already the transition model. Policy learning need not fit an additional learned world model.
+If the target is reality, simulation mismatch matters → sim-to-real.
+55
+
+=== PAGE 56/64 ===
+LIMITS OF SIMULATION THE SIM-TO-REAL GAP
+The Sim-to-Real Gap
+Same visible start + same action
+one pusher command
+Simulator future
+exactly follows the specified model
+Physical future
+follows the mechanisms and
+timing of reality
+Where can the gap enter?
+state sensing and estimation
+mass, friction, gains, delay
+missing physical mechanisms
+timing and numerical contact
+coverage and computation
+A physics simulator is an oracle for its specified world. Sim-to-real error measures how that specified world differs from the
+physical target.
+56
+
+=== PAGE 57/64 ===
+STATE ESTIMATION INTERNAL STATE ↔ SENSOR OBSERVATIONS
+State and Observation in Simulation and Reality
+INSIDE SIMULATION
+The engine stores its exact internal state
+pusher position + velocity T pose + linear/angular velocity
+contact cache + engine state chosen physical parameters
+A teaching environment may expose all of this directly, or render an image from
+it.
+IN A PHYSICAL ROBOT
+Sensors provide noisy, partial observations
+camera frames joint encoders
+force / tactile readings timestamps and missing data
+Velocity, contact state, friction, and hidden geometry often have to be inferred
+over time.
+observation history → estimated predictive / latent state → future observations and outcomes
+Lecture 2's predictive-state problem returns here: useful state is constructed from observation history when the target world's
+internal state is unavailable.
+57
+
+=== PAGE 58/64 ===
+PARAMETER ESTIMATION SYSTEM IDENTIFICATION NEEDS INFORMATIVE EXPERIMENTS
+Calibrating Physical Parameters
+Calibration rollout · one center push
+action A
+setting 1
+setting 2
+setting 3
+different mass / friction / damping combinations produce nearly the same measured path
+New rollout · an off-center push
+action B
+the parameter settings now predict different futures
+System identification:
+choose parameters whose simulated measurements
+explain informative real experiments.
+Matching one rollout does not uniquely identify the world.
+58
+
+=== PAGE 59/64 ===
+MODEL FORM WHICH MECHANISMS EXIST IN THE SIMULATED WORLD?
+Model Form Determines What the Simulator Can Represent
+RIGID-BODY PUSHT MODEL
+instant contact impulse
+one pose + one linear/angular velocity
+Efficient for planar contact and rotation. The T keeps its shape exactly.
+COMPLIANT / DEFORMABLE MODEL
+many local displacements and internal forces
+Can represent compression and bending, with many more degrees of freedom.
+many DOFs
+local points can move differently
+material law
+stress depends on deformation
+internal forces
+neighboring regions interact
+smaller dt
+fast elastic motion needs resolution
+Changing parameter values cannot create a mechanism missing from the model form. Richer physics increases both
+representational power and computational cost.
+59
+
+=== PAGE 60/64 ===
+TIMING AND DELAY THE CLOSED LOOP RUNS ON A PHYSICAL CLOCK
+Delay Changes the PushT Interaction
+Zero-delay simulator loop
+observation captured
+policy output
+actuator onset
+contact begins here
+Physical loop · 50–100 ms delay
+observation captured
+policy output
+transport + compute
++ queue
+actuator onset
+later contact
+the T kept moving while the command waited → contact time and location shift
+physics dt
+one numerical integration step
+control interval
+time between policy decisions
+delay
+capture-to-effect latency
+wall-clock speed
+how fast computation finishes
+Delay belongs to the interaction model when it changes which state receives the action.
+60
+
+=== PAGE 61/64 ===
+CONTACT MODES SMALL CHANGES CAN SELECT DIFFERENT FUTURES
+Contact Modes Create Sharp Changes
+Vary one action component by a tiny amount
+misses corner
+touches and slides
+touches and sticks briefly
+mode = which contacts exist + whether each is separating, sliding, or sticking
+the active equations change when the mode changes
+small change in action height
+final T rotation
+mode boundaries
+At a mode boundary, a gradient may jump, vanish, or
+become unstable.
+Finite dt, collision tolerances, and a finite number of solver iterations can
+shift which mode the numerical simulator selects.
+61
+
+=== PAGE 62/64 ===
+COVERAGE AND COMPUTATION HOW MANY FUTURES CAN WE AFFORD TO QUERY?
+Coverage, Cost, and Simulator Speed
+DETAILED PHYSICS SIMULATOR
+One rollout may require substantial computation
+one rollout
+contact solve · many bodies · rendering · sensing
+Higher fidelity can reduce throughput. Rare events and long horizons may still
+receive little coverage.
+LEARNED SURROGATE WORLD MODEL
+Many approximate futures can be imagined quickly
+learned
+dynamics
+many action-conditioned imagined branches
+Fast batched inference can expand search or training coverage across candidate
+futures.
+The speed comes from approximation. A learned surrogate can omit rare contacts, extrapolate poorly, or confidently imagine a future that neither the
+physics simulator nor reality would produce.
+62
+
+=== PAGE 63/64 ===
+HYBRID WORLD MODELING MEASURE · IMPROVE · VALIDATE
+Reducing the Sim-to-Real Gap
+1 · SENSING AND STATE ESTIMATION
+Match what the real system can observe
+Model cameras, encoders, noise, occlusion, timestamps, and the estimator that
+converts observation history into control inputs.
+2 · CALIBRATION AND VARIATION
+Estimate parameters and train across uncertainty
+Use system identification for likely values; use domain randomization when the
+target varies or calibration remains uncertain.
+3 · RICHER PHYSICAL MODEL
+Add mechanisms that matter for the task
+Upgrade geometry, compliance, actuator dynamics, contact sensing, or timing when
+validation shows that the simpler model misses them.
+4 · REAL DATA AND HYBRID MODELS
+Keep trusted structure and learn the residual
+Mix simulated and real rollouts; learn perception, uncertain dynamics, or correction
+terms around a physics-based backbone.
+simulate / train test on real system measure mismatch update model + data
+Planners and policies can exploit errors in both physics simulators and learned world models. Hold out real tests, search for
+failure cases, and keep the model-improvement loop open.
+63
+
+=== PAGE 64/64 ===
+COURSE SYNTHESIS ONE EXECUTABLE CHAIN
+The Environment Loop Connects State,
+Control, Physics, Contact, and Learning
+SIMULATION
+Executable world model
+Specified physics and a numerical solver answer
+transition queries.
+POLICY LEARNING
+Rollouts create experience
+If the simulator is the target world, a policy can
+learn directly from it.
+WHY WORLD MODELS?
+The target world exceeds the
+simulator
+Use target data, learned components, and reality
+checks where specification fails.
+Understand the simulator deeply enough to know both what it can generate—and what it cannot.
+1
+current simulator
+state and action
+(z  , a  )t t →
+2
+relative pusher target
+p =⋆ p + 100a →
+3
+PD + dt
+controlled velocity
+update
+→
+4
+space.step(dt)
+integrate and detect
+contact
+→
+5
+contact changes T
+motion
+J → (Δv, Δω) →
+6
+next physical state
+z  
+t+1 →
+7
+Gymnasium
+return
+observation, reward,
+episode signals
+Assignment 1: TBD · releases Monday, Sep 7
+64

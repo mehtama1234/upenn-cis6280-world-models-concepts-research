@@ -1,0 +1,1000 @@
+=== PAGE 1/66 ===
+CIS 6280 · FALL 2026
+WORLD MODELS
+LECTURE 17
+World Models for Robotics I
+Planning and Policy Learning
+Jiatao Gu University of Pennsylvania · November 10, 2026
+
+=== PAGE 2/66 ===
+ROBOTS AND WORLD MODELS CIS 6280 · LECTURE 17
+Course announcements
+Assignment 3 Due November 18
+Final project Data are available.
+See Canvas for instructions and updates.
+Cloud compute US$100 per team
+More details to come.
+CIS 6280 2 / 66
+
+=== PAGE 3/66 ===
+ROBOTS AND WORLD MODELS CIS 6280 · LECTURE 17
+Robots acting in the physical world
+Manipulation: move an object toward a goal.
+ Whole-body control: coordinate motion and contact.
+Actions change both the robot and what it will observe next.
+ · Huang et al., PointWorld (2026) Liao et al., SuperMimic (2026) 3 / 66
+
+=== PAGE 4/66 ===
+ROBOTS AND WORLD MODELS CIS 6280 · LECTURE 17
+What is a robot?
+A robot is a programmable physical system that senses and acts in the world
+to perform tasks.
+Manipulator
+ Mobile robot
+ Humanoid
+Body carries the system. Sensors measure. Software computes. Actuators apply forces.
+ ·  · Hauser, Robotic SystemsHuang et al., PointWorld (2026) Liao et al., SuperMimic (2026) 4 / 66
+
+=== PAGE 5/66 ===
+ROBOTS AND WORLD MODELS CIS 6280 · LECTURE 17
+A robot in a closed loop
+Sensor signals
+measured joint motion
+Command
+target or torque
+A new physical motion produces a new measurement.
+The next input depends on the action we just took.
+ · Hauser, Robotic SystemsHuang et al., PointWorld (2026) 5 / 66
+
+=== PAGE 6/66 ===
+ROBOTS AND WORLD MODELS CIS 6280 · LECTURE 17
+Two uses of a world model
+Planning
+choose actions for the current situation
+Optimize the current command sequence.
+Policy learning
+improve actions across situations
+πθ(observation, goal)
+Fit one function shared by those decisions.
+Planning optimizes a decision now. Policy learning improves decisions across situations.
+ · Tedrake, Trajectory OptimizationHafner et al., Dreamer (2020) 6 / 66
+
+=== PAGE 7/66 ===
+THE ROBOT INTERFACE CIS 6280 · LECTURE 17
+Proprioception: sensing the robotʼs own body
+Joint encoder
+Joint angles q
+how the joints are positioned
+Joint velocities q̇
+how fast the angles are changing
+These signals remain available when the hand is out of the camera’s view.
+Proprioception: sensor measurements of the robotʼs own configuration and motion.
+Actual angles and velocities are state variables. Their measured values are observations.
+Hauser, Robotic Systems 7 / 66
+
+=== PAGE 8/66 ===
+THE ROBOT INTERFACE CIS 6280 · LECTURE 17
+Humanoids sense more than joint angles
+Humanoid example: SuperMimic.
+Sensor categories vary by robot.
+Joint encoders
+Joint angles; velocities from their changes.
+IMU: inertial measurement unit
+Gyroscope: body rotation rate.
+Accelerometer: acceleration readings used with gravity to estimate body motion.
+Contact / force sensing
+Foot pressure or force sensors, when available, provide evidence about ground support.
+Body tilt and velocity must be estimated from these signals; an IMU does not directly measure position.
+ ·  · SuperMimic: humanoid exampleROS REP 145: IMU conventionsHartley et al., Contact-Aided State Estimation 8 / 66
+
+=== PAGE 9/66 ===
+THE ROBOT INTERFACE CIS 6280 · LECTURE 17
+Dexterous hands: joint state and touch
+Shadow Dexterous Hand.
+Tactile sensing depends on the configuration.
+Proprioception: finger motion
+Actual joint angles  and velocities .
+Encoders provide measurements of the handʼs motion.
+Touch: hand–object contact
+Pressure readings or tactile images help infer where contact occurs, how the object is
+loaded and whether it slips.
+Object state
+Object position, orientation and motion also matter.
+Vision and touch help estimate whether it is held or slipping.
+Action: desired finger positions or motor torque commands, depending on the controller.
+The world model predicts how the hand and the grasped object respond to a command.
+q  q˙
+ ·  · Shadow Robot · Dexterous Hand and sensing optionsShadow Robot · joint and tactile measurementsDIGIT · tactile observations 9 / 66
+
+=== PAGE 10/66 ===
+THE ROBOT INTERFACE CIS 6280 · LECTURE 17
+State estimation: what is the body doing now?
+Same joint angles
+different orientation of the whole body
+Encoders describe the joints. IMU readings help distinguish body tilt.
+Combine joint measurements, IMU readings and contact information over time.
+Estimated state: joint configuration and motion, plus body orientation and velocity.
+This estimated current state can initialize the world modelʼs next prediction.
+Hartley et al., Contact-Aided State Estimation 10 / 66
+
+=== PAGE 11/66 ===
+THE ROBOT INTERFACE CIS 6280 · LECTURE 17
+Forward kinematics: where is the gripper now?
+q₁
+q₂
+Known link lengths + current joint angles
+Gripper pose now
+position and orientation
+Computed from the same configuration.
+No future motion is predicted here.
+q = current joint angles. Pose = position and orientation. k = the geometric calculation.
+Kinematics locates the robotʼs parts from its current joint configuration.
+gripper pose now = k(q; robot geometry)
+Hauser, Robotic Systems 11 / 66
+
+=== PAGE 12/66 ===
+THE ROBOT INTERFACE CIS 6280 · LECTURE 17
+Dynamics: what happens after a command?
+Current state
+actual angles + velocities
+Next state
+actual angles + velocities
+One action interface
+target joint angles
+one control interval
+A commanded target is not the same as the resulting joint position.
+The world model predicts the resulting motion, including the controllerʼs response.
+ =
+next actual joint state
+ (q  ,   )t+1 q˙t+1 f   ,   
+current actual joint state
+ (q  ,   )t q˙t
+one action interface: a  
+t
+ q  
+t
+target
+ ·  · Hauser, Robotic Systems Tedrake, Trajectory OptimizationHauser, Robot Control 12 / 66
+
+=== PAGE 13/66 ===
+THE ROBOT INTERFACE CIS 6280 · LECTURE 17
+What exactly does the action command?
+Action chosen by the agent What executes it Result to predict
+Joint-angle target A joint controller tracks the target Actual joint angles and velocities
+Joint-velocity target A controller tracks the requested
+velocity
+Actual joint angles and velocities
+Joint torque Actuators apply the commanded torque Actual joint angles and velocities
+Gripper pose target Typically: inverse kinematics (IK), then
+joint control
+Actual gripper and joint motion
+The action is the input at the interface we choose to model.
+ · Hauser, Robotic SystemsHauser, Robot Control 13 / 66
+
+=== PAGE 14/66 ===
+THE ROBOT INTERFACE CIS 6280 · LECTURE 17
+From a gripper target to physical motion
+1. Inverse kinematics (IK)
+find joint angles for the desired gripper pose
+gripper target
+A geometric solution, before any motion.
+2. The controller moves the robot
+actual joint motion follows over time
+joint target
+actual angle
+time
+Motors, inertia and contact affect the response.
+IK may have several solutions, or none. Joint limits and collisions constrain the choice.
+A world model receiving gripper targets must capture the downstream execution and physical response.
+ =
+forward kinematics
+ k(q )target  IK solves for q
+given target
+ desired gripper pose target
+ · Hauser, Inverse KinematicsHauser, Robot Control 14 / 66
+
+=== PAGE 15/66 ===
+THE ROBOT INTERFACE CIS 6280 · LECTURE 17
+Contact changes the consequences of an action
+Before contact
+the command moves the arm
+object at rest
+No hand force reaches the object.
+During contact
+forces determine the response
+hand push
+friction
+The object may stay still or start sliding.
+For the object on a level table; forces have signs. Friction can balance the push.
+A manipulation world model must predict the objectʼs response as well as the robotʼs motion.
+ =
+mass × horizontal acceleration
+ m v˙  +
+push from the robot
+ F  
+hand
+ 
+force from the table
+ F  
+friction
+Hauser, Robotic Systems 15 / 66
+
+=== PAGE 16/66 ===
+THE ROBOT INTERFACE CIS 6280 · LECTURE 17
+A simulator is a world model
+SuperMimic: simulated robot motion.
+Physical state
+Body pose, joints, velocities and contacts.
+Step
+Apply a command and advance the state.
+Render
+Produce the camera view shown here.
+The simulation step and its camera rendering are different operations.
+ · CIS 6280Liao et al., SuperMimic (2026) 16 / 66
+
+=== PAGE 17/66 ===
+LEARNING DYNAMICS CIS 6280 · LECTURE 17
+Learning a dynamics model
+Policy switched off: simulator motion and predicted continuation.
+Fit what happens after a command.
+ω: model weights. A hat marks a prediction.
+Gray / white: simulator Blue: world-model predictions
+Blue silhouettes show predicted poses at successive times.
+Predicting a fall is a dynamics task; preventing it is a control task.
+ =s^t+1 f  (s  , a  )ω t t
+ · CIS 6280Liao et al., SuperMimic (2026) 17 / 66
+
+=== PAGE 18/66 ===
+LEARNING DYNAMICS CIS 6280 · LECTURE 17
+What is one training example?
+s₀
+action 0
+current
+s₁
+action 1
+step 1
+s₂
+action 2
+step 2
+s₃
+action 3
+step 3
+s₄
+step 4
+Input before the transition Input during the transition Supervision after the transition
+State or observation history Executed action and its duration Next state or next observation
+CIS 6280 18 / 66
+
+=== PAGE 19/66 ===
+LEARNING DYNAMICS CIS 6280 · LECTURE 17
+Learning one-step predictions
+Same recorded transition
+compare corresponding quantities
+Pose error is measured at the same time.
+Motion must match too
+measured and predicted velocity
+error
+Solid: recorded. Dashed / pale: predicted.
+W sets the relative scales of the state components.
+ =s^t+1 f  (s  , a  )ω t t
+L  =model E ∥  − s  ∥  [ s^t+1 t+1 W 2 ]
+CIS 6280 19 / 66
+
+=== PAGE 20/66 ===
+LEARNING DYNAMICS CIS 6280 · LECTURE 17
+Fitting a deterministic multi-step rollout
+Predict
+Recorded
+s₀
+recorded action a₀
+ŝ₁
+recorded action a₁
+s₁
+compare
+ŝ₂
+recorded action a₂
+s₂
+compare
+ŝ₃
+s₃
+compare
+same start
+Combine prediction losses to update model weights ω
+Replay the recorded commands, compare every predicted outcome, and update the model.
+CIS 6280 20 / 66
+
+=== PAGE 21/66 ===
+LEARNING DYNAMICS CIS 6280 · LECTURE 17
+A world model can predict a distribution
+Same observed start. Same push command.
+Robot pushes an object
+Unobserved contact details
+and friction affect the outcome.
+One mean prediction can hide
+several plausible futures.
+Possible object paths — qualitative illustration
+pω: learned next-state distribution. ≤ t: available history. ∼: sample a possible outcome.
+Uncertainty is relative to what the robot knows about the current world.
+∼s^t+1 p  ⋅ ∣ s  , a  ω( ≤t ≤t)
+Chua et al., PETS (2018) 21 / 66
+
+=== PAGE 22/66 ===
+LEARNING DYNAMICS CIS 6280 · LECTURE 17
+Teacher forcing: learn from recorded histories
+Teacher forcing: recorded history at every step
+s₀
+prediction for s₁
+s₁
+prediction for s₂
+s₂
+prediction for s₃
+s₃
+Recorded
+Predict
+Rollout: generated history at every later step
+s₀ ŝ₁ ŝ₂ ŝ₃
+Generate
+All s values are recorded; H = sequence length. Diffusion models use conditional denoising instead.
+Many supervised steps in one sequence; each prediction still receives the recorded past.
+L  =TF −  log p  s  ∣ s  , a  
+k=0
+∑
+H−1
+ω( k+1 ≤k ≤k)
+Huang et al., Self Forcing (2025) 22 / 66
+
+=== PAGE 23/66 ===
+LEARNING DYNAMICS CIS 6280 · LECTURE 17
+DMD can train the distribution of rollouts
+Hold the starting information and action sequence fixed
+World-model rollout samples Teacher target distribution
+Match the distribution of whole trajectories — not one paired path.
+Generate Feed each sampled prediction into the next step: self-rollout.
+Compare distributions Noise the trajectory. Evaluate teacher and generated-distribution scores.
+Update the
+world model
+Their score difference supplies a gradient through the generated trajectory.
+Score: ∇ log density. The generated-distribution score is fitted to current model samples.
+For robotics, the teacher must model the consequences of the same commands.
+ · Huang et al., Self Forcing (2025) Yin et al., DMD (2024) 23 / 66
+
+=== PAGE 24/66 ===
+LEARNING DYNAMICS CIS 6280 · LECTURE 17
+Physics, learned models, and residual models
+Construction Prediction What is fitted
+Physics model Physical parameters or nothing
+Learned model The state-update function
+Residual model A correction to the baseline
+The additive form assumes compatible state coordinates. Rotations need a suitable update rule.
+So far, the output has been physical state. What else could we predict?
+ 
+=s^t+1 f
+ 
+(s
+ 
+, a
+ 
+)physics t t
+ 
+=s^t+1 f
+ 
+(s
+ 
+, a
+ 
+)ω t t
+ 
+=s^t+1 f
+ 
+(s
+ 
+, a
+ 
+) +physics t t Δ (s
+ 
+, a
+ 
+)ω t t
+CIS 6280 24 / 66
+
+=== PAGE 25/66 ===
+LEARNING DYNAMICS CIS 6280 · LECTURE 17
+Robot interaction in different representations
+The models from earlier lectures can predict the same robot interaction.
+Representation Predicted output after the command
+Physical state Next joint angles, velocities and object pose
+Latent features Learned features of the next observation
+3D points Next positions of points on the robot and objects
+Images / video Next views of the robot and scene
+Each representation must capture the consequences of the robotʼs command.
+ · CIS 6280Huang et al., PointWorld (2026) 25 / 66
+
+=== PAGE 26/66 ===
+LEARNING DYNAMICS CIS 6280 · LECTURE 17
+The same dynamics can serve different goals
+Shared dynamics, different task scores
+the model describes consequences; the goal assigns preference
+Goal A
+Goal B
+Changing the goal need not change the physical transition rule.
+Predict what happens
+How will the body and environment change?
+Decide what we want
+Which predicted outcome helps the task?
+ · Tedrake, Trajectory OptimizationCIS 6280 26 / 66
+
+=== PAGE 27/66 ===
+MPC ON A PHYSICAL ROBOT CIS 6280 · LECTURE 17
+MIT Cheetah: choose how the feet push
+MIT Cheetah 3 · official MPC experiment
+Given
+Desired body motion and which feet will touch the ground.
+Predict
+How the body moves under different foot forces.
+Choose
+Forces that follow the command and keep the body
+balanced.
+The world model predicts body motion; MPC chooses the forces.
+ ·  · Di Carlo et al., Convex MPC for MIT Cheetah 3 (IROS 2018) MIT Biomimetics · official Cheetah 3 MPC videoMIT Biomimetics · Cheetah-Software 27 / 66
+
+=== PAGE 28/66 ===
+MPC ON A PHYSICAL ROBOT CIS 6280 · LECTURE 17
+The model predicts how pushes move the body
+Predict the motion of the body
+Gravity
+The ground pushes back on supporting feet
+Side view; two supporting feet shown
+Current body state
+Position, tilt, and motion, estimated from sensors.
+Candidate forces
+How each supporting foot pushes against the ground.
+Predicted body motion
+Where the body moves and how it tilts next.
+Different pushes change both the bodyʼs movement and its balance.
+Di Carlo et al., Convex MPC for MIT Cheetah 3 (IROS 2018) 28 / 66
+
+=== PAGE 29/66 ===
+MPC ON A PHYSICAL ROBOT CIS 6280 · LECTURE 17
+Optimize a sequence of foot forces
+Use the model to predict body motion over the next few control intervals.
+Body-motion error
+How far are the predicted height, tilt, and velocity from the
+command?
+Force penalty
+Discourage unnecessarily large forces.
+λ sets the trade-off between the two terms.
+Add these costs over the prediction horizon. Allow only feasible foot forces.
+Change the proposed forces, predict the resulting motion, and minimize the total cost.
+ [body-motion error +
+future foot forces
+min λ force penalty]
+Di Carlo et al., Convex MPC for MIT Cheetah 3 (IROS 2018) 29 / 66
+
+=== PAGE 30/66 ===
+MPC ON A PHYSICAL ROBOT CIS 6280 · LECTURE 17
+The feet cannot produce arbitrary forces
+Foot on the ground Foot in the air
+Push
+Support and move the body No force from the ground
+A supporting foot can push
+Ordinary contact cannot pull on the ground.
+Sideways push is limited
+Too much sideways force would make the foot slip.
+A lifted foot cannot support the body
+Its ground contact force must be zero.
+The gait schedule tells MPC which feet can exert forces at each future step.
+Di Carlo et al., Convex MPC for MIT Cheetah 3 (IROS 2018) 30 / 66
+
+=== PAGE 31/66 ===
+MPC ON A PHYSICAL ROBOT CIS 6280 · LECTURE 17
+The leg controller turns forces into motor commands
+MIT Cheetah 3 · Di Carlo et al. (2018)
+MPC chooses foot forces
+Take only the forces for the next control interval.
+The leg controller computes joint torques
+Use the current leg configuration to realize those forces.
+The motors apply torque
+Sensor feedback corrects the actual motion.
+Feet in the air follow a separate swing trajectory.
+Foot force is the MPC decision; joint torque is the actuator command.
+ · Di Carlo et al., Convex MPC for MIT Cheetah 3 (IROS 2018) MIT Biomimetics · Cheetah-Software 31 / 66
+
+=== PAGE 32/66 ===
+MPC ON A PHYSICAL ROBOT CIS 6280 · LECTURE 17
+Execute briefly, measure, and replan
+Plan from the current measured state
+Execute now Planned future forces
+Measure again; update the plan
+New measured state
+Only the orange interval is executed.
+Measure
+Estimate the bodyʼs current position, tilt, and motion.
+Plan
+Predict future motion and optimize the foot forces.
+Execute
+Apply only the first short part of the plan.
+Replan
+Measure the actual result and solve again.
+Every new plan starts from what the robot actually did.
+Di Carlo et al., Convex MPC for MIT Cheetah 3 (IROS 2018) 32 / 66
+
+=== PAGE 33/66 ===
+MPC ON A PHYSICAL ROBOT CIS 6280 · LECTURE 17
+A learned model can fill the same prediction role
+PointWorld · real robot closing a drawer
+Model input
+Scene points and candidate robot-point motion.
+Predicted outcome
+How scene and object points move in response.
+Task objective
+Score predicted object motion against the desired outcome.
+Optimize commands, execute a short prefix, and observe again.
+Huang et al., PointWorld (2026) 33 / 66
+
+=== PAGE 34/66 ===
+MPC ON A PHYSICAL ROBOT CIS 6280 · LECTURE 17
+Physical and learned models support the same loop
+MIT Cheetah 3 PointWorld-style manipulation
+Model Simplified body physics Learned scene-point dynamics
+Candidate action Forces at the feet Robot motion commands
+Prediction Body position, tilt and motion How scene and object points move
+Goal Follow the desired body motion Move the object to its target
+Execution Apply briefly, then observe again Apply briefly, then observe again
+Predict consequences, choose actions, execute, and use new feedback.
+ · Di Carlo et al., Convex MPC for MIT Cheetah 3 (IROS 2018) Huang et al., PointWorld (2026) 34 / 66
+
+=== PAGE 35/66 ===
+MPC ON A PHYSICAL ROBOT CIS 6280 · LECTURE 17
+Can action selection be learned ahead of time?
+MPC on the robot
+At each new state, solve for a new sequence of actions.
+Optimize online; apply the next action.
+The predictive model is used during online action selection.
+A learned policy on the robot
+Use a trained function to choose the next action.
+World-model rollouts can be used to train that function.
+: available observations; : task goal; : shared policy parameters.
+Next: use predicted consequences to improve the policy itself.
+a  =now π  (o  , g)θ now
+o  
+now g θ
+ · Di Carlo et al., Convex MPC for MIT Cheetah 3 (IROS 2018) Hafner et al., Dreamer 35 / 66
+
+=== PAGE 36/66 ===
+WORLD MODELS FOR LEARNING POLICIES CIS 6280 · LECTURE 17
+World Models for Learning Policies
+SuperMimic: imagined body motion under policy actions.
+Fit a reusable mapping from observations and
+a goal to commands.
+The model supplies experience or derivatives during training.
+The same policy parameters are reused across states and control steps.
+a  =t π  (o  , g  )θ t t
+ · Hafner et al., Dreamer (2020) Liao et al., SuperMimic (2026) 36 / 66
+
+=== PAGE 37/66 ===
+WORLD MODELS FOR LEARNING POLICIES CIS 6280 · LECTURE 17
+From predicted states to policy experience
+Predicted physical state
+configuration and motion
+Two quantities for policy learning
+both obtained from the predicted state
+Observation
+joint and inertial readings
+Reward
+match the reference goal
+Goal information defines the task comparison.
+The policy needs observations to act and rewards to evaluate its behavior.
+ · Hafner et al., Dreamer (2020) CIS 6280 37 / 66
+
+=== PAGE 38/66 ===
+WORLD MODELS FOR LEARNING POLICIES CIS 6280 · LECTURE 17
+Short rollouts and long-term return
+r1
+t + 1
+r2
+t + 2
+r3
+t + 3
+r4
+t + 4
+r5
+t + 5
+r6
+t + 6
+r7
+t + 7
+r8
+t + 8
+Predicted rewards Future beyond the rollout
+Return G is accumulated future reward. γ discounts rewards farther in the future.
+G  =t r  +t+1 γr  +t+2 γ r  +2 t+3 ⋯
+Hafner et al., Dreamer (2020) 38 / 66
+
+=== PAGE 39/66 ===
+WORLD MODELS FOR LEARNING POLICIES CIS 6280 · LECTURE 17
+A value model estimates the remaining return
+r₁ r₂ r₃ r₄ r₅ r₆ r…
+Rewards inside the rollout Vψ at the final predicted state
+estimates the remaining reward
+The critic is the value model. Its learned parameters are ψ.
+V  (s, g) ≈ψ E[G ∣ s, g, follow the current policy]
+Hafner et al., Dreamer (2020) 39 / 66
+
+=== PAGE 40/66 ===
+WORLD MODELS FOR LEARNING POLICIES CIS 6280 · LECTURE 17
+Where does the criticʼs supervision come from?
+Each target combines a reward with the return that remains.
+earlier state next state last state before termination
+reward reward final reward
+end
+no future tail
+reward + next value
+reward + next value
+Shown for a nonterminal transition. At termination, the target is just the immediate reward.
+y  =t r  +t+1 γ stopgrad[V  (s  , g  )], L  =
+ 
+ψˉ t+1 t+1 V E[(V  (s  , g  ) −ψ t t y  ) ]t 2
+Hafner et al., Dreamer (2020) 40 / 66
+
+=== PAGE 41/66 ===
+WORLD MODELS FOR LEARNING POLICIES CIS 6280 · LECTURE 17
+Two routes to a policy gradient
+Score-function update
+No derivatives through dynamics
+A stochastic policy supplies an action distribution.
+Â compares return with a baseline. Increase the probability of better
+actions.
+Differentiate the prediction
+Uses derivatives through dynamics
+A differentiable policy produces actions inside a differentiable
+model.
+Ĵ is predicted return. Trace its dependence on policy parameters.
+Both routes can sample rollouts. The distinction is how the update uses the dynamics.
+a  ∼t π  (⋅ ∣θ o  , g  )t t
+E[∇  log π  (a  ∣θ θ t o  , g  )  ]t t A^t
+a  =t π  (o  , g  )θ t t
+∇  (θ)θJ^
+ · Hafner et al., Dreamer (2020) SuperMimic, §3–4 41 / 66
+
+=== PAGE 42/66 ===
+WORLD MODELS FOR LEARNING POLICIES CIS 6280 · LECTURE 17
+How future return reaches the policy
+Forward: predict the outcome of repeated policy decisions.
+s₀
+fω(state, action)
+fixed model weights
+πθ(o₀, g₀)
+a₀
+goal supplied separately
+ŝ₁
+fω(state, action)
+fixed model weights
+πθ(o₁, g₁)
+a₁
+goal supplied separately
+ŝ₂
+rewards + value
+return Ĵ
+Backward: differentiate through states and both uses of the shared policy.
+Fix model and value weights. Differentiate through their inputs. The same θ appears at every policy call.
+(θ) =J^ E[  γ +
+k=0
+∑
+H−1
+kr^k+1 γ V  (  , g  )]H ψ s^H H
+Hafner et al., Dreamer (2020) 42 / 66
+
+=== PAGE 43/66 ===
+WORLD MODELS FOR LEARNING POLICIES CIS 6280 · LECTURE 17
+Planning updates actions; learning updates a policy
+Action planning Policy learning
+Decision variable
+Prediction starts from The current estimate A distribution of training states
+Optimization result A candidate command sequence A reusable action-selection function
+World-model weights Fixed during action search Fixed during each actor update
+Fitting the world model is a separate update to ω.
+A = (a  , … , a  )0 H−1 θ in π  θ
+ · Tedrake, Trajectory OptimizationHafner et al., Dreamer (2020) 43 / 66
+
+=== PAGE 44/66 ===
+WORLD MODELS FOR LEARNING POLICIES CIS 6280 · LECTURE 17
+From imagined training to robot control
+Real Unitree G1 demonstrations from the SuperMimic project.
+During training
+Model predictions improve the actor.
+On the robot
+The actor reads proprioception and the motion goal.
+Optional online model
+A separate design choice: combine the actor with
+planning.
+A learned world model can be central to training and absent from the deployed controller.
+ ·  · Tedrake, Trajectory OptimizationHafner et al., Dreamer (2020) Liao et al., SuperMimic (2026) 44 / 66
+
+=== PAGE 45/66 ===
+SUPERMIMIC CIS 6280 · LECTURE 17
+SuperMimic
+A world-model-trained policy on a physical Unitree G1.
+A complete example of learning robot control through predicted dynamics.
+ · Liao et al., SuperMimic (2026) SuperMimic, §3–4 45 / 66
+
+=== PAGE 46/66 ===
+SUPERMIMIC CIS 6280 · LECTURE 17
+Motion tracking
+SuperMimic tracking a reference motion in simulation.
+Reference
+A time-varying desired body configuration.
+Robot
+The body realized under the controller.
+Tracking reward
+Compare pose and motion at the same time.
+Pale blue: reference motion. Gray / white: simulated robot.
+ · SuperMimic, §3–4Liao et al., SuperMimic (2026) 46 / 66
+
+=== PAGE 47/66 ===
+SUPERMIMIC CIS 6280 · LECTURE 17
+A reference motion is not a motor command
+Reference and simulated robot at one instant.
+Goal gₜ
+Desired body motion from the reference.
+Observation oₜ
+Current joint and body measurements.
+Command aₜ
+Normalized joint setpoints.
+The actor compensates for the difference between desired and actual motion.
+a  =t π  (o  , g  )θ t t
+SuperMimic, §3–4 47 / 66
+
+=== PAGE 48/66 ===
+SUPERMIMIC CIS 6280 · LECTURE 17
+Many behaviors supply one dynamics dataset
+A shared controller tracks many motions in simulation. Official project visualization.
+The task changes which transitions are collected; the dynamics model learns their physical consequences.
+(s  , a  , s  , physical context) from many behaviorst t t+1
+ · SuperMimic, §3–4Liao et al., SuperMimic (2026) 48 / 66
+
+=== PAGE 49/66 ===
+SUPERMIMIC CIS 6280 · LECTURE 17
+Why add a learned model to the simulator?
+Model rollouts provide predicted robot states.
+Fast rollout evaluation
+Batch many predicted transitions on the GPU.
+Differentiable dynamics
+Use sensitivities of predicted motion to improve the
+actor.
+Simulator evidence
+Keep the simulator as the source of recorded transition
+targets.
+The learned model is a computational surrogate for policy training.
+SuperMimic, §3–4 49 / 66
+
+=== PAGE 50/66 ===
+SUPERMIMIC CIS 6280 · LECTURE 17
+Collecting transitions in the simulator
+The policy acts in the simulator during data collection.
+Apply the actual command
+Include any exploration noise in the recorded action.
+Record the successor
+The simulator supplies the next state.
+Record physical context
+Preserve the settings used for that transition.
+ξ denotes physical context, such as friction and actuator settings.
+D = {(s  , a  , s  , ξ)}t t t+1
+ · SuperMimic, §3–4Liao et al., SuperMimic (2026) 50 / 66
+
+=== PAGE 51/66 ===
+SUPERMIMIC CIS 6280 · LECTURE 17
+Fitting predictions to simulator evidence
+Blue predicted poses are compared with recorded simulator outcomes during
+model fitting.
+Start
+Use a recorded initial state.
+Replay
+Supply the recorded action sequence.
+Fit ω
+Compare predictions with recorded states at matching
+times.
+The image illustrates predicted motion; the training targets come from the recorded trajectory.
+ =s^k+1 f  (  , a  , ξ)ω s^k k
+SuperMimic, §3–4 51 / 66
+
+=== PAGE 52/66 ===
+SUPERMIMIC CIS 6280 · LECTURE 17
+Starting imagination from recorded states
+The current policy generates a new predicted continuation.
+Keep the seed
+A recorded starting state and physical context.
+Change the commands
+Let the current policy choose new actions.
+Evaluate the result
+Compute observations, rewards and a terminal value.
+Model fitting follows recorded actions. Policy improvement evaluates new actions.
+SuperMimic, §3–4 52 / 66
+
+=== PAGE 53/66 ===
+SUPERMIMIC CIS 6280 · LECTURE 17
+The policy acts on predicted observations
+A simulator trajectory with a sequence of world-model predictions.
+Observe
+Construct sensor-like inputs from the predicted state.
+Act
+Combine these inputs with the reference goal.
+Predict
+Advance the state under the policyʼs new command.
+Gray / white: simulator Blue: world-model predictions
+Blue silhouettes show predicted poses at successive times.
+ · Liao et al., SuperMimic (2026) SuperMimic, §3–4 53 / 66
+
+=== PAGE 54/66 ===
+SUPERMIMIC CIS 6280 · LECTURE 17
+The robot dynamics supplies the actor gradient
+Predicted body motion provides the middle sensitivity in the actor update.
+One derivative path: command changes body motion; body motion changes return.
+Model weights stay fixed during this actor update. The simulator is outside this derivative path.
+   
+∂s^
+∂J^
+learned robot dynamics
+  
+∂a
+∂s^
+∂θ
+∂a
+SuperMimic, §3–4 54 / 66
+
+=== PAGE 55/66 ===
+SUPERMIMIC CIS 6280 · LECTURE 17
+Putting the training stages together
+Original SuperMimic training figure: simulator collection, model fitting, policy improvement.
+ε: action noise. η: sensor noise. ξ: physical context. Snowflake: fixed weights in that update.
+The improved policy collects the next round of simulator experience.
+SuperMimic, §3–4 55 / 66
+
+=== PAGE 56/66 ===
+SUPERMIMIC CIS 6280 · LECTURE 17
+What information reaches the deployed policy?
+The deployed actor controls the physical Unitree G1.
+Available to the actor
+Joint motion, inertial signals, observation history and the
+goal.
+Available during training
+The model and critic may also use simulator state and
+physical context.
+Produced by the actor
+Normalized joint setpoint commands.
+Proprioception: measurements of the robotʼs own joints and body.
+SuperMimic, §3–4 56 / 66
+
+=== PAGE 57/66 ===
+SUPERMIMIC CIS 6280 · LECTURE 17
+Two benefits, measured separately
+Left: transitions per second. Right: imagined transitions needed for learning.
+Rollout throughput
+World model versus MuJoCo Warp on an H100.
+One step = one control interval.
+Policy-update efficiency
+Blue: gradients through the model.
+Orange PPO-WM: PPO using model rollouts.
+Right-panel legend = parallel rollouts × steps per rollout. The 64× annotation concerns imagined steps to comparable return.
+SuperMimic, §3–4 57 / 66
+
+=== PAGE 58/66 ===
+SUPERMIMIC CIS 6280 · LECTURE 17
+Reading the return and compute comparison
+Original return-versus-compute comparison.
+Baseline
+SONIC is a PPO-based humanoid motion tracker.
+Vertical axis
+Episode reward divided by its maximum possible total.
+Horizontal axis
+GPU-hours = GPU count × elapsed hours. The plotted
+axis aggregates device time.
+The compared runs use different GPU hardware and training data. The plot does not establish performance on arbitrary new motions.
+ · Liao et al., SuperMimic (2026) SuperMimic, §3–4 58 / 66
+
+=== PAGE 59/66 ===
+SIM-TO-REAL CIS 6280 · LECTURE 17
+Two gaps separate prediction from hardware
+Simulator and model under a supplied slippery-floor condition.
+Two separate comparisons
+Hardware
+Simulator
+Learned prediction
+sim-to-real mismatch
+model fitting error
+Schematic responses under the same command.
+Gray / white: simulator Blue: world-model predictions
+Blue silhouettes show predicted poses at successive times.
+Friction is supplied to this prediction. This clip compares a model with its simulator.
+ · Liao et al., SuperMimic (2026) Hauser, Robotic Systems 59 / 66
+
+=== PAGE 60/66 ===
+SIM-TO-REAL CIS 6280 · LECTURE 17
+Identifying physical parameters
+Replay the same recorded commands
+adjust physical parameters to match the measured response
+Hardware measurement Before calibration After adjustment
+Schematic illustration; validate on additional recorded trajectories.
+Possible parameters Mass, inertia, friction, actuator response, and delay.
+Data requirement The recorded motions must reveal the parameters we want to estimate.
+ · Hauser, Robotic Systems Tedrake, Trajectory Optimization 60 / 66
+
+=== PAGE 61/66 ===
+SIM-TO-REAL CIS 6280 · LECTURE 17
+Domain randomization
+Dynamics randomization: train in simulation (left), execute the learned policy on a real arm (right).
+Randomize What changes in the response
+Mass, inertia and friction Acceleration, balance, sticking and sliding
+Actuation and sensing Motor response, command delay, calibration and noise
+Train one policy across plausible variations of the physical system.
+ ·  · Hauser, Robotic SystemsSuperMimic, §3–4Peng et al., Dynamics Randomization (2018) 61 / 66
+
+=== PAGE 62/66 ===
+SIM-TO-REAL CIS 6280 · LECTURE 17
+Training across randomized dynamics
+One shared policy encounters different physical responses.
+Mass / inertia
+schematic response over time
+changes acceleration
+Friction / contact
+schematic response over time
+changes sticking and sliding
+Actuator delay
+schematic response over time
+changes when motion responds
+ξ: physical conditions. p_train: their training distribution. J: return in those conditions.
+Sample physical conditions, collect rollouts, and update the same policy θ.
+ξ ∼ p  (ξ),  E  J(θ; ξ)train θ max ξ[ ]
+ · Peng et al., Dynamics Randomization (2018) SuperMimic, §3–4 62 / 66
+
+=== PAGE 63/66 ===
+SIM-TO-REAL CIS 6280 · LECTURE 17
+The real robot does not know its exact parameters
+The deployed controller must work with information available on the real robot.
+Known in simulation
+The simulator knows the sampled mass, friction and
+delay.
+Hidden at deployment
+The actor usually receives observations, not exact
+parameter values.
+Use feedback or history
+Observed responses can reveal how the current system
+behaves.
+Robustness across conditions and adaptation from experience are different capabilities.
+ · Peng et al., Dynamics Randomization (2018) SuperMimic, §3–4 63 / 66
+
+=== PAGE 64/66 ===
+SIM-TO-REAL CIS 6280 · LECTURE 17
+Calibration and randomization work together
+System identification Domain randomization
+Question Which dynamics fit the real system? Which variations should the policy
+tolerate?
+Evidence / setup Recorded real commands and
+responses
+A chosen range of simulator parameters
+Outcome A fitted model or parameter estimate A policy trained across possible
+dynamics
+Calibrate the center of the range; randomize the remaining uncertainty.
+Check unseen parameter combinations and real trajectories. A wide training range is not a guarantee.
+ · Peng et al., Dynamics Randomization (2018) Hauser, Robotic Systems 64 / 66
+
+=== PAGE 65/66 ===
+SIM-TO-REAL CIS 6280 · LECTURE 17
+Closing the loop on the real robot
+Evaluate the actual response
+sensor feedback closes the loop
+Measured motion versus intended behavior
+Prediction quality Control quality
+Error on relevant transitions Task completion and recovery
+Behavior under new conditions Command feasibility and control latency
+ · Hauser, Robotic Systems Tedrake, Trajectory Optimization 65 / 66
+
+=== PAGE 66/66 ===
+SIM-TO-REAL CIS 6280 · LECTURE 17
+Two uses of world models
+For planning For learning policies
+Optimize A current action sequence A reusable policy
+Model provides Predicted candidate outcomes Experience or policy gradients
+Typical deployment Online prediction and search Policy inference, optionally planning
+Connection Policies can propose actions Values can extend a planning horizon
+Next: controlling robots from visual and language inputs with action-conditioned models.
+CIS 6280 66 / 66

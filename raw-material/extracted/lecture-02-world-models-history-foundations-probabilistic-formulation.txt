@@ -1,0 +1,1406 @@
+=== PAGE 1/81 ===
+CIS 6280 · FALL 2026
+WORLD MODELS
+LECTURE 2
+History · Foundations · Probabilistic Formulation
+Jiatao Gu University of Pennsylvania · August 27, 2026
+1
+
+=== PAGE 2/81 ===
+BEFORE CLASS ENROLLMENT
+Course Capacity Will Be 70
+We will increase the capacity from 49 to 70.
+01
+Still waiting to enroll?
+Please wait for a seat to open as enrollment settles and some students
+drop.
+02
+Planning to audit?
+Email the TAs. They will collect your information and add you to Canvas
+later.
+ENROLL · Wait for an official seat.    AUDIT · Contact the TAs for Canvas access.
+2
+
+=== PAGE 3/81 ===
+LECTURE 1 RECAP LAST TIME
+Three Questions Organize This Course
+Across very different worlds, the same three questions kept recurring.
+01
+Representation
+What information must persist?
+02
+Prediction
+What could happen next?
+03
+Interaction
+What can the system change—and what
+feedback returns?
+TODAY · Where did the prediction question come from, and how do we state it precisely?
+3
+
+=== PAGE 4/81 ===
+ONE IDEA · MANY LINEAGES
+Modern World Models
+Are a Convergence
+Internal surrogates, predictive state, action–
+consequence models, learned dynamics, and
+imagination came from different fields.
+World Models (2018) packaged the idea. It did not
+invent it.
+4
+
+=== PAGE 5/81 ===
+HISTORY 1943 → TODAY
+History Roadmap —
+What Each Field Added
+Read this as a convergence, not one family tree.
+Cognition internal surrogates and flexible representation
+Control predictive state, feedback, and uncertainty
+AI + system ID executable or learned transitions
+Reinforcement
+learning
+planning and learning from imagination
+Deep learning pixels, latent variables, and generative futures
+Craik, 1943 · Open six-page excerpt ↗
+5
+
+=== PAGE 6/81 ===
+INTERNAL MODELS 1943 · CRAIK
+Internal Model —
+Try Before Acting
+Internal rehearsal can replace some costly trial
+and error.
+Craikʼs surrogate included external reality—and the organismʼs own
+possible actions.
+Kenneth Craik, first director of the MRC Applied Psychology Unit
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+6
+
+=== PAGE 7/81 ===
+INTERNAL MODELS 1943 · CRAIK
+Small-Scale Model — Preserve What Matters
+A model is a selective surrogate—not a miniature photograph.
+01
+Situation
+Retain the conditions that matter.
+02
+Possible action
+Represent alternatives that could be
+tried.
+03
+Consequence
+Preserve differences that guide a
+choice.
+A bridge model keeps forces; a game model keeps legal moves. Neither needs every surface detail.
+“Small-scale model” · Open p. 61 ↗
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+7
+
+=== PAGE 8/81 ===
+INTERNAL MODELS 1948 · TOLMAN
+Cognitive Map —
+Find a New Route
+Flexible behavior suggests more than a
+memorized response chain.
+Relational knowledge can be recombined when the familiar path is
+blocked.
+Sunburst maze: the familiar route is blocked
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+8
+
+=== PAGE 9/81 ===
+INTERNAL MODELS 1930 EXPERIMENT · REVISITED 1948
+Latent Learning — Knowledge Before Reward
+Learning ≠ current performance
+Reward changed what behavior revealed; useful maze knowledge was
+likely acquired earlier.
+HRreward from start  · HNRno reward  · HNR–Rreward from Day 11
+1 · EXPLORE
+No food reward for ten days
+The delayed-reward group runs the same maze, but its error curve
+remains high.
+2 · REWARD ARRIVES
+Food appears on Day 11
+The rats discover food only after completing that dayʼs run.
+3 · LEARNING BECOMES VISIBLE
+Errors collapse on Day 12
+Performance rapidly approaches the group rewarded from the start.
+CLASSIC DELAYED-REWARD RESULT
+Food first found
+at the end of Day 11
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+9
+
+=== PAGE 10/81 ===
+INTERNAL MODELS 1943–48 · TAKEAWAY
+The First Era Contributed Purpose + Representation
+PURPOSE
+Rehearse before acting
+Use an internal surrogate to compare alternatives without
+trying every one in the world.
+REPRESENTATION
+Keep useful structure
+Preserve relationships that support flexible
+prediction and behavior—not every visible detail.
+A world model is judged by what it enables, not by how literally it copies the world.
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+10
+
+=== PAGE 11/81 ===
+CYBERNETICS · FEEDBACK & STATE 1948 · NORBERT WIENER
+Cybernetics — Control
+in a Feedback Loop
+Act, measure what happened, correct the next
+action, and repeat.
+Wiener put communication and control in animals and machines into
+one shared language of feedback.
+Wiener · Cybernetics · 
+Open Chapter IV ↗
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+11
+
+=== PAGE 12/81 ===
+CYBERNETICS · FEEDBACK & STATE 1948 · THE BOUNDARY
+Feedback Is Not Yet a World Model
+FEEDBACK CONTROLLER
+Correct after an error
+1 Set target: 22°C
+2 Measure now: 19°C
+3 Current error → heater ON
+It can react to the present error without simulating several future temperature
+trajectories.
+WORLD MODEL
+Compare before acting
+Current
+state
+Action A →Predicted future A
+Action B →Predicted future B
+It adds an internal prediction of consequences under candidate actions.
+19°C
+A feedback controller may be purely reactive. A world model adds a way to anticipate consequences. · Wienerʼs thermostat example, p. 131 ↗
+22° target
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+12
+
+=== PAGE 13/81 ===
+FEEDBACK & STATE 1957 · BELLMAN
+Bellman Connected Dynamics to Long-Term Decisions
+One action changes both the payoff now and the distribution of future states.
+WORLD-MODEL PIECE
+CONCRETE CONTEXT: EQUIPMENT REPLACEMENT
+state = current machine condition · action = keep or replace · the choice changes today's return and tomorrow's
+condition.
+Historical bridge · A known transition model can be used to compare consequences across multiple stages. Bellman
+did not explain how to learn that model from pixels.
+f  (i) =N    +     
+q
+max
+now
+ b  (q)i
+j=1
+∑
+M
+dynamics
+ a  (q)ij
+future
+ f  (j)N−1
+a  (q) =ij P (s  =t+1 j ∣ s  =t i, a  =t q)
+Original recurrence · Open source page ↗
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+13
+
+=== PAGE 14/81 ===
+FEEDBACK & STATE 1960 · KALMAN
+Observation Is Not State — Predict, Then Correct
+DYNAMICS · PREDICT
+SENSOR · OBSERVE
+Predict with dynamics →Correct with the new observation
+xₜ
+latent dynamic state
+uₜ
+control input
+oₜ
+noisy, incomplete observation
+wₜ, vₜ
+process and measurement noise
+A single image may show position while hiding velocity, friction,
+contact, or an occluded cause.
+x  =t+1 Ax  +t Bu  +t w  t
+o  =t Cx  +t v  t
+OPTIONAL · ABOUT 60 SECONDS
+Visual state-and-measurement intuition ↗ Play roughly 0:12–1:12
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+14
+
+=== PAGE 15/81 ===
+FEEDBACK & STATE 1948–60S · TAKEAWAY
+Feedback, State, Uncertainty — Three New Ingredients
+Prediction now sits inside interaction and must cope with incomplete
+evidence.
+01
+Closed loop
+Actions change the observations that
+arrive next.
+02
+Predictive state
+The current measurement may not be
+sufficient.
+03
+Uncertainty
+A useful estimate carries confidence,
+not only a point guess.
+These ideas will later meet explicit action rules, learned dynamics, and imagined experience.
+Kalman, 1960: state carries forward what prediction needs
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+15
+
+=== PAGE 16/81 ===
+FEEDBACK & STATE 1970 · CONANT & ASHBY
+Good Regulator Theorem —
+What “Model” Means Here
+The simplest optimal regulator must preserve
+the system distinctions that change successful
+regulation.
+Example if hot and cold require different actions, the regulator must distinguish
+hot from cold
+“Model” here a task-relevant mapping from system situations to regulating
+responses
+Not implied a full simulator, neural module, complete world copy, or arbitrary
+rollout engine
+The formal statement · Open original paper ↗
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+16
+
+=== PAGE 17/81 ===
+SYMBOLIC / IDENTIFIED 1966–72 · SHAKEY
+Shakey — Planning
+with Symbols
+A goal could be given without prescribing every motor
+step.
+Planning connected an integrated acting system to an explicit symbolic
+model of action consequences.
+SYSTEM
+Shakey
+Perception · world description · planning ·
+execution
+PLANNING FORMALISM
+STRIPS
+Symbolic facts · action preconditions ·
+action effects
+Relationship: STRIPS was developed within the Shakey project and gave its planner
+an explicit model of how actions change the represented world.
+Shakey made symbolic reasoning about action visible
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+17
+
+=== PAGE 18/81 ===
+SYMBOLIC / IDENTIFIED 1971 · STRIPS
+A World State Can Be Symbolic
+STRIPS = STanford Research Institute Problem Solver
+STATE
+Symbolic facts
+ROBOT_AT(A)
+BOX_AT(A)
+ACTION MODEL
+Operator
+Preconditions say when it applies;
+effects say which facts change.
+NEXT STATE
+Updated facts
+ROBOT_AT(B)
+BOX_AT(B)
+YES—WITH ONE ADDITION. The state is symbolic; the world model also includes rules predicting how actions
+transform those symbols.
+Fikes & Nilsson, 1971 · Open original paper ↗
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+18
+
+=== PAGE 19/81 ===
+SYMBOLIC / IDENTIFIED 1971 · ONE OPERATOR
+An Operator Predicts Action Effects
+PUSH(box, A → B) is an abstract action rule—not a motor command.
+PRECONDITIONS
+Must already hold
+ROBOT_AT(A)
+BOX_AT(A)
+DELETE
+Facts made false
+ROBOT_AT(A)
+BOX_AT(A)
+ADD
+Facts made true
+ROBOT_AT(B)
+BOX_AT(B)
+STATE UPDATE · successor = (current state − delete list) ∪ add list. The model predicts consequences; the planner
+searches for a sequence that reaches the goal.
+Original push operator · Open p. 197 ↗
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+19
+
+=== PAGE 20/81 ===
+SYMBOLIC / IDENTIFIED 1971 · PARALLEL TRADITIONS
+Symbolic Planning vs. System
+Identification: Write or Estimate Dynamics
+SYMBOLIC AI
+Write the transition rules
+Facts and action operators define how one
+represented situation becomes another.
+SYSTEM IDENTIFICATION
+Estimate dynamics from
+data
+Applied inputs and measured responses
+reveal a numerical predictive model.
+Programmed operators transform
+explicitworldmodels
+Measured inputs and outputs
+identifynumericaldynamics
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+20
+
+=== PAGE 21/81 ===
+SYMBOLIC / IDENTIFIED 1960S–71 · SYSTEM IDENTIFICATION
+System Identification — Learn
+Dynamics from Input–Output Data
+Unknown dynamics need not be hand-written: intervene, record the
+response, fit, and test.
+01
+Choose a model class
+State what kind of dynamics can be represented.
+02
+Design informative inputs
+Excite the system and record input–output trajectories.
+03
+Fit the dynamics
+Estimate unknown parameters from measured responses.
+04
+Validate on new data
+Test prediction beyond the trajectories used for fitting.
+HISTORICAL POINT · Neural world models scale this recipe to pixels, tokens, and latents—they did not invent learned
+dynamics.
+Fit against the process · Open survey ↗
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+21
+
+=== PAGE 22/81 ===
+CONTROL & IMAGINATION 1978 · MODEL PREDICTIVE CONTROL
+MPC — Choose with a World Model
+The world model predicts. MPC uses
+those predictions to choose the next
+action.
+1 · CANDIDATES
+Try several short action paths.
+2 · PREDICT & SCORE
+Use the model to compare where each path may
+lead.
+3 · ACT & REPLAN
+Choose one path, execute only its first step, then
+look again.
+MPC = model + goal + look-ahead choice + feedback.
+Candidate paths Predict & compare Select one
+One concrete MPC planner: candidates → evaluation → selected path · TU Delft
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+22
+
+=== PAGE 23/81 ===
+COGNITIVE REASONING 1983 · JOHNSON-LAIRD
+Reasoning — Compare
+Possible Situations
+A conclusion is necessary only if it survives
+every situation allowed by the premises.
+One counterexample can refute it. These possibilities are not yet
+probabilities, temporal dynamics, or action-conditioned futures.
+Philip Johnson-Laird, Mental Models, 1983
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+23
+
+=== PAGE 24/81 ===
+CONTROL & IMAGINATION 1990 · NEURAL SYSTEM IDENTIFICATION
+Neural System Identification: Learn a Nonlinear Plant
+Unknown nonlinear dynamics became something to identify from input–
+output experience.
+INPUTS
+Intervene
+Apply commands to an unknown
+dynamical system.
+RESPONSES
+Observe
+Measure how the physical plant
+actually changes.
+SURROGATE
+Learn
+Fit a neural model that predicts the
+response.
+This was neural and adaptive control—not yet the modern deep-learning era.
+A neural surrogate learns to match the nonlinear plant's
+response
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+24
+
+=== PAGE 25/81 ===
+CONTROL & IMAGINATION 1990 · DYNA
+Dyna: A Learned Model
+Could Support Imagination
+The model became something an agent could
+use internally—not only something to fit.
+Dyna connected experience from the world with hypothetical
+experience produced by an internal model.
+HISTORICAL TAKEAWAY
+Models entered the learning loop.
+We return to planning mechanics and Dyna algorithms later in the course.
+Richard S. Sutton
+Original Dyna architecture · open paper ↗
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+25
+
+=== PAGE 26/81 ===
+CONTROL & IMAGINATION 1990 · TWO RECURRENT NETWORKS
+Making the World
+Differentiable
+A learned recurrent environment model became a
+surrogate for training a recurrent controller.
+01 · Controller produces an action
+02 · Environment
+model
+predicts sensory input and reinforcement
+03 · Backpropagate task error passes through the frozen model to update
+the controller
+The real world need not be differentiable; the learned surrogate provides
+an approximate learning path.
+Jürgen Schmidhuber
+Figure 2 · open the original report ↗
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+26
+
+=== PAGE 27/81 ===
+CONTROL & IMAGINATION DEFINITION BEFORE THE 1992 PAPER
+Forward and Inverse Models Ask Opposite Questions
+Use the same arm example; change which variable is given and which must be predicted.
+FORWARD MODEL · CONSEQUENCE PREDICTOR
+“What will this command do?”
+GIVEN
+current arm state xt
+GIVEN
+motor command at
+predict next hand pose ŷt+1
+INVERSE MODEL · ACTION SELECTOR
+“Which command reaches this target?”
+GIVEN
+current arm state xt
+GIVEN
+desired hand pose y★
+produce motor command at
+World-model role A forward model is the core predictive direction of an action- conditioned world model—but it may be much narrower. Controller role The inverse model selects an action and may be ambiguous when several commands reach the same target.
+  =y^t+1 f  (x  , a  )θ t t a  =t g  (x  , y )ϕ t ⋆
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+27
+
+=== PAGE 28/81 ===
+CONTROL & IMAGINATION 1992 · JORDAN & RUMELHART
+A Forward Model Can Teach a
+Controller from a Distant Outcome
+Distal teacher: the target says where the hand should end up—not which motor command was correct.
+GOAL
+desired outcome y★ →
+CONTROLLER
+a = gφ(x, y★) →
+FROZEN FORWARD MODEL
+ŷ = fθ(x, a) →
+OUTCOME ERROR
+ℒ = ‖ŷ − y★‖²
+ERROR RETURNS THROUGH THE LEARNED MODEL
+The forward modelʼs Jacobian converts outcome error into an action-learning signal.
+What this is—and is not
+A learned, differentiable credit-assignment path for a
+relatively low-dimensional motor task; not yet a
+general high-dimensional generative world model.
+ =∂a ∂L   (∂a ∂  y^) ⊤ ∂  y^ ∂L
+ First learn the forward map · Open paper ↗
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+28
+
+=== PAGE 29/81 ===
+SPATIAL LINEAGE 1985–2006 · OCCUPANCY GRIDS → SLAM
+Occupancy Grids
+& SLAM — Build a
+Persistent Spatial State
+Fuse partial, noisy views into a map that survives
+after the camera moves.
+Occupancy grids represent free, occupied, and uncertain space
+SLAM estimate the agentʼs pose while updating the map
+Early maps were often 2D. The enduring idea is a world-centered spatial
+state that can support localization, prediction, and planning.
+Elfes: a persistent probabilistic map built from uncertain measurements, 1989
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+29
+
+=== PAGE 30/81 ===
+MODEL-BASED REINFORCEMENT LEARNING 2011 · PILCO
+PILCO — Learn Dynamics,
+Then Improve the Policy
+Use a probabilistic learned model to get more
+value from every real trial.
+Learn dynamics fit a Gaussian process that predicts state change +
+uncertainty
+Imagine rollouts propagate a distribution—not one guessed trajectory
+Improve policy minimize expected long-horizon cost, then test in reality
+What changed from Dyna: uncertainty was carried through continuous
+imagined futures and used to optimize the policy. The experiments were
+still low-dimensional—not pixels.
+PILCO · learned the real swing-up task from only 17.5 seconds of interaction
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+30
+
+=== PAGE 31/81 ===
+DEEP PREDICTION 2015 · PIXELS AND LATENTS
+Deep Predictive Models — Pixels or Latents?
+ACTION-CONDITIONED VIDEO
+Predict the visible future
+Oh et al. generated high-dimensional Atari
+frames conditioned on the chosen action.
+LATENT DYNAMICS
+Predict a compact state
+E2C encoded raw images and learned
+action-conditioned transitions in a control-
+friendly latent space.
+Oh et al.: action-conditioned pixel futures, 2015
+Latent prediction was explicit in 2015—well before JEPA. PlaNet later extended latent dynamics to harder image-based tasks.
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+31
+
+=== PAGE 32/81 ===
+DEEP PREDICTION 2015–16 · CONDITIONAL FUTURES
+Action-Conditioned Video
+Prediction — Futures
+Branch with Action
+Hold the visual history fixed. Change the action.
+The predicted future should change.
+Oh showed this in Atari; Finn and colleagues showed it in physical
+interaction. Robotics is evidence—not the definition.
+Finn, Goodfellow & Levine: action-conditioned video, 2016
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+32
+
+=== PAGE 33/81 ===
+DEEP PREDICTION 2018 · WORLD MODELS
+World Models — Vision, Memory, Controller
+Compress what is seen, predict how it evolves, then act through the
+compact model.
+V
+Vision
+Turn high-dimensional observations
+into compact features.
+M
+Memory
+Predict how the internal situation
+changes over time.
+C
+Controller
+Choose actions using the learned
+internal situation.
+A memorable neural package—not the origin of internal models. Its learned “dream” echoes Dynaʼs reuse of imagined
+experience.
+Ha & Schmidhuber: Vision · Memory · Controller
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+33
+
+=== PAGE 34/81 ===
+SPATIAL LINEAGE 2018 · GENERATIVE QUERY NETWORK
+GQN — Infer a Scene,
+Then Query a New View
+Compress several posed observations into one
+scene representation.
+Observe a few images and their camera poses
+Represent the scene in a compact learned state
+Query “what should I see from this new viewpoint?”
+GQN learned geometry-aware scene structure without an explicit hand-
+designed 3D map—but it did not yet model action-conditioned dynamics.
+GQN · observations + query viewpoint → imagined unseen view
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+34
+
+=== PAGE 35/81 ===
+DEEP PREDICTION 2019–20 · PLANET → DREAMER
+PlaNet → Dreamer — Plan and Learn in Latent Space
+PlaNet (2019) · stochastic latent dynamics support action choice
+ Dreamer (2020) · behavior learned from imagined latent trajectories
+A learned world model became not only a place to look ahead, but a place to train behavior.
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+35
+
+=== PAGE 36/81 ===
+TASK-RELEVANT PREDICTION 2020 · MUZERO
+MuZero — Predict
+What Decisions Need
+A useful model need not reconstruct every
+pixel.
+Predict reward, value, and policy-relevant quantities
+Use the learned dynamics inside look-ahead search
+Discard visible detail that does not affect the decision
+MuZero made “task-relevant model” a famous modern design
+choice—not the only definition of a world model.
+MuZero · learn only what search and decisions need
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+36
+
+=== PAGE 37/81 ===
+REPRESENTATION PREDICTION 2022 · JEPA
+JEPA — Predict
+Representations, Not Pixels
+Match an abstract target in representation
+space instead of generating every visible detail.
+Context encode what is available
+Predictor infer the representation of what is missing or future
+Target compare in feature space, not raw pixels
+JEPA changes the prediction target and learning objective. It did not
+originate latent dynamics: action-conditioned latent transitions were
+explicit by 2015.
+JEPA · predict a representation of the missing target
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+37
+
+=== PAGE 38/81 ===
+SPATIAL LINEAGE 2020 · NERF
+NeRF — Put a Scene
+Inside a Neural Field
+Represent color and density continuously across
+3D position and viewing direction.
+Fit a static scene from images with known camera poses
+Query points along a new camera ray
+Render a photorealistic novel view
+Important boundary: NeRF is a powerful scene model. By itself, it does
+not predict how the world changes after an action.
+ NeRF · a continuous scene function rendered from arbitrary viewpoints
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+38
+
+=== PAGE 39/81 ===
+INTERACTIVE GENERATION 2024–25 · GENIE → GENIE 3
+Genie — Interactive
+Video Worlds
+Generate the next sensory experience while the
+user acts inside it.
+Condition on history, prompt, and the current action
+Generate a rich visual continuation in real time
+Maintain enough consistency to keep interacting
+This is neither MuZeroʼs task-signal target nor JEPAʼs feature target.
+It models a controllable stream of sensory futures.
+Genie 3 · generated sensory futures respond to user actions
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+39
+
+=== PAGE 40/81 ===
+SPATIAL LINEAGE 2024–25 · PERSISTENT 3D WORLDS
+Marble — Persistent 3D
+Worlds You Can Revisit
+Generate a spatial world, not only the next
+camera frame.
+Create a 3D world from text, image, video, or coarse geometry
+Navigate through persistent, explorable scene structure
+Edit & export the world as a reusable spatial asset
+This extends static scene modeling toward generative spatial worlds.
+The courseʼs stronger test still asks: how do state and observations
+change with action and time?
+World Labs · a generated 3D world that remains explorable
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+40
+
+=== PAGE 41/81 ===
+HISTORY → FORMULATION ONE CONCRETE PREDICTION PROBLEM
+World Models Ask a
+Concrete Question
+World models ≠ robotics. Games, software, science, and embodied systems
+can all ask the same conditional-future question.
+Available evidence → Candidate action → Possible future
+NEXT: DATA → NEURAL COMPUTATION → PROBABILITY → FORMULATION
+From a historical family to one concrete prediction question
+1943–48 1948–60s 1960s–70s 1970s–90s 2000–14 2015–20 2020s
+41
+
+=== PAGE 42/81 ===
+FOUNDATIONS OVERVIEW
+Foundations for World Models
+1
+Data
+Observations, actions,
+and time indices.
+→
+2
+Neural networks
+Functions that map inputs to
+predictions.
+→
+3
+Probability
+Distributions over
+possible futures.
+→
+4
+Formulation
+Inputs, targets, and
+training loss.
+42
+
+=== PAGE 43/81 ===
+DATA AND MATHEMATICS TENSOR SHAPES
+Common Tensor Shapes
+1
+Scalar
+one number
+Vector
+ numbers
+Image
+height × width × channels
+Video
+time × height × width × channels
+Tensor shape records feature, space, channel, and time axes.
+d
+d
+H  ×img W  ×img C T × H  ×img W  ×img C
+43
+
+=== PAGE 44/81 ===
+DATA AND MATHEMATICS OBSERVE AND ACT
+Observation and Action at Time t
+Observation
+What the system can
+measure at time : pixels,
+sensors, text, or a screen.
+Action
+An input applied to the
+world: a push, motor
+command, game move, or
+click.
+ is the observation;  is the action at time .
+o  
+t t a  t
+o  
+t a  t t
+44
+
+=== PAGE 45/81 ===
+DATA AND MATHEMATICS HISTORY Hₜ
+History Contains Past Observations and Actions
+→ → → →
+ stays separate because we want to predict its consequence.
+o
+ 
+t−2 a
+ 
+t−2 o
+ 
+t−1 a
+ 
+t−1 o
+ 
+t
+h  =t (o  , a  )≤t <t a  t
+45
+
+=== PAGE 46/81 ===
+DATA AND MATHEMATICS PREDICTION TARGET
+Specify the Prediction Horizon and Target
+HORIZON
+How far ahead?
+One step or a segment extending through time .
+H
+t + H
+TARGET
+What information?
+Pixels, pose, contact, task signals, or a learned
+representation.
+Y
+ 
+t+1:t+H
+46
+
+=== PAGE 47/81 ===
+NEURAL COMPUTATION ONE LAYER
+One Neural-Network Layer
+INPUT VECTOR
+→
+AFFINE MAP
+→
+NONLINEARITY
+→
+OUTPUT VECTOR
+ · the weights and biases are learned from data.
+u ∈ Rd  in W u + b
+W ∈ Rd  ×d  out in
+σ( ⋅ ) v
+v = σ(W u + b)
+47
+
+=== PAGE 48/81 ===
+NEURAL COMPUTATION WHY NONLINEARITY MATTERS
+Two Affine Layers Are Still One Affine Map
+NO ACTIVATION
+Equivalent to one layer
+Combine the two matrices and the two biases.
+W
+ 
+(W
+ 
+u +2 1 b
+ 
+) +1 b
+ 
+2
+WITH AN ACTIVATION
+Cannot collapse
+to one affine layer
+The nonlinearity makes the composition more
+expressive.
+W  σ(W  u +2 1 b  ) +1 b  2
+48
+
+=== PAGE 49/81 ===
+NEURAL COMPUTATION DEPTH
+A Deep Network Composes Multiple Layers
+INPUT
+vector or tensor →
+LAYER 1
+hidden vector →
+LAYERS 2 … L
+hidden vectors →
+OUTPUT
+prediction
+f  =θ f  ∘θ  
+L
+(L) ⋯ ∘ f  ∘θ  
+2
+(2) f  
+θ  
+1
+(1)
+49
+
+=== PAGE 50/81 ===
+NEURAL COMPUTATION LEARNING
+Training Minimizes a Loss
+1 · PREDICTION
+data → model
+output
+→
+2 · LOSS
+output + target →
+scalar
+→
+3 · GRADIENT
+→
+4 · UPDATE
+Backpropagation computes the gradient.
+∇  Lθ θ ← θ − η∇  Lθ
+50
+
+=== PAGE 51/81 ===
+NEURAL COMPUTATION MLP
+MLP: Fully Connected Layers
+CIS 4190/5190 · Spring 2026 · L17 p.48
+DEFINITION
+All-to-all connections
+Each output unit uses all input coordinates.
+TYPICAL USE
+Fixed-length vectors
+State vectors, action vectors, and small output heads.
+LIMITATION
+No built-in space or time
+Flattening an image removes its grid structure.
+51
+
+=== PAGE 52/81 ===
+NEURAL COMPUTATION CONVNET
+ConvNet: Local Filters with Shared Weights
+CIS 4190/5190 · Spring 2026 · L15 p.48
+STEP 1
+Restrict connectivity
+Each output sees a local receptive field instead of the whole image.
+STEP 2
+Share the weights
+The same learned detector is reused at many spatial locations.
+WORLD-MODEL USE
+Encode spatial evidence
+A CNN can encode each frame; a separate mechanism must still connect
+time and actions.
+52
+
+=== PAGE 53/81 ===
+NEURAL COMPUTATION SPACE IS NOT TIME
+A Frame Encoder Does Not Model Time
+frame
+frame
+frame
+→
+shared CNN
+spatial encoding →
+feature map
+feature map
+feature map
+→
+temporal
+model
+still required
+Motion requires combining multiple frames and actions.
+t − 2
+t − 1
+t
+53
+
+=== PAGE 54/81 ===
+NEURAL COMPUTATION RNN
+RNN: Update Memory at Each Time Step
+CIS 4190/5190 · Spring 2026 · L17 p.50
+UPDATE
+Reuse the same function
+The same input and recurrent maps are used at every time step.
+MEMORY
+Carry a hidden vector forward
+Earlier inputs can affect later outputs.
+PREDICTION
+Read from the hidden vector
+The current memory can be mapped to a prediction.
+54
+
+=== PAGE 55/81 ===
+NEURAL COMPUTATION TRANSFORMER
+Transformer: Process a Sequence of Tokens
+CIS 4190/5190 · Spring 2026 · L18 p.83
+TOKEN
+One input item represented as a vector
+An image patch, sensor reading, or action can be one token.
+INPUT
+A sequence of tokens
+All tokens enter the Transformer together.
+OUTPUT
+One updated vector per token
+Position and time encodings mark where and when each token occurs.
+55
+
+=== PAGE 56/81 ===
+NEURAL COMPUTATION SELF-ATTENTION
+Self-Attention: Compare Tokens and Mix Values
+CIS 4190/5190 · Spring 2026 · L18 p.44
+CONVOLUTION
+Use a fixed local neighborhood
+Each position receives information from nearby positions.
+SELF-ATTENTION
+Compare each token with all tokens
+Query-key scores become attention weights.
+OUTPUT
+Take a weighted sum of values
+Tokens with larger weights contribute more.
+56
+
+=== PAGE 57/81 ===
+NEURAL COMPUTATION COMPARISON
+Comparison of Neural Architectures
+ARCHITECTURE INPUT OPERATION COMMON USE
+MLP fixed-length vector fully connected layers state/action model or output head
+CNN image or spatial grid shared local filters frame encoder or decoder
+RNN sequence recurrent memory update temporal model
+Transformer token sequence self-attention long or multimodal context
+57
+
+=== PAGE 58/81 ===
+NEURAL COMPUTATION → PROBABILITY INPUTS AND OUTPUTS
+A World Model Specifies Inputs, Target, and Distribution
+ROLE SYMBOL MEANING EXAMPLE
+History hₜ past observations and actions frames + past controls
+Action aₜ … aₜ₊H₋₁ candidate future input push or motor command
+Target Yₜ₊₁ … Yₜ₊H future quantity to predict pixels, pose, or contact
+Output pθ(Y | h, a) conditional distribution probabilities or density
+58
+
+=== PAGE 59/81 ===
+PROBABILITY AND LEARNING POINT PREDICTION
+Deterministic Model: One Prediction
+History and action produce one predicted next target.
+history action predicted target
+  =y^t+1 f  (h  , a )θ t t
+h  
+t a  t   y^t+1
+59
+
+=== PAGE 60/81 ===
+PROBABILITY AND LEARNING SEVERAL FUTURES
+The Same History and Action
+Can Lead to Different Futures
+Unknown friction and contact conditions can change the result.
+same history
++ same push
+↗
+→
+↘
+slide far
+slide a little
+stick
+60
+
+=== PAGE 61/81 ===
+PROBABILITY AND LEARNING POSSIBILITY VS REALIZATION
+Random Variable vs. Observed Value
+BEFORE OBSERVATION
+Possible future values
+Capital  denotes a random variable.
+Y
+ 
+t+1
+Y
+AFTER OBSERVATION
+One recorded value
+Lowercase  denotes the value stored in the dataset.
+y
+ 
+t+1
+y
+61
+
+=== PAGE 62/81 ===
+PROBABILITY AND LEARNING CONDITIONAL PROBABILITY
+Condition on History and Action
+PREDICTED VARIABLE
+Yₜ₊₁
+random next target
+GIVEN INPUTS
+hₜ, aₜ
+history and candidate action
+MODEL PARAMETERS
+θ
+learned during training
+p  Y ∣ h  , a  
+θ( t+1 t t)
+62
+
+=== PAGE 63/81 ===
+PROBABILITY AND LEARNING DISTRIBUTION PARAMETERS
+The Network Outputs Distribution Parameters
+DISCRETE TARGET
+Categorical probabilities
+Logits become probabilities over outcomes such as
+stick, slide, or topple.
+f
+ 
+(h
+ 
+, a
+ 
+) →θ t t ℓ → softmax(ℓ)
+CONTINUOUS TARGET
+Gaussian mean and scale
+ and  define a Gaussian density over position or
+velocity.
+f
+ 
+(h
+ 
+, a
+ 
+) →θ t t (μ, σ)
+μ σ
+63
+
+=== PAGE 64/81 ===
+PROBABILITY AND LEARNING LIKELIHOOD
+Higher Probability → Lower NLL
+OBSERVED FUTURE
+the puck slides far
+The same recorded outcome is scored
+by two models.
+MODEL ASSIGNS
+large loss
+MODEL ASSIGNS
+small loss
+p  (y ∣θ h, a) = 0.10
+− log(0.10) = 2.30
+p  (y ∣θ h, a) = 0.70
+− log(0.70) = 0.36
+64
+
+=== PAGE 65/81 ===
+PROBABILITY AND LEARNING DATASET OBJECTIVE
+Training Averages NLL Across the Dataset
+ONE TRAINING EXAMPLE
+history + action → observed futureh(i) a(i) y(i)
+D = (h , a , y )  { (i) (i) (i) }
+i=1
+N
+L(θ) = −   log p  y ∣ h , aN 1 ∑i=1 N θ( (i) (i) (i))
+65
+
+=== PAGE 66/81 ===
+WORLD-MODEL FORMULATION ONE STEP
+One-Step Prediction Distribution
+Predict a distribution over the next target from history and one candidate action.
+history candidate action random next target
+p  Y  ∣ h  , a  
+θ( t+1 t t)
+h  
+t a  t Y  t+1
+66
+
+=== PAGE 67/81 ===
+WORLD-MODEL FORMULATION HORIZON H
+Multi-Step Prediction Distribution
+available history
+CANDIDATE
+ACTIONS ···
+FUTURE TARGET ···
+h  
+t
+a  
+t a  t+1 a  t+H−1
+Y  
+t+1 Y  t+2 Y  t+H
+p  Y  ∣ h  , a  
+θ( t+1:t+H t t:t+H−1)
+67
+
+=== PAGE 68/81 ===
+WORLD-MODEL FORMULATION THREE VARIABLES
+Observation, History, and Latent State
+PHYSICAL WORLD
+complete state
+usually not fully observed
+→
+MEASUREMENT
+current observation
+→
+AVAILABLE EVIDENCE
+observations + past actions
+→
+LEARNED SUMMARY
+latent predictive state
+ = current observation  = available history  = encoded history
+o
+ 
+t h
+ 
+t z
+ 
+=t E
+ 
+(h
+ 
+)θ t
+o  
+t h  t z  t
+68
+
+=== PAGE 69/81 ===
+WORLD-MODEL FORMULATION LATENT-STATE FORM
+Encode History into a Latent State
+DIRECT INPUT
+Use history and candidate actions.
+→
+ENCODER
+Map history to a latent vector.
+→
+LATENT INPUT
+Use the latent vector and candidate actions.
+p  Y  ∣ h  , a  
+θ( t+1:t+H t t:t+H−1) z  =t E  (h  )θ t p  Y  ∣ z  , a  θ( t+1:t+H t t:t+H−1)
+69
+
+=== PAGE 70/81 ===
+WORLD-MODEL FORMULATION COMPONENTS
+Encoder → Predictor → Output Distribution
+AVAILABLE EVIDENCE
+observations and past
+actions
+→
+ENCODE
+→
+PREDICT UNDER ACTION
+predictor →
+READ OUT
+distribution head
+These computations may be separate modules or one shared network.
+h  
+t E  
+θ
+z  =t E  (h  )θ t z  +t a  t:t+H−1 p  (Y  ∣θ t+1:t+H z  , a)t
+70
+
+=== PAGE 71/81 ===
+WORLD-MODEL FORMULATION A BROADER COURSE VIEW
+World Modeling Is a Capability, Not One Model
+The capability is to answer useful probabilistic questions about how world variables can evolve.
+ACTION-FREE INTERFACE
+Predict the world
+Video, observations, objects, or learned
+features.
+SUPPLIED ACTIONS
+Predict consequences
+The canonical controllable query developed
+today.
+JOINT CONTINUATION
+Model world + action
+Recent world–action models expose both
+modalities.
+ may be pixels, objects, physical variables, or latents. Lowercase  is supplied; uppercase  is modeled as random.
+p
+ 
+Y ∣ h
+ 
+θ( t+1:t+H world t) p  Y  ∣ h  , a  θ( t+1:t+H world t t:t+H−1) p  Y  , A  ∣ h  θ( t+1:t+H world t:t+H−1 t)
+Y world a A
+71
+
+=== PAGE 72/81 ===
+WORLD-MODEL FORMULATION WHAT THE JOINT BUYS
+Joint Modeling Connects Actions and Consequences
+ACTION QUERY
+What tends to be done?
+A behavior or policy interface.
+WORLD QUERY
+What follows this action?
+A consequence-prediction interface.
+JOINT QUERY
+How do both co-evolve?
+An aligned world–action interface.
+Action-only prediction does not expose world consequences. Joint behavior modeling does not by itself choose the best action.
+p  (Y  , A  ∣θ future world future h  ) =t p  (A  ∣θ future h  ) p  (Y  ∣t θ future world h  , A  )t future
+p  (A  ∣θ future h  )t p  (Y  ∣θ future world h  , A  )t future p  (Y  , A  ∣θ future world future h  )t
+72
+
+=== PAGE 73/81 ===
+WORKED EXAMPLE MAKE THE FORMULATION CONCRETE
+ONE COHERENT EXAMPLE
+What Happens After We
+Push the Blue Block?
+We will specify one model from beginning to end: history · latent
+state · action · target · uncertainty · objective.
+CURRENT SCENE
+73
+
+=== PAGE 74/81 ===
+WORKED EXAMPLE EVIDENCE
+Recent Frames Reveal Motion Missing from One Image
+frame → previous push → frame →contact change → frame
+ compresses the evidence for prediction.
+t − 2 t − 1 t
+h  =t (o  , a  )≤t <t z  =t E  (h  )θ t
+74
+
+=== PAGE 75/81 ===
+WORKED EXAMPLE CANDIDATE ACTIONS
+A Push Must Specify Direction, Magnitude, and Duration
+The action sequence is supplied to the model; selecting an action belongs to a later decision system.
+CANDIDATE A
+Left · light · short
+←
+A brief, low-magnitude push on the same blue block.
+CANDIDATE B
+Right · hard · long
+⟹
+A longer, higher-magnitude push in the opposite
+direction.
+75
+
+=== PAGE 76/81 ===
+WORKED EXAMPLE TARGET, HORIZON, UNCERTAINTY
+The Query Must Fix What the Future Contains
+TARGET
+Tower pose + contact
+Predict whether blocks move, touch,
+separate, or begin to fall.
+HORIZON
+Next  steps
+Follow the early response through possible
+loss of stability.
+UNCERTAINTY
+Several outcomes remain
+Friction, mass, contact, occlusion, and
+execution are only partially known.
+H
+Y  =t+1:t+H {future pose and contact variables}
+76
+
+=== PAGE 77/81 ===
+WORKED EXAMPLE ACTION CHANGES THE QUERY
+Each Push Defines a Different Future Distribution
+SAME LATENT STATE · ACTION A
+Light push left
+Most mass may remain near upright, with some
+probability of leaning.
+p  Y  ∣ z  , a  
+θ( t+1:t+H t t:t+H−1 A )
+SAME LATENT STATE · ACTION B
+Hard push right
+Probability can shift toward sliding, separation, or
+collapse.
+p  Y  ∣ z  , a  
+θ( t+1:t+H t t:t+H−1 B )
+77
+
+=== PAGE 78/81 ===
+EXAMPLE TWO IMPLEMENTATIONS
+CNN + RNN vs. Transformer
+MODULAR VISUAL SEQUENCE MODEL
+frames → shared CNN → RNN memory +
+action → distribution head
+FUSED TOKEN MODEL
+frame patches + action tokens + time →
+Transformer → distribution head
+Both take history and action as input and output a distribution over .
+p  (Y ∣θ z  , a)t p  (Y ∣θ h  , a)t
+Y
+78
+
+=== PAGE 79/81 ===
+WORKED EXAMPLE TRAINING OBJECTIVES
+One-Step and Sequence Losses Differ
+A sequence target does not by itself imply recursive rollout or autoregressive factorization.
+ONE STEP
+Score the next outcome
+Each training window supervises one immediate target.
+L
+ 
+=1 − log p
+ 
+(y
+ 
+∣θ t+1 h
+ 
+, a
+ 
+)t t
+DIRECT SEQUENCE
+Score the observed segment
+One model call scores the chosen future segment.
+L
+ 
+=H − log p
+ 
+(y
+ 
+∣θ t+1:t+H h
+ 
+, a
+ 
+)t t:t+H−1
+79
+
+=== PAGE 80/81 ===
+SYNTHESIS ACROSS DOMAINS
+Inputs and Targets Across Domains
+DOMAIN HISTORY CANDIDATE ACTION FUTURE TARGET
+Physical system frames + sensors force or motor command pose, contact, or pixels
+Game screens + past moves joystick or discrete move screen, event, or value-relevant feature
+Software agent page state + interaction log click, type, or command next interface state or task event
+p  Y  ∣ available history, candidate actionsθ( future )
+80
+
+=== PAGE 81/81 ===
+NEXT LECTURE LECTURE 3
+Next: Where Does the Experience Come From?
+TODAY
+Define the prediction
+problem
+Data · neural computation · probability · latent state
+· learning objective
+→
+LECTURE 3
+Environments, simulators,
+and rollouts
+reset · step · trajectories · experience collection
+81

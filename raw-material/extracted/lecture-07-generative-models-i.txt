@@ -1,0 +1,987 @@
+=== PAGE 1/52 ===
+CIS 6280 · FALL 2026
+WORLD MODELS
+LECTURE 7
+Generative Models I · Latent Variables and Adversarial Learning
+Jiatao Gu University of Pennsylvania · September 15, 2026
+
+=== PAGE 2/52 ===
+COURSE LOGISTICS CIS 6280 · LECTURE 7
+Course Logistics
+When Announcement
+Assignment 1 Released Sep 10 · due Sep 24. Details and submission on Canvas.
+Today · Sep 15 Tentative: virtual via Zoom. Link and confirmation on Canvas.
+Thu · Sep 17 Tentatively canceled. Check Canvas for confirmation.
+Next lecture · Sep 22 Tentative: virtual via Zoom. L8: autoregressive models.
+Recap + Yann video: 20 min. VAE and its SSM connection: 43 min. GAN: 5 min. World Models: 15 min. + 2 min buffer.
+Bring last weekʼs question forward: what information does the learning signal preserve?
+CIS 6280 · course schedule 02 / 52
+
+=== PAGE 3/52 ===
+L5 / L6 DISCUSSION CIS 6280 · LECTURE 7
+Last Week: Learning Signals
+Follow the arrows: what is encoded, predicted, and compared?
+Reconstruction
+observation target
+Contrastive
+feature comparison
+JEPA example
+learned feature target
+x
+visible input
+Encoder z Decoder x̂
+prediction
+Pixel loss x target
+observed pixels
+xa, xbtwo views Encoder + projection za, zbpositive pair Contrastive loss relative similarity z⁻ other examples
+x context
+visible patches
+Encoder z Predictor ẑ target
+prediction
+Feature loss z target
+target encoder
+Two target spaces: observations and learned features. Contrastive learning also compares learned features.
+Does lower pretraining loss mean a better representation?
+Only after we specify what information the downstream task needs.
+The target and the loss shape what the representation is rewarded for preserving.
+ ·  · MAESimCLRI-JEPA 03 / 52
+
+=== PAGE 4/52 ===
+L5 / L6 DISCUSSION CIS 6280 · LECTURE 7
+Reconstruction
+x visible
+visible patches
+Encoder
+fθ z
+features
+Decoder
+gψ x̂Mmasked pixels Pixel loss compare at M
++ mask tokens / positions
+xMobserved target
+Example: MAE Target pixels come from the image; they are hidden from the encoder.
+Visible patches → reconstruction → original
+Learning pressure: recover missing visual information.
+Task mismatch: a tiny traffic light may matter more than a large texture
+region.
+Is color a nuisance?
+L  =rec   ∥  −∣M∣ 1 k∈M ∑ x^k x  ∥k 2
+For some shape tasks, yes. For traffic lights, color can determine the action.
+Reconstruction can learn useful features. Pixel importance and task importance may differ.
+MAE 04 / 52
+
+=== PAGE 5/52 ===
+L5 / L6 DISCUSSION CIS 6280 · LECTURE 7
+Contrastive Learning
+x
+one image
+xaview a Encoder fθ rafeatures Projection gψ zaloss embedding
+xbview b Encoder fθ rbfeatures Projection gψ zbloss embedding
+augment
+Contrastive loss
+positive vs. other examples
+Shared weights across both views z⁻: other batch images → same networks
+The positive is included in the denominator. The downstream readout often uses r, before projection.
+Should two crops agree if one crop removes the object?
+ℓ
+ 
+=i − log  
+ exp(sim(z  ,z  )/τ)∑j=i i j
+exp(sim(z
+ 
+,z
+ 
+)/τ)i i +
+The positive-pair choice is an assumption about which information should survive.
+Augmentations choose what to match; negatives choose what to distinguish.
+SimCLR 05 / 52
+
+=== PAGE 6/52 ===
+L5 / L6 DISCUSSION CIS 6280 · LECTURE 7
+Learned Targets: Two Training Recipes
+Example: I-JEPA
+xCcontext excludes T Context encoder fθ zC Predictor gφ ẑTprediction Feature loss compare at T
++ target positions T
+x
+full image
+Target encoder
+fθ̄
+Select target tokens
+positions T zTtarget features stop-gradient
+EMA weights
+Training recipe Examples What accompanies agreement?
+Teacher-based DINO / BYOL / I-JEPA Slow targets + recipe-specific asymmetry
+Distribution regularization VICReg / LeJEPA Feature variation / distribution constraints
+LeJEPA uses view matching + SIGReg, without a teacher. The graph above is the I-JEPA example.
+Does a learned target automatically become semantic?
+No. Its useful information still needs a downstream test.
+Separate the prediction task, the source of the target, and the mechanism controlling collapse.
+ ·  ·  ·  · DINOBYOLI-JEPAVICRegLeJEPA / SIGReg 06 / 52
+
+=== PAGE 7/52 ===
+L5 / L6 DISCUSSION CIS 6280 · LECTURE 7
+Which Representation Is Better?
+Better for a specified task, with a specified readout and budget.
+Required information Useful evaluation What that result does not establish
+Object category Frozen encoder + matched classification
+probe
+Motion or action-conditioned dynamics
+Position and orientation Matched spatial readout on held-out scenes Unobserved velocity or hidden forces
+Future motion Predict held-out trajectories from history Reliable long-horizon control
+Action consequences Rollout tests and closed-loop task success Reliability outside the tested setting
+Can method A win classification while method B is better for control?
+Yes. They can retain different information, and the readout can access it differently.
+Compare the same task, data, encoder budget and readout. Then inspect the failures.
+ ·  ·  · MAESimCLRI-JEPAV-JEPA 2 07 / 52
+
+=== PAGE 8/52 ===
+L5 / L6 DISCUSSION CIS 6280 · LECTURE 7
+Prediction and Uncertainty
+With a fixed target representation, squared error favors the conditional mean.
+A constructed example
+Two equally likely target values:
+Zero minimizes MSE, even when zero is not a possible target.
+Two target spaces
+Pixels: averaging alternatives can blur a prediction.
+Features: averaging still occurs if the features distinguish
+those alternatives.
+A feature map can also remove an unpredictable detail. We must decide
+whether that detail matters.
+Must every predictor sample all possible outcomes?
+g (c) =∗ E[Y ∣c]
+Y = −1 or Y = +1
+g (c) =∗ 0
+Only if the task needs those alternatives. A point prediction can be useful when relevant uncertainty is small.
+Target space and uncertainty modeling are separate choices. This motivates todayʼs generative models.
+ · DiffMAEI-JEPA 08 / 52
+
+=== PAGE 9/52 ===
+L5 / L6 DISCUSSION CIS 6280 · LECTURE 7
+SIGReg: Across Images, Along Directions
+LeJEPA Figure 2: projections and their distributions
+One column of U:
+B values from B different images.
+A contains K sampled unit directions. Compare each columnʼs distribution
+with a standard Gaussian.
+Do we assign a random Gaussian target vector to each image?
+Z ∈ R , A ∈B×d Rd×K
+U =ZA ∈ RB×K
+L = (1 −λ)L  +match λR  SIGReg
+No. Matching relates views of one image. SIGReg constrains a distribution across images.
+Views should agree within an image. Features should remain distributed across images.
+ · LeJEPA / SIGRegSIGReg code 09 / 52
+
+=== PAGE 10/52 ===
+L5 / L6 DISCUSSION CIS 6280 · LECTURE 7
+SIGReg: Distribution and Information
+For one unit direction, let . At frequency :
+One frequencyʼs discrepancy from the Gaussian reference.
+What the constraint addresses What still needs evidence
+Identical features incur a distribution penalty Optimization always avoids collapse
+Sampled projections approach the reference An exact high-dimensional distribution match
+A nonconstant, spread-out embedding Task-relevant position, motion or action effects
+Suppose z records only an irrelevant variable, already distributed as N(0, I).
+u  =b a z  
+⊤ b ω
+C =   cos(ωu  ), S =B 1 b ∑ b   sin(ωu  )B 1 b ∑ b C −e +[ −ω /22 ] 2 S2
+The Gaussian test cannot decide that the variable is irrelevant. The task and evaluation must do that.
+A distribution constraint discourages degeneracy. It does not identify task-relevant information.
+ · LeJEPA / SIGRegSIGReg code 10 / 52
+
+=== PAGE 11/52 ===
+L5 / L6 DISCUSSION CIS 6280 · LECTURE 7
+Representations for World Models
+A representation defines what the predictor can use and what it predicts.
+Component Interface Question to test
+Observation encoding What is recoverable from this observation?
+State inference What does the observation history tell us about
+the hidden state?
+Predictive dynamics How do candidate actions change the future?
+Here  is the hidden state from L3. The posterior describes uncertainty about it; an observation feature  is not automatically the state.
+A perfect reconstruction of one frame: enough to predict the next frame?
+z  =t f(o  )t
+p(s  ∣t o  ,a  )≤t <t
+p(s  ∣t+1 s  ,a  )t t
+s  
+t z  t
+Not if two hidden velocities produce the same image. History or a belief over hidden state may be needed.
+Representation learning can support a world model. Predictive dynamics must also be specified and tested.
+ · World Models V-JEPA 2 11 / 52
+
+=== PAGE 12/52 ===
+L5 / L6 DISCUSSION CIS 6280 · LECTURE 7
+World Models and JEPA
+Example What it supplies World-model question
+I-JEPA Masked image feature prediction What adds temporal evolution?
+V-JEPA 2 pretraining Predictive video feature learning What is visible at forecasting time?
+V-JEPA 2-AC Action-conditioned latent dynamics Do imagined actions support control?
+Ha & Schmidhuber (2018) VAE + MDN-RNN dynamics Can the generative model support behavior?
+JEPA is an approach to learning and predicting representations.
+World modeling asks what a system can predict about an environment.
+Does “predicting a target” always mean “predicting a future”?
+No. Masked completion can use context unavailable at the forecast time. Check the information boundary.
+Today: how latent-variable and adversarial models learn distributions over possible observations.
+ ·  · I-JEPAV-JEPA 2 World Models 12 / 52
+
+=== PAGE 13/52 ===
+FROM REPRESENTATIONS TO GENERATIVE MODELS CIS 6280 · LECTURE 7
+Yann LeCun on Generative Models
+Yann LeCun · 21:06–25:08 · 4 min 02 sec
+While watching: which details should a predictive representation keep or ignore?
+Keep this question in mind: what does a reconstruction objective ask z to retain?
+Yann LeCun · ETH Zurich talk · 21:06–25:08 13 / 52
+
+=== PAGE 14/52 ===
+LATENT-VARIABLE MODELS CIS 6280 · LECTURE 7
+From Features to Hidden Causes
+L5 / L6 connection · We learned features by choosing what an encoder should predict.
+Starting point Direction Question
+L5 / L6: representations What information survives the encoder?
+L3 / L4: state-space models How does a hidden state generate an
+observation?
+Can we learn a model of observations and use inference in that model to obtain a representation?
+Where should we begin?
+x  
+f
+z
+s  ⟶t o  t
+With the familiar state → observation relation, using just one observation first.
+First specify how observations are generated. Then ask how to infer their hidden causes.
+ · State-space models · ProbMLKingma & Welling · VAE 14 / 52
+
+=== PAGE 15/52 ===
+LATENT-VARIABLE MODELS CIS 6280 · LECTURE 7
+Learning the Observation Model
+L3 / L4 recall · For a fixed action sequence:
+p(s
+ 
+,o
+ 
+∣0:T 0:T a
+ 
+) =0:T −1 p(s  )  p(o  ∣0
+t=0
+∏
+T
+t s
+ )  p(s  ∣t
+t=0
+∏
+T −1
+t+1 s
+ 
+,a
+ 
+)t t
+Keep only the initial observation: T = 0. Rename s₀ as z, and o₀ as x.
+p(s  ,o  ) =0 0 p(s  )p(o  ∣0 0 s  ) ⟶0 p  (z,x) =θ p(z)p  (x ∣θ z)
+Familiar object Learned image model
+Initial-state prior Choose a latent prior .
+Observation model Use a neural network to parameterize .
+p(z)
+p  (x ∣θ z)
+z is an observation representation. This factorization alone does not make it a predictive state.
+State-space models · ProbML 15 / 52
+
+=== PAGE 16/52 ===
+LATENT-VARIABLE MODELS
+Latent-Variable Generative Models
+1. Draw a latent 2. Draw an observation
+The decoder turns a simple latent distribution into a flexible distribution over observations.
+p(z)
+generate
+p  (x ∣θ z)
+z x
+z: latent   ·   x: observation
+p  (x,z) =θ p(z)p  (x ∣θ z)
+z ∼p(z) = N (0,I) x ∼p  (x ∣θ z)
+p  (x) =θ p(z)p  (x ∣∫ θ z)dz
+Latent variables let many different explanations generate different observations.
+Kingma & Welling · VAE 16 / 52
+
+=== PAGE 17/52 ===
+LATENT-VARIABLE MODELS
+Decoder Likelihoods
+L5 / L6 connection · A squared reconstruction loss corresponds to a particular likelihood.
+Observation model Reconstruction term
+Fixed-variance Gaussian Scaled squared error; C is constant in θ and z.
+Bernoulli, for binary observations Binary cross-entropy.
+A richer conditional distribution A different likelihood and a different modeling assumption.
+p(z)
+generate
+p  (x ∣θ z)
+z x
+z: latent   ·   x: observation
+p  (x ∣θ z) = N x;μ  (z),σ  I( θ x 2 )
+− logp  (x ∣θ z) =  +2σ  
+x2
+∥x −μ  (z)∥θ 2 C
+Reconstruction is a modeling choice about errors, noise, and unresolved variation.
+Kingma & Welling · VAE 17 / 52
+
+=== PAGE 18/52 ===
+LATENT-VARIABLE MODELS
+Maximum Likelihood
+Sampling is easy: draw z, then decode.
+Scoring an observed x can be hard: integrate over all latent explanations.
+Could we just average likelihoods from prior samples?
+p(z)
+generate
+p  (x ∣θ z)
+z x
+z: latent   ·   x: observation
+ E  logp  (x)
+θ
+max x∼p  
+data θ
+logp  (x) =θ log p(z)p  (x ∣∫ θ z)dz
+In principle yes. In high dimensions, most prior samples may explain the observed x poorly.
+An easy sampler does not automatically give an easy likelihood.
+Kingma & Welling · VAE 18 / 52
+
+=== PAGE 19/52 ===
+LATENT-VARIABLE MODELS
+Posterior Inference
+The posterior asks which latents could explain this particular observation.
+L3 / L4 connection · Gaussian conditioning solved this inference problem exactly.
+Linear Gaussian observation model Neural observation model
+Gaussian conditioning had a closed form. The posterior is generally not available in closed form.
+A distribution represented uncertainty about state. We still want a distribution over plausible latents.
+p(z)
+generate
+p  (x ∣θ z)
+z x
+infer p  (z ∣θ x)
+p  (z ∣θ x) =  
+p  (x)θ
+p(z)p  (x ∣z)θ
+Next question: can we find a tractable distribution that approximates this posterior?
+The inference question is familiar; the neural observation model makes the computation harder.
+ · State-space models · ProbMLKingma & Welling · VAE 19 / 52
+
+=== PAGE 20/52 ===
+LATENT-VARIABLE MODELS
+Variational Inference
+Turn posterior inference into an optimization problem over distributions.
+1. Choose a tractable family. For example, Gaussians with adjustable mean and variance.
+We can optimize a separate λ for every x. A neural network is not required.
+p(z)
+generate
+p  (x ∣θ z)
+z x
+infer q  (z)λ (x)∗
+q  (z) =λ N z;μ, diag(e ) , λ =( ℓ ) (μ, ℓ)
+2. Fit its parameters to the posterior. Hold the model θ and observation x fixed.
+λ (x) =∗ arg  D  q  (z) ∥p  (z ∣x)
+λ
+min KL( λ θ )
+Variational inference = choose a distribution family, then optimize the approximation.
+Kingma & Welling · VAE 20 / 52
+
+=== PAGE 21/52 ===
+LATENT-VARIABLE MODELS
+Amortized Inference: An Encoder
+Optimize separately for each input Share an inference network
+Run an optimization loop for every x. Predict the parameters in one forward pass.
+Training this shared encoder with a variational objective is amortized variational inference.
+Next: rewrite this objective using the joint density we can evaluate.
+p(z)
+generate
+p  (x ∣θ z)
+z x
+infer q  (z ∣ϕ x)
+x ⟶λ (x)∗ x  
+encoder  
+ϕ
+λ  (x)ϕ
+λ  (x) =ϕ (μ  (x), ℓ  (x)), q  (z ∣ϕ ϕ ϕ x) :=q  (z)λ  (x)ϕ
+ E  D q  (z ∣x) ∥p  (z ∣x)
+ϕ
+min x KL( ϕ θ )
+The encoder shares the work of approximate inference across observations.
+Kingma & Welling · VAE 21 / 52
+
+=== PAGE 22/52 ===
+LATENT-VARIABLE MODELS
+ELBO: An Exact Identity
+The final KL is nonnegative. Therefore ELBO ≤ log likelihood.
+p(z)
+generate
+p  (x ∣θ z)
+z x
+infer q  (z ∣ϕ x)
+  
+D  (q  (z ∣x)∥p  (z ∣x))KL ϕ θ = E  [logq  (z ∣x) − logp  (z ∣x)]q ϕ θ
+= E  [logq  (z ∣x) − logp  (x,z)] + logp  (x)q ϕ θ θ
+L
+ 
+(x) :=ELBO E
+ 
+[logp
+ 
+(x,z) −q θ logq
+ 
+(z ∣ϕ x)]
+logp
+ 
+(x) =θ L
+ 
+(x) +ELBO D
+ 
+(q
+ 
+(z ∣KL ϕ x)∥p
+ 
+(z ∣θ x))
+The posterior approximation determines how tightly the ELBO bounds the likelihood.
+Kingma & Welling · VAE 22 / 52
+
+=== PAGE 23/52 ===
+LATENT-VARIABLE MODELS
+ELBO: Reconstruction and Prior
+L5 / L6 connection · The reconstruction term now sits inside a latent-variable likelihood objective.
+Maximize the ELBO over both the inference network φ and the decoder θ.
+p(z)
+generate
+p  (x ∣θ z)
+z x
+infer q  (z ∣ϕ x)
+L  (x) =ELBO E  [logp(z) +q logp  (x ∣θ z) − logq  (z ∣ϕ x)]
+L  (x) =ELBO  −
+reconstruction likelihood
+ E  logp  (x ∣z)q  (z∣x)ϕ θ  
+prior KL
+ D  (q  (z ∣x)∥p(z))KL ϕ
+Fit observations while making inferred latents compatible with the generative prior.
+Kingma & Welling · VAE 23 / 52
+
+=== PAGE 24/52 ===
+LATENT-VARIABLE MODELS
+ELBO: Tightness
+Quantity What it compares
+Training penalty  · posterior approximation vs prior
+Gap to log likelihood  · approximation vs true posterior
+Does a tight bound require the training prior KL to be zero?
+p(z)
+generate
+p  (x ∣θ z)
+z x
+infer q  (z ∣ϕ x)
+D  (q  (z ∣KL ϕ x)∥p(z))
+D  (q  (z ∣KL ϕ x)∥p  (z ∣θ x))
+q  (z ∣ϕ x) =p  (z ∣θ x) ⟹ L  (x) =ELBO logp  (x)θ
+No. The true posterior can differ substantially from the prior.
+A tight ELBO means accurate inference for the current generative model.
+Kingma & Welling · VAE 24 / 52
+
+=== PAGE 25/52 ===
+LATENT-VARIABLE MODELS
+The Variational Autoencoder
+Infer a latent distribution; sample a code; predict an observation distribution.
+Encoder φ
+Infer a distribution over latents from x.
+Decoder θ
+Assign likelihood to x given a sampled z.
+p(z)
+generate
+p  (x ∣θ z)
+z x
+infer q  (z ∣ϕ x)
+ 
+−L
+ 
+(x)
+θ,ϕ
+min ELBO
+An autoencoder architecture trained as approximate maximum likelihood.
+Kingma & Welling · VAE 25 / 52
+
+=== PAGE 26/52 ===
+LATENT-VARIABLE MODELS
+Gaussian Posteriors
+The encoder outputs µ and log variance ℓ. All vectors have d latent coordinates.
+What does the KL prefer when considered alone?
+p(z)
+generate
+p  (x ∣θ z)
+z x
+infer q  (z ∣ϕ x)
+q  (z ∣ϕ x) = N (μ, diag(e )), p(z) =ℓ N (0,I)
+D  (q  (z ∣KL ϕ x)∥p(z)) =   μ  +e − 1 − ℓ  
+2
+1
+j=1
+∑
+d
+( j 2 ℓ  j j)
+µ = 0 and ℓ = 0, so every conditional posterior becomes N(0, I).
+The reconstruction term must reward information strongly enough to retain it.
+Kingma & Welling · VAE 26 / 52
+
+=== PAGE 27/52 ===
+LATENT-VARIABLE MODELS
+Reparameterization
+Why? The reconstruction loss must update the encoder through a sampled z.
+Separate the random noise from the learned parameters.
+Problem
+A detached draw from qφ gives no gradient path back to µφ and
+ℓφ.
+Solution
+Draw parameter-free noise ε. Compute z as a differentiable
+function of the encoder outputs.
+p(z)
+generate
+p  (x ∣θ z)
+z x
+infer q  (z ∣ϕ x)
+ϵ ∼ N (0,I), z =μ  (x) +ϕ exp(ℓ (x)/2) ⊙ϕ ϵ
+Backprop: reconstruction loss ⟶z ⟶ (μ  , ℓ  ) ⟶ϕ ϕ ϕ
+Same sampling distribution; now reconstruction can train the encoder by backpropagation.
+Kingma & Welling · VAE 27 / 52
+
+=== PAGE 28/52 ===
+LATENT-VARIABLE MODELS
+A VAE Training Step
+# x: [B, ...]; encoder outputs: [B, d]
+mu, logvar = encoder(x)
+eps = randn_like(mu)
+z = mu + exp(0.5 * logvar) * eps
+nll = -decoder_distribution(z).log_prob(x).sum_over_event_dims()
+kl  = 0.5 * (mu**2 + exp(logvar) - 1 - logvar).sum(-1)
+loss = (nll + kl).mean()
+optimizer.zero_grad()
+loss.backward()
+optimizer.step()
+One latent sample per example gives a Monte Carlo estimate of the reconstruction expectation.
+p(z)
+generate
+p  (x ∣θ z)
+z x
+infer q  (z ∣ϕ x)
+Sum likelihood terms over the observation; average the combined objective over examples.
+Kingma & Welling · VAE 28 / 52
+
+=== PAGE 29/52 ===
+LATENT-VARIABLE MODELS
+Reconstruction and Generation
+Operation Latent source What it tests
+Reconstruct an observed x Can a code inferred from x explain x?
+Generate a new x Do prior samples decode into plausible
+observations?
+Does excellent reconstruction guarantee excellent prior samples?
+p(z)
+generate
+p  (x ∣θ z)
+z x
+infer q  (z ∣ϕ x)
+z ∼q  (z ∣ϕ x)
+z ∼p(z)
+Generation: z ∼p(z), x ∼p
+ 
+(x ∣θ z)
+No. Inferred latents may occupy regions that the prior visits differently.
+Evaluate prior generation separately from reconstruction.
+Kingma & Welling · VAE 29 / 52
+
+=== PAGE 30/52 ===
+LATENT-VARIABLE MODELS
+SIGReg and VAE Regularization
+L5 / L6 connection · A shared idea: solve a prediction task while organizing the latent distribution.
+SIGReg in representation learning Prior KL in a VAE
+Task signal Predict / agree across related views Reconstruct the observed input
+Latents One feature vector  per view A distribution  per input
+Gaussian matching Across inputs: the distribution of feature vectors For each input: its conditional distribution vs 
+Its per-input KL also penalizes information carried about x. We can separate these two effects.
+p(z)
+generate
+p  (x ∣θ z)
+z x
+infer q  (z ∣ϕ x)
+task loss + latent distribution regularization
+z =f  (x)ϕ q  (z ∣ϕ x)
+p(z) =
+N (0,I)
+The connection is close: VAE regularization includes aggregate distribution matching.
+Both organize latent distributions; the VAE prior KL adds a cost for input information.
+ · LeJEPA / SIGRegKingma & Welling · VAE 30 / 52
+
+=== PAGE 31/52 ===
+LATENT-VARIABLE MODELS
+What the VAE KL Adds
+p(z)
+generate
+p  (x ∣θ z)
+z x
+infer q  (z ∣ϕ x)
+q  (z) :=ϕ E  q  (z ∣x∼p  
+data ϕ x)
+E  D  (q  (z ∣x KL ϕ x)∥p(z)) =  +
+input information
+ I  (X;Z)q  
+aggregate matching
+ D  (q  (z)∥p(z))KL ϕ
+Same Gaussian aggregate, different information: a one-dimensional example.
+No input information Input-dependent codes
+ for every x ; 
+Aggregate 
+Average VAE KL 0  nats of input information
+q  (z ∣ϕ x) N (0, 1) N (μ(x),  )4 1 μ(X) ∼ N (0,  )4 3
+q
+ 
+(z)ϕ N (0, 1) N (0, 1)
+log 2
+Gaussian aggregate matching can coexist with informative codes; the VAE KL also charges for that information.
+ · LeJEPA / SIGRegKingma & Welling · VAE 31 / 52
+
+=== PAGE 32/52 ===
+LATENT-VARIABLE MODELS
+Posterior Collapse
+The encoder carries little input-specific information. The decoder may learn to ignore z.
+Can z still have nonzero variance during posterior collapse?
+p(z)
+generate
+p  (x ∣θ z)
+z x
+infer q  (z ∣ϕ x)
+q  (z ∣ϕ x) ≈p(z), I  (X;Z) ≈q 0
+p  (x ∣θ z) =p  (x) ⟹θ p  (z ∣θ x) =p(z)
+Yes. z can remain Gaussian noise while carrying no information about x.
+Posterior collapse is loss of input information, not necessarily a constant latent vector.
+Kingma & Welling · VAE 32 / 52
+
+=== PAGE 33/52 ===
+LATENT-VARIABLE MODELS
+Rate and Distortion
+Choice Pressure on the solution
+Higher β A larger penalty for information and prior mismatch.
+Lower β More emphasis on reconstructing observations.
+β = 1 The standard negative ELBO for the specified likelihood.
+L5 / L6 connection · Information useful for reconstruction may differ from information useful for a task.
+p(z)
+generate
+p  (x ∣θ z)
+z x
+infer q  (z ∣ϕ x)
+D = E  [− logp  (x ∣x,q (z∣x)ϕ θ z)], R = E  D  (q  (z ∣x KL ϕ x)∥p(z))
+ D +
+θ,ϕ
+min βR
+Choosing a bottleneck does not identify the right semantics automatically.
+Kingma & Welling · VAE 33 / 52
+
+=== PAGE 34/52 ===
+LATENT-VARIABLE MODELS
+Decoder Means and Samples
+L5 / L6 connection · A squared-error point predictor returns a conditional mean.
+Unresolved alternatives
+If the same z leaves several appearances possible, the
+decoder mean averages them.
+Latent and decoder choices
+Latents can distinguish alternatives. A richer decoder can
+represent residual uncertainty.
+Is blurry output an unavoidable property of every VAE?
+p(z)
+generate
+p  (x ∣θ z)
+z x
+infer q  (z ∣ϕ x)
+μ (z) =∗ E[X ∣Z =z] for a fixed-variance Gaussian decoder
+No. It depends on the information in z, the likelihood family, architecture, and optimization.
+Distinguish a conditional mean, a conditional sample, and a sample from the full model.
+ · Kingma & Welling · VAENVAE · Vahdat & Kautz 34 / 52
+
+=== PAGE 35/52 ===
+LATENT-VARIABLE MODELS
+Conditional Variational Autoencoders
+Let c be information available when making a prediction. Let x be the target.
+During training At prediction time
+Infer z using both c and the observed target x. Sample z using c; the future target x is unavailable.
+Example: c = history + candidate action. Generate possible next observations conditioned on c.
+p  (z ∣θ c)
+generate
+p  (x ∣θ z,c)
+z x
+infer q  (z ∣ϕ x,c)
+p
+ 
+(x,z ∣θ c) =p
+ 
+(z ∣θ c)p
+ 
+(x ∣θ z,c)
+L(x,c) = E  logp  (x ∣q  (z∣x,c)ϕ θ z,c) −D  (q  (z ∣KL ϕ x,c)∥p  (z ∣θ c))
+Training may infer from the target; prediction must respect what is actually known.
+ · Sohn et al. · CVAEKingma & Welling · VAE 35 / 52
+
+=== PAGE 36/52 ===
+LATENT-VARIABLE MODELS
+Latents for Prediction
+L5 / L6 connection · A good representation must preserve information relevant to the intended prediction.
+Driving scene Reconstruct this image Predict / control
+Roadside texture May account for many pixels. May have little task relevance.
+Traffic-light color A small region of the image. Can determine whether to stop.
+Vehicle velocity Not determined by a single position-only frame. History can reveal motion.
+zₜ encodes the current observation; hₜ summarizes earlier observations and actions. Neither is automatically a sufficient state.
+p(z  )t
+generate
+p  (o  ∣θ t z  )t
+z  
+t o  t
+infer q  (z  ∣ϕ t o  )t
+z  ∼t q  (z  ∣ϕ t o  ), h  =t t F  (z  ,a  )ψ <t <t
+Static compression becomes a world-model component when connected to temporal prediction.
+ · Ha & Schmidhuber · World ModelsCIS 6280 · course schedule 36 / 52
+
+=== PAGE 37/52 ===
+LATENT-VARIABLE MODELS
+VAE: The Four Objects
+Object Role
+Generate a latent before seeing an observation.
+Specify an observation likelihood.
+The true posterior induced by the generative model.
+A tractable learned approximation to that posterior.
+Which network is needed to generate a new, unconditional observation?
+p(z)
+generate
+p  (x ∣θ z)
+z x
+infer q  (z ∣ϕ x)
+p(z)
+p  (x ∣θ z)
+p  (z ∣θ x)
+q  (z ∣ϕ x)
+The decoder and a prior sampler. The encoder is used for inference from observed data.
+Next: learn a sampler through discrimination instead of an explicit likelihood.
+Kingma & Welling · VAE 37 / 52
+
+=== PAGE 38/52 ===
+ADVERSARIAL LEARNING CIS 6280 · LECTURE 7
+Generative Adversarial Learning
+Learn a sample distribution through a real-versus-generated classification task.
+Discriminator D Generator G
+Learn to distinguish data samples from generated samples. Change generated samples so D is less able to distinguish them.
+Alternate D and G updates. The basic formulation supplies a sampler, but no posterior encoder q(z | x).
+z ∼p(z), x =G  (z)θ
+  E  logD(x) +
+G
+min
+D
+max x∼p  
+data E  log(1 −z∼p(z) D(G(z)))
+Adversarial discrimination is another way to learn a distribution from data.
+ · Goodfellow et al. · GANKingma & Welling · VAE 38 / 52
+
+=== PAGE 39/52 ===
+ADVERSARIAL LEARNING CIS 6280 · LECTURE 7
+Contrastive Learning and GANs
+L5 / L6 connection · Both use discrimination. What is the label, and what is the final product?
+Contrastive representation learning GAN training
+Discrimination task Identify matching views among alternatives Identify real versus generated samples
+Trainable object of
+interest
+An encoder that exposes useful features A generator that changes the sample distribution
+Why alternatives matter They shape invariance and separation They provide a moving distribution to match
+Typical evaluation Frozen features + specified downstream task Sample distribution, fidelity, and coverage
+Is the GAN discriminator automatically a good general-purpose encoder?
+It may learn useful features, but the adversarial objective does not establish that by itself.
+A discrimination loss is a mechanism; its labels and training loop determine its purpose.
+ · SimCLRGoodfellow et al. · GAN 39 / 52
+
+=== PAGE 40/52 ===
+ADVERSARIAL LEARNING CIS 6280 · LECTURE 7
+Mode Collapse
+A generator can produce convincing samples from too few parts of the data distribution.
+Constructed example Red outcomes Blue outcomes
+Data distribution 50% 50%
+Collapsed generator 100% 0%
+Would checking only a few attractive samples reveal the problem?
+Every generated red outcome might look valid. Half the possible outcomes are still missing.
+Not reliably. We also need coverage and conditional diversity checks.
+Sample quality and distribution coverage are different evaluation axes.
+Goodfellow et al. · GAN 40 / 52
+
+=== PAGE 41/52 ===
+GENERATIVE WORLD MODELS CIS 6280 · LECTURE 7
+Learned Environment Models
+Schmidhuber (1990), Figure 2 · callback to L2
+Model network
+Predict future sensory and reinforcement inputs.
+Control network
+Use the learned model to improve behavior.
+The idea already connects memory, prediction, and
+action.
+World modeling is a functional goal with a history beyond any one representation objective.
+Schmidhuber · 1990 41 / 52
+
+=== PAGE 42/52 ===
+GENERATIVE WORLD MODELS CIS 6280 · LECTURE 7
+World Models (2018)
+Original system schematic · Ha & Schmidhuber (2018)
+V · Vision
+VAE compresses observations.
+M · Memory
+MDN-RNN predicts distributions over future latents.
+C · Controller
+A small policy acts from the learned features.
+The VAE is one component of the system—not the whole world model.
+Ha & Schmidhuber · World Models 42 / 52
+
+=== PAGE 43/52 ===
+GENERATIVE WORLD MODELS CIS 6280 · LECTURE 7
+Vision: A VAE for Observations
+CarRacing · observation and VAE reconstruction
+Learn from collected observations using a reconstruction
+term and a prior KL.
+This objective does not directly ask which details affect future reward.
+z
+ 
+∼t q
+ 
+(z
+ 
+∣ϕ t o
+ 
+)t
+p  (o  ∣θ t z  )t
+Reconstruction creates a compact interface; predictive usefulness remains an empirical question.
+ · Ha & Schmidhuber · World ModelsKingma & Welling · VAE 43 / 52
+
+=== PAGE 44/52 ===
+GENERATIVE WORLD MODELS CIS 6280 · LECTURE 7
+Memory: An MDN-RNN
+Original recurrent prediction diagram
+For each latent coordinate j, predict mixture weights, means, and
+variances.
+The released implementation models coordinates independently given the recurrent context.
+h  =t+1 f  (h  ,z  ,a  )ψ t t t
+  
+p (z  ∣z  ,a  ,h  )ψ t+1,j t t t
+=  π  N (z  ;μ  ,σ  )
+k=1
+∑
+K
+t,j,k t+1,j t,j,k t,j,k 2
+Memory summarizes history; the mixture describes possible next latents.
+ · Ha & Schmidhuber · World ModelsOriginal MDN-RNN code 44 / 52
+
+=== PAGE 45/52 ===
+GENERATIVE WORLD MODELS CIS 6280 · LECTURE 7
+Learning Latent Dynamics
+Stage Training data Objective
+1 · Vision Observations collected from the environment Train the VAE.
+2 · Memory Encoded observations + recorded actions Train next-latent likelihood; freeze V.
+3 · Control Interaction using V and M features Optimize task return; freeze V and M.
+Training histories contain observed latents; imagined histories will contain model samples.
+L  =M −  logp  (z  ∣
+t
+∑ ψ t+1 z  ,a  ,h  )t t t
+A one-step likelihood objective must ultimately support repeated prediction.
+Ha & Schmidhuber · World Models 45 / 52
+
+=== PAGE 46/52 ===
+GENERATIVE WORLD MODELS CIS 6280 · LECTURE 7
+Observation and Imagination
+With a real observation Inside the learned model
+Infer a latent from a new sensor input. Sample a next latent from the transition model.
+New observations can correct the history. No new observation corrects an erroneous rollout.
+A decoder can visualize imagined latents; the controller need not consume decoded pixels.
+z  ∼t q  (z  ∣ϕ t o  )t  ∼zt+1 p  (⋅ ∣ψ  ,a  ,h  )zt t t
+a
+ 
+=t C
+ 
+(
+ 
+,h
+ 
+), h
+ 
+=η zt t t+1 f
+ 
+(h ,
+ 
+,a
+ 
+)ψ t zt t
+Imagination replaces incoming observations with model-generated possibilities.
+Ha & Schmidhuber · World Models 46 / 52
+
+=== PAGE 47/52 ===
+GENERATIVE WORLD MODELS CIS 6280 · LECTURE 7
+Control with Latent Features
+CarRacing · controller with z only
+ CarRacing · controller with z and recurrent memory
+CarRacing: the controller was optimized in the real environment using learned features.
+The paperʼs controller used CMA-ES. This experiment is not online model-predictive control.
+a  =t C (z  ,h  )η t t
+Memory can help control even when the policy does not plan by explicit online rollouts.
+Ha & Schmidhuber · World Models 47 / 52
+
+=== PAGE 48/52 ===
+GENERATIVE WORLD MODELS CIS 6280 · LECTURE 7
+Learning Inside a Dream
+VizDoom observations and their VAE reconstructions
+ Controller transferred to the real VizDoom environment
+VizDoom experiment: train the controller in a learned latent simulator, then evaluate transfer.
+M predicts next latents and episode termination. Survival supplies the task objective.
+The stronger test is whether behavior learned inside the model works in the environment.
+Ha & Schmidhuber · World Models 48 / 52
+
+=== PAGE 49/52 ===
+GENERATIVE WORLD MODELS CIS 6280 · LECTURE 7
+Model Exploitation
+World Models · behavior that exploits an imperfect learned environment
+A controller is optimized against the model it experiences.
+It may discover actions where that model is wrong.
+Good performance in an imagined environment can
+therefore fail to transfer.
+The paper varied sampling temperature to study robustness. More noise is not a general correction for model bias.
+Evaluate the model where the resulting policy takes it—not only on the original dataset.
+Ha & Schmidhuber · World Models 49 / 52
+
+=== PAGE 50/52 ===
+GENERATIVE WORLD MODELS CIS 6280 · LECTURE 7
+Representations, Dynamics, and Utility
+Layer Question Evidence
+Representation What survives the encoder? Readouts under stated task and budget.
+Dynamics What follows this history and action? Conditional prediction and multi-step rollouts.
+Utility Can these predictions support behavior? Planning or control in the environment.
+JEPA-style features, VAE latents, or other representations can participate in a predictive system.
+Can we identify a world model from the encoderʼs training loss alone?
+No. Specify temporal and action conditioning, what the system predicts, and how those predictions are used.
+World models are defined by predictive capability and use; JEPA is one route to learning them.
+ · Ha & Schmidhuber · World Models V-JEPA 2 50 / 52
+
+=== PAGE 51/52 ===
+SYNTHESIS CIS 6280 · LECTURE 7
+Three Collapse Problems
+Context What collapses? A diagnostic question
+Noncontrastive representation
+learning
+Different inputs receive indistinguishable
+features.
+Do features vary and preserve useful information?
+VAE posterior collapse The latent carries little information about its input. Does q(z | x) depend on x? Does the decoder use z?
+GAN mode collapse Generated samples cover too little of the target
+distribution.
+Which valid outcomes are missing?
+Is checking latent variance enough to rule out all three?
+No. Variance, input information, and output coverage are different properties.
+Name the random variable, the distribution, and the information that was lost.
+ ·  · LeJEPA / SIGRegKingma & Welling · VAEGoodfellow et al. · GAN 51 / 52
+
+=== PAGE 52/52 ===
+SYNTHESIS CIS 6280 · LECTURE 7
+Next: Autoregressive Prediction
+For a fixed candidate action sequence:
+Today Next steps
+Representations preserve selected information. L8 · Autoregressive prediction and rollout.
+VAE and GAN learn distributions. L11 · RSSM: recurrent state, prior, and inference.
+World Models links prediction to control. Evaluate long-horizon behavior.
+Exit question: What does your model know at time t, and what can it predict under an action?
+p(o  ∣1:T a  ) =1:T −1 p(o  )  p(o  ∣1
+t=1
+∏
+T −1
+t+1 o  ,a  )≤t ≤t
+A plausible next sample is only the beginning of a useful rollout.
+ ·  · CIS 6280 · course scheduleHa & Schmidhuber · World ModelsPlaNet · RSSM 52 / 52

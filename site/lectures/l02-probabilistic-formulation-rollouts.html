@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Probabilistic World Models: From Historical Roots to Latent Transitions · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l02-probabilistic-formulation-rollouts · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>Probabilistic World Models: From Historical Roots to Latent Transitions</h1>
+        <p class="lead">When you know the past views and pick a push, why should a world model give odds over several futures instead of guessing one single answer?</p>
+        <div><span class="wm-tag">information</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-02-world-models-history-foundations-probabilistic-formulation.txt</code> ·
+        <strong>SHA-256:</strong> <code>1f83531bd4cbdfd6f1270b1e1416fc3ebf66f6c6dc12c22ed61aa2835bc65029</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">history</span><span class="wm-tag wm-tag-dark">hidden</span><span class="wm-tag wm-tag-dark">odds</span><span class="wm-tag wm-tag-dark">outcome</span><span class="wm-tag wm-tag-dark">summary</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">A single snapshot never shows everything about a scene. Hidden details like surface grip, object weight, or motion outside the view still shape what happens next. Because those details are hidden, the exact same history and the exact same push can lead to different outcomes. A block might stick, slide a little, or tip over. A world model compresses past views and past moves into a short working summary. It then outputs odds over the possible futures instead of forcing one single guess.</p>
+        <p><strong>Answer-changing condition:</strong> If every hidden detail of the world were fully measured and the rules had zero randomness, a single exact prediction would replace odds over futures.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> Modern world modeling converges five historical lineages (cognitive surrogates, cybernetic feedback/state estimation, symbolic operators and system identification, imagined RL rollouts, and deep latent/generative models) into a unified probabilistic formulation that encodes past observations and actions into a compact latent state z_t = E_theta(h_t) and outputs a conditional probability distribution p_theta(Y_{t+1:t+H} | z_t, a_{t:t+H-1}) trained by minimizing negative log-likelihood.</li>
+          <li><strong>Why it helps:</strong> Outputting a probability distribution over future targets instead of a single deterministic point prediction lets the model assign probability mass to every outcome consistent with hidden physical factors like unknown friction, mass, or contact, rather than collapsing to an implausible average.</li>
+          <li><strong>Why that matters (information):</strong> Any finite history of camera frames and past commands omits unmeasured physical details (hidden velocity, friction, occlusion, or exact contact), creating an irreducible information gap where the same visible history and same action can genuinely lead to several different futures.</li>
+          <li><strong>Simple picture:</strong> When you slide a puck across an unfamiliar wooden table with the exact same push, hidden rough spots mean it might stick early, glide halfway, or slide far; a useful forecast gives odds across those outcomes instead of betting everything on one spot.</li>
+          <li><strong>Disproof test:</strong> Test a deterministic point-prediction model against a conditional probability model on repeated pushes of identical visible block towers with unmeasured surface friction; if the point predictor captures the true spread of stick, slide, and topple outcomes with equal log-likelihood on held-out trials, the probabilistic formulation is unnecessary.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> A weather forecaster looks at past radar maps and reports a seventy percent chance of rain and a thirty percent chance of dry skies because small unmeasured shifts in wind and moisture leave both outcomes genuinely possible.</p>
+        <p><strong>What the analogy does not preserve:</strong> A standard weather forecast only watches nature unfold without intervening, whereas a controllable world model also conditions its odds on a candidate action so different pushes produce different future odds from the same starting summary.</p>
+        <p><strong>Transfer puzzle:</strong> A delivery truck planner must predict arrival times down a busy city corridor where traffic lights and double-parked vans are not fully visible on the map. Should the planner predict one average arrival minute or a spread of odds for each candidate route?</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> Hidden street conditions leave missing information in the map history, so the same chosen route can yield distinct fast or delayed outcomes that a single average hides.</p>
+          <ul>
+            <li><strong>Strong:</strong> Identifies that unmeasured street factors create an information gap where one route produces multiple plausible arrival outcomes, so predicting conditional odds per route preserves risk instead of collapsing to a misleading average.</li>
+            <li><strong>Partial:</strong> Suggests predicting a range of arrival times for safety, but does not tie the need for odds back to hidden, unmeasured variables missing from the observed history.</li>
+            <li><strong>Misconception:</strong> Assumes that predicting a single average arrival time is enough because the model just needs more training data to become exact, ignoring irreducible partial observability.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>History (h_t)</strong> — The record of past observations up to time t and past actions before time t, kept separate from the candidate next action whose consequence we want to predict.</li><li><strong>Latent predictive state (z_t = E_theta(h_t))</strong> — A learned compact summary encoded from history that carries forward what prediction needs without storing every raw detail.</li><li><strong>Conditional future distribution p_theta(Y_{t+1:t+H} | z_t, a_{t:t+H-1})</strong> — The model&#x27;s assigned odds over a future target sequence given the current summary and a supplied sequence of candidate actions.</li><li><strong>Negative log-likelihood (NLL)</strong> — The training score that gives a small penalty when the model assigned high odds to the future that actually happened and a large penalty when it assigned low odds.</li><li><strong>Forward vs. inverse model</strong> — A forward model predicts the next outcome from the current state and action, while an inverse model picks an action to reach a desired outcome (which can be ambiguous when multiple moves work).</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 4-16: Early convergence — Craik (1943) small-scale internal surrogates, Tolman (1948) cognitive maps and latent learning, Wiener (1948) feedback vs world model boundary, Bellman (1957) dynamic programming transitions, Kalman (1960) latent state vs noisy observation, and Conant &amp; Ashby (1970) Good Regulator Theorem.</li><li>Pages 17-30: Symbolic operators (Shakey/STRIPS 1971), System Identification (estimating dynamics from input-output data), MPC (1978), Johnson-Laird (1983), Neural System ID &amp; Dyna (1990), Schmidhuber (1990) differentiable environment model, Jordan &amp; Rumelhart (1992) distal teacher via forward-model Jacobian, SLAM (1985-2006), and PILCO (2011) uncertainty-aware rollouts in 17.5 seconds of real interaction.</li><li>Pages 31-40: Deep predictive models — Oh et al. (2015) action-conditioned video and E2C (2015) latent dynamics, Finn et al. (2016), Ha &amp; Schmidhuber (2018) V-M-C, GQN (2018), PlaNet/Dreamer (2019-20), MuZero (2020) task-relevant prediction, JEPA (2022) representation prediction, NeRF (2020) static scene boundary, Genie 3 (2024-25), and Marble (2024-25).</li><li>Pages 42-57: Neural building blocks — tensor shapes, affine + nonlinearity necessity, backpropagation, and architecture tradeoffs (MLP, CNN spatial encoder without time, RNN recurrent memory, Transformer self-attention).</li><li>Pages 58-80: Probabilistic world-model formulation — random variable Y vs realized y, discrete softmax vs continuous Gaussian outputs, NLL objective, encoder-predictor-readout pipeline, action-free / supplied-action / joint world-action interfaces, and the blue-block push worked example comparing one-step vs direct sequence losses.</li></ul>
+        <p><strong>Evidence boundaries:</strong> The lecture unifies historical lineages and defines the probabilistic interface and NLL objective across one-step and horizon-H targets; it explicitly notes that a sequence target does not by itself imply recursive rollout or autoregressive factorization, and defers how environments generate rollouts and how exact Bayesian state filtering works to Lectures 3 and 4.</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

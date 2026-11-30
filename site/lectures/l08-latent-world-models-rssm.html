@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Latent World Models: RSSM, PlaNet, and Compact Imagined Rollouts · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l08-latent-world-models-rssm · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>Latent World Models: RSSM, PlaNet, and Compact Imagined Rollouts</h1>
+        <p class="lead">Why can a model that predicts one step ahead accurately still drift wildly when it imagines twelve steps into the future without looking at the real world?</p>
+        <div><span class="wm-tag">feedback_or_delay</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-08-latent-world-models.txt</code> ·
+        <strong>SHA-256:</strong> <code>e20fdfc95a17c014a2b9f3c531e8ec66290bef56bae46dd4c5bb6b5186a2b9ad</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">memory</span><span class="wm-tag wm-tag-dark">drift</span><span class="wm-tag wm-tag-dark">blind</span><span class="wm-tag wm-tag-dark">reset</span><span class="wm-tag wm-tag-dark">step</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">Predicting one step ahead during practice is easy because the learner gets the true past at every step. When imagining ahead blind, however, no real pictures arrive. Each predicted step feeds back into the next guess, so small mistakes pile up and cause rapid drift. A strong internal model keeps a running memory of past motion alongside uncertain branches for what might happen next. Whenever a real picture finally arrives, it uses that clue to reset its belief and erase the accumulated drift.</p>
+        <p><strong>Answer-changing condition:</strong> If the initial code drops motion clues from earlier frames, or if the model is queried on actions outside its training experience, even a multi-step memory and reset rule cannot predict the right future.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> Latent world models extend static observation encoders into action-conditioned temporal predictors that roll forward in compact code space—spanning deterministic latent dynamics (TD-MPC, V-JEPA 2-AC, LeWorldModel), probabilistic recurrent state-space models (World Models MDN-RNN and PlaNet/Dreamer RSSM splitting deterministic memory h_t from stochastic state u_t with history-conditioned posterior q(u_t | h_t, e_t) and prior p(u_t | h_t)), and discrete-token autoregressive Transformers (IRIS, Photon-1)—trained with multi-step rollout losses and updated by real observations when available.</li>
+          <li><strong>Why it helps:</strong> Separating recurrent memory from a stochastic latent state lets a model track hidden velocity and represent multiple plausible futures without decoding full images at every step, while training with multi-step rollout targets and updating the state via the posterior when real observations arrive curbs error growth between teacher-forced training and open-loop imagination.</li>
+          <li><strong>Why that matters (feedback_or_delay):</strong> During an imagined rollout, real sensor feedback is absent and the model must feed its own generated predictions back as inputs; even a tiny one-step bias (g = 1.08, one-step error 0.160) compounds exponentially into a 5.823 error by step 12 (e_{t+1} = g e_t + (g - 1) x_t) unless bounded by multi-step consistency, validated horizons, and fresh observation updates.</li>
+          <li><strong>Simple picture:</strong> Walking across a room with your eyes shut: each blind step starts from where you think your last foot landed, so a small drift on step one snowballs by step twelve until you open your eyes and reset your position from what you actually see.</li>
+          <li><strong>Disproof test:</strong> Hold out entire episodes (not adjacent frames) and compare one-step teacher-forced error against open-loop H-step rollout error starting from the same initial prefix and actions: if multi-step rollout training or RSSM posterior resets fail to reduce H-step drift compared with single-step teacher forcing, or if a model with a single-frame encoder cannot separate two clips that end in the exact same image from opposite motion directions, the latent state is missing essential temporal feedback.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> Dead reckoning on a boat in thick fog: you estimate each minute&#x27;s position by adding your speed to your last estimate, so a tiny compass bias builds into miles of drift until a lighthouse sighting lets you reset your map.</p>
+        <p><strong>What the analogy does not preserve:</strong> A boat navigator already knows the exact state variables (latitude, longitude, heading) and the physics of compass drift, whereas a latent world model must simultaneously invent the compressed code space, prevent that code from collapsing to a constant during joint training, and pay serial computation cost when generating discrete tokens inside each frame.</p>
+        <p><strong>Transfer puzzle:</strong> A warehouse team trains a neural simulator to forecast robot arm positions one step ahead using true sensor readings at every training step. On held-out single steps the error is tiny, yet when rolled out for 15 steps to test a pick-and-place move, the simulated arm flies off the table. Why did single-step training fail, and what two changes fix it?</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> Teacher forcing always feeds ground-truth states during training, hiding the distribution shift of free-running open-loop rollout where each step&#x27;s error feeds back into the next step; adding multi-step rollout training (as in V-JEPA 2-AC&#x27;s two-step rollout loss) and resetting the inferred state whenever real sensor readings arrive directly address this feedback gap.</p>
+          <ul>
+            <li><strong>Strong:</strong> Identifies the training-rollout mismatch (teacher forcing vs. free-running rollout) and compounding error when predictions feed back without real sensor resets; recommends multi-step rollout consistency during training plus periodic state resets from real observations and validating on held-out full episodes.</li>
+            <li><strong>Partial:</strong> Notes that errors accumulate over 15 steps, but does not distinguish teacher-forced training from open-loop rollout or explain how observation resets and multi-step rollout losses mitigate drift.</li>
+            <li><strong>Misconception:</strong> Assumes the single-step model simply needs a bigger neural network or more random sampling noise to stop open-loop drift.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>RSSM (Recurrent State-Space Model: PlaNet / Dreamer V1–V3)</strong> — A latent dynamics model that pairs deterministic recurrent memory h_t = f_theta(h_{t-1}, u_{t-1}, a_{t-1}) with a stochastic state u_t, sampling from posterior q_phi(u_t | h_t, e_t) when observations arrive and from prior p_theta(u_t | h_t) during blind imagination.</li><li><strong>Teacher Forcing vs. Autoregressive Rollout</strong> — Teacher forcing feeds recorded ground-truth codes at every training step, whereas free-running rollout feeds the model&#x27;s own generated codes back as inputs without future observations.</li><li><strong>Deterministic vs. Probabilistic Latent World Models (TD-MPC, V-JEPA 2-AC, LeWorldModel, MDN-RNN)</strong> — TD-MPC (L2 EMA consistency + reward/value), V-JEPA 2-AC (frozen encoder + L1 teacher-forcing and 2-step rollout), and LeWorldModel (joint MSE + SIGReg) predict deterministic point futures, whereas MDN-RNN and RSSM predict distributions over multiple possible futures.</li><li><strong>Discrete-Token World Models (VQ-VAE, IRIS, Photon-1)</strong> — Models that quantize frames (IRIS via VQ codebook) or frame differences (Photon-1 via differential FSQ, 960 tokens/frame) into discrete tokens and predict categorical next-token probabilities across H frames x K serial codes (HK steps).</li><li><strong>Dreamer 4 Block-Causal Shortcut Forcing</strong> — A Transformer world model using a causal video tokenizer and block-causal dynamics trained with shortcut forcing to denoise future representations in fewer generation steps.</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 3–10: Observation code vs. predictive state; VQGAN adversarial decoder; continuous patch tokens vs. VQ-VAE nearest codebook k* = argmin ||v - e_k||^2; LGSSM Kalman prediction/update recap vs. intractable nonlinear belief updates.</li><li>Pages 11–24: Same-frame opposite-motion ambiguity; explicit model state vs. history-conditioned prediction; teacher forcing vs. autoregressive rollout; categorical, Gaussian (NLL -&gt; MSE when variance fixed), and MDN mixture p(y|c) = sum pi_k N(y; mu_k, Sigma_k).</li><li>Pages 27–44: TD-MPC (Hansen et al., 2022) L2 EMA consistency; V-JEPA 2-AC (Assran et al., 2025) frozen encoder + L1 teacher-forcing + two-step rollout loss; LeWorldModel (Maes et al., 2026) joint MSE + SIGReg; World Models (Ha &amp; Schmidhuber, 2018) staged VAE + MDN-RNN.</li><li>Pages 45–59: RSSM (Hafner et al., PlaNet 2019 / Dreamer V1–V4) posterior q_phi(u_t | h_t, e_t), prior p_theta(u_t | h_t), joint ELBO L_t = E_q[-log p_theta(o_t | h_t, u_t)] + beta D_KL(q || p); Dreamer V1 (Gaussian) -&gt; V2/V3 (categorical + KL balancing) -&gt; V4 (Transformer + causal tokenizer + shortcut forcing); IRIS (Micheli et al., ICLR 2023) VQ + AR Transformer; Photon-1 (Li &amp; Li, 2026) 106B/5B active, 575M frames, 960 differential FSQ tokens/frame.</li><li>Pages 60–67: Model structure &amp; learning comparison tables; compounding error calculation x_{t+1} = x_t + a_t, x_hat_{t+1} = g x_hat_t + a_t (g=1.08: step 12 one-step error 0.160 vs. rollout error 5.823); missing history vs. OOD; sequential generation cost HK; episode-level evaluation checklist.</li></ul>
+        <p><strong>Evidence boundaries:</strong> The lecture notes that raw latent MSE cannot be compared across different encoders, that adding sampling noise does not fix model bias, and that a richer output distribution cannot recover information discarded by the observation encoder.</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

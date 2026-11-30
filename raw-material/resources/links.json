@@ -1,0 +1,146 @@
+[
+  {
+    "title": "Ed Discussion",
+    "url": "https://edstem.org/us/courses/104588/discussion/8236931"
+  },
+  {
+    "title": "World Models \u00b7 MBRL History \u2197",
+    "url": "https://loqmansamani.github.io/articles/model_based_rl/index.html"
+  },
+  {
+    "title": "Gymnasium \u00b7 Basic Usage \u2197",
+    "url": "https://gymnasium.farama.org/introduction/basic_usage/"
+  },
+  {
+    "title": "Kalman Filter Tracking \u2197",
+    "url": "https://probml.github.io/dynamax/notebooks/linear_gaussian_ssm/kf_tracking.html"
+  },
+  {
+    "title": "Contrastive Representation Learning \u2197",
+    "url": "https://lilianweng.github.io/posts/2021-05-31-contrastive/"
+  },
+  {
+    "title": "Deep Dive into Yann LeCun\u2019s JEPA \u2197",
+    "url": "https://rohitbandaru.github.io/blog/JEPA-Deep-Dive/"
+  },
+  {
+    "title": "From Autoencoder to Beta-VAE (Lilian Weng) \u2197",
+    "url": "https://lilianweng.github.io/posts/2018-08-12-vae/"
+  },
+  {
+    "title": "Tutorial on Variational Autoencoders (Carl Doersch) \u2197",
+    "url": "https://arxiv.org/abs/1606.05908"
+  },
+  {
+    "title": "OpenVLA \u2197",
+    "url": "https://openvla.github.io/"
+  },
+  {
+    "title": "DreamZero \u2197",
+    "url": "https://dreamzero0.github.io/"
+  },
+  {
+    "title": "World Models ( Ha &amp; Schmidhuber ) \u2197",
+    "url": "https://worldmodels.github.io/"
+  },
+  {
+    "title": "A Path Towards Autonomous Machine Intelligence ( Yann LeCun ) \u2197",
+    "url": "https://openreview.net/forum?id=BZ5a1r-kVsf"
+  },
+  {
+    "title": "From Words to Worlds ( Fei-Fei Li ) \u2197",
+    "url": "https://drfeifei.substack.com/p/from-words-to-worlds-spatial-intelligence"
+  },
+  {
+    "title": "A Functional Taxonomy of World Models ( World Labs ) \u2197",
+    "url": "https://www.worldlabs.ai/blog/taxonomy-of-world-models"
+  },
+  {
+    "title": "Agents That Imagine and Plan ( Google DeepMind ) \u2197",
+    "url": "https://deepmind.google/blog/agents-that-imagine-and-plan/"
+  },
+  {
+    "title": "The Quest for a Common Model of the Intelligent Decision Maker ( Richard Sutton ) \u2197",
+    "url": "https://incompleteideas.net/papers/RLDM22-quest-common-model.pdf"
+  },
+  {
+    "title": "From Video Generation to World Model ( CVPR 2025 ) \u2197",
+    "url": "https://world-model-tutorial.github.io/"
+  },
+  {
+    "title": "World Modeling Workshop ( Mila 2026 ) \u2197",
+    "url": "https://world-model-mila.github.io/"
+  },
+  {
+    "title": "Awesome World Models ( Dong et al. ) \u2197",
+    "url": "https://github.com/JiahuaDong/Awesome-World-Models"
+  },
+  {
+    "title": "From World Models to World Action Models ( Zhang et al. ) \u2197",
+    "url": "https://clearlab-sustech.github.io/WorldModelSurvey/"
+  },
+  {
+    "title": "World Models ( CMU Generative AI ) \u2197",
+    "url": "https://www.cs.cmu.edu/~mgormley/courses/10423/slides/lecture26-world-models.pdf"
+  },
+  {
+    "title": "The World of World Modeling ( Stanford CS234 ) \u2197",
+    "url": "https://web.stanford.edu/class/cs234/slides/ShaneGuCS234_2026.pdf"
+  },
+  {
+    "title": "Fireside Chat with Ilya Sutskever and Jensen Huang ( NVIDIA GTC 2023 ) \u2197",
+    "url": "https://www.nvidia.com/en-us/on-demand/session/gtcspring23-s52092/"
+  },
+  {
+    "title": "The Sensorimotor Road to Artificial Intelligence ( UC Berkeley 2023 ) \u2197",
+    "url": "https://news.berkeley.edu/2023/03/24/berkeley-talks-jitendra-malik/"
+  },
+  {
+    "title": "With Spatial Intelligence, AI Will Understand the Real World ( TED 2024 ) \u2197",
+    "url": "https://www.ted.com/talks/fei_fei_li_with_spatial_intelligence_ai_will_understand_the_real_world"
+  },
+  {
+    "title": "Fireside Chat with Yann LeCun ( RAISE 2026 ) \u2197",
+    "url": "https://www.youtube.com/watch?v=iDpPFAXmcZc"
+  },
+  {
+    "title": "A Path Towards Autonomous Machine Intelligence ( AFOSR 2024 ) \u2197",
+    "url": "https://www.youtube.com/watch?v=EvSe0ktD95k"
+  },
+  {
+    "title": "A Path Towards Autonomous Machine Intelligence ( IHES 2023 ) \u2197",
+    "url": "https://www.youtube.com/watch?v=OKkEdTchsiE"
+  },
+  {
+    "title": "DreamerV3 ( Hafner et al. ) \u2197",
+    "url": "https://danijar.com/project/dreamerv3/"
+  },
+  {
+    "title": "V-JEPA 2 ( Meta AI ) \u2197",
+    "url": "https://ai.meta.com/research/vjepa/"
+  },
+  {
+    "title": "Genie ( Google DeepMind ) \u2197",
+    "url": "https://deepmind.google/models/genie/"
+  },
+  {
+    "title": "Marble ( World Labs ) \u2197",
+    "url": "https://www.worldlabs.ai/blog/marble-world-model"
+  },
+  {
+    "title": "GAIA-4 ( Wayve ) \u2197",
+    "url": "https://wayve.ai/thinking/gaia-4/"
+  },
+  {
+    "title": "AIDO Cell Simulator ( GenBio AI ) \u2197",
+    "url": "https://genbio.ai/aido-cell-simulator/"
+  },
+  {
+    "title": "DayDreamer: World Models for Physical Robot Learning ( Wu et al. ) \u2197",
+    "url": "https://danijar.com/project/daydreamer/"
+  },
+  {
+    "title": "DINO-WM: World Models on Pre-trained Visual Features ( Zhou et al., ICML 2025 ) \u2197",
+    "url": "https://proceedings.mlr.press/v267/zhou25t.html"
+  }
+]

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video Diffusion Models, Diffusion Transformers, and Guidance · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l12-video-diffusion-dit-guidance · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>Video Diffusion Models, Diffusion Transformers, and Guidance</h1>
+        <p class="lead">How can one system paint an entire moving clip that follows a written prompt without running out of memory or losing motion across frames?</p>
+        <div><span class="wm-tag">boundary_constraint</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-12-video-diffusion-models.txt</code> ·
+        <strong>SHA-256:</strong> <code>ddfc27b6ee3ab00ab7553f9d297fe73c1440eae78ebd22d5fc83278cee9d0fa8</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">draft</span><span class="wm-tag wm-tag-dark">clues</span><span class="wm-tag wm-tag-dark">frames</span><span class="wm-tag wm-tag-dark">budget</span><span class="wm-tag wm-tag-dark">details</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">Drawing each video picture separately breaks motion, because later frames ignore earlier ones. Refining all frames together fixes that, yet raw pixels blow past any practical compute budget when every spot checks every other spot. To stay inside the budget, the system first shrinks the clip into a compact draft, cleans the whole draft together, and expands the fine details only once at the end. Written clues steer each clean-up pass, and leaning harder on those clues sharpens prompt match at the cost of variety.</p>
+        <p><strong>Answer-changing condition:</strong> If the shrinking step throws away small moving details, the final expansion cannot restore them; and if the steering weight is turned too high, scenes look oversaturated and lose natural variety.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> Video diffusion scales image generators to full clips by separating video time from generation time, compressing pixels into space-time autoencoder latents (or pretrained representation features), replacing convolutional U-Nets with patchified Diffusion Transformers (DiT) using full or factorized space-time attention, and steering outputs toward text or reference images with Classifier-Free Guidance (CFG).</li>
+          <li><strong>Why it helps:</strong> Compressing spatial and temporal dimensions shrinks the token count processed at every sampling step, factorized or compressed space-time attention avoids paying the full quadratic interaction cost on raw pixels, and CFG extrapolates the difference between conditional and unconditional predictions from a single dropout-trained network to push samples toward condition-aligned regions without training a separate noisy-image classifier.</li>
+          <li><strong>Why that matters (boundary_constraint):</strong> Jointly refining all frames of a video clip hits a hard memory and compute ceiling because full space-time attention grows quadratically with total space-time tokens O(T&#x27;^2 S^2) across every sampling step, while prompt conditioning faces a hard fidelity-versus-diversity boundary when guidance is pushed too high.</li>
+          <li><strong>Simple picture:</strong> A film studio editing a whole scene at once cannot hand-paint every pixel on every frame simultaneously, so it sketches a compact storyboard, lets every frame check the script and neighboring frames, and dials up the director&#x27;s notes while watching out for stiff, unnatural colors.</li>
+          <li><strong>Disproof test:</strong> If full raw-pixel space-time attention scaled to long high-resolution clips at the same per-step cost as compressed latent or factorized attention, or if raising the CFG scale w arbitrarily increased both prompt alignment and sample variety without color saturation or physical errors, this explanation would be disproved.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> Imagine animating a five-second cartoon under a strict studio deadline. Instead of painting full-resolution frames from scratch over and over, animators work on small rough thumbnail strips so every frame can stay consistent with every other frame, check the script on each pass, and ink the full-size artwork once at the very end.</p>
+        <p><strong>What the analogy does not preserve:</strong> The analogy does not capture that CFG evaluates the same network twice per step (once with the prompt and once with a blank prompt) to extrapolate beyond ordinary conditional sampling, nor that guidance only amplifies learned statistical preferences and cannot certify real physical dynamics.</p>
+        <p><strong>Transfer puzzle:</strong> A weather-forecast team wants to generate a coherent 24-hour radar movie conditioned on coastal wind readings, but running full all-to-all comparisons across every pixel and hour exhausts GPU memory, and standard conditional samples look too blurry and varied to match sharp storm warnings. What two design changes address these limits, and what trade-off must they monitor?</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> Both problems hit the same space-time compute boundary and conditional ambiguity trade-off: compressing the radar sequence into a compact space-time grid (or alternating spatial and temporal passes) brings repeated refinement inside memory limits, while guidance trades forecast diversity for sharper adherence to the wind readings.</p>
+          <ul>
+            <li><strong>Strong:</strong> Recommends compressing space and time (or factorizing spatial and temporal attention) to stay within the quadratic token budget, plus classifier-free guidance with a tuned scale while warning that excessive guidance collapses diversity and does not guarantee physical conservation.</li>
+            <li><strong>Partial:</strong> Suggests downsampling frames or increasing conditioning weight, but omits the decoder reconstruction bottleneck or the diversity-vs-fidelity collapse at high guidance scales.</li>
+            <li><strong>Misconception:</strong> Claims that stronger prompt or sensor guidance forces the model to obey physical laws, or that backbone choice (U-Net vs. patch network) dictates whether generation must occur in pixel or latent space.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>Classifier-Free Guidance (CFG)</strong> — Running one network both with and without the prompt clues, then extrapolating along their difference (w &gt; 1) to trade variety for stronger prompt adherence.</li><li><strong>Diffusion Transformer (DiT)</strong> — A backbone that chops a noisy image or video grid into patches, exchanges information across them with self-attention, and injects noise level and condition via adaptive normalization.</li><li><strong>Generation Space (LDM, RAE, JiT)</strong> — The separate choice of whether iterative clean-up updates compressed autoencoder drafts (LDM), frozen pretrained encoder features (RAE), or raw pixels directly (JiT).</li><li><strong>Space-Time Attention Cost O(T&#x27;^2 S^2) vs. Factorized O(T&#x27; S^2 + S T&#x27;^2)</strong> — The quadratic compute budget of comparing all patches across all frames at once versus alternating within-frame and across-frame passes.</li><li><strong>Video Time vs. Generation Time (t vs. j or tau)</strong> — The distinction between where a frame sits in the movie clip and how far the whole draft has moved from noise to a finished scene.</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 8-16: Non-Markovian DDIM derivation, deterministic DDIM as an Euler ODE update u_k = u_j + (s_k - s_j) epsilon_theta, and continuous ODE velocity sampling.</li><li>Pages 21-28: Bayes-rule conditional score, Classifier Guidance, Classifier-Free Guidance training with condition dropout, combination epsilon_guided = epsilon_null + w(epsilon_c - epsilon_null), flow-sampler CFG, and guidance limits (p. 28: does not guarantee physical dynamics).</li><li>Pages 29-39: U-Net vs. DiT (PatchEmbed, adaLN conditioning, Unpatchify), Latent Diffusion (Rombach et al. 2022), Representation Autoencoders (Zheng et al. 2025), and JiT pixel-space flow matching (Li and He 2025).</li><li>Pages 44-59: Joint video diffusion/flow objective over V = (y^(1), ..., y^(T)), video time vs. generation time table (p. 45), bidirectional temporal attention (p. 47), spatial vs. temporal attention factorization (p. 50), Wan-VAE space-time compression (p. 51), attention complexity O(T&#x27;^2 S^2) vs. O(T&#x27; S^2 + S T&#x27;^2) (p. 53), and Wan text-to-video / image-to-video pipeline (pp. 54-59).</li><li>Page 60: Multi-axis video evaluation (frame plausibility, temporal coherence, condition adherence, and physical dynamics).</li></ul>
+        <p><strong>Evidence boundaries:</strong> The lecture derives DDIM, CFG, DiT, LDM/RAE/JiT, and joint bidirectional video flow models (Wan 2025, Ho et al. 2022, Sora 2024); it explicitly notes that joint bidirectional video models refine an entire clip offline and leaves causal, action-conditioned online rollouts to Lecture 13 (p. 61).</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

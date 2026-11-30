@@ -1,0 +1,1216 @@
+=== PAGE 1/56 ===
+CIS 6280 · FALL 2026
+WORLD MODELS
+LECTURE 4
+State-Space Models
+Jiatao Gu University of Pennsylvania · September 3, 2026
+1
+
+=== PAGE 2/56 ===
+COURSE LOGISTICS SEPTEMBER 3
+Before We Begin: Three Course Updates
+01
+Ed Discussion is set up
+Please let us know if you have any questions.
+02
+Final exam: last week of teaching
+The final exam will be held during the final teaching week.
+03
+Assignment 1 release is delayed
+The new release date is next Thursday, September 10 (09/10).
+2
+
+=== PAGE 3/56 ===
+LECTURE 3 → LECTURE 4 SIMULATOR STATE · CAMERA OBSERVATION
+A Simulator Makes the Hidden State Explicit
+Pixels show outcomes.
+Object pose and contact appear in .
+Lecture 3 simulator · click to pause / resume
+o  
+t
+The simulator carries more.
+Pose, velocity, and physical parameters
+determine what can happen next.
+The step rule applies the action.
+s  =t+1 F (s  ,a  )t t
+Lecture 3 exposed . A learner may receive
+only .
+s
+ 
+t
+o  
+t
+3
+
+=== PAGE 4/56 ===
+RETURN TO LECTURE 2 CONTEXTUALIZED OBSERVATION
+History and Representation
+Predict future observations or other targets under a candidate action sequence.
+p  (Y  ∣θ future h  ,a  )t future
+h  =t (o  ,a  )0:t 0:t−1
+z
+ 
+=t E (o
+ 
+; o
+ 
+,a
+ 
+)ϕ t <t <t
+Contextualized representation:  represents the current observation using past context. Prediction may still need the sequence
+.
+z  
+t
+z
+ 
+≤t
+4
+
+=== PAGE 5/56 ===
+NOTATION STATE AND REPRESENTATION
+Markov State and Contextualized Representation
+MARKOV WORLD STATE
+Given this state and the next action, the model can predict without earlier
+states.
+s  
+t
+CONTEXTUALIZED OBSERVATION
+No Markov assumption. Prediction may still need earlier representations.
+z  =t E  (o  ; o  ,a  )ϕ t <t <t
+p(s  ∣t+1 s  ,a  ) =0:t 0:t p(s  ∣t+1 s  ,a  )t t
+This Markov property concerns prediction when the state is known.
+(z  ,a  )≤t <t
+ state inference 
+p(s
+ 
+∣t z
+ 
+,a
+ 
+)≤t <t
+Inferring an unknown state can still require history. The inference result describes uncertainty about .s  
+t
+5
+
+=== PAGE 6/56 ===
+STATE-SPACE MODEL A GENERATIVE PROCESS OVER TRAJECTORIES
+An SSM Is a World Model with a Markov State
+INITIALIZE AND OBSERVE
+Start a trajectory
+s  ∼0 p  (s  ), o  ∼θ 0 0 p  (o  ∣θ 0 s  )0
+→
+INTERVENE
+Choose an action
+a  
+t
+→
+EVOLVE
+Generate the next state
+s  ∼t+1 p  (s  ∣θ t+1 s  ,a  )t t
+→
+OBSERVE
+Generate evidence
+o  ∼t+1 p  (o  ∣θ t+1 s  )t+1
+THE MODEL
+Three probability laws
+Initial state, action-conditioned transition, and state-conditioned
+observation.
+FROM DATA
+Estimate  from trajectories
+Observed sequences constrain the dynamics, sensor model, and
+uncertainty.
+θ
+6
+
+=== PAGE 7/56 ===
+A CLASSICAL STARTING POINT STATE · TRANSITION · UNCERTAINTY
+Linear-Gaussian State-Space Models
+LINEAR-GAUSSIAN STATE-SPACE MODEL · LGSSM
+Continuous vector state
+R. E. Kalman · Journal of Basic Engineering · March 1960
+s  ∈t Rn
+Linear transition and sensor
+s  =t+1 As  +t Ba  +t ϵ  
+t
+s
+o  =t Cs  +t ϵ  
+t
+o
+Gaussian uncertainty
+Initial state, process noise, and observation
+noise.
+Under these assumptions, prediction and correction have closed-form Gaussian updates. A mean and covariance represent the
+full posterior.
+7
+
+=== PAGE 8/56 ===
+OUR MAIN CASE LINEAR MAPS · GAUSSIAN UNCERTAINTY
+The Linear-Gaussian State-Space Model
+INITIAL-STATE ASSUMPTION
+A Gaussian distribution over where the trajectory
+begins.
+s  ∼0 N (μ  ,P  )0 0
+TRANSITION ASSUMPTION
+: linear dynamics with Gaussian
+process noise.
+s  =t+1 As  +t Ba  +t ϵ  
+t
+s
+ϵ  ∼t s N (0,Q)
+OBSERVATION ASSUMPTION
+: a linear sensor with Gaussian
+noise.
+o  =t Cs  +t ϵt o
+ϵ  ∼t o N (0,R)
+LGSSM independence:  and all process and observation noise terms are mutually independent; the noise is also independent
+across time.
+s  
+0
+8
+
+=== PAGE 9/56 ===
+A CONCRETE LGSSM ONE SPATIAL DIMENSION · TWO STATE VARIABLES
+A 1D Example: Position, Velocity, and One Sensor
+position p  
+t
+velocity v  
+t
+sensor returns o  
+t
+action a  
+t
+s  =t  , o  ∈[p  t v  
+t
+] t R, a  ∈t R
+STATE
+2D
+position + velocity
+OBSERVATION
+scalar
+noisy position
+ACTION
+scalar
+acceleration-like input
+Here  is an acceleration-like input over one model step—not Lecture 3's relative target command.a  
+t
+9
+
+=== PAGE 10/56 ===
+ONE PHYSICAL STORY STATE EVOLVES · SENSOR MEASURES
+The Object Moves; the Sensor Measures Position
+HOW THE STATE EVOLVES
+Position accumulates velocity and action
+p  =t+1 p  +t v  +t  a +2 1 t ϵ  t p
+v  =t+1 v  +t a  +t ϵ  
+t
+v
+WHAT THE SENSOR MEASURES
+One noisy number: position
+Velocity affects future positions, but it is not read directly by this sensor.
+o  =t p  +t ϵ  
+t
+o
+Repeated position measurements can still reveal velocity because velocity leaves a trace in how position changes over time.
+10
+
+=== PAGE 11/56 ===
+FROM STORY TO MATRICES EACH TERM HAS ONE PHYSICAL JOB
+Read the Matrices as a Motion-and-Sensor Diagram
+A =   , B =[1 0 1 1]  , C =[  2 1 1]   [1 0]
+s  =t+1 As  +t Ba  +t ϵ  , o  =t s t Cs  +t ϵ  t o
+One model step is one unit of time;  and  describe process and sensor
+uncertainty.
+Q R
+CURRENT STATE
+s  =t [p  ,v  ]t t ⊤
+carry velocity into positionA p ←p +v, v ←v
+↓
+add action to both coordinatesBa  
+t p ←p +  a  , v ←2 1 t v +a  t
+↓
+NEXT STATE
+s  =t+1 [p  ,v  ]t+1 t+1 ⊤
+read position; leave velocity hiddenC o =t+1 p  +t+1 ϵ  
+t+1
+o
+11
+
+=== PAGE 12/56 ===
+ONE MODEL, THREE OPERATIONS GENERATE · INFER · LEARN
+The Same SSM Supports Modeling, Inference, and Learning
+WORLD MODEL / MODEL
+Specify trajectory laws
+The initial, transition, and observation laws define the
+trajectory distribution.
+p  (s  ), p  (s  ∣θ 0 θ t+1 s  ,a  ), p  (o ∣t t θ t s  )t
+p
+ 
+(s
+ 
+,o
+ 
+∣θ 0:T 0:T a
+ 
+) =0:T −1 p
+ (s  )  p  (o  ∣θ 0
+t=0
+∏
+T
+θ t s )  p  (s  ∣t
+t=0
+∏
+T −1
+θ t+1 s
+ 
+,a
+ 
+)t t
+INFERENCE
+Compute a hidden-state posterior
+With the model fixed, compute . Here:
+Kalman filtering.
+p  (s  ∣θ t o  ,a  )0:t 0:t−1
+LEARNING
+Estimate model parameters
+Estimate  by maximum likelihood; EM is
+one algorithm for doing so.
+μ  ,P  ,A,B,C,Q,R0 0
+12
+
+=== PAGE 13/56 ===
+OBSERVABILITY THE QUESTION BEFORE STATE ESTIMATION
+Can the Agent Infer the State Used for Prediction?
+STATE USED BY THE MODEL
+Given the action, position and velocity determine the next-state
+distribution.
+INFORMATION AVAILABLE TO THE AGENT
+s  =t  [p  t v  
+t
+]
+h  =t (o  ,a  )0:t 0:t−1
+h      t ⟹
+?
+s  
+t
+Permanent ambiguity: some distinct states
+can produce the same entire observation
+history.
+Estimation uncertainty: the history contains
+the information, but measurements are noisy.
+Structural question: after collecting an ideal observation window, can we distinguish different states at its start? This is the observability
+test.
+13
+
+=== PAGE 14/56 ===
+OBSERVABILITY ISOLATE STRUCTURAL AMBIGUITY
+Noise-Free Observability Test
+THE ACTUAL LGSSM INCLUDES NOISE
+s  =t+1 As  +t Ba  +t ϵ  , o  =t s t Cs  +t ϵ  t o
+STRUCTURAL TEST
+and
+KNOWN QUANTITIES
+ and the action sequenceϵ  =t s 0, ϵ  =t o 0 A, B, C
+Can we uniquely determine the starting state
+from a sequence of observations?
+14
+
+=== PAGE 15/56 ===
+1D OBSERVABILITY EXAMPLE ONE IDEAL POSITION MEASUREMENT
+One Position Measurement Leaves Velocity Unknown
+s  =t  , o  =[p  t v  
+t
+] t p  t
+ 
+=[ p  t
+v
+ 
+t
+(1)] 
+ , o  =[ p  t
+v
+ 
+t
+(2)] t (1) o  =t (2) p  t
+The current measurement determines
+position.
+Every velocity remains possible.
+A single frame does not contain enough information to recover the two-dimensional state.
+15
+
+=== PAGE 16/56 ===
+1D OBSERVABILITY EXAMPLE THE DYNAMICS CREATE A SECOND CONSTRAINT
+1D Example: Two Observations
+KNOWN MOTION AND SENSOR MODELS
+p  =t+1 p  +t v  +t  a  
+2
+1 t
+o  =k p  k
+TWO IDEAL MEASUREMENTS
+o  =t p  t
+o  −t+1  a  =2 1 t p  +t v  t
+p  =t o  , v  =t t o  −t+1 o  −t  a  
+2
+1 t
+THE SAME TWO EQUATIONS IN MATRIX FORM
+=[ o  t
+o  −  at+1 2 1 t ]   , det(O  ) =
+O
+ 
+2
+   [1 1 0 1] [p  t v  
+t
+] 2 1 = 0, rank(O  ) =2 2
+At time , both observations are available and determine the earlier . Velocity affects the later position even though the sensor
+measures only position.
+t + 1 s  
+t
+16
+
+=== PAGE 17/56 ===
+OBSERVABILITY N = STATE DIMENSION · H = OBSERVATIONS
+The Observability Matrix
+Collect  to distinguish states at the start of this noise-free window.o  , … ,o  
+t t+H−1
+o  =t Cs  , o  =t t+1 CAs  +t CBa  t
+ =o~t:t+H−1  s  , d =
+O  ∈RH dH×n
+    
+C
+CA
+⋮
+CAH−1
+t dim(o  )t
+Subtract the known action contributions, then stack the measurements.
+rank(O  ) <H n  ⇒  ∃δ = 0 :  O  δ =H 0  ⇒  O  (s  +H t δ) = O  s  H t
+Dependent columns allow a nonzero state change that leaves all measurements unchanged. Full column rank removes this ambiguity.
+One observation may not uniquely determine the state. With a prior and an observation model, we can still estimate which states are more likely.
+17
+
+=== PAGE 18/56 ===
+BAYESIAN STATE ESTIMATION HIDDEN STATE AND POSTERIOR
+Hidden State and the Agentʼs Posterior
+With noise, we estimate the current state and its uncertainty using the observations available so far.
+The available history is .
+WORLD STATE
+One actual state of the world.
+≠
+h  =t (o  ,a  )0:t 0:t−1
+s  
+t
+AGENT POSTERIOR
+Our estimate as a distribution over possible states.
+p(s  ∣t h  )t
+The transition law needs . Because the agent does not observe it, the agent carries  into the next prediction.s  
+t p(s  ∣t h  )t
+18
+
+=== PAGE 19/56 ===
+BAYES RECURSION ONE-STEP PREDICTION
+One-Step State Prediction
+Marginalize the unknown current state .
+p(s  ∣t+1 h  ,a  ) =t t p(s  ,s  ∣∫ t+1 t h  ,a  )ds  t t t
+s
+ 
+t
+= p(s  ∣∫ t+1 s  ,h  ,a  )p(s  ∣t t t t h  ,a  )ds  t t t
+Apply the product rule inside the integral.
+SSM assumptions: the transition is Markov, and the action uses only . Given that history, the action adds no information about .h  
+t s  t
+=   ds  ∫
+transition law
+ p(s  ∣s  ,a  )t+1 t t
+current posterior
+ p(s  ∣h  )t t t
+19
+
+=== PAGE 20/56 ===
+BAYES RECURSION FUTURE PREDICTION
+Future Prediction from the Current Posterior
+Definitions:  is the future trajectory;  is a chosen open-loop action sequence.
+Two reductions:  and .
+Y
+ 
+future a
+ 
+future
+p(s  ∣t h  ,a  ) =t future p(s  ∣t h  )t Y  ⊥future h  ∣t s  ,a  t future
+  
+p(Y  ∣h  ,a  )future t future = p(Y  ∣s  ,h  ,a  )p(s  ∣h  ,a  )ds  ∫ future t t future t t future t
+= p(Y  ∣s  ,a  )p(s  ∣h  )ds  .∫ future t future t t t
+WORLD MODEL
+Predict from each possible state
+p(Y
+ 
+∣future s
+ 
+,a
+ 
+)t future
+AGENT POSTERIOR
+Weight states using the history
+p(s
+ 
+∣t h
+ 
+)t
+20
+
+=== PAGE 21/56 ===
+BAYES RECURSION CORRECTION
+Bayesian Correction with the New Observation
+h  =t+1 (h  ,a  ,o  )t t t+1
+Observation assumption: . The current state determines the sensor distribution.o  ⊥t+1 (h  ,a  ) ∣t t s  t+1
+  
+p(s  ∣h  )t+1 t+1 =  
+p(o  ∣h  ,a  )t+1 t t
+p(o  ∣s  ,h  ,a  )p(s  ∣h  ,a  )t+1 t+1 t t t+1 t t
+=  .
+ 
+normalizer
+ p(o  ∣h ,a  )t+1 t t
+  
+observation likelihood
+ p(o  ∣s  )t+1 t+1
+prediction
+ p(s  ∣h  ,a  )t+1 t t
+The observation reweights the predicted next states. The result is the posterior for time .t + 1
+21
+
+=== PAGE 22/56 ===
+BAYES RECURSION REPEAT FOR EVERY TIME STEP
+Predict–Correct Recursion
+AFTER OBSERVING 
+current posterior
+O  
+T
+p(s  ∣t h  )t
+predict
+AFTER ACTION 
+next-state prediction
+A  
+T
+p(s  ∣t+1 h  ,a  )t t
+correct
+AFTER OBSERVING 
+updated posterior
+O  
+T+1
+p(s  ∣t+1 h  )t+1
+ has the same role at time  that  had at time . It becomes the input to the next prediction.p(s  ∣t+1 h  )t+1 t + 1 p(s  ∣t h  )t t
+22
+
+=== PAGE 23/56 ===
+KALMAN FILTER 1960
+Exact Recursive Inference for an LGSSM
+Rudolf E. Kálmán
+A New Approach to Linear Filtering and
+Prediction Problems
+PUBLISHED MARCH 1960
+LGSSM:
+the world-model probability laws.
+Kalman filter:
+exact recursive inference under those laws.
+ETH-Bibliothek Zürich · HK_04-01925 · CC BY-SA 4.0
+23
+
+=== PAGE 24/56 ===
+KALMAN FILTER ASSUMPTIONS
+LGSSM Assumptions for Exact Filtering
+s  =t+1 As  +t Ba  +t ϵ  , o  =t s t Cs  +t ϵ  t o
+s  ∼0 N (μ  ,P  ), ϵ ∼0 0 t s N (0,Q), ϵ  ∼t o N (0,R)
+ and all noise variables are mutually independent across sources and time. Covariances satisfy , , and .s  
+0 P  ⪰0 0 Q ⪰ 0 R ≻ 0
+INITIALIZE AFTER 
+Gaussian conditioning gives the first filtered
+posterior.
+O
+ 
+0
+p(s  ∣0 h  ) =0 p(s  ∣0 o  ) =0 N (μ  ,P  )0∣0 0∣0
+PREDICT
+Affine Gaussian closure
+A linear transition plus independent Gaussian
+process noise gives a Gaussian prediction.
+CORRECT
+Gaussian conditioning
+A linear-Gaussian observation gives another
+Gaussian posterior.
+p(s  ∣t h  ) =t N (μ  ,P ) ⟹t∣t t∣t repeat for every t
+24
+
+=== PAGE 25/56 ===
+KALMAN FILTER NOTATION
+Prediction and Filtering Notation
+The first index is the state time. The second index is the latest observation time used.
+BEFORE OBSERVING O  
+T+1
+μ
+ 
+:=t+1∣t E[s
+ 
+∣t+1 h
+ 
+,a
+ 
+]t t
+P  :=t+1∣t Cov(s  ∣t+1 h  ,a  )t t
+AFTER OBSERVING O  
+T+1
+μ
+ 
+:=t+1∣t+1 E[s
+ 
+∣t+1 h
+ 
+]t+1
+P  :=t+1∣t+1 Cov(s  ∣t+1 h  )t+1
+(μ ,P ) :=− − (μ  ,P  ), (μ ,P ) :=t+1∣t t+1∣t + + (μ  ,P  )t+1∣t+1 t+1∣t+1
+ represents the entire Gaussian posterior. The point estimate  alone does not represent its uncertainty.(μ,P ) =s^ μ
+25
+
+=== PAGE 26/56 ===
+KALMAN PREDICT MEAN
+Predicted State Mean
+The policy selects  using only . Therefore  and .a  
+t h  t p(s  ∣t h  ,a  ) =t t p(s  ∣t h  )t E[s  ∣t h  ,a  ] =t t μ  t∣t
+  
+μ  
+t+1∣t = E[s  ∣h  ,a  ]t+1 t t
+= E[As  +Ba  +ϵ  ∣h  ,a  ].t t t s t t
+STATE TERM
+E[s  ∣t h  ,a  ] =t t μ  
+t∣t
+INDEPENDENT ZERO-MEAN PROCESS NOISE
+E[ϵ  ∣t s h  ,a ] =t t 0
+μ  =t+1∣t Aμ  +t∣t Ba  t
+26
+
+=== PAGE 27/56 ===
+KALMAN PREDICT KNOWN ACTION
+Known Action and Conditional Covariance
+andμ  =t+1∣t Aμ  +t∣t Ba  t Cov(Ba  ∣t h  ,a  ) =t t 0
+A known action shifts every candidate state by the same vector. Uncertain actuation would require an additional random term or a
+larger process covariance.
+27
+
+=== PAGE 28/56 ===
+KALMAN PREDICT COVARIANCE
+Predicted State Covariance
+e  :=t s  −t μ  , e  :=t∣t t+1∣t s  −t+1 μ  =t+1∣t Ae  +t ϵ  
+t
+s
+  
+P  
+t+1∣t = E[e  e  ∣h  ,a  ]t+1∣t t+1∣t ⊤ t t
+=AP  A +Qt∣t ⊤
++AE[e  (ϵ  ) ∣h  ,a  ] + E[ϵ  e  ∣h  ,a  ]A .t t s ⊤ t t t s t ⊤ t t ⊤
+Process noise at time  is independent of the current error, so both cross expectations equal zero.t
+P  =t+1∣t AP  A +t∣t ⊤ Q
+EXISTING UNCERTAINTY
+The dynamics rotate and scale the current error.
+AP  At∣t ⊤
+NEW UNCERTAINTY
+Independent process noise adds covariance.
+Q
+28
+
+=== PAGE 29/56 ===
+KALMAN PREDICT GAUSSIAN RESULT
+Predictive State Distribution
+p(s  ∣t h  ) =t N (μ ,P  ), p(s  ∣t∣t t∣t t+1 s  ,a  ) =t t N (As  +t Ba  ,Q)t
+p(s  ∣t+1 h  ,a  ) =t t p(s  ∣∫ t+1 s  ,a  )p(s  ∣t t t h  )ds  t t
+= N  s  ;  ,   
+t+1
+μ  
+t+1∣t
+ Aμ  +Ba  
+t∣t t
+P  
+t+1∣t
+ AP  A +Qt∣t ⊤
+The previous pages computed the mean and covariance of this integral. Gaussian closure supplies the distribution family.
+29
+
+=== PAGE 30/56 ===
+KALMAN CORRECT OBSERVATION MEAN
+Predicted Observation Mean
+  
+ 
+o^t+1∣t := E[o
+ 
+∣h
+ 
+,a
+ 
+]t+1 t t
+= E[Cs
+ 
++ϵ
+ 
+∣h
+ 
+,a
+ 
+]t+1 t+1 o t t
+=Cμ
+ 
+.t+1∣t
+μ  ∈t+1∣t Rn C  ∈o^t+1∣t Rd
+ maps latent state coordinates into observation coordinates. The hat denotes a prediction made before seeing .C ∈ Rd×n o  
+t+1
+30
+
+=== PAGE 31/56 ===
+KALMAN CORRECT PREDICTED OBSERVATION
+Predicted Observation Distribution
+o  −t+1 Cμ  =t+1∣t C(s  −t+1 μ  ) +t+1∣t ϵ  
+t+1
+o
+S  :=t+1 Cov(o  ∣t+1 h  ,a  ) =t t CP  C +t+1∣t ⊤ R
+p(o  ∣t+1 h  ,a  ) =t t N Cμ  ,S  ( t+1∣t t+1)
+BEFORE THE OBSERVATION ARRIVES
+Predict its distribution
+This is the denominator in the generic Bayes correction.
+AFTER THE OBSERVATION ARRIVES
+The realized observation-space residual.
+ν  :=t+1 o  −t+1 Cμ  
+t+1∣t
+31
+
+=== PAGE 32/56 ===
+KALMAN CORRECT JOINT PREDICTION
+Joint State–Observation Distribution
+μ :=− μ  , P :=t+1∣t − P  , S :=t+1∣t S  , ν :=t+1 ν  t+1
+  
+Cov(s  ,o  ∣h  ,a  )t+1 t+1 t t = Cov(s  ,Cs  +ϵ  ∣h  ,a  )t+1 t+1 t+1 o t t
+=P C .− ⊤
+  
+[s
+ 
+t+1
+o  
+t+1
+] h
+ 
+,a
+ 
+∼t t N
+ 
+,
+  
+([ μ−
+Cμ−] [ P − CP − P C− ⊤ S ])
+STATE BLOCK
+P −
+STATE–SENSOR BLOCK
+P C− ⊤
+SENSOR BLOCK
+S =CP C +− ⊤ R
+32
+
+=== PAGE 33/56 ===
+KALMAN CORRECT DERIVING THE GAIN
+State Error and Observation Error
+Goal: split the state error into a part determined by the observation and a residual independent of it.
+All expectations and covariances below condition on the known .h  ,a  
+t t
+e  :=s s  −t+1 μ , e  :=− o o  −t+1 Cμ−
+Gaussian property: jointly Gaussian variables with zero cross-covariance are independent.
+For any matrix , write:L ∈ Rn×d
+e  =s Le  +o r, r :=e  −s Le  o
+Choose  to make  independent of . For this Gaussian pair, zero cross-covariance is enough:L r e  
+o
+0 = Cov(r,e  ) =o  −
+Cov(e
+ 
+,e
+ 
+)s o
+ P C− ⊤ L  ⇒
+Cov(e
+ 
+)o
+ S L =P C S =:− ⊤ −1 KKF
+33
+
+=== PAGE 34/56 ===
+KALMAN CORRECT GAUSSIAN CONDITIONING
+Conditional Mean and Covariance
+Keep  fixed. From the previous page,  is independent of  and has mean zero.h  ,a  
+t t r =e  −s K e  
+KF o o  t+1
+s  =t+1 μ +− K (o  −KF t+1 Cμ ) +− r
+μ :=+ E[s  ∣t+1 h  ,a  ,o  ] =t t t+1 μ +− K νKF
+After observing , only  remains uncertain. Write  in the expansion below.o  
+t+1 r K =KKF
+  
+P + = Cov(r) =P −KCP −P C K +KSK− − − ⊤ ⊤ ⊤
+=P −KSK , KS =P C .− ⊤ − ⊤
+ is Gaussian, so the conditional distribution is Gaussian with mean  and covariance .r μ+ P +
+34
+
+=== PAGE 35/56 ===
+KALMAN CORRECT POSTERIOR
+Kalman Correction
+STATE SPACE
+prediction (μ ,P )− −
+state correction K νKF
+posterior (μ ,P )+ +
+ν ∈ R  
+d  K  KF K ν ∈KF Rn
+K =KF P C S− ⊤ −1
+μ =+ μ +− K νKF
+P + =P −P C S CP− − ⊤ −1 −
+=P −K S(K ) .− KF KF ⊤
+The observation residual  lives in
+observation space. The mean moves in state
+space by .
+ν
+K νKF
+35
+
+=== PAGE 36/56 ===
+KALMAN FILTER RECURSIVE ALGORITHM
+One Complete Kalman Step
+Start with . The model parameters remain fixed.
+1. PREDICT AFTER ACTION 
+p(s  ∣t h  ) =t N (μ  ,P  )t∣t t∣t
+A  
+T
+μ =− μ  =t+1∣t Aμ  +t∣t Ba  t
+P =− P  =t+1∣t AP  A +t∣t ⊤ Q
+2. CORRECT AFTER OBSERVATION O  
+T+1
+ν =o  −t+1 Cμ , S =− CP C +− ⊤ R
+K =P C S− ⊤ −1
+μ
+ 
+=t+1∣t+1 μ +− Kν
+P
+ 
+=t+1∣t+1 P −− KSK⊤
+(μ  ,P  )  
+t∣t t∣t
+ a  , o   t t+1
+(μ  ,P  )t+1∣t+1 t+1∣t+1
+Use this new pair as the starting pair for the next time step. It summarizes the history needed to predict the future under this LGSSM.
+36
+
+=== PAGE 37/56 ===
+POSITION–VELOCITY EXAMPLE COVARIANCE
+Position–Velocity Cross-Covariance
+s  =t+1  , C =[p  t+1 v  
+t+1
+]   , o  =[1 0] t+1 p  +t+1 ϵ  
+t+1
+o
+P  =t+1∣t   [ Var(p  ∣h  ,a  )t+1 t t Cov(v  ,p ∣h  ,a  )t+1 t+1 t t Cov(p  ,v  ∣h  ,a  )t+1 t+1 t t Var(v  ∣h  ,a  )t+1 t t ]
+DIAGONAL ENTRIES
+Predicted position and velocity uncertainty
+How uncertain each next-state component is before .o  
+t+1
+OFF-DIAGONAL ENTRIES
+How the two prediction errors vary together
+P  :=vp − Cov(v  ,p  ∣t+1 t+1 h  ,a  )t t
+When , the velocity entry of  is nonzero. A nonzero position innovation can therefore change the velocity mean.P  =vp −  0 P C− ⊤
+37
+
+=== PAGE 38/56 ===
+POSITION–VELOCITY EXAMPLE PREDICT
+Numerical Prediction
+Initialization: the prior is . Observing  gives the filtered mean and covariance above.
+A =   , B =[1 0 1 1]  , C =[1/2 1 ]   [1 0]
+μ  =0∣0  , P  =[0 1] 0∣0   , Q =[1/2 0 0 1]   , R =[3/2 0 0 1] 1, a  =0 1
+N ([0, 1] ,I)⊤ o  =0 0
+μ  =1∣0 Aμ  +0∣0 Ba  =0  +[1 1]  =[1/2 1 ]  [3/2 2 ]
+P  =1∣0 AP  A +0∣0 ⊤ Q =   +[3/2 1 1 1]   =[3/2 0 0 1]   [3 1 1 2]
+The known action changes the mean. The covariance combines propagated uncertainty with process noise.
+38
+
+=== PAGE 39/56 ===
+POSITION–VELOCITY EXAMPLE CORRECT
+Numerical Correction
+μ
+ 
+=1∣0
+ , P  =[3/2 2 ] 1∣0   , C =[3 1 1 2]   , R =[1 0] 1
+INNOVATION
+o  =1  
+2
+5
+ν  =1  −2 5  =2 3 1
+S  =1 CP  C +1∣0 ⊤ R = 4
+GAIN
+The velocity entry is nonzero because predicted
+position and velocity are correlated.
+K
+ =1 KF P  C S  =1∣0 ⊤ 1 −1  [3/4 1/4]
+POSTERIOR MEAN
+The position-only observation changes the velocity
+estimate.
+μ
+ 
+=1∣1
+ +[3/2 2 ]  (1) =[3/4 1/4]  [9/4 9/4]
+P  =1∣1 P  −1∣0 K  S  (K  ) =1 KF 1 1 KF ⊤   [3/4 1/4 1/4 7/4]
+Cross-covariance carries information: a position-only sensor can update velocity.
+39
+
+=== PAGE 40/56 ===
+LEARNING OBSERVED TRAJECTORIES
+Marginal Likelihood for an LGSSM
+Inference: we treated  as fixed and estimated hidden states. Learning:  is unknown, the states remain hidden, and observed trajectories determine the fit.
+: final time index  ·  observed:   ·  known inputs:   ·  hidden: 
+θ θ
+T o  
+0:T a  0:T −1 s  0:T
+θ = (μ  ,P  ,A,B,C,Q,R)0 0
+p  (s  ,o  ∣θ 0:T 0:T a  ) =0:T −1 p  (s  )  p  (s  ∣θ 0
+t=0
+∏
+T −1
+θ t+1 s  ,a  )  p  (o  ∣t t
+t=0
+∏
+T
+θ t s  )t
+p  (o  ∣θ 0:T a  ) =0:T −1 p  (s  ,o  ∣∫ θ 0:T 0:T a  )ds  0:T −1 0:T
+θ =⋆ arg    ℓ(θ), ℓ(θ) :=
+θ
+max logp  (o  ∣θ 0:T a  )0:T −1
+40
+
+=== PAGE 41/56 ===
+MAXIMUM LIKELIHOOD ONE PREDICTIVE FACTOR AT A TIME
+Kalman Predictions Compute the Marginal Likelihood
+Likelihood convention: treat  as fixed, exogenous inputs.
+For , ; let .
+a  
+0:T −1
+t ≥ 1 h  :=t−1 (o  ,a  )0:t−1 0:t−2 d := dim(o  )t
+p  (o  ∣θ 0:T a  ) =0:T −1 p  (o  )  p  (o  ∣θ 0
+t=1
+∏
+T
+θ t h  ,a  )t−1 t−1
+p  (s  ∣θ t h  ,a  ) =t−1 t−1 N (μ  ,P  ), p  (o  ∣t∣t−1 t∣t−1 θ t s  ) =t N (o  ; Cs  ,R)t t
+REUSE THE EARLIER PREDICTED-OBSERVATION GAUSSIAN
+  
+p  (o  ∣h  ,a  )θ t t−1 t−1 = p  (o  ∣s  )p  (s  ∣h  ,a  )ds  ∫ θ t t θ t t−1 t−1 t
+= N o  ; Cμ  , S  ( t t∣t−1 t)
+S  :=t CP  C +t∣t−1 ⊤ R
+After the sensor reports , its residual from the predicted mean is .o  
+t ν  :=t o  −t Cμ  t∣t−1
+41
+
+=== PAGE 42/56 ===
+MAXIMUM LIKELIHOOD ONE OBSERVATION
+One-Observation Negative Log-Likelihood
+ℓ  (θ) :=t logp  (o  ∣θ t h  ,a  ), L  (θ) :=t−1 t−1 t −ℓ  (θ), t ≥t 1
+L  (θ) =t  d log(2π) + log ∣S  ∣ +ν  S  ν  
+2
+1 [ t t ⊤ t −1 t]
+NORMALIZED PREDICTION ERROR
+Large when the observation is far from its predicted mean relative to uncertainty.
+ν
+ 
+S
+ 
+ν
+ 
+t
+⊤
+t
+−1
+t +
+PREDICTIVE WIDTH
+Large when the model assigns a broad distribution to outcomes.
+log ∣S  ∣t
+: increasing predictive covariance can reduce the normalized error, but it increases .S  =t CP  C +t∣t−1 ⊤ R log ∣S  ∣t
+42
+
+=== PAGE 43/56 ===
+MAXIMUM LIKELIHOOD THE COMPLETE SEQUENCE
+Sequence Negative Log-Likelihood
+INITIAL OBSERVATION LATER OBSERVATIONS · 
+The forward Kalman recursion supplies .
+ℓ  (θ) =0 log N (o  ; Cμ  ,S  )0 0 0
+ν
+ 
+=0 o
+ 
+−0 Cμ
+ 
+, S
+ 
+=0 0 CP
+ 
+C +0 ⊤ R
+T ≥ 1
+ℓ  (θ) =t log N (o ; Cμ  ,S  )t t∣t−1 t
+ν  ,S  
+t t
+ℓ(θ) = ℓ  (θ) +0  ℓ  (θ), L(θ) :=
+t=1
+∑
+T
+t −ℓ(θ)
+L(θ) =   d log(2π) + log ∣S  ∣ +ν  S  ν  
+2
+1
+t=0
+∑
+T
+[ t t ⊤ t −1 t]
+The prior  defines the initial  factor; history-indexed predictive factors begin at .N (μ  ,P  )0 0 t = 0 t = 1
+43
+
+=== PAGE 44/56 ===
+MAXIMUM LIKELIHOOD DIRECT GRADIENT OPTIMIZATION
+Differentiate Through the Kalman Forward Pass
+L(θ) = −ℓ(θ), θ ←θ −η∇  L(θ), η >θ 0
+PARAMETERS
+θ
+μ  ,P  ,A,B,C,Q,R0 0
+→
+FORWARD PASS
+Kalman recursion
+Predict, evaluate the likelihood of 
+under that prediction, then correct with
+. Repeat.
+o  
+t
+o  
+t
+→
+LOSS
+Sum terms from  saved before
+each correction.
+L(θ)
+ν  (θ),S  (θ)t t
+→
+GRADIENT STEP
+Automatic differentiation
+Propagate derivatives through the full
+recursion.
+Here  is the learning rate. Changing  changes every later prediction, so the gradient passes through all predict–correct steps. The covariance constraints are 
+and usually , consistent with an invertible innovation covariance .
+η θ P  ,Q ⪰0 0
+R ≻ 0 S
+ 
+t
+Next: EM optimizes the same marginal-likelihood objective with an explicit posterior over hidden trajectories.
+44
+
+=== PAGE 45/56 ===
+MAXIMUM LIKELIHOOD OPTIONAL OPTIMIZATION METHOD
+Expectation–maximization (EM)
+The same MLE objective. Direct gradients differentiate the Kalman likelihood. EM alternates the following steps.
+E-STEP
+Estimate hidden-state uncertainty
+Fix the parameters. Use the complete recorded sequence to estimate a
+posterior over hidden trajectories. This offline inference is smoothing.
+   logp  (o  ∣
+θ
+max θ 0:T a  )0:T −1
+M-STEP
+Update the model parameters
+Fit the model using posterior expectations of the hidden states and their
+products. Linear-Gaussian models often allow closed-form updates.
+Why it works: EM improves a likelihood lower bound that touches the current likelihood. Exact E- and M-steps cannot decrease that likelihood.
+Tradeoff: convenient updates for classical LGSSMs, but no guarantee of faster convergence or the same local solution as gradients.
+45
+
+=== PAGE 46/56 ===
+SUMMARY ROLES
+LGSSM: Model, Inference, and Learning
+World model Filtering
+Prediction Objective
+Optimizer
+Initial, transition, and observation distributions
+parameterized by θ Online posterior p(s  ∣t o  ,a  ;θ)0:t 0:t−1
+Future observations p(o  ∣t+1 h  ,a  ;θ)t t Marginal log likelihood ℓ(θ) = logp(o  ∣0:T a  ;θ)0:T −1
+Direct gradient optimization or expectation–
+maximization
+46
+
+=== PAGE 47/56 ===
+DISCRETE STATES HMM · ACTION-FREE FOR SIMPLICITY
+Hidden Markov Model (HMM)
+A discrete-state SSM with  possible hidden states.
+STATE SPACE
+A finite set of latent modes.
+L
+s  ∈t {1, … ,L}
+INITIAL LAW
+How a sequence begins.
+p(s  )0
+TRANSITION
+Move between modes.
+p(s  ∣t+1 s  )t
+OBSERVATION
+Each mode explains observations.
+p(o  ∣t s  )t
+p(s  ∣t o  )  ⟷ 0:t (p(s  =t 1 ∣o  ), … ,p(s  =0:t t L ∣o  ))0:t
+47
+
+=== PAGE 48/56 ===
+HMM INFERENCE SAME BAYES RECURSION
+HMM Filtering with Finite Sums
+p(s  =t+1 j ∣o  ) =0:t  p(s  =
+i=1
+∑
+L
+t+1 j ∣s  =t i)p(s  =t i ∣o  )0:t
+p(s  =t+1 j ∣o  ) ∝0:t+1 p(o  ∣t+1 s  =t+1 j)p(s  =t+1 j ∣o  )0:t
+LGSSM POSTERIOR
+Gaussian parameters
+HMM POSTERIOR
+Categorical probabilities
+(μ  ,P  )t∣t t∣t (p(s  =t 1 ∣o  ), … ,p(s  =0:t t L ∣o  ))0:t
+Learning: maximize the marginal likelihood using direct gradients or EM. For an HMM, EM uses forward–backward inference over discrete states.
+48
+
+=== PAGE 49/56 ===
+SSM REQUIREMENT · 1 OF 5 STATE CHOICE
+A Valid SSM State Makes the Dynamics Markov
+1
+Position alone can omit the velocity needed for
+prediction.
+If this equality fails, the chosen coordinates are not a sufficient Markov state.
+p(s  ∣t+1 s  ,a  ) =0:t 0:t p(s  ∣t+1 s  ,a  )t t
+State repair: augment the state or learn a representation that retains the missing predictive information.
+49
+
+=== PAGE 50/56 ===
+LGSSM RESTRICTION · 2 OF 5 TRANSITION LINEARITY
+Nonlinear Dynamics
+2
+Contact and saturation change how the next state responds at different parts of the state space.
+s  =t+1 As  +t Ba +t ϵ  
+t
+s
+Nonlinear SSM: replace the linear map with , where  can model contact or saturation.
+The prediction may no longer be Gaussian.
+s  =t+1 f  (s  ,a  ) +θ t t ϵ  
+t
+s f  
+θ
+50
+
+=== PAGE 51/56 ===
+LGSSM RESTRICTION · 3 OF 5 OBSERVATION LINEARITY
+Image Observations Need a Nonlinear Observation Model
+3
+Pixels depend nonlinearly on geometry, perspective, lighting, visibility, and occlusion.
+o  =t Cs  +t ϵ  
+t
+o
+Nonlinear observation SSM: use . The standard Kalman correction is generally no longer exact.o  ∼t p  (o  ∣θ t s  )t
+51
+
+=== PAGE 52/56 ===
+KALMAN REPRESENTATION · 4 OF 5 UNCERTAINTY FAMILY
+A Single Gaussian Merges Distinct Future Modes
+4
+Kalman prediction
+represents the next-
+state distribution as
+one Gaussian.
+Separated plausible futures can place the
+Gaussian mean on an implausible trajectory.
+p(s  ∣t+1 h  ,a  ) =t t N (μ  ,P  )t+1∣t t+1∣t
+Richer uncertainty: represent multiple modes
+rather than forcing single-Gaussian closure.
+52
+
+=== PAGE 53/56 ===
+MODEL SCOPE · 5 OF 5 KNOWN EXTENSION
+Time-Varying LGSSMs Use Time-Indexed Parameters
+5
+Known extension:  still define a linear-Gaussian SSM with exact Kalman filtering.
+s
+ 
+=t+1 A
+ 
+s
+ 
++t t B
+ 
+a
+ 
++t t ϵ
+ 
+, o
+ 
+=t s t C  s  +t t ϵt o
+A  ,B  ,C  ,Q  ,R  
+t t t t t
+Unknown drift or context must be represented in the state, modeled adaptively, or learned from additional
+data.
+53
+
+=== PAGE 54/56 ===
+SEQUENTIAL MODEL FAMILIES EXPLICIT STATE · RECURRENT MEMORY
+Explicit States and Recurrent Predictive Memories
+Sequential models can carry predictive information in an explicit
+generative state or in memory updated from observation history.
+EXPLICIT GENERATIVE STATE
+Transition and observation laws are named
+Simulator: physical state advanced by a step rule
+LGSSM: continuous vector state
+HMM: finite categorical state
+RECURRENT PREDICTIVE MEMORY
+History is compressed inside a predictor
+RNN: hidden memory updates as new inputs arrive
+Video model: learned latent memory supports frame
+prediction
+This memory may be agent-side rather than a world-
+side latent variable.
+SSM interpretation: initial law + Markov transition under actions + observation law conditioned on state.
+54
+
+=== PAGE 55/56 ===
+SYNTHESIS FRAMEWORK · MODEL · INFERENCE · LEARNING
+SSM Requirements, LGSSM Choices, and Algorithms
+SSM REQUIREMENT
+Sufficient Markov state
+Initial, transition, and observation
+laws define a trajectory model.
+LGSSM CHOICES
+Linear + Gaussian
+Continuous state, linear maps, and
+Gaussian uncertainty; known
+parameters may vary with time.
+EXACT INFERENCE
+Kalman filtering
+Prediction and conditioning remain
+Gaussian under the LGSSM
+assumptions.
+LEARNING
+Maximum likelihood
+Direct gradients or EM estimate
+model parameters from trajectories.
+Hierarchy: choose a valid state and probability laws first; then choose inference and learning algorithms that match those
+assumptions.
+55
+
+=== PAGE 56/56 ===
+NEXT WEEK LECTURE 5
+Self-Supervised Representation Learning
+Learn useful representations from observations without state labels.
+z  =t E  (o  ; o  ,a  )ϕ t <t <t
+Today: infer the hidden state  under an LGSSM. Next: learn which observation features to preserve for
+prediction.
+s  
+t
+INVARIANCE
+What should stay unchanged?
+EQUIVARIANCE
+What should transform predictably?
+COLLAPSE
+What keeps the representation
+informative?
+A contextualized representation  need not be Markov. A predictor may still need the sequence .z  
+t z  ≤t
+56

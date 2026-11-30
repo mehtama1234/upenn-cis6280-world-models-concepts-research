@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planning and Control with World Models: MPC, CEM, and MPPI · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l09-planning-control-mpc-cem-mppi · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>Planning and Control with World Models: MPC, CEM, and MPPI</h1>
+        <p class="lead">How can an agent use a frozen internal simulator to choose actions right now, and why does it throw away most of its plan after taking just one step?</p>
+        <div><span class="wm-tag">waiting_or_movement</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-09-planning-control-world-models.txt</code> ·
+        <strong>SHA-256:</strong> <code>545fd54a9e87aa0e4a35873d51d64448dcd19b9d3f40dcee69df00dff2516896</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">plan</span><span class="wm-tag wm-tag-dark">try</span><span class="wm-tag wm-tag-dark">best</span><span class="wm-tag wm-tag-dark">replan</span><span class="wm-tag wm-tag-dark">deadline</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">With the internal simulator held fixed, the agent can try many candidate action sequences before moving in the real world. It scores each imagined plan against a goal, keeps the best choices, and narrows the search. One search style refits a cloud of guesses around the top plans. Another averages nudges weighted by how low their cost was. Every search must beat a real-time deadline, and no simulator is exact. So the agent runs only the start of the plan, checks what really happened, and starts a fresh replan.</p>
+        <p><strong>Answer-changing condition:</strong> Even the best search rule fails if the simulator wrongly predicts a box passes through a wall. It also fails if the look-ahead window is too short to see around an obstacle, or if the search misses the action deadline.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> To turn a learned world model into closed-loop control, Model Predictive Control (MPC) freezes the world-model parameters theta and searches directly over candidate action sequences A = (a_t, ..., a_{t+H-1}) using predicted task costs—via sample-based Cross-Entropy Method (CEM, refitting a Gaussian proposal to elite plans), Model Predictive Path Integral control (MPPI, updating a nominal plan by cost-weighted perturbations), or projected action-gradient descent—then executes only the first K steps, observes the real outcome, and replans.</li>
+          <li><strong>Why it helps:</strong> Testing candidate action sequences inside the frozen model before touching the real environment lets the agent compare consequences (such as accelerating then braking to arrive stopped) without real-world trial-and-error damage, while executing a short prefix K and replanning after fresh observations corrects drift from model errors or disturbances.</li>
+          <li><strong>Why that matters (waiting_or_movement):</strong> Online planning faces a hard real-time computation and feedback trade-off: total rollout work scales as I search rounds x N candidate plans x M sampled futures x H horizon steps before every decision deadline. Executing a longer action chunk K (such as LeWorldModel&#x27;s K = H = 5 model steps = 25 environment steps) saves planning calls but forces the agent to wait longer before new sensor feedback can correct a wrong trajectory.</li>
+          <li><strong>Simple picture:</strong> Driving a twisting mountain road at night: before turning the wheel, you mentally trace several steering paths over the next few seconds, pick the smoothest one, turn the wheel for just a moment, look at the road again, and re-plan—because waiting too long to look again sends you off the shoulder, while thinking too long misses the turn.</li>
+          <li><strong>Disproof test:</strong> Compare receding-horizon replanning (K = 1) against open-loop chunk execution (K = H) and vary the rollout budget (I, N, H) on a physical obstacle task (like pushing a box around a wall): if increasing K causes real-world collisions due to delayed feedback, or if a planner with a short horizon H chooses a dead-end push toward the wall while a longer horizon H or subgoal escapes it, or if wall-clock planning time exceeds the control interval, the computation-versus-feedback limit is binding.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> A GPS navigation app plotting a route across town: it checks many street paths in advance, gives you the very next turn, and immediately recalculates whenever traffic or a missed turn changes where you actually are.</p>
+        <p><strong>What the analogy does not preserve:</strong> A road map is accurate and fixed with known street topology, whereas a learned latent world model can hallucinate physically impossible motion (such as pushing a box straight through a wall), its goal cost in feature space can be sensitive to camera viewpoint, and sampling actions in continuous high-dimensional space can miss narrow detours.</p>
+        <p><strong>Transfer puzzle:</strong> A drone delivery controller plans a 10-second flight path around wind gusts using a learned physics simulator. To save onboard compute, an engineer changes the drone from executing 0.2 seconds of each plan before replanning to executing 4 full seconds before checking GPS again. What failure mode does this introduce, and how does it trade off against compute time?</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> Increasing the execution interval K cuts the number of planning calls per minute (saving compute proportional to I x N x M x H per call), but lengthens the blind waiting interval before real observations reset the state—allowing unmodeled wind gusts and simulator drift to push the drone off course before it can replan.</p>
+          <ul>
+            <li><strong>Strong:</strong> Clearly distinguishes prediction horizon H (10 seconds) from execution interval K (0.2s vs. 4s), explaining that larger K saves planning compute per unit time but delays sensor feedback so wind disturbances and model errors compound uncorrected during the 4-second blind window.</li>
+            <li><strong>Partial:</strong> States that 4 seconds is too long without checking GPS, but does not connect this to the compute-versus-feedback trade-off (I x N x M x H rollout work vs. execution chunk K).</li>
+            <li><strong>Misconception:</strong> Believes that a 10-second look-ahead horizon H guarantees safe flight for 4 seconds without feedback, or confuses executing a longer chunk K with increasing the prediction horizon H.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>MPC (Model Predictive Control), Horizon H, and Execution Interval K</strong> — Re-solving for an H-step action sequence A* at decision time t with fixed model parameters theta, executing only the first K steps (often K = 1), observing the real outcome, and replanning.</li><li><strong>CEM (Cross-Entropy Method)</strong> — A gradient-free planner that samples N candidate plans from a Gaussian proposal, rolls them out, keeps the N_e lowest-cost elites, and refits the proposal mean and variance (with smoothing alpha and variance floor v_min) over I rounds.</li><li><strong>MPPI (Model Predictive Path Integral Control)</strong> — A gradient-free planner that perturbs a nominal action plan A_bar by Gaussian noise eps_i, computes temperature-scaled exponential weights w_i from corrected rollout costs S_tilde_i, and updates the plan by their weighted average.</li><li><strong>Projected Action-Gradient Planning</strong> — Backpropagating task cost through a differentiable rollout to update actions A &lt;- Pi_{A^H}(A - eta grad_A J(A; theta)) while holding model weights theta fixed; vulnerable to local minima, vanishing/exploding rollout gradients, and model-gradient error.</li><li><strong>Visual Goal Cost vs. Learned Reward / Terminal Value (V-JEPA 2-AC, LeWorldModel, PlaNet, TD-MPC)</strong> — Scoring imagined endpoints by feature distance to an encoded goal image (L1 in V-JEPA 2-AC, squared L2 in LeWorldModel) versus summing predicted rewards (PlaNet RSSM) plus a learned terminal value Q_H (TD-MPC).</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 13–23: Arrive-and-stop cost J = (p_H - 1)^2 + v_H^2 + 0.1 sum a_j^2; prediction loss (change theta) vs. planning cost (change A, fix theta); LGSSM exact expected quadratic cost J(A) = sum [||mu_j - g||^2 + tr(P_j)] + lambda sum ||a_{t+j}||^2; MPC loop and horizon H vs. execution interval K.</li><li>Pages 24–28: CEM algorithm with worked 4-candidate example ((0,0)-&gt;1.00, (1,1)-&gt;4.20, (1,-1)-&gt;0.20, (0.5,-0.5)-&gt;0.30; elites give mu_0 = (0.75, -0.75), v_0 = (0.0625, 0.0625), mean cost 0.175); smoothing alpha and variance floor v_min.</li><li>Pages 29–31: MPPI (Williams et al.) A_i = A_bar + eps_i, weights w_i = exp(-(S_tilde_i - beta)/tau) / sum exp(...), illustrative weights (0-&gt;0.705, 1-&gt;0.259, 3-&gt;0.035), update A_bar_new = A_bar + sum w_i eps_i.</li><li>Pages 32–39: Differentiable trajectory gradients d s_H / d a_j, projected gradient updates into box bounds, reparameterized stochastic rollouts, limits (local minima, vanishing/exploding gradients, model error), Jensen gap E[J(S)] != J(E[S]) with Plan A (0 or 10 -&gt; E=5) vs. Plan B (4 or 4 -&gt; E=4).</li><li>Pages 40–49: Shared planning interface across V-JEPA 2-AC (L1 goal distance, CEM, K=1), LeWorldModel (squared L2 goal distance, CEM, H=K=5 model steps = 25 env steps), PlaNet (RSSM prior rollouts + predicted rewards + CEM), World Models (2018) CMA-ES vs. online extension, TD-MPC (MPPI + gamma^j r_j + gamma^H Q_H), IRIS discrete actions.</li><li>Pages 50–56: Full-cup objective ambiguity; PETS (Chua et al.) box-through-wall model error; nonconvex obstacle search; short-horizon dead end; rollout compute budget proportional to I x N x M x H; 5-part closed-loop failure diagnosis table (Objective, Information, Model, Search, Execution).</li></ul>
+        <p><strong>Evidence boundaries:</strong> The lecture emphasizes that CEM, MPPI, and gradient planning all optimize actions with fixed model weights, that sampling candidate actions is distinct from sampling multiple stochastic futures of one plan, and that Gaussian action perturbations should not be applied unchanged to discrete action IDs (as in IRIS).</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

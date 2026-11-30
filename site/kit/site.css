@@ -1,0 +1,133 @@
+/* Course kit · site.css. What a whole course site needs beyond course.css. Tokens only; no new colours. */
+
+/* The mathematical symbols come from a self-hosted subset of Latin Modern Math, wherever they appear. */
+@font-face{font-family:'Kit Math';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/latinmodern-math-subset.woff2) format('woff2');unicode-range:U+2016,U+2200-2211,U+2213-22FF,U+2308-230B,U+27E8-27E9,U+211D,U+1D53C}
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/latinmodern-math-subset.woff2) format('woff2');unicode-range:U+2016,U+2200-2211,U+2213-22FF,U+2308-230B,U+27E8-27E9,U+211D,U+1D53C}
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:100 900;font-display:swap;src:url(fonts/latinmodern-math-subset.woff2) format('woff2');unicode-range:U+2016,U+2200-2211,U+2213-22FF,U+2308-230B,U+27E8-27E9,U+211D,U+1D53C}
+@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/latinmodern-math-subset.woff2) format('woff2');unicode-range:U+2016,U+2200-2211,U+2213-22FF,U+2308-230B,U+27E8-27E9,U+211D,U+1D53C}
+@font-face{font-family:'Source Serif 4';font-style:italic;font-weight:100 900;font-display:swap;src:url(fonts/latinmodern-math-subset.woff2) format('woff2');unicode-range:U+2016,U+2200-2211,U+2213-22FF,U+2308-230B,U+27E8-27E9,U+211D,U+1D53C}
+@font-face{font-family:'IBM Plex Sans Condensed';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/latinmodern-math-subset.woff2) format('woff2');unicode-range:U+2016,U+2200-2211,U+2213-22FF,U+2308-230B,U+27E8-27E9,U+211D,U+1D53C}
+@font-face{font-family:'IBM Plex Sans Condensed';font-style:italic;font-weight:100 900;font-display:swap;src:url(fonts/latinmodern-math-subset.woff2) format('woff2');unicode-range:U+2016,U+2200-2211,U+2213-22FF,U+2308-230B,U+27E8-27E9,U+211D,U+1D53C}
+/* the same subset is declared under the kit's three families, so a symbol in any text takes it */
+body{font-family:var(--font-body)}
+
+/* ---- top line: the site's navigation, as on the boards ---- */
+.ck-nav{display:flex;gap:4px 22px;flex-wrap:wrap;margin-left:auto}
+.ck-nav a{color:var(--on-espresso);text-decoration:none;padding:8px 0 6px;border-bottom:3px solid transparent;white-space:nowrap}
+.ck-nav a:hover{color:var(--peach)}
+.ck-nav a[aria-current="page"]{border-bottom-color:var(--peach)}
+@media (max-width:900px){
+  .rs-top{align-items:center}
+  .ck-nav{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;gap:18px;margin:0 calc(-1*var(--rs-px,16px));padding:0 var(--rs-px,16px);scrollbar-width:none}
+  .ck-nav::-webkit-scrollbar{display:none}
+}
+
+/* ---- sticky jump bar for long lecture pages (phones and tablets) ---- */
+.ck-jump{display:none}
+@media (max-width:1000px){
+  .ck-jump{display:flex;position:sticky;top:0;z-index:5;align-items:center;gap:10px;margin:0 calc(-1*var(--rs-px,16px));padding:8px var(--rs-px,16px);background:var(--espresso);color:var(--on-espresso);overflow-x:auto;scrollbar-width:none}
+  .ck-jump::-webkit-scrollbar{display:none}
+  .ck-jump b{font:600 13px/1 var(--font-label);letter-spacing:.16em;text-transform:uppercase;color:var(--peach);flex:none}
+  .ck-jump a{flex:none;min-width:36px;height:36px;border-radius:50%;border:1.5px solid var(--espresso-rule);display:inline-flex;align-items:center;justify-content:center;color:var(--on-espresso);text-decoration:none;font:400 18px/1 var(--font-display)}
+  .ck-jump a[aria-current="true"]{background:var(--peach);color:var(--on-peach);border-color:var(--peach)}
+  .ck-jump a.w{width:auto;border-radius:18px;padding:0 12px;font:600 13px/1 var(--font-label);letter-spacing:.08em;text-transform:uppercase}
+  .ck-plate{scroll-margin-top:60px}
+}
+
+/* ---- plates and prose ---- */
+.ck-plate.solo{grid-template-columns:minmax(0,1fr)}
+.ck-prose h3{margin:6px 0 0;font:500 21px/1.25 var(--font-display)}
+.ck-prose>h4{margin:4px 0 0;font:600 14px/1.3 var(--font-label);letter-spacing:.14em;text-transform:uppercase;color:var(--rust)}
+.ck-prose code,.ck-row code,.rs-hero code{font:500 .9em/1.3 ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;background:var(--sand);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.rs-hero code{background:transparent;color:var(--peach);padding:0}
+.ck-prose q,.ck-moments q{font-style:italic;quotes:"“" "”"}
+.ck-aside{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--rust)}
+.ck-aside>p,.ck-open>p{margin:0;font-size:17px;line-height:1.5}
+.ck-aside>.lab,.ck-open>.lab{color:var(--rust)}
+.ck-ledger-note{padding:10px 16px 12px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.45;color:var(--muted)}
+.ck-ledger-note p{margin:0}
+.ck-code{font:400 14.5px/1.55 ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;white-space:pre;overflow-x:auto;overflow-wrap:normal;max-width:100%}
+.ck-closeline{max-width:26em}
+.rs-close .ck-next .rs-k{color:var(--peach)}
+.ck-reveals{display:flex;flex-direction:column;gap:10px}
+.ck-reveal>div p{margin:0 0 8px}.ck-reveal>div ul,.ck-reveal>div ol{margin:0 0 8px;padding-left:20px}
+.ck-row.plain{grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+@media (max-width:700px){.ck-row.plain{grid-template-columns:minmax(0,1fr)}.ck-row.plain span{grid-column:1}}
+.ck-tag{display:block;font:600 13px/1.4 var(--font-label);letter-spacing:.08em;text-transform:uppercase;color:var(--rust);font-style:normal;margin-top:3px}
+.ck-tw{overflow-x:auto;max-width:100%}
+.ck-tw table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.4;font-variant-numeric:lining-nums tabular-nums}
+.ck-tw th,.ck-tw td{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--line);vertical-align:top}
+.ck-tw thead th{font:600 13px/1.3 var(--font-label);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-top:2px solid var(--ink)}
+
+/* ---- quotes from the lecture ---- */
+.ck-quotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.ck-quote{margin:0;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--mark-1);padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ck-quote blockquote{margin:0;font:italic 400 21px/1.3 var(--font-display);color:var(--ink)}
+.ck-quote blockquote::before{content:"“"}.ck-quote blockquote::after{content:"”"}
+.ck-quote p{margin:0;font-size:15.5px;line-height:1.45;color:var(--muted)}
+
+/* ---- words on this page ---- */
+.ck-words dl{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 28px}
+.ck-words dl>div{border-top:1px solid var(--line);padding:9px 0}
+.ck-words dt{font:500 17px/1.3 var(--font-display)}
+.ck-words dd{margin:2px 0 0;font-size:15px;line-height:1.45;color:var(--muted)}
+
+/* ---- groups of tiles on index pages ---- */
+.ck-group{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:start;padding-top:22px;border-top:2px solid var(--ink)}
+.ck-group>div:first-child{display:flex;flex-direction:column;gap:12px;position:sticky;top:16px}
+.ck-group h2{margin:0}
+@media (max-width:900px){.ck-group{grid-template-columns:minmax(0,1fr)}.ck-group>div:first-child{position:static}}
+.ck-door-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.ck-door-grid .card{display:flex;flex-direction:column;gap:8px}
+.ck-door-grid .card p{margin:0}
+.ck-three li a{color:var(--rust);font:600 15px/1.3 var(--font-label)}
+
+/* ---- typeset maths ---- */
+.mx{font-family:var(--font-body);font-variant-numeric:lining-nums;white-space:normal}
+.mx sup,.ck-prose sup{font-size:.72em;line-height:0;vertical-align:.52em}
+.mx sub,.ck-prose sub{font-size:.72em;line-height:0;vertical-align:-.28em}
+.mfrac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .18em;line-height:1.25;text-align:center}
+.mfrac .mnum{padding:0 .3em .08em;border-bottom:1.5px solid currentColor}
+.mfrac .mden{padding:.08em .3em 0}
+.mrad{display:inline-flex;align-items:stretch;vertical-align:middle}
+.mrad-in{border-top:1.5px solid currentColor;padding:.12em .2em 0 .1em;margin-left:-.06em}
+.ck-math{white-space:normal;display:flex;flex-direction:column;gap:10px;font-size:20px}
+.ck-math .mrow{display:block}
+.ck-ledger li .mx{display:inline-block}
+
+/* ---- media pages ---- */
+.ck-video{width:100%;height:auto;background:#000;border:1px solid var(--line);display:block}
+.ck-qr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;list-style:none;margin:0;padding:0}
+.ck-qr li{background:var(--paper);border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.ck-qr img{width:100%;height:auto;background:#fff;padding:6px;box-sizing:border-box}
+.ck-slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;list-style:none;margin:0;padding:0}
+.ck-slides a{display:flex;flex-direction:column;gap:6px;color:var(--ink);text-decoration:none;font:600 14px/1.3 var(--font-label)}
+.ck-slides img{width:100%;height:auto;border:1px solid var(--line);display:block}
+.ck-deck{display:flex;flex-direction:column;gap:12px}
+.ck-deck .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font:600 15px/1 var(--font-label)}
+.ck-deck .bar button{min-height:44px;min-width:44px;padding:0 16px;background:var(--paper);border:1.5px solid var(--control-border);color:var(--ink);font:inherit;cursor:pointer;border-radius:4px}
+.ck-deck .bar button:hover{background:var(--peach-soft)}
+.ck-deck img{width:100%;height:auto;display:block;border:1px solid var(--line);background:var(--espresso)}
+.ck-deck .notes{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--rust);padding:14px 18px;font-size:18px;line-height:1.5;max-width:var(--measure)}
+body.ck-present{background:#1c1512}
+body.ck-present .ck-deck{max-width:min(100vw,177.78vh);margin:0 auto}
+
+.ck-ledger-k{margin:0;padding:0 16px 8px;font:600 13px/1.3 var(--font-label);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ck-plate .ck-row.plain,.ck-group .ck-row.plain{grid-template-columns:minmax(0,1fr);gap:4px}
+.ck-plate .ck-row.plain span,.ck-group .ck-row.plain span{grid-column:1}
+.ck-path a.tli{text-decoration:none;color:var(--ink)}
+.ck-path a.tli:hover b{color:var(--rust)}
+.ck-lecs{display:flex;flex-direction:column}
+.rs-top{font-size:13.5px;letter-spacing:.14em}
+.ck-onpage .ck-btn{color:var(--ink);border-color:var(--control-border)}
+.ck-deck .ck-btn{color:var(--ink);border-color:var(--control-border)}
+.ck-tiles .rs-pic{min-height:0;padding:14px 0}
+.ck-tiles .rs-pic .kit-glyph-icons{width:40px;height:40px;stroke-width:2;color:var(--rust)}
+.ck-tiles .card:first-child .rs-pic .kit-glyph-icons{color:var(--hold)}
+
+/* KaTeX formulas set inside text (mathset.katex_line): a long one scrolls inside itself on a phone */
+.kx{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:.15em 0}
+.kx .katex{font-size:1.08em}
+
+/* first-use definitions (scripts/story/clarity.py): the term, then its plain meaning in brackets */
+dfn{font-style:normal;text-decoration:underline dotted var(--muted);text-underline-offset:3px;cursor:help}

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>World Models: Learning an Internal Simulator to Act and Reason · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l01-world-models-overview · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>World Models: Learning an Internal Simulator to Act and Reason</h1>
+        <p class="lead">Why does a robot or software helper need an inner picture of what happens next instead of just reacting to what it sees right now?</p>
+        <div><span class="wm-tag">feedback_or_delay</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-01-world-models-overview.txt</code> ·
+        <strong>SHA-256:</strong> <code>6dfaecd7ec96dd1a2408e7d245c205f9ef96b026ac6bcbeb580b490a7a0e372e</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">picture</span><span class="wm-tag wm-tag-dark">consequence</span><span class="wm-tag wm-tag-dark">rehearse</span><span class="wm-tag wm-tag-dark">feedback</span><span class="wm-tag wm-tag-dark">mistake</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">Reacting only to what you see right now works when a mistake is cheap and feedback comes back right away. In the real world, feedback often arrives too late. By the time a robot feels a block tower tip over, the crash has already happened. An inner model builds a working picture of the scene from past and present views. It uses that picture to rehearse each possible move and check its consequence before acting. When the goal changes, the helper keeps its picture of cause and effect and simply picks a new move.</p>
+        <p><strong>Answer-changing condition:</strong> If the task never changes, feedback arrives instantly, and every mistake can be undone for free, fast reaction without inner rehearsal is enough.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> Instead of mapping the current scene directly to a fixed reaction through fast trial-and-error feedback (as in Rodney Brooks&#x27;s reactive robots), a world model separates predicting action consequences from choosing actions, linking learned state representation, action-conditioned future prediction, and closed-loop interaction.</li>
+          <li><strong>Why it helps:</strong> Separating consequence prediction from action selection lets an agent test candidate moves internally before touching the world, reusing learned physical cause-and-effect when a goal or constraint changes instead of relearning a brand-new response for every scene-goal-constraint combination.</li>
+          <li><strong>Why that matters (feedback_or_delay):</strong> In physical tasks like grabbing a cup behind a block tower, real-world feedback arrives only after contact and collapse; once the tower falls, feedback can inform a later attempt but cannot undo the damage of the current one.</li>
+          <li><strong>Simple picture:</strong> Before reaching across a crowded table for a mug behind a tall stack of glasses, you picture your arm bumping the stack and decide to slide the glasses aside first instead of waiting to hear shattering glass.</li>
+          <li><strong>Disproof test:</strong> Place an agent in novel arrangements of familiar objects where the goal or safety constraint changes on every trial and mistakes are irreversible; if a purely reactive controller with no internal consequence prediction matches the world-model agent&#x27;s first-attempt success without extra physical trials, the explanation fails.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> A chess player does not need to physically move a queen onto a threatened square and lose it just to learn the move is bad; the player keeps a mental picture of the board, rehearses candidate moves ahead of time, and updates the picture after the opponent replies.</p>
+        <p><strong>What the analogy does not preserve:</strong> In chess, the entire board state is fully visible and every rule is exact and deterministic, whereas a physical world model faces hidden motion, blocked camera views, and uncertain outcomes where the same push can leave a tower standing or knock it left or right.</p>
+        <p><strong>Transfer puzzle:</strong> A warehouse drone must carry a fragile crate through a newly rearranged aisle where a hanging cable blocks the usual path. Should engineers rely on a fast reactive reflex trained on old aisles, or give the drone an inner model that predicts what happens if it flies under, around, or nudges the cable?</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> Just like the cup-and-tower task, real contact with the cable gives feedback only after the crate is snagged or dropped, so anticipating consequences before committing removes the delayed-feedback bottleneck.</p>
+          <ul>
+            <li><strong>Strong:</strong> Explains that the rearranged aisle creates a new scene-constraint combination where physical feedback arrives only after an irreversible snag, so predicting action consequences before moving lets the drone reuse known cause-and-effect safely.</li>
+            <li><strong>Partial:</strong> Recommends using a simulator or planning ahead for safety, but does not explain that delayed, irreversible feedback is what breaks a purely reactive reflex when constraints change.</li>
+            <li><strong>Misconception:</strong> Claims a world model is always needed simply because it copies every visual pixel of the warehouse, ignoring that fast reactive control already suffices when tasks repeat and errors are cheap to undo.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>World model</strong> — An internal system that represents the current world and predicts how it may change, including the consequences of an agent&#x27;s actions.</li><li><strong>Representation</strong> — The working summary carried forward from camera frames and past history that keeps details affecting future outcomes (like block support) while ignoring irrelevant ones (like block color).</li><li><strong>Action-conditioned prediction</strong> — Answering what may happen next if the agent takes a specific candidate action, rather than merely watching the world unfold passively.</li><li><strong>Rollout</strong> — One multi-step imagined sequence generated by feeding a model&#x27;s own predicted step back in as the next input, where an early error can compound into later steps.</li><li><strong>Closed-loop interaction</strong> — The cycle of predicting a consequence, executing an action, observing real evidence that confirms or contradicts the proposal, and updating the current state before choosing again.</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 8-9: Contrast between digital agents (OpenAI Codex: legible state, explicit tools, fast tests, reversible edits) and physical robots (V-JEPA 2: partial views, contact, delay, real consequences).</li><li>Pages 10-15: Five foundational hypotheses (Sutskever on prediction as compression, Malik on embodied experience missing from web text, Sutton on learning from action consequences, Fei-Fei Li on 3D spatial structure, LeCun on abstract prediction via the bottle-drop test).</li><li>Pages 17-24: Definition of world modeling, Rodney Brooks&#x27;s reactive robot boundary (observe -&gt; react -&gt; observe again when feedback is rapid and cheap), and the cup-and-tower irreversible feedback failure (reach -&gt; contact -&gt; collapse -&gt; feedback).</li><li>Pages 25-45: The three recurring course threads — Representation (history + task-relevant support vs color), Prediction (action-conditioned generative futures, Ha &amp; Schmidhuber 2018 rollout drift, horizon length), and Interaction (immediate episode belief update vs learning better consequences across experience).</li><li>Pages 47-52: Six application domains — Genie 3 (interactive video world), Marble (persistent editable 3D world), GAIA-4 (action-conditioned driving counterfactuals), GraphCast (10-day global weather in &lt;1 min), AIDO Cell 1.0 (virtual cell perturbation), and DayDreamer (imagined robot practice).</li></ul>
+        <p><strong>Evidence boundaries:</strong> The lecture establishes the conceptual definition, three organizing threads (representation, prediction, interaction), and motivating examples across digital, robotic, weather, and biological domains; it does not yet derive the mathematical equations for probabilistic transitions, rigid-body contact physics, or Bayesian filtering (deferred to Lectures 2-4).</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

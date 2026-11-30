@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Self-Supervised Representations I: Learning Visual Structure Without Labels · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l05-self-supervised-representations-i · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>Self-Supervised Representations I: Learning Visual Structure Without Labels</h1>
+        <p class="lead">How can a system learn useful visual descriptions of where objects are and how they sit when nobody labels every picture?</p>
+        <div><span class="wm-tag">sample_support</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-05-representation-learning-i.txt</code> ·
+        <strong>SHA-256:</strong> <code>7210f056d916da5d4afedab8a7da824be9ef8bc7713da4b173a053471053c630</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">clues</span><span class="wm-tag wm-tag-dark">hiding</span><span class="wm-tag wm-tag-dark">shortcut</span><span class="wm-tag wm-tag-dark">matching</span><span class="wm-tag wm-tag-dark">detail</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">You turn the unlabeled picture itself into a quiz. One way is hiding part of the scene so the learner must use visible clues to fill in the missing detail. Another way is showing two altered views of the same scene and asking which two belong together by matching them against other pictures. Both quizzes only teach useful structure when you block every easy shortcut. If the learner can cheat by copying nearby edges or matching plain color tint, it never learns real shape or layout.</p>
+        <p><strong>Answer-changing condition:</strong> If the quiz hides too little, simple copying works; if it hides too much, only blind guessing remains. It also fails if the quiz deletes a detail a later job needs, such as color for a traffic light or angle for a robot push.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> Instead of requiring human category labels or task rewards for every video frame, self-supervised representation learning constructs training targets directly from unlabeled data—either by altering or hiding parts of an image and predicting the original content or structure (RotNet, Jigsaw, DAE, MAE, AIM, AIMv2) or by pairing two augmented views of the same example and distinguishing them from competing negatives (SimCLR, CLIP, SigLIP)—then evaluates frozen features with linear or attentive probes.</li>
+          <li><strong>Why it helps:</strong> Hiding a large portion of an image or distorting two crops of the same scene removes trivial copying shortcuts (such as matching adjacent tile edges or raw color histograms), forcing the encoder to extract geometric, part-layout, and object-level cues that predict missing regions or identify matching views across distortions.</li>
+          <li><strong>Why that matters (sample_support):</strong> World models need dense spatial details—object pose, contact points, occlusion, and motion—across huge streams of experience where manually labeling every variable in every frame is prohibitively costly and sparse rewards cover only one narrow task. Self-supervised targets turn raw unlabeled observations into abundant training supervision.</li>
+          <li><strong>Simple picture:</strong> Imagine learning how a bicycle is built without a textbook: you cover three-quarters of a photo with sticky notes and sketch the missing pieces from the visible wheel and handlebar, or you shuffle two differently lit snapshots of the same bike into a pile of other bikes and practice spotting which two show the same machine.</li>
+          <li><strong>Disproof test:</strong> Freeze an encoder trained with a chosen self-supervised task (such as MAE or SimCLR) and fit a matched linear or attentive readout on unseen PushT or robot contact scenes: if removing a shortcut (like adding a gap between Jigsaw tiles or jittering crop colors) lowers downstream detection or pose readout instead of raising it, or if the frozen features cannot separate left-stem from right-crossbar contact any better than raw pixels, the chosen pretext task is not capturing the needed spatial structure.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> Studying for a geography test by covering most of a map and naming the hidden towns from the rivers and roads that remain, rather than staring at the full labeled map.</p>
+        <p><strong>What the analogy does not preserve:</strong> A student studying a map already knows which towns and roads matter for the exam, whereas a visual reconstruction loss weights every hidden patch equally and can spend capacity on irrelevant background texture rather than a tiny robot contact point; likewise, view matching can accidentally push apart two nearly identical frames from the same video because they carry different IDs.</p>
+        <p><strong>Transfer puzzle:</strong> An audio engineer has thousands of hours of unlabeled factory-machine recordings and wants features that spot loose bearings before they break. If the engineer masks out only 1 millisecond of sound at a time and trains a model to fill the gap, why might the learned features fail to detect worn bearings?</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> Masking a 1-millisecond gap leaves a local copying shortcut—simple smooth interpolation from neighboring samples solves the quiz without ever encoding machine rhythm or bearing wear—just as Jigsaw with no gap between tiles achieves 98% puzzle score yet drops VOC detection from 52.6 to 47.7 mAP.</p>
+          <ul>
+            <li><strong>Strong:</strong> Identifies that a 1-millisecond mask allows trivial local interpolation (a copying shortcut), so low training error does not force the encoder to capture longer-term bearing vibration patterns; proposes masking longer spans or contrasting shifted clips while testing frozen features on a labeled bearing-fault probe.</li>
+            <li><strong>Partial:</strong> Notes that 1 millisecond is too short or too easy, but does not explain why solving an easy quiz fails to encode diagnostic structure or how to verify usefulness with a frozen downstream probe.</li>
+            <li><strong>Misconception:</strong> Claims that lower reconstruction error on the 1-millisecond quiz automatically means a better representation, or assumes more data alone fixes a shortcut-ridden pretext task.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>Pretext Task &amp; Reconstruction (RotNet, Jigsaw, DAE, MAE, AIM, AIMv2)</strong> — A self-made quiz built from unlabeled data—predicting applied rotation, tile permutation, clean pixels from corrupted inputs, masked patches (MAE, 75%–80% masked), or the next scan-order patch (AIM/AIMv2)—so the encoder must preserve scene clues.</li><li><strong>Contrastive Learning &amp; InfoNCE (SimCLR, CLIP, SigLIP)</strong> — A matching quiz that pulls two views of one example (or an image and its caption) closer in cosine similarity while pushing competing batch negatives apart, using temperature-scaled softmax (InfoNCE) or independent binary pair scores (SigLIP).</li><li><strong>Linear vs. Attentive Probing</strong> — Freezing the pretrained encoder and training either a fixed-pooling linear head or a learned attention-weighted readout on task labels to measure how easily a specific variable (like orientation) can be read out.</li><li><strong>Invariance vs. Equivariance</strong> — Invariance ignores a change (E(To) ≈ E(o), keeping object identity across lighting), while equivariance tracks the change predictably (E(To) ≈ ρ(T)E(o), keeping object orientation readable).</li><li><strong>False Negative &amp; Collapse</strong> — Collapse happens when pulling positives together without negatives maps every input to one constant vector; a false negative happens when the sampler pushes apart two different frames (such as adjacent robot video frames) that share task-relevant structure.</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 3–5: PushT scene (pusher, T-shaped block, target pose); representation e = E_phi(o) vs. Markov state p(s_{t+1} | s_{0:t}, a_{0:t}) = p(s_{t+1} | s_t, a_t).</li><li>Pages 6–9: Polar vs. Cartesian readout; linear probing y_hat = W e + b for orientation y = (cos alpha, sin alpha); global vs. local patch features and attentive probing (El-Nouby et al., AIM 2024, Eq. 4).</li><li>Pages 11–13: Finn et al. Deep Spatial Autoencoders (ICRA 2016) contact-point schematic (stem vs. crossbar push); nuisance as task-dependent; invariance E(To) ≈ E(o) vs. equivariance E(To) ≈ rho(T)E(o).</li><li>Pages 16–26: Unlabeled experience motivation; three SSL families (Reconstruction, Contrastive, Learned targets); RotNet (2018), Doersch et al. (2015), Jigsaw (2016) controlled table: no gap = 98% Jigsaw / 47.7 VOC mAP vs. gap = 88% Jigsaw / 52.6 VOC mAP.</li><li>Pages 30–45: Denoising Autoencoders (Vincent et al., 2008), MAE (He et al., 2022) 75%–80% masking with masked-only MSE loss, AIM (2024) causal prefix S=2 patch scan, AIMv2 (CVPR 2025) L = L_text + alpha L_img, and limits of pixel reconstruction.</li><li>Pages 46–59: SimCLR (Chen et al., 2020) color-shortcut demo, InfoNCE loss l_{i,j} = -log(exp(s_{i,j}/tau) / sum_{k!=i} exp(s_{i,k}/tau)) with gradient (p_k - 1[k=+])/tau, constant collapse without negatives, false negatives in robot video, 100-GPU all-gather (51,200 vectors), CLIP (2021), and SigLIP (2023) pairwise sigmoid loss l_{i,j} = -log sigma(y_{i,j}(a s_{i,j} + b)).</li></ul>
+        <p><strong>Evidence boundaries:</strong> The lecture establishes how reconstruction and contrastive objectives shape representations and how frozen probes test accessibility; it explicitly notes that a failed linear probe does not prove information is absent, that pretext accuracy does not guarantee downstream transfer, and that learning static features alone does not yet provide action-conditioned dynamics.</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,140 @@
+{
+  "seed_policy": "deterministic_pure_python_zero_gpu",
+  "experiment_count": 5,
+  "experiments": [
+    {
+      "id": "exp1_kalman_vs_open_loop",
+      "theme_id": "foundations_ssm_rollouts",
+      "title": "Kalman Belief-State Filtering vs. Open-Loop Rollout",
+      "fundamental_limit": "information",
+      "metrics": {
+        "raw_observation_rmse": 0.4507,
+        "open_loop_rollout_rmse": 3.3985,
+        "kalman_filter_rmse": 0.2208,
+        "open_loop_final_error": 7.4077,
+        "kalman_final_error": 0.0348
+      },
+      "chart": [
+        {
+          "label": "Open-Loop Rollout RMSE",
+          "value": 3.3985
+        },
+        {
+          "label": "Raw Noisy Observation RMSE",
+          "value": 0.4507
+        },
+        {
+          "label": "Kalman Belief Filter RMSE",
+          "value": 0.2208
+        }
+      ],
+      "takeaway": "Closed-loop belief filtering cuts position RMSE well below both raw noisy sensing and unanchored open-loop rollouts."
+    },
+    {
+      "id": "exp2_jepa_vs_pixel_distractor",
+      "theme_id": "latent_world_models_jepa",
+      "title": "Latent Action-Prediction (JEPA) vs. Pixel Reconstruction Under Distractors",
+      "fundamental_limit": "information",
+      "metrics": {
+        "recon_controllable_dims_captured": 0,
+        "jepa_controllable_dims_captured": 2,
+        "recon_planning_mse": 1.0,
+        "jepa_planning_mse": 0.0001,
+        "distractor_variance_ratio": 18.61
+      },
+      "chart": [
+        {
+          "label": "Pixel-Recon Bottleneck Planning MSE",
+          "value": 1.0
+        },
+        {
+          "label": "JEPA Latent-Prediction Planning MSE",
+          "value": 0.0001
+        }
+      ],
+      "takeaway": "When high-variance background distractors dominate pixel variance, reconstruction bottlenecks spend all capacity on noise while action-conditioned latent prediction captures 2/2 controllable dimensions."
+    },
+    {
+      "id": "exp3_self_forcing_and_flow_steps",
+      "theme_id": "video_world_models_fast_sampling",
+      "title": "Autoregressive Rollout Drift (Teacher vs. Self Forcing) & Flow-Map Sampling",
+      "fundamental_limit": "feedback_or_delay",
+      "metrics": {
+        "teacher_forcing_step50_error": 4.2374,
+        "self_forcing_step50_error": 0.3806,
+        "teacher_forcing_mean_error": 1.5161,
+        "self_forcing_mean_error": 0.4008,
+        "euler_50step_error": 0.02,
+        "euler_2step_error": 0.5183,
+        "flow_map_2step_error": 0.0064
+      },
+      "chart": [
+        {
+          "label": "Teacher Forcing (50-step Drift)",
+          "value": 4.2374
+        },
+        {
+          "label": "Self Forcing (50-step Drift)",
+          "value": 0.3806
+        },
+        {
+          "label": "Naive 2-Step Euler Error",
+          "value": 0.5183
+        },
+        {
+          "label": "Distilled 2-Step Flow Map Error",
+          "value": 0.0064
+        }
+      ],
+      "takeaway": "Training on self-generated rollouts bounds 50-step drift, while 2-step flow maps match 50-step ODE accuracy at 25x fewer function evaluations."
+    },
+    {
+      "id": "exp4_3d_consistency_vs_2d_drift",
+      "theme_id": "spatial_3d_4d_world_models",
+      "title": "360-Degree Loop-Closure Consistency: Persistent 3D Points vs. 2D Frame Rollout",
+      "fundamental_limit": "boundary_constraint",
+      "metrics": {
+        "2d_rollout_loop_closure_px": 11.21,
+        "3d_persistent_loop_closure_px": 1.02,
+        "error_reduction_factor": 10.96
+      },
+      "chart": [
+        {
+          "label": "2D Frame Rollout Loop Error (px)",
+          "value": 11.21
+        },
+        {
+          "label": "3D Persistent PointWorld Error (px)",
+          "value": 1.02
+        }
+      ],
+      "takeaway": "Maintaining explicit 3D geometry preserves camera loop-closure consistency, whereas 2D frame-by-frame prediction drifts by over 10 pixels on a 360-degree turn."
+    },
+    {
+      "id": "exp5_sim2real_and_wam_planning",
+      "theme_id": "robotics_wam_llm_world_models",
+      "title": "Sim-to-Real Friction Shift: Nominal Policy vs. Domain Randomization vs. Adaptive WAM",
+      "fundamental_limit": "sample_support",
+      "metrics": {
+        "nominal_policy_cost": 0.1452,
+        "domain_randomization_cost": 0.0689,
+        "adaptive_wam_cost": 0.0162
+      },
+      "chart": [
+        {
+          "label": "Nominal Policy (Sim-Only) Cost",
+          "value": 0.1452
+        },
+        {
+          "label": "Domain-Randomized Policy Cost",
+          "value": 0.0689
+        },
+        {
+          "label": "Online-Adapted WAM Cost",
+          "value": 0.0162
+        }
+      ],
+      "takeaway": "When real-world actuator gain drops to 0.45x nominal, an online-adapted world-action model closes the sim-to-real gap faster than both nominal policies and static domain randomization."
+    }
+  ]
+}

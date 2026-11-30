@@ -1,0 +1,1046 @@
+=== PAGE 1/61 ===
+CIS 6280 · FALL 2026
+WORLD MODELS
+LECTURE 12
+Video Diffusion Models
+Jiatao Gu University of Pennsylvania · October 15, 2026
+
+=== PAGE 2/61 ===
+COURSE CIS 6280 · LECTURE 12
+Course announcements
+Final project Project information releases October 16.
+Assignment 2 Due October 19.
+Office hours Thursday, 4:30–5:30 PM, AGH 423.
+CIS 6280 course announcements 2 / 61
+
+=== PAGE 3/61 ===
+SAMPLING CIS 6280 · LECTURE 12
+Diffusion as a hierarchical VAE
+Inference distribution q Generative model p
+Assign noisy latent variables to a known clean image Generate an image through learned reverse transitions
+This is a middle term of the negative ELBO.  is known when defining the training target.
+How does the choice of q determine the reverse target?
+p  (y ) =θ 0:J p(y  )  p  (y  ∣J
+j=1
+∏
+J
+θ j−1 y  )j
+L  =j E  D  q(y  ∣y  ,y  ) ∥p  (y  ∣y  )q[ KL( j−1 j 0 θ j−1 j )]
+y  
+0
+Ho et al., DDPM (2020) 3 / 61
+
+=== PAGE 4/61 ===
+DDPM CIS 6280 · LECTURE 12
+The DDPM forward process
+. The fixed schedule sets how much signal survives each step.
+Given the previous noisy image, the next corruption step needs no earlier image.
+q(y  ∣1:J y  ) =0  q(y  ∣
+j=1
+∏
+J
+j y  )j−1
+q(y  ∣j y  ) =j−1 N  y  , β  I( α  j j−1 j )
+α  =j 1 −β  j
+q(y  ∣j y  ) =0 N  y  , (1 −  )I ,  =(  αˉj 0 αˉj ) αˉj  α  
+i=1
+∏
+j
+i
+Ho et al., DDPM (2020) 4 / 61
+
+=== PAGE 5/61 ===
+DDPM CIS 6280 · LECTURE 12
+Deriving the DDPM reverse target
+During training, the clean image  is known. For :
+Write . Multiplying the two Gaussians gives:
+Collect the scalar quadratic coefficient  and vector linear coefficient :
+Complete the square: the reverse target has mean  and covariance .
+y  
+0 j ≥ 2
+q(y  ∣j−1 y  ,y  ) ∝j 0 q(y  ∣j y  )q(y  ∣j−1 j−1 y  )0
+u =y  
+j−1
+logq(u ∣y  ,y  ) =j 0 −   +  +2 1 [ β  
+j
+∥y  −  u∥j α  j 2
+1 −  αˉj−1
+∥u −  y  ∥ αˉj−1 0 2 ] const
+A  
+j B  j
+= −   u −   +2 A  j A  
+j
+B  
+j
+2
+const
+B  /A  
+j j A  Ij −1
+Ho et al., DDPM (2020) 5 / 61
+
+=== PAGE 6/61 ===
+DDPM CIS 6280 · LECTURE 12
+The DDPM reverse mean and variance
+The chosen forward process fixes this clean-conditioned reverse target.
+A  =j  +β  
+j
+α  
+j
+ , B  =1 −  αˉj−1
+1
+j
+ y  +β  
+j
+ α  
+j
+j
+ y  
+1 −  αˉj−1
+  αˉj−1
+0
+q(y
+ 
+∣j−1 y
+ 
+,y
+ 
+) =j 0 N (   ,   I)μ~j β~ j
+  =μ~j  =A  
+j
+B  
+j
+ y  +1 −  αˉj
+ β   αˉj−1 j
+0
+ y  
+1 −
+ 
+αˉj
+ (1 −  )α  
+j αˉj−1
+j
+  =β~ j A  =j −1  β  
+1 −  αˉj
+1 −
+ 
+αˉj−1
+j
+Ho et al., DDPM (2020) 6 / 61
+
+=== PAGE 7/61 ===
+DDPM CIS 6280 · LECTURE 12
+The learned DDPM reverse step
+Use the clean estimate in the posterior mean:
+This display uses the posterior-variance choice, for .
+=ϵ^ ϵ
+ 
+(y
+ 
+,j),
+  
+=θ j y^0
+ 
+  αˉj
+y  −  
+j 1 −  αˉjϵ^
+μ
+ 
+(y
+ 
+,j) =θ j
+  
+(y
+ 
+,
+  
+) =μ~j j y^0  y  −  
+ α  
+j
+1 ( j
+ 1 −  αˉj
+β  
+j ϵ^)
+y  =j−1 μ  (y  ,j) +θ j  ξ, ξ ∼  β~ j N (0,I)
+j ≥ 2
+Ho et al., DDPM (2020) 7 / 61
+
+=== PAGE 8/61 ===
+DDIM CIS 6280 · LECTURE 12
+The same noise levels, different connections
+Denoising training samples a clean image, one noise level, and one noise draw.
+These single-level distributions do not uniquely specify how different levels connect.
+DDIM keeps the noisy marginals and constructs a different joint inference distribution.
+a  =j  , b  = αˉj j  1 −  αˉj
+q(y  ∣j y  ) =0 N (a  y  ,b  I), y  =j 0 j 2 j a  y  +j 0 b  ϵj
+ · Song et al., DDIM (2020) Ho et al., DDPM (2020) 8 / 61
+
+=== PAGE 9/61 ===
+DDIM CIS 6280 · LECTURE 12
+Constructing a new connection between levels
+With the clean training image known, extract the current noise:
+Connect the previous level using this noise and an independent draw :
+Choose how much noise to retain and how much fresh noise to add.
+ϵ
+ 
+=j
+ , ϵ  ∣b  
+j
+y  −a  y  
+j j 0
+j y
+ 
+∼0 N (0,I)
+ξ ∼ N (0,I)
+y  =j−1 a  y +j−1 0 c  ϵ  +j j σ  ξj
+ =
+noise variance at the previous level
+ c  +σ  
+j
+2
+j
+2 b  ⟹j−1 2 c  =j  b  −σ  
+j−1
+2
+j
+2
+ · Song et al., DDIM (2020) Ho et al., DDPM (2020) 9 / 61
+
+=== PAGE 10/61 ===
+DDIM CIS 6280 · LECTURE 12
+The non-Markovian inference process
+DDIM, Figure 1, right. Dashed inference paths also use the clean data.
+The chronological forward step generally still depends on , even after  is known.
+This defines q, the inference distribution. It is not yet the learned generator p.
+q  (y  ∣σ 1:J y  ) =0 q(y  ∣J y  )  q  (y  ∣0
+j=2
+∏
+J
+σ j−1 y  ,y  )j 0
+q  (y  ∣σ j y  ,y  ) =j−1 0  
+q(y  ∣y  )j−1 0
+q
+ 
+(y
+ 
+∣y
+ 
+,y
+ 
+)q(y
+ 
+∣y
+ 
+)σ j−1 j 0 j 0
+y
+ 
+0 y
+ 
+j−1
+ · Song et al., DDIM (2020) Ho et al., DDPM (2020) 10 / 61
+
+=== PAGE 11/61 ===
+DDIM CIS 6280 · LECTURE 12
+The new reverse target and the learned model
+Generation has no known clean image. Predict it from the current sample:
+q  (y  ∣σ j−1 y  ,y  ) =j 0 N m  (y  ,y  ), σ  I( σ,j j 0 j 2 )
+m  =σ,j a  y  +j−1 0  (y  −b  
+j
+ b  −σ  
+j−1
+2
+j
+2
+j a  y  )j 0
+=ϵ^ ϵ  (y  ,j),   =θ j y^0  
+a  
+j
+y  −b  
+j jϵ^
+p  (y  ∣θ,σ j−1 y  ) :=j q  (y  ∣σ j−1 y  ,   (y  ))j y^0 j
+ · Song et al., DDIM (2020) Ho et al., DDPM (2020) 11 / 61
+
+=== PAGE 12/61 ===
+DDIM CIS 6280 · LECTURE 12
+Deriving the generalized reverse update
+Sample the Gaussian model from the previous page:
+The clean estimate gives . Therefore:
+The same noisy training examples support the same noise-regression surrogate.
+y  =j−1 a    +j−1y^0  (y  −b  
+j
+ b  −σ  
+j−1
+2
+j
+2
+j a    ) +jy^0 σ  ξj
+y  −j a    =jy^0 b  jϵ^
+y  =j−1  +
+clean signal
+ a    
+j−1y^0  +
+retained noise
+  b  −σ  
+j−1
+2
+j
+2ϵ^  
+fresh noise
+ σ  ξj
+ · Song et al., DDIM (2020) Ho et al., DDPM (2020) 12 / 61
+
+=== PAGE 13/61 ===
+DDIM CIS 6280 · LECTURE 12
+DDPM as a particular variance choice
+Substitution recovers the DDPM posterior mean coefficients and its chosen variance.
+Variance choice Resulting sampling rule
+The posterior-variance DDPM used in our derivation
+A deterministic update, derived next
+DDIM generalizes the inference construction underlying the sampler.
+σ  =j 2   =β~ j  β  
+1 −  αˉj
+1 −
+ 
+αˉj−1
+j
+ =b  
+j
+ b  −   
+j−1
+2 β~ j
+ 
+1 −
+ 
+αˉj
+ (1 −  )α  
+j αˉj−1
+σ  =j 2   β~ j
+σ  =j 0
+ · Song et al., DDIM (2020) Ho et al., DDPM (2020) 13 / 61
+
+=== PAGE 14/61 ===
+DDIM CIS 6280 · LECTURE 12
+Deterministic DDIM sampling
+Set  in the generalized update:
+What remains random What happens after initialization
+The initial Gaussian sample Each next sample follows from the current network prediction
+Selected levels can also be connected as , for .
+Re-evaluate the denoiser after each update. Fewer selected levels can reduce sampling cost.
+σ  =j 0
+y  =j−1 a    +j−1y^0 b  j−1ϵ^
+=ϵ^ ϵ  (y  ,j),   =θ j y^0  
+a
+ 
+j
+y  −b  
+j jϵ^
+y  
+J
+y  =k a    +ky^0 b  kϵ^ k <j
+ · Song et al., DDIM (2020) Ho et al., DDPM (2020) 14 / 61
+
+=== PAGE 15/61 ===
+ODE SAMPLING CIS 6280 · LECTURE 12
+DDIM as an Euler update
+Substitute the clean estimate into deterministic DDIM and divide by :
+Use a rescaled sample , and a noise-to-signal coordinate .
+Continuous view:  denotes the corresponding noise level. Generation moves toward smaller .
+a  
+k
+ =a  
+k
+y  
+k
+ +a  
+j
+y  
+j
+ −  (a  
+k
+b  
+k
+a
+ 
+j
+b  
+j )ϵ^
+u  =j y  /a  j j s  =j b  /a  j j
+ =
+next value
+ u  
+k
+ +
+current value
+ u  
+j
+  
+coordinate step
+ (s  −s  )k j
+predicted direction
+ ϵ  (a  u  ,j)θ j j
+ =ds du ϵ   ,j(s)θ(
+ 1 +s2
+u )
+j(s) s
+Song et al., DDIM, §4.3 15 / 61
+
+=== PAGE 16/61 ===
+ODE SAMPLING CIS 6280 · LECTURE 12
+Generation with an ODE
+An ordinary differential equation (ODE) specifies the local velocity of a sample.
+Here  increases from noise at 0 to data at 1. The network  predicts a velocity.
+Euler sampling Evaluate the velocity at the current sample, take a short step, and evaluate again.
+Starting noise Different initial samples can follow different deterministic trajectories.
+A stochastic differential equation (SDE) can also inject random perturbations during evolution.
+ =dτ dr  τ v  (r  ,τ), r ∼θ τ 0 N (0,I)
+τ v  
+θ
+r
+ 
+≈τ+Δτ r
+ 
++τ Δτv
+ 
+(r
+ 
+,τ)θ τ
+ · Song et al., DDIM, §4.3Lipman et al., Flow Matching (2023) 16 / 61
+
+=== PAGE 17/61 ===
+FLOW MATCHING CIS 6280 · LECTURE 12
+A path between noise and data
+Generation coordinate Endpoint
+Gaussian noise
+Data
+n ∼ N (0,I), y  ∼0 pdata
+r  =τ (1 −τ)n +τy  , 0 ≤0 τ ≤ 1
+ =dτ dr  τ y  −0 n
+τ = 0
+τ = 1
+Lipman et al., Flow Matching (2023) 17 / 61
+
+=== PAGE 18/61 ===
+FLOW MATCHING CIS 6280 · LECTURE 12
+The flow matching objective
+Input  and the coordinate 
+Prediction The velocity 
+Target The known pair velocity 
+Training uses a sampled point on the path, without running the sampler.
+L  =FM E  v  (r  ,τ) − (y  −n)n,y  ,τ0 [∥ θ τ 0 ∥2]
+r  
+τ τ
+v  
+θ
+y −0 n
+Lipman et al., Flow Matching (2023) 18 / 61
+
+=== PAGE 19/61 ===
+FLOW MATCHING CIS 6280 · LECTURE 12
+Pair velocities and the learned field
+Straight conditional trajectories, excerpt from the Flow Matching paper.
+Different training pairs can produce similar
+intermediate inputs.
+The regression target can differ between those pairs.
+The network learns a field that averages the compatible
+velocities.
+A straight training path does not require a straight generated trajectory.
+v (r,τ) =∗ E[y  −0 n ∣r  =τ r]
+Lipman et al., Flow Matching (2023) 19 / 61
+
+=== PAGE 20/61 ===
+FLOW MATCHING CIS 6280 · LECTURE 12
+Sampling with a velocity field
+Flow Matching paper: samples along a generated trajectory.
+Euler integration: predict the local direction, take a step, and evaluate again.
+r  ∼0 N (0,I),  =dτ dr  τ v  (r  ,τ)θ τ
+r  ≈τ+Δτ r  +τ Δτv  (r  ,τ)θ τ
+Lipman et al., Flow Matching (2023) 20 / 61
+
+=== PAGE 21/61 ===
+GUIDANCE CIS 6280 · LECTURE 12
+Conditioning the generator
+Condition How the network receives it
+Text Read text-encoder embeddings through attention
+Reference image Read encoded visual evidence
+Train on examples paired with the supplied condition.
+Conditioning defines a learned distribution for the chosen input.
+p  (y  ∣θ 0 c), ϵ  (y  ,j,c)θ j
+ · Rombach et al., Latent Diffusion (2022) Ho and Salimans, Classifier-Free Guidance (2022) 21 / 61
+
+=== PAGE 22/61 ===
+GUIDANCE CIS 6280 · LECTURE 12
+Why use guidance?
+Classifier-Free Guidance, Figure 1: increasing guidance from left to right for the same class.
+Ordinary conditional sampling includes many possible outcomes.
+Guidance can emphasize samples that express the chosen condition more strongly.
+Sampling can trade variety against condition fidelity.
+Ho and Salimans, Classifier-Free Guidance (2022) 22 / 61
+
+=== PAGE 23/61 ===
+GUIDANCE CIS 6280 · LECTURE 12
+Conditional directions from Bayesʼ rule
+Direction Meaning
+The noisy-data score: move toward higher noisy-data density
+The change that makes the chosen condition more likely
+Here  is a noisy sample at a fixed level .
+p
+ 
+(y ∣j c) =
+ 
+p(c)
+p  (y)p  (c ∣y)j j
+∇  logp  (y ∣y j c) = ∇  logp  (y) +y j ∇  logp  (c ∣y j y)
+∇  logp  (y)y j
+∇  logp  (c ∣y j y)
+y j
+ · Dhariwal and Nichol, Classifier Guidance (2021) Ho and Salimans, Classifier-Free Guidance (2022) 23 / 61
+
+=== PAGE 24/61 ===
+GUIDANCE CIS 6280 · LECTURE 12
+Classifier guidance
+ is the classifier;  sets the guidance strength.
+Train the classifier on noisy inputs and their noise levels.
+The classifier gradient changes the prediction used by the sampler.
+s  (y  ,j) ≈θ j ∇  logp  (y  ) ≈y  
+j j j −  
+b  
+j
+ϵ  (y  ,j)θ j
+g  =j ∇  logp  (c ∣y  
+j ϕ y  ,j)j
+s  =guided s  +θ wg  ⟺j ϵ  =guided ϵ  −θ wb  g  j j
+p
+ 
+ϕ w
+ · Dhariwal and Nichol, Classifier Guidance (2021) Ho and Salimans, Classifier-Free Guidance (2022) 24 / 61
+
+=== PAGE 25/61 ===
+GUIDANCE CIS 6280 · LECTURE 12
+Classifier-free guidance: training
+With the
+condition
+Train the conditional noise prediction
+With condition
+dropout
+Train the same network with a null condition
+At sampling
+time
+Obtain both predictions without a separate classifier
+Two predictions from one jointly trained network replace the auxiliary classifier.
+ϵ  =c ϵ  (y  ,j,c), ϵ  =θ j ∅ ϵ  (y  ,j, ∅)θ j
+Ho and Salimans, Classifier-Free Guidance (2022) 25 / 61
+
+=== PAGE 26/61 ===
+GUIDANCE CIS 6280 · LECTURE 12
+Classifier-free guidance: the combination
+Total scale Prediction
+Unconditional
+Ordinary conditional
+Extrapolate beyond the conditional prediction
+Also written as , with .
+ϵ  =guided ϵ  +∅ w ϵ  −ϵ  ( c ∅)
+s  −c s  ≈∅ ∇  logp  (c ∣y  
+j j y  )j
+w
+w = 0
+w = 1
+w > 1
+ϵ
+ 
++c γ(ϵ
+ 
+−c ϵ
+ 
+)∅ γ =w − 1
+Ho and Salimans, Classifier-Free Guidance (2022) 26 / 61
+
+=== PAGE 27/61 ===
+GUIDANCE CIS 6280 · LECTURE 12
+Guidance inside the sampler
+Predict twice Use the same noisy sample and level, with and without the condition
+Combine Compute 
+DDIM update Use that prediction in both the clean estimate and the retained direction
+For a flow sampler: .
+ϵ  
+guided
+  =y^0 g  , y  =a  
+j
+y  −b  ϵ  
+j j guided
+k a    +ky^0 g b  ϵ  k guided
+v  =guided v  +∅ w(v  −c v  )∅
+ ·  · Song et al., DDIM (2020) Ho and Salimans, Classifier-Free Guidance (2022) Wan Team, Wan (2025) 27 / 61
+
+=== PAGE 28/61 ===
+GUIDANCE CIS 6280 · LECTURE 12
+Guidance strength and its limits
+CFG paper, Figure 3, excerpt: ordinary conditional samples on the left; stronger guidance on the right.
+Stronger guidance can favor What it can lose
+More typical, condition-aligned samples Variety and coverage
+Higher apparent fidelity Natural colors or other details if the scale is excessive
+Guidance strengthens a learned preference; it does not guarantee correct physical dynamics.
+Ho and Salimans, Classifier-Free Guidance (2022) 28 / 61
+
+=== PAGE 29/61 ===
+ARCHITECTURES CIS 6280 · LECTURE 12
+U-Net denoisers
+Original segmentation U-Net. Diffusion models adapt this multiscale structure.
+Downsampling
+Build features with a larger spatial context
+Upsampling
+Recover a high-resolution dense prediction
+Skip connections
+Carry detailed features between matching
+resolutions
+A diffusion U-Net also receives the noise level and condition, and predicts a denoising quantity.
+ ·  · Ronneberger et al., U-Net (2015) Ho et al., DDPM (2020) Rombach et al., Latent Diffusion (2022) 29 / 61
+
+=== PAGE 30/61 ===
+ARCHITECTURES CIS 6280 · LECTURE 12
+Transformer denoisers
+Original DiT architecture. This implementation uses a latent
+grid.
+Divide the noisy tensor into patches.
+Each  is a continuous feature vector with a spatial position.
+The transformer exchanges information between these patches.
+PatchEmbed(noisy input) = (u
+ 
+, … ,u
+ 
+)1 N
+u  
+i
+Peebles and Xie, DiT (2023) 30 / 61
+
+=== PAGE 31/61 ===
+ARCHITECTURES CIS 6280 · LECTURE 12
+Inside a DiT block
+DiT, Figure 3: adaptive layer-normalization conditioning.
+Self-attention
+Connect visual patches across the candidate image
+Feedforward layers
+Transform each token representation
+Condition modulation
+Supply the noise level and class information throughout the network
+Peebles and Xie, DiT (2023) 31 / 61
+
+=== PAGE 32/61 ===
+ARCHITECTURES CIS 6280 · LECTURE 12
+A dense prediction from patch tokens
+The prediction has the same spatial organization as the tensor the sampler updates.
+Backbone architecture and generation space are separate choices.
+(u  , … ,u  )  
+1 N
+Transformer
+(  , … ,  )u^1 u^N
+Unpatchify(  , … ,  ) =u^1 u^N orϵ^ v^
+ · Peebles and Xie, DiT (2023) Lipman et al., Flow Matching (2023) 32 / 61
+
+=== PAGE 33/61 ===
+GENERATION SPACES CIS 6280 · LECTURE 12
+The space in which generation happens
+Latent Diffusion paper: separating perceptual compression from repeated generative computation.
+A denoiser can process raw pixels or an encoded representation.
+Compression reduces repeated spatial computation, but the decoder must reconstruct what the representation preserves.
+Rombach et al., Latent Diffusion (2022) 33 / 61
+
+=== PAGE 34/61 ===
+GENERATION SPACES CIS 6280 · LECTURE 12
+Latent diffusion: the reconstruction stage
+Module Training role
+Encoder Map an observed image into a spatial latent grid
+Decoder Reconstruct its visible detail from that grid
+Train the reconstruction system first. Then freeze it while learning the latent generator.
+The LDM paper studies perceptual autoencoders with mild KL or vector-quantization regularization.
+z
+ 
+=0 E
+ 
+(y
+ 
+),
+  
+=ϕ 0 y~0 D  (z  )ψ 0
+E  
+ϕ
+D
+ 
+ψ
+Rombach et al., Latent Diffusion (2022) 34 / 61
+
+=== PAGE 35/61 ===
+GENERATION SPACES CIS 6280 · LECTURE 12
+Latent diffusion: the generative stage
+Training Independent generation
+Encode an observed image, then corrupt its latent Start from Gaussian latent noise
+Update only the latent prediction network Repeatedly update the latent, then decode once
+A U-Net or a transformer can model this same latent distribution.
+z  =0 E  (y  ), z  =ϕ 0 j a  z  +j 0 b  ϵj
+L = E ∥ϵ  (z  ,j) −ϵ∥[ θ j 2]
+ =y^0 D  (  )ψ z^0
+ ·  · Rombach et al., Latent Diffusion (2022) Peebles and Xie, DiT (2023) Lipman et al., Flow Matching (2023) 35 / 61
+
+=== PAGE 36/61 ===
+GENERATION SPACES CIS 6280 · LECTURE 12
+Representation autoencoders
+RAE paper: replacing a VAE encoder with pretrained representation features.
+Frozen encoder Use pretrained features, such as DINO, SigLIP, or MAE
+Learned
+decoder
+Reconstruct images from those features
+Generative
+prior
+Learn the feature distribution with diffusion or flow matching
+z
+ 
+=0 E
+ 
+(y
+ 
+),
+  
+=pretrained 0 y~0 D  (z  )ψ 0
+Zheng et al., Representation Autoencoders (2025) 36 / 61
+
+=== PAGE 37/61 ===
+GENERATION SPACES CIS 6280 · LECTURE 12
+Generating in representation features
+RAE paper: reconstructions from frozen representation features.
+The feature space can retain rich information without aggressive channel compression.
+The generator must handle its dimensionality and noise scale. The decoder must tolerate imperfect generated features.
+Zheng et al., Representation Autoencoders (2025) 37 / 61
+
+=== PAGE 38/61 ===
+GENERATION SPACES CIS 6280 · LECTURE 12
+JiT: generation directly in pixels
+JiT paper: a transformer maps noisy pixel
+patches to clean pixel predictions.
+No pretrained image tokenizer or separate image decoder.
+For the straight noise-to-data path, convert the clean prediction to velocity:
+The paper trains this velocity with the flow-matching loss.
+  =y^0 net  (r  ,τ,c)θ τ
+v  (r  ,τ,c) =θ τ  , τ <1 −τ
+  −r  y^0 τ 1
+ · Li and He, JiT (2025) Lipman et al., Flow Matching (2023) 38 / 61
+
+=== PAGE 39/61 ===
+GENERATION SPACES CIS 6280 · LECTURE 12
+Pixel space, compressed latents, and features
+Generation space What the sampler updates How pixels appear
+Pixels, as in JiT A noisy image tensor The final clean prediction is already an image
+Compressed latents, as in LDM An autoencoder latent tensor A trained decoder reconstructs pixels
+Representation features, as in
+RAE
+A pretrained encoder feature tensor A trained feature decoder reconstructs pixels
+The sampling method, guidance, and backbone can be chosen separately.
+A complete image generator combines these decisions with a conditioning interface.
+ ·  · Rombach et al., Latent Diffusion (2022) Zheng et al., Representation Autoencoders (2025) Li and He, JiT (2025) 39 / 61
+
+=== PAGE 40/61 ===
+TEXT-TO-IMAGE CIS 6280 · LECTURE 12
+Training a text-to-image generator
+Training examples pair images with descriptions.
+Image and text encoders supply the training inputs. Condition dropout also trains the null-text mode.
+z  =0 E(y  ), C =0 TextEncoder(description)
+z
+ 
+=τ (1 −τ)n +τz
+ 
+0
+L = E ∥v  (z  ,τ,C) − (z  −n)∥[ θ τ 0 2]
+ ·  · Rombach et al., Latent Diffusion (2022) Ho and Salimans, Classifier-Free Guidance (2022) Lipman et al., Flow Matching (2023) 40 / 61
+
+=== PAGE 41/61 ===
+TEXT-TO-IMAGE CIS 6280 · LECTURE 12
+How image features read the text
+Image features supply queries. Text features supply keys and values.
+: current image features. : encoded text. : key dimension.
+Text remains available while the sampler repeatedly changes the image candidate.
+Q =UW  , K =Q CW  , V =K CW  V
+CrossAttention(U,C) = softmax  V(
+ d  
+k
+QK⊤
+)
+U C d  
+k
+ ·  · Rombach et al., Latent Diffusion (2022) Ho and Salimans, Classifier-Free Guidance (2022) Lipman et al., Flow Matching (2023) 41 / 61
+
+=== PAGE 42/61 ===
+TEXT-TO-IMAGE CIS 6280 · LECTURE 12
+The complete text-to-image pipeline
+LDM, Figure 3: an original U-Net-based implementation of the latent text-to-image pipeline.
+Initialize Encode the prompt and draw Gaussian latent noise
+Generate Repeatedly evaluate the conditional network, apply guidance, and update the latent
+Decode Convert the generated clean latent into pixels
+Generation needs the prompt and noise. It does not need an image to encode.
+ ·  · Rombach et al., Latent Diffusion (2022) Ho and Salimans, Classifier-Free Guidance (2022) Lipman et al., Flow Matching (2023) 42 / 61
+
+=== PAGE 43/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+Video generation
+OpenAI Sora, 2024. Generated video; excerpt from the official release.
+How can the same generative framework produce a whole video?
+OpenAI, Sora technical report (2024) 43 / 61
+
+=== PAGE 44/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+A distribution over a whole video
+Frame 1
+ Frame 2
+ Frame 3
+ Frame 4
+ Frame 5
+Symbol Meaning
+V The complete video clip
+C A supplied condition, such as a text prompt or reference image
+T The number of video frames
+The model must capture relationships between frames.
+p  (V ∣θ C), V = (y , … ,y )(1) (T )
+ · Ho et al., Video Diffusion Models (2022) Wan Team, Wan (2025) 44 / 61
+
+=== PAGE 45/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+Video time and generation time
+Across the row: video frame position. Down the table: corruption level.
+Corruption level Frame 1 Frame 2 Frame 3 Frame 4
+ locates a frame.  locates the whole clip in the corruption process.
+One sampling step updates the whole row of video frames.
+j =J y  
+J
+(1) y  
+J
+(2) y  
+J
+(3) y  
+J
+(4)
+j y  
+j
+(1) y  
+j
+(2) y  
+j
+(3) y  
+j
+(4)
+j = 0 y  
+0
+(1) y  
+0
+(2) y  
+0
+(3) y  
+0
+(4)
+t j
+Ho et al., Video Diffusion Models (2022) 45 / 61
+
+=== PAGE 46/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+A diffusion objective for a video
+Quantity Shape or role
+Clean video 
+Noise Independent entries with the same tensor shape
+Level Shared by the jointly corrupted clip
+The loss covers the full video tensor. The network models its dependencies.
+V  =j a  V  +j 0 b  ϵ, ϵ ∼j N (0,I)
+L = E ϵ  (V  ,j,C) −ϵ[∥ θ j ∥2]
+V  
+0 T ×H ×W × 3
+ϵ
+j
+Ho et al., Video Diffusion Models (2022) 46 / 61
+
+=== PAGE 47/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+Bidirectional temporal attention
+Query frame Key 1 Key 2 Key 3 Key 4 Key 5
+Frame 1 ✓ ✓ ✓ ✓ ✓
+Frame 2 ✓ ✓ ✓ ✓ ✓
+Frame 3 ✓ ✓ ✓ ✓ ✓
+Frame 4 ✓ ✓ ✓ ✓ ✓
+Frame 5 ✓ ✓ ✓ ✓ ✓
+All cells permit access. This diagram shows the attention mask, not learned weights.
+At a fixed corruption level, a frame can attend to earlier and later noisy frames.
+The network jointly refines a candidate clip.
+ · Ho et al., Video Diffusion Models (2022) Wan Team, Wan (2025) 47 / 61
+
+=== PAGE 48/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+Frame order in the network
+Earlier
+ Middle
+ Later
+Input Information it provides
+Position in video time Which frame comes earlier or later
+Spatial position Where a patch lies in a frame
+Noise-level embedding How corrupted the entire candidate is
+Bidirectional access still preserves video order.
+u  with position information (t,h,w)t,h,w
+ · Ho et al., Video Diffusion Models (2022) Wan Team, Wan (2025) 48 / 61
+
+=== PAGE 49/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+The original video diffusion network
+Video Diffusion Models, Figure 1: a U-Net with spatial and temporal processing.
+Spatial computation Temporal computation
+Process structure within a frame Exchange information across frames
+Downsample and upsample spatial features Preserve the video sequence dimension
+Ho et al., Video Diffusion Models (2022) 49 / 61
+
+=== PAGE 50/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+Spatial and temporal attention
+Operation Tokens that exchange information
+Spatial attention Positions within the same frame
+Temporal attention Positions across frames at a given spatial location
+Stacking these operations propagates information across both space and time.
+Factorization reduces the cost of a full space-time attention matrix.
+SpatialAttention then TemporalAttention
+Ho et al., Video Diffusion Models (2022) 50 / 61
+
+=== PAGE 51/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+A video autoencoder
+Wan-VAE, Figure 5: spatial and temporal compression, followed by reconstruction.
+The latent tensor can compress both spatial resolution and the number of time positions.
+A latent time position can represent information from several video frames.
+Z  =0 E  (V  ),  =ϕ 0 V~ 0 D  (Z  )ψ 0
+Wan Team, Wan (2025) 51 / 61
+
+=== PAGE 52/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+Space-time latent patches
+Symbols Meaning
+Dimensions of the latent video grid
+Latent channels
+Patch sizes in latent time and space
+Z  ∈j RT ×H ×W ×d′ ′ ′
+Z   
+j
+patchify
+(u  , … ,u  )1 N
+N =  
+p  p  p  
+t h w
+T H W′ ′ ′
+T ,H ,W′ ′ ′
+d
+p  ,p  ,p  
+t h w
+ · Peebles and Xie, DiT (2023) Wan Team, Wan (2025) 52 / 61
+
+=== PAGE 53/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+The cost of space-time attention
+Architecture Approximate attention work
+Full space-time attention
+Factorized spatial and temporal attention
+More frames and higher resolution increase token count and repeated sampling cost.
+Compression and attention design determine which clip sizes are practical.
+N =T S, S =′ spatial tokens per latent frame
+O(T S )′2 2
+O(T S +′ 2 ST )′2
+ · Ho et al., Video Diffusion Models (2022) Wan Team, Wan (2025) 53 / 61
+
+=== PAGE 54/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+A video diffusion transformer block
+Wan, Figure 10: the video transformer block.
+Video self-attention
+Connect noisy space-time tokens
+Text cross-attention
+Read the supplied prompt representation
+Noise conditioning
+Modulate the block using the generation coordinate
+Wan Team, Wan (2025) 54 / 61
+
+=== PAGE 55/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+Training a joint video flow model
+: Gaussian noise with the shape of the complete video latent.
+Encode A training video and its supplied condition
+Corrupt Mix the entire clean latent with noise
+Predict Regress the velocity tensor for the entire clip
+The video VAE stays fixed while this objective updates the transformer.
+Z  =0 E  (V  ), Z  =ϕ 0 τ (1 −τ)η +τZ  0
+L = E v  (Z  ,τ,C) − (Z  −η)[∥ θ τ 0 ∥2]
+η
+ · Lipman et al., Flow Matching (2023) Wan Team, Wan (2025) 55 / 61
+
+=== PAGE 56/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+Sampling an entire latent clip
+Each
+integration step
+Evaluate the current complete clip
+Update All latent time positions together
+At the end Decode the generated latent into video frames
+Z
+ 
+∼τ=0 N (0,I)
+Z
+ 
+≈τ+Δτ Z
+ 
++τ Δτv
+ 
+(Z
+ 
+,τ,C)θ τ
+=V^ D  (Z  )ψ τ=1
+ · Lipman et al., Flow Matching (2023) Wan Team, Wan (2025) 56 / 61
+
+=== PAGE 57/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+Text-to-video generation
+Text input What it can specify
+Scene and appearance Subjects, objects, environment, and style
+Events and motion Descriptions of what should happen
+Camera information Viewpoint and intended camera movement
+Text conditions a learned distribution; it does not certify the dynamics.
+C = TextEncoder(prompt)
+p  (V ∣θ C)
+ · Wan Team, Wan (2025) Ho et al., Video Diffusion Models (2022) 57 / 61
+
+=== PAGE 58/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+Image-to-video generation
+Wan, Figure 18: reference-image features and a masked visual condition enter the generator.
+Available condition Generated object
+A reference image and optional text A complete candidate video
+Image features and a visual-condition mask Jointly refined video latents
+A supplied initial image allows joint generation of the remaining frames.
+Wan Team, Wan (2025) 58 / 61
+
+=== PAGE 59/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+The complete Wan pipeline
+Wan, Figure 9: latent video, prompt encoding, video transformer, and decoder.
+During generator training During sampling
+Encode observed videos; regress known targets Initialize latent noise; evaluate the transformer repeatedly
+Freeze the VAE and text encoder Decode the generated latent at the end
+Wan Team, Wan (2025) 59 / 61
+
+=== PAGE 60/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+Evaluating generated videos
+Question What to inspect
+Do frames look plausible? Visual detail and artifacts
+Does the clip form a coherent event? Identity, motion, and persistence
+Does it follow the condition? Prompt and reference-image adherence
+Do the dynamics make sense? Contacts, occlusion, and object-state changes
+One perceptual score cannot answer every question about the video.
+ ·  · Ho et al., Video Diffusion Models (2022) Wan Team, Wan (2025) OpenAI, Sora technical report (2024) 60 / 61
+
+=== PAGE 61/61 ===
+VIDEO DIFFUSION CIS 6280 · LECTURE 12
+The joint video generation recipe
+Component Role
+Video encoder Represent observed clips in a latent space
+Space-time transformer Predict updates using the complete noisy candidate
+Conditioning Supply text or observed visual evidence
+Diffusion or flow sampler Refine the complete latent clip
+Video decoder Recover pixel frames from the final latent
+Next: how can this generator predict futures conditioned on experience and interaction?
+ · Ho et al., Video Diffusion Models (2022) Wan Team, Wan (2025) 61 / 61

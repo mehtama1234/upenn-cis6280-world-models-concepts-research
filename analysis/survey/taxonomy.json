@@ -1,0 +1,1194 @@
+{
+  "schema_version": "1.0.0",
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false,
+  "provenance": {
+    "course_homepage_path": "raw-material/course-homepage.html",
+    "course_homepage_sha256": "dd6b743f062cc1bf70290d96ce4928bfa94786d3b871c95e114eefb94c756d74",
+    "manifest_path": "raw-material/resources/manifest.json",
+    "fetched_text_count": 29,
+    "external_resource_count": 35,
+    "excluded_logistics_links": [
+      {
+        "title": "Ed Discussion",
+        "url": "https://edstem.org/us/courses/104588/discussion/8236931",
+        "reason": "Course TA office hours logistics link, not an external research resource."
+      }
+    ]
+  },
+  "course": {
+    "institution": "University of Pennsylvania",
+    "department": "Department of Computer and Information Science",
+    "course_code": "CIS 6280",
+    "section": "001",
+    "crn": "90075",
+    "term": "Fall 2026",
+    "title": "World Models",
+    "instructor": {
+      "name": "Jiatao Gu",
+      "url": "https://jiataogu.me/",
+      "email": "jgu32@seas.upenn.edu"
+    },
+    "teaching_assistants": [
+      {
+        "name": "Mutian Tong",
+        "url": "https://oriontmt.github.io/"
+      },
+      {
+        "name": "Yong-Hyun Park",
+        "url": "https://enkeejunior1.github.io/"
+      },
+      {
+        "name": "Enxin Song",
+        "url": "https://www.enxinsong.com/"
+      },
+      {
+        "name": "Xinyue Ai",
+        "url": "https://keely-ai.github.io/"
+      }
+    ],
+    "homepage_url": "https://jiataogu.me/cis6280-world-models/",
+    "description": "Learned representations and predictors of environment dynamics for perception, planning, and decision making across reinforcement learning, video and 3D, multimodal agents, and robotics.",
+    "schedule_structure": {
+      "scheduled_lectures": 19,
+      "special_topic_sessions": 2,
+      "invited_lectures": 1,
+      "final_project_presentations": 1,
+      "final_exam": 1,
+      "tbd_session": "Evaluating World Models: Utility, Robustness, and Open Problems",
+      "homepage_topic_blocks": [
+        {
+          "name": "Foundations",
+          "lectures": [
+            "L1",
+            "L2"
+          ]
+        },
+        {
+          "name": "Latent World Models",
+          "lectures": [
+            "L3",
+            "L4",
+            "L5",
+            "L6",
+            "L7",
+            "L8",
+            "L9",
+            "L10"
+          ]
+        },
+        {
+          "name": "Generative & Video Models",
+          "lectures": [
+            "L11",
+            "L12",
+            "L13",
+            "L14",
+            "ST15-16"
+          ]
+        },
+        {
+          "name": "Spatial & Physical Models",
+          "lectures": [
+            "L15",
+            "L16"
+          ]
+        },
+        {
+          "name": "Robotics & Agents",
+          "lectures": [
+            "L17",
+            "L18",
+            "L19"
+          ]
+        }
+      ]
+    }
+  },
+  "themes": [
+    {
+      "id": "foundations-and-state-space",
+      "title": "Foundations, Probabilistic Formulations & State-Space Inference",
+      "plain_question": "How does an agent infer what is really happening in the world when it only sees noisy, partial snapshots?",
+      "lectures": [
+        "L1:lecture-01-world-models-overview",
+        "L2:lecture-02-world-models-history-foundations-probabilistic-formulation",
+        "L3:lecture-03-environments-simulators-rollouts",
+        "L4:lecture-04-state-space-models"
+      ],
+      "primary_limits": [
+        "information",
+        "feedback_or_delay"
+      ],
+      "three_lenses": {
+        "academia_signal": "Formalizes world models inside the POMDP and state-space tradition: hidden state vs. partial observation, transition and emission distributions, Kalman filtering/smoothing, and Solomonoff-style induction linking compression and prediction to causal structure.",
+        "industrial_lab_signal": "Splits overloaded 'world model' claims into three functional projections of the POMDP loop—Renderers (pixels), Simulators (state), and Planners (actions)—while warning that open-loop one-step accuracy hides closed-loop compounding drift.",
+        "industry_signal": "Production control and autonomous driving stacks still rely on explicit state estimation, deterministic reset/step simulator contracts, and closed-loop validation harnesses (such as Wayve's Simulation 2.0) rather than unverified pixel playback.",
+        "gap_diagnosis": "Classical state-space models offer exact belief updates and observability guarantees only under known, low-dimensional dynamics, whereas modern neural predictors operate on high-dimensional streams where hidden state identity and rollout drift remain unverified."
+      },
+      "subthemes": [
+        {
+          "id": "pomdp-and-functional-loop",
+          "title": "POMDP Loop & Functional Taxonomy (Renderers, Simulators, Planners)",
+          "dominant_limit": "information",
+          "key_methods": [
+            "POMDP agent-environment loop",
+            "World Labs Renderer/Simulator/Planner taxonomy",
+            "Forward vs. inverse dynamics models",
+            "Solomonoff induction & causal invariance"
+          ],
+          "lectures": [
+            "L1",
+            "L2"
+          ],
+          "resources": [
+            "A Functional Taxonomy of World Models (World Labs)",
+            "World Models · MBRL History",
+            "The World of World Modeling (Stanford CS234)",
+            "World Models (CMU Generative AI)"
+          ],
+          "open_problem": "No single architecture currently satisfies visual rendering fidelity, physically exact state simulation, and reliable action planning simultaneously without trading one off against the others."
+        },
+        {
+          "id": "probabilistic-trajectory-and-rollout-objectives",
+          "title": "Trajectory Distributions, One-Step vs. Rollout Objectives & Compounding Error",
+          "dominant_limit": "feedback_or_delay",
+          "key_methods": [
+            "Joint trajectory factorization",
+            "One-step teacher-forced likelihood vs. multi-step rollout loss",
+            "Exposure bias mitigation",
+            "Model bias diagnostics in MBRL"
+          ],
+          "lectures": [
+            "L2",
+            "L3"
+          ],
+          "resources": [
+            "World Models · MBRL History",
+            "The World of World Modeling (Stanford CS234)",
+            "Awesome World Models (Dong et al.)"
+          ],
+          "open_problem": "Models trained on one-step ground-truth prefixes accumulate small prediction errors once fed their own outputs in closed-loop rollouts, causing imagined trajectories to leave the training data support."
+        },
+        {
+          "id": "environments-simulators-and-interfaces",
+          "title": "Environment Interfaces, Reset/Step Contracts & Closed-Loop Rollout Harnesses",
+          "dominant_limit": "boundary_constraint",
+          "key_methods": [
+            "Gymnasium reset/step/observation/action spaces",
+            "Vectorized environment rollouts",
+            "World-on-rails counterfactual evaluation",
+            "World model harness state tracking"
+          ],
+          "lectures": [
+            "L3"
+          ],
+          "resources": [
+            "Gymnasium · Basic Usage",
+            "GAIA-4 (Wayve)",
+            "AIDO Cell Simulator (GenBio AI)"
+          ],
+          "open_problem": "Standard RL interfaces assume clean resettable Markov transitions, whereas real-world and biological systems require persistent state harnesses that track interventions without arbitrary resets."
+        },
+        {
+          "id": "state-space-filtering-and-belief-inference",
+          "title": "Linear-Gaussian State-Space Models, Filtering, Smoothing & Observability",
+          "dominant_limit": "information",
+          "key_methods": [
+            "Linear-Gaussian SSM (LGSSM)",
+            "Kalman filter & Rauch-Tung-Striebel smoother",
+            "Extended & Unscented Kalman filters",
+            "Observability and belief-state inference"
+          ],
+          "lectures": [
+            "L4"
+          ],
+          "resources": [
+            "Kalman Filter Tracking",
+            "World Models · MBRL History"
+          ],
+          "open_problem": "Extending exact Bayesian belief tracking from low-dimensional linear-Gaussian sensors to high-dimensional multimodal pixel and tactile streams without losing calibrated uncertainty."
+        }
+      ]
+    },
+    {
+      "id": "representation-and-latent-world-models",
+      "title": "Self-Supervised Representations, Latent Dynamics & Model-Based Control",
+      "plain_question": "What should a world model keep and what should it discard so it can plan in imagination without wasting capacity on unpredictable pixel noise?",
+      "lectures": [
+        "L5:lecture-05-representation-learning-i",
+        "L6:lecture-06-representation-learning-ii",
+        "L7:lecture-07-generative-models-i",
+        "L8:lecture-08-latent-world-models",
+        "L9:lecture-09-planning-control-world-models",
+        "L10:lecture-10-policy-value-world-models"
+      ],
+      "primary_limits": [
+        "information",
+        "sample_support",
+        "incentive_or_proxy_gap"
+      ],
+      "three_lenses": {
+        "academia_signal": "Contrasts pixel reconstruction (VAEs, World Models 2018) against non-reconstructive latent prediction (contrastive InfoNCE, BYOL, I-JEPA, V-JEPA, DINO-WM) and proves how latent belief states (RSSM) enable planning (CEM/MPPI) and actor-critic learning in imagination (Dreamer).",
+        "industrial_lab_signal": "Meta AI's V-JEPA 2 and NYU's DINO-WM show that predicting in pretrained or self-supervised visual feature spaces supports zero-shot goal-image robot planning without pixel decoding or reward shaping, while DeepMind's DreamerV3 shows a single normalized RSSM configuration solving 150+ tasks including Minecraft diamonds from scratch.",
+        "industry_signal": "Real-world deployment favors compact latent models when sample budgets are tight (DayDreamer learning quadruped walking in 1 hour of real experience), yet planning over imperfect learned models still suffers from model exploitation when optimizers find unrealistic high-reward latent shortcuts.",
+        "gap_diagnosis": "Latent predictive models avoid wasting capacity on stochastic textures, but without pixel grounding or physical constraints they can collapse or omit subtle contact details needed for dexterous control."
+      },
+      "subthemes": [
+        {
+          "id": "ssl-contrastive-and-probing",
+          "title": "Contrastive, Masked & Autoregressive Feature Learning and Linear Probing",
+          "dominant_limit": "information",
+          "key_methods": [
+            "InfoNCE & contrastive objectives",
+            "SimCLR, MoCo, BYOL, Barlow Twins",
+            "Masked & autoregressive visual pretraining",
+            "Linear and nonlinear probes"
+          ],
+          "lectures": [
+            "L5"
+          ],
+          "resources": [
+            "Contrastive Representation Learning",
+            "World Modeling Workshop (Mila 2026)"
+          ],
+          "open_problem": "Probing shows what information a representation preserves statically, but high probe accuracy does not guarantee that dynamics remain predictable or controllable in that feature space."
+        },
+        {
+          "id": "jepa-and-predictive-latent-spaces",
+          "title": "Joint-Embedding Predictive Architectures (I-JEPA, V-JEPA 2, DINO-WM, LeWM)",
+          "dominant_limit": "information",
+          "key_methods": [
+            "Joint-Embedding Predictive Architecture (JEPA)",
+            "Stop-gradient target encoders",
+            "Action-conditioned latent prediction (V-JEPA 2)",
+            "Frozen DINOv2 patch-feature dynamics (DINO-WM)",
+            "Energy-Based Models (EBMs)"
+          ],
+          "lectures": [
+            "L6",
+            "L10"
+          ],
+          "resources": [
+            "Deep Dive into Yann LeCun’s JEPA",
+            "V-JEPA 2 (Meta AI)",
+            "DINO-WM: World Models on Pre-trained Visual Features (Zhou et al., ICML 2025)",
+            "A Path Towards Autonomous Machine Intelligence (Yann LeCun)"
+          ],
+          "open_problem": "Preventing representation collapse while handling multimodal, stochastic futures in latent space without reverting to pixel reconstruction or brittle hand-tuned regularizers."
+        },
+        {
+          "id": "vae-gan-and-latent-dynamics",
+          "title": "VAEs, ELBO, Posterior Collapse, World Models (2018) & RSSM",
+          "dominant_limit": "information",
+          "key_methods": [
+            "Variational Autoencoders & ELBO",
+            "Reparameterization trick & Beta-VAE",
+            "VQ-VAE & TD-VAE",
+            "GANs (explicit vs. implicit generation)",
+            "V-M-C World Models (Ha & Schmidhuber 2018)",
+            "Recurrent State-Space Model (RSSM)"
+          ],
+          "lectures": [
+            "L7",
+            "L8",
+            "L10"
+          ],
+          "resources": [
+            "From Autoencoder to Beta-VAE (Lilian Weng)",
+            "Tutorial on Variational Autoencoders (Carl Doersch)",
+            "World Models (Ha & Schmidhuber)"
+          ],
+          "open_problem": "Balancing compression against fidelity: tight KL bottlenecks cause posterior collapse and discard small task-critical objects, while loose bottlenecks overfit to background clutter."
+        },
+        {
+          "id": "imagination-planning-and-policy-learning",
+          "title": "MPC, CEM, MPPI, Dreamer / DreamerV3 & Imagination-Augmented Planning",
+          "dominant_limit": "sample_support",
+          "key_methods": [
+            "Model Predictive Control (MPC)",
+            "Cross-Entropy Method (CEM) & MPPI",
+            "Gradient-based action optimization",
+            "Imagination-Augmented Agents (I2A)",
+            "Dreamer / DreamerV3 actor-critic in imagination"
+          ],
+          "lectures": [
+            "L9",
+            "L10",
+            "L11"
+          ],
+          "resources": [
+            "Agents That Imagine and Plan (Google DeepMind)",
+            "DreamerV3 (Hafner et al.)",
+            "DayDreamer: World Models for Physical Robot Learning (Wu et al.)",
+            "The Quest for a Common Model of the Intelligent Decision Maker (Richard Sutton)"
+          ],
+          "open_problem": "Planning and policy optimization inside an imperfect learned model exploit model errors over long horizons—finding hallucinated reward shortcuts that fail when executed in the real environment."
+        }
+      ]
+    },
+    {
+      "id": "generative-video-and-fast-sampling",
+      "title": "Generative Video World Models, Fast Sampling & Interactive Rollouts",
+      "plain_question": "How can a slow video generator become a real-time, action-responsive simulator that stays coherent beyond a few seconds?",
+      "lectures": [
+        "L11:lecture-11-dreamer-diffusion-flow-matching",
+        "L12:lecture-12-video-diffusion-models",
+        "L13:lecture-13-video-world-models-fast-sampling",
+        "L14:lecture-14-fast-sampling-interactive-world-models",
+        "ST15-16:special-topic-normalizing-flows-world-models"
+      ],
+      "primary_limits": [
+        "waiting_or_movement",
+        "feedback_or_delay"
+      ],
+      "three_lenses": {
+        "academia_signal": "Connects VAEs to score-based diffusion, DDIM, flow matching, and normalizing flows; diagnoses autoregressive video drift through teacher forcing vs. diffusion forcing, Self Forcing, Causal Forcing, and few-step distillation (flow maps, BOOT, pi-Flow, consistency, MeanFlow, DMD, Drifting, FD-Loss).",
+        "industrial_lab_signal": "Interactive video world models such as Google DeepMind's Genie (up to Genie 4) and Wayve's GAIA-4 demonstrate real-time natural-language and action-conditioned world rollouts, moving video generation from passive clips toward closed-loop simulation.",
+        "industry_signal": "Real-time control and interactive gaming impose hard latency budgets (e.g., 7 Hz closed-loop control in DreamZero or interactive frame rates in Genie), forcing heavy distillation and KV/causal attention engineering while video renderers still struggle with physical exactness.",
+        "gap_diagnosis": "Internet-scale RGB video gives generative renderers abundant training data, but 2D frame-by-frame generation lacks persistent 3D state and exact physics, causing visual drift or physically impossible dynamics under novel actions."
+      },
+      "subthemes": [
+        {
+          "id": "diffusion-flow-matching-and-normalizing-flows",
+          "title": "Diffusion, DDIM, Flow Matching & Normalizing Flows as World Backbones",
+          "dominant_limit": "waiting_or_movement",
+          "key_methods": [
+            "Denoising Diffusion & DDIM",
+            "Flow Matching",
+            "Normalizing Flows (invertible exact likelihood)",
+            "Classifier-free guidance"
+          ],
+          "lectures": [
+            "L11",
+            "L12",
+            "ST15-16"
+          ],
+          "resources": [
+            "From Video Generation to World Model (CVPR 2025)",
+            "World Models (CMU Generative AI)"
+          ],
+          "open_problem": "Iterative ODE/SDE denoising trades generation quality directly against inference latency, while exact-likelihood normalizing flows face architectural expressivity limits at video scale."
+        },
+        {
+          "id": "spatiotemporal-video-architectures",
+          "title": "U-Net vs. DiT, Spatial-Temporal Attention & Latent Video Generation",
+          "dominant_limit": "waiting_or_movement",
+          "key_methods": [
+            "3D U-Net & Diffusion Transformer (DiT)",
+            "Factorized vs. full spatial-temporal attention",
+            "Latent vs. pixel-space video modeling",
+            "Bidirectional text-to-video & image-to-video"
+          ],
+          "lectures": [
+            "L12",
+            "L13"
+          ],
+          "resources": [
+            "From Video Generation to World Model (CVPR 2025)",
+            "Awesome World Models (Dong et al.)"
+          ],
+          "open_problem": "Quadratic attention cost over long video horizons limits memory length, so models forget objects or room layouts once they leave the short context window."
+        },
+        {
+          "id": "action-conditioned-autoregressive-forcing",
+          "title": "Teacher Forcing, Diffusion Forcing, Self Forcing & Causal Rollout Stability",
+          "dominant_limit": "feedback_or_delay",
+          "key_methods": [
+            "Action-conditioned autoregressive video",
+            "Teacher forcing vs. Diffusion forcing",
+            "Self Forcing & Causal Forcing",
+            "Self-Forcing++"
+          ],
+          "lectures": [
+            "L13",
+            "L14"
+          ],
+          "resources": [
+            "From Video Generation to World Model (CVPR 2025)",
+            "Genie (Google DeepMind)",
+            "GAIA-4 (Wayve)"
+          ],
+          "open_problem": "Aligning training-time noise schedules with inference-time autoregressive generation so that minutes-long interactive rollouts neither freeze nor dissolve into artifacts."
+        },
+        {
+          "id": "few-step-distillation-and-real-time-interaction",
+          "title": "Flow Maps, Consistency, MeanFlow, Distribution Matching & Interactive Simulators",
+          "dominant_limit": "waiting_or_movement",
+          "key_methods": [
+            "Flow maps, BOOT, pi-Flow",
+            "Consistency models & MeanFlow",
+            "Distribution Matching Distillation (DMD)",
+            "Drifting & FD-Loss",
+            "Genie interactive worlds"
+          ],
+          "lectures": [
+            "L13",
+            "L14"
+          ],
+          "resources": [
+            "Genie (Google DeepMind)",
+            "GAIA-4 (Wayve)",
+            "World Models (CMU Generative AI)"
+          ],
+          "open_problem": "Distilling 50-step video diffusion models into 1–4 steps for real-time interactive play or robot control without losing action responsiveness or physical coherence."
+        }
+      ]
+    },
+    {
+      "id": "spatial-3d-4d-and-physical-worlds",
+      "title": "Spatial, 3D/4D & Multi-Scale Physical World Models",
+      "plain_question": "Why do 2D video frames break down when you move around a corner, and what 3D/4D structures keep geometry and physics consistent over time?",
+      "lectures": [
+        "L15:lecture-15-3d-4d-representations",
+        "L16:lecture-16-learning-3d-4d-world-models"
+      ],
+      "primary_limits": [
+        "boundary_constraint",
+        "sample_support"
+      ],
+      "three_lenses": {
+        "academia_signal": "Formalizes explicit vs. implicit 3D/4D world representations—point clouds, meshes, voxels, neural fields, radiance fields (NeRF), 3D Gaussian splats, pointmaps, and persistent 4D point trajectories—enabling geometry-consistent prediction and planning (e.g., PointWorld).",
+        "industrial_lab_signal": "Fei-Fei Li and World Labs position simulation as the linchpin between rendering and planning: Marble exports both Gaussian splats for visual exploration and collision meshes for physics engines, while GenBio AI's AIDO Cell extends unified persistent world state to multi-scale cell biology.",
+        "industry_signal": "Digital twins, VFX, robotics training, autonomous driving, and drug discovery require geometrically exact, editable, and physics-engine-compatible state rather than plausible-looking pixels, yet 3D annotated assets and multi-physics data remain orders of magnitude scarcer than internet video.",
+        "gap_diagnosis": "AI-generated 3D geometry can look visually convincing while containing self-intersections, wrong scale, or missing material parameters that cause downstream physics engines to fail."
+      },
+      "subthemes": [
+        {
+          "id": "3d-4d-geometric-representations",
+          "title": "Points, Meshes, Voxels, NeRF, Gaussian Splats & Persistent 4D Point Trajectories",
+          "dominant_limit": "boundary_constraint",
+          "key_methods": [
+            "Point clouds, meshes & voxels",
+            "Neural Radiance Fields (NeRF)",
+            "3D Gaussian Splatting",
+            "Persistent point trajectories, visibility & deformation frames"
+          ],
+          "lectures": [
+            "L15"
+          ],
+          "resources": [
+            "From Words to Worlds (Fei-Fei Li)",
+            "A Functional Taxonomy of World Models (World Labs)",
+            "Marble (World Labs)"
+          ],
+          "open_problem": "Choosing a unified 3D/4D representation that is both differentiable for neural learning and structurally exact (watertight, collision-valid, material-aware) for rigid, deformable, and fluid physics."
+        },
+        {
+          "id": "spatial-generation-and-4d-motion-prediction",
+          "title": "Pointmaps, Native vs. Video-Based 3D Generation, Marble & PointWorld",
+          "dominant_limit": "sample_support",
+          "key_methods": [
+            "Pointmap reconstruction",
+            "Native 3D vs. video-lifted spatial generation",
+            "Multimodal 3D scene editing (Marble)",
+            "4D future point-trajectory prediction & PointWorld planning"
+          ],
+          "lectures": [
+            "L16"
+          ],
+          "resources": [
+            "Marble (World Labs)",
+            "From Words to Worlds (Fei-Fei Li)",
+            "With Spatial Intelligence, AI Will Understand the Real World (TED 2024)"
+          ],
+          "open_problem": "3D and 4D datasets with explicit geometry, mass, friction, and contact annotations are vastly scarcer than 2D RGB video, creating a severe sample-support bottleneck for physical simulators."
+        },
+        {
+          "id": "scientific-and-multiscale-world-simulators",
+          "title": "Multi-Scale Scientific & Closed-Loop Physical Simulators (Cell Biology & Driving)",
+          "dominant_limit": "boundary_constraint",
+          "key_methods": [
+            "Shared multi-scale latent cellular state (AIDO Cell)",
+            "Intervention-conditioned state perturbation & multimodal readouts",
+            "Closed-loop sensor simulation grounded in real logs (GAIA-4)"
+          ],
+          "lectures": [
+            "L15",
+            "L16"
+          ],
+          "resources": [
+            "AIDO Cell Simulator (GenBio AI)",
+            "GAIA-4 (Wayve)",
+            "Awesome World Models (Dong et al.)"
+          ],
+          "open_problem": "Propagating interventions coherently across coupled scales (from molecular pathways to whole-cell morphology, or from ego-car braking to reactive traffic agents) without breaking conservation or causal constraints."
+        }
+      ]
+    },
+    {
+      "id": "robotics-world-action-and-llm-agents",
+      "title": "Robotics, World-Action Models, LLM Agents & Evaluation",
+      "plain_question": "How do we turn imagined futures into reliable physical actions and symbolic reasoning—and how do we test whether a world model actually helps?",
+      "lectures": [
+        "L17:lecture-17-world-models-for-robotics-i",
+        "L18:lecture-18-world-models-for-robotics-ii",
+        "L19:lecture-19-llms-as-world-models",
+        "TBD:evaluating-world-models-utility-robustness-open-problems"
+      ],
+      "primary_limits": [
+        "incentive_or_proxy_gap",
+        "sample_support",
+        "feedback_or_delay"
+      ],
+      "three_lenses": {
+        "academia_signal": "Maps the spectrum from classical physics MPC (MIT Cheetah 3) and sensorimotor self-supervision (Malik) through sim-to-real domain randomization, Vision-Language-Action policies (OpenVLA), coupled World-Action Models (Zhang et al., DreamZero), and code/language as executable world models.",
+        "industrial_lab_signal": "DreamZero shows that jointly predicting future video and robot actions on a 14B video diffusion backbone runs at 7 Hz closed-loop and achieves over 2x generalization on unseen tasks over VLAs, with cross-embodiment transfer from 10–20 minutes of video-only demos or 30 minutes of new-robot play data.",
+        "industry_signal": "Most impressive robot demos remain confined to short-horizon, constrained laboratory setups; production deployment faces acute robot-demonstration scarcity, sim-to-real contact gaps, and the lack of standardized utility-based evaluation metrics.",
+        "gap_diagnosis": "Visual quality metrics (like video fidelity) and open-loop prediction loss are weak proxies for closed-loop decision utility; a prettier world model often fails worse at control than a compact task-relevant dynamics model."
+      },
+      "subthemes": [
+        {
+          "id": "robot-dynamics-mpc-and-sim-to-real",
+          "title": "Proprioception, Touch, Classical MPC, DayDreamer & Sim-to-Real Transfer",
+          "dominant_limit": "sample_support",
+          "key_methods": [
+            "Proprioception & tactile state estimation",
+            "Classical MPC (MIT Cheetah 3)",
+            "Direct real-world MBRL (DayDreamer)",
+            "SuperMimic & domain randomization",
+            "Sensorimotor cross-modal prediction (Malik)"
+          ],
+          "lectures": [
+            "L17"
+          ],
+          "resources": [
+            "DayDreamer: World Models for Physical Robot Learning (Wu et al.)",
+            "The Sensorimotor Road to Artificial Intelligence (UC Berkeley 2023)",
+            "From World Models to World Action Models (Zhang et al.)"
+          ],
+          "open_problem": "Bridging contact-rich sim-to-real gaps without requiring hazardous trial-and-error on physical hardware or brittle hand-tuned domain randomization ranges."
+        },
+        {
+          "id": "vla-and-world-action-models",
+          "title": "Vision-Language-Action Policies (OpenVLA) vs. World-Action Models (DreamZero)",
+          "dominant_limit": "feedback_or_delay",
+          "key_methods": [
+            "7B OpenVLA pretrained on 970k Open X-Embodiment episodes",
+            "Joint video-and-action World-Action Models (DreamZero)",
+            "Explicit/latent/joint/auxiliary WAM couplings",
+            "Cross-embodiment video-to-action transfer"
+          ],
+          "lectures": [
+            "L18"
+          ],
+          "resources": [
+            "OpenVLA",
+            "DreamZero",
+            "From World Models to World Action Models (Zhang et al.)"
+          ],
+          "open_problem": "VLAs generalize semantically but fail on unseen physical motions; WAMs improve physical generalization via dense video prediction but face steep compute/latency constraints for high-frequency closed-loop control."
+        },
+        {
+          "id": "llm-world-models-and-evaluation",
+          "title": "LLMs & Code as Executable World Models, Agentic RL & World Model Evaluation",
+          "dominant_limit": "incentive_or_proxy_gap",
+          "key_methods": [
+            "Language as state, action, prediction & reward",
+            "Code as executable world models",
+            "Agentic RL & robotics reasoning",
+            "Closed-loop utility & robustness benchmarks"
+          ],
+          "lectures": [
+            "L19",
+            "TBD"
+          ],
+          "resources": [
+            "World Modeling Workshop (Mila 2026)",
+            "Awesome World Models (Dong et al.)",
+            "The World of World Modeling (Stanford CS234)",
+            "Fireside Chat with Ilya Sutskever and Jensen Huang (NVIDIA GTC 2023)"
+          ],
+          "open_problem": "Measuring whether a world model genuinely improves downstream planning, counterfactual safety, and out-of-distribution robustness rather than merely scoring well on visual fidelity or next-token/next-frame proxies."
+        }
+      ]
+    }
+  ],
+  "resources_catalog": {
+    "essays_perspectives": [
+      {
+        "title": "World Models (Ha & Schmidhuber)",
+        "url": "https://worldmodels.github.io/",
+        "theme_ids": [
+          "representation-and-latent-world-models",
+          "foundations-and-state-space"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "47ae3c4fafe235457ea38430dad998ed94ffc0c55838d1bf01c4d3c75ade7429",
+        "local_file": "raw-material/resources/fetched/world-models-ha-amp-schmidhuber.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "Canonical 2018 interactive essay introducing the V-M-C latent world model (VAE visual encoder, MDN-RNN dynamics model, compact linear controller) and demonstrating that an agent can be trained entirely inside its own hallucinated dream environment and transferred back to the real environment."
+      },
+      {
+        "title": "A Path Towards Autonomous Machine Intelligence (Yann LeCun)",
+        "url": "https://openreview.net/forum?id=BZ5a1r-kVsf",
+        "theme_ids": [
+          "representation-and-latent-world-models",
+          "foundations-and-state-space"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "2fd6f13a23ae308de5aa3ae231f609f382434dea9ab53dab38def516a3adfe01",
+        "local_file": "raw-material/resources/fetched/a-path-towards-autonomous-machine-intelligence-yann-lecun.txt",
+        "inspection_scope": "metadata_only",
+        "core_contribution": "Metadata only: the fetched OpenReview URL returned a 288-character browser verification gate rather than paper text; cataloged in the CIS 6280 Essays & Perspectives shelf as Yann LeCun's foundational JEPA/autonomous-intelligence position paper (whose architecture is analyzed via the inspected 'Deep Dive into Yann LeCun's JEPA' reading)."
+      },
+      {
+        "title": "From Words to Worlds (Fei-Fei Li)",
+        "url": "https://drfeifei.substack.com/p/from-words-to-worlds-spatial-intelligence",
+        "theme_ids": [
+          "spatial-3d-4d-and-physical-worlds",
+          "robotics-world-action-and-llm-agents"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "829910799556ec77fd2e0ddc37d74d0f55bd15ca55b9446562db2167fc9d2a8b",
+        "local_file": "raw-material/resources/fetched/from-words-to-worlds-fei-fei-li.txt",
+        "inspection_scope": "complete_source_read",
+        "core_contribution": "Argues that LLMs remain 'wordsmiths in the dark' and defines spatial intelligence as AI's next frontier, specifying three essential capabilities of world models—Generative (3D/physical consistency), Multimodal, and Interactive—and identifying three technical bottlenecks: a universal task function, large-scale 3D/spatial data extraction from RGB+synthetic/tactile sources, and 3D/4D-aware architectures beyond 1D/2D tokenization (citing World Labs' RTFM and Marble)."
+      },
+      {
+        "title": "A Functional Taxonomy of World Models (World Labs)",
+        "url": "https://www.worldlabs.ai/blog/taxonomy-of-world-models",
+        "theme_ids": [
+          "foundations-and-state-space",
+          "spatial-3d-4d-and-physical-worlds",
+          "robotics-world-action-and-llm-agents"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "e8557639b8960d1072a2d03284cbba509bf05bf0c507a65f6f73ff667b4ef6d5",
+        "local_file": "raw-material/resources/fetched/a-functional-taxonomy-of-world-models-world-labs.txt",
+        "inspection_scope": "complete_source_read",
+        "core_contribution": "Grounds the overloaded 'world model' term in the classical POMDP agent-action-state-observation loop and partitions current systems into Renderers (output pixels, e.g., Genie 3, RTFM), Simulators (output geometrically and physically faithful state, e.g., Marble), and Planners (output actions, e.g., VLAs and WAMs), arguing that simulation is the structural linchpin and that the three categories are converging."
+      },
+      {
+        "title": "Agents That Imagine and Plan (Google DeepMind)",
+        "url": "https://deepmind.google/blog/agents-that-imagine-and-plan/",
+        "theme_ids": [
+          "representation-and-latent-world-models"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "5b211cd122bf60a2dd97349abc9e82deaccaa21ae4aaf1d86ce7cb973d4ae369",
+        "local_file": "raw-material/resources/fetched/agents-that-imagine-and-plan-google-deepmind.txt",
+        "inspection_scope": "complete_source_read",
+        "core_contribution": "Introduces Imagination-Augmented Agents (I2A) and a learned planning manager that extract useful clues from imperfect internal rollouts beyond scalar rewards, adapt the number and cost of imagined trajectories to task difficulty, and outperform imagination-less baselines and fixed search on irreversible Sokoban puzzles and nonlinear spaceship control."
+      },
+      {
+        "title": "The Quest for a Common Model of the Intelligent Decision Maker (Richard Sutton)",
+        "url": "https://incompleteideas.net/papers/RLDM22-quest-common-model.pdf",
+        "theme_ids": [
+          "foundations-and-state-space",
+          "representation-and-latent-world-models"
+        ],
+        "fetch_status": "error:URLError",
+        "sha256": null,
+        "local_file": null,
+        "inspection_scope": "metadata_only",
+        "core_contribution": "Metadata only: automated fetch failed with URLError (0 chars retrieved); listed on the CIS 6280 Essays & Perspectives shelf as Richard Sutton's RLDM 2022 perspective on a common model of the intelligent decision maker."
+      }
+    ],
+    "tutorials_collections": [
+      {
+        "title": "From Video Generation to World Model (CVPR 2025)",
+        "url": "https://world-model-tutorial.github.io/",
+        "theme_ids": [
+          "generative-video-and-fast-sampling",
+          "spatial-3d-4d-and-physical-worlds"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "933a4f5bf438076f808f95d25ef0adfa1071d999fb394e3a4d13f8fa81377f4e",
+        "local_file": "raw-material/resources/fetched/from-video-generation-to-world-model-cvpr-2025.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "Full-day CVPR 2025 tutorial bridging text-to-video diffusion models (Sora, Kling, Genie, MovieGen) to controllable, physics-grounded interactive world models, featuring talks on scaling foundation world models from internet video for open-ended agent curricula (Jack Parker-Holder) and physics-grounded generation, interaction, and evaluation."
+      },
+      {
+        "title": "World Modeling Workshop (Mila 2026)",
+        "url": "https://world-model-mila.github.io/",
+        "theme_ids": [
+          "foundations-and-state-space",
+          "representation-and-latent-world-models",
+          "robotics-world-action-and-llm-agents"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "697574005cf09e950288763f2d1af36f099712c5e6a2180a7055553935540de3",
+        "local_file": "raw-material/resources/fetched/world-modeling-workshop-mila-2026.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "February 2026 Mila workshop uniting isolated subfields—self-supervised learning, generative modeling, RL, robotics, and LLMs—around a shared vocabulary and common challenges for action-conditioned environment dynamics, prediction, planning, and generalization."
+      },
+      {
+        "title": "Awesome World Models (Dong et al.)",
+        "url": "https://github.com/JiahuaDong/Awesome-World-Models",
+        "theme_ids": [
+          "foundations-and-state-space",
+          "generative-video-and-fast-sampling",
+          "spatial-3d-4d-and-physical-worlds",
+          "robotics-world-action-and-llm-agents"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "00f22c61bcd4aab935119dd80d30d5d50f888b8e5c89d79f2a5f2f8c73f33ce9",
+        "local_file": "raw-material/resources/fetched/awesome-world-models-dong-et-al.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "Comprehensive literature index and survey categorizing world models into four formal branches—RL-based, observation-level generative (language, visual, 3D/4D), latent-space, and object-centric—spanning robotics, autonomous driving, science, virtual games, GUI agents, interpretability, benchmarks, and physics engines."
+      },
+      {
+        "title": "From World Models to World Action Models (Zhang et al.)",
+        "url": "https://clearlab-sustech.github.io/WorldModelSurvey/",
+        "theme_ids": [
+          "robotics-world-action-and-llm-agents",
+          "foundations-and-state-space"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "4d6dbbf7da704c08b2651a389d2640206c2a748d9d0dda96c6b11e33757f476b",
+        "local_file": "raw-material/resources/fetched/from-world-models-to-world-action-models-zhang-et-al.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "Concise robotics tutorial organizing world models into observation-space vs. state-space formulations (classified by observation explicitness, action abstraction, and retained state) and defining World Action Models (WAMs) via four coupling modes—explicit, latent, joint, or auxiliary—between imagined futures and robot actions."
+      },
+      {
+        "title": "World Models (CMU Generative AI)",
+        "url": "https://www.cs.cmu.edu/~mgormley/courses/10423/slides/lecture26-world-models.pdf",
+        "theme_ids": [
+          "foundations-and-state-space",
+          "generative-video-and-fast-sampling"
+        ],
+        "fetch_status": "ok_pdf",
+        "sha256": "531f2104c1f4a47ac9e8482f0aae38bb8408fd94e5e8b21e26187b790081fe57",
+        "local_file": "raw-material/resources/fetched/world-models-cmu-generative-ai.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "CMU 10-x23 lecture slides (Matt Gormley & Aran Nayebi) defining a world model formally as s' ~ p(s' | s, a), connecting world models to hypothetical thinking in psychology, and enumerating six core use cases: robotics simulation, autonomous driving simulation, prompted interactive games, 3D graphics editing, physical hypothesis testing, and VR/AR creation."
+      },
+      {
+        "title": "The World of World Modeling (Stanford CS234)",
+        "url": "https://web.stanford.edu/class/cs234/slides/ShaneGuCS234_2026.pdf",
+        "theme_ids": [
+          "foundations-and-state-space",
+          "representation-and-latent-world-models",
+          "robotics-world-action-and-llm-agents"
+        ],
+        "fetch_status": "ok_pdf",
+        "sha256": "54ca0cb5adfa174190b5a2476d9c42f99d7bdd438b87c844c2f56e40af342351",
+        "local_file": "raw-material/resources/fetched/the-world-of-world-modeling-stanford-cs234.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "Stanford CS234 guest lecture slides (Shane Gu, 2026) contrasting Schmidhuber's RNN world models and Malik's 'dynamics model' critique, linking prediction to Solomonoff induction and causal OOD generalization, formulating three levels of predictability maximization (passive fit, active fit, fitting the world to the model), and comparing shooting vs. direct collocation (Contact Invariant Optimization) for planning."
+      }
+    ],
+    "talks_seminars": [
+      {
+        "title": "Fireside Chat with Ilya Sutskever and Jensen Huang (NVIDIA GTC 2023)",
+        "url": "https://www.nvidia.com/en-us/on-demand/session/gtcspring23-s52092/",
+        "theme_ids": [
+          "foundations-and-state-space",
+          "robotics-world-action-and-llm-agents"
+        ],
+        "fetch_status": "video_or_gated",
+        "sha256": null,
+        "local_file": null,
+        "inspection_scope": "metadata_only",
+        "core_contribution": "Metadata only: NVIDIA On-Demand video session (video_or_gated, 0 chars fetched); cataloged in the CIS 6280 Talks & Seminars shelf."
+      },
+      {
+        "title": "The Sensorimotor Road to Artificial Intelligence (UC Berkeley 2023)",
+        "url": "https://news.berkeley.edu/2023/03/24/berkeley-talks-jitendra-malik/",
+        "theme_ids": [
+          "robotics-world-action-and-llm-agents",
+          "spatial-3d-4d-and-physical-worlds"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "543feb106b5967b39e0232d8e68841a4949b3131721fe6849d01d17bed044ca9",
+        "local_file": "raw-material/resources/fetched/the-sensorimotor-road-to-artificial-intelligence-uc-berkeley.txt",
+        "inspection_scope": "complete_source_read",
+        "core_contribution": "Berkeley Talks summary of Jitendra Malik's 2023 Faculty Research Lecture grounding intelligence in Cambrian-era sensorimotor evolution ('we see in order to move and we move in order to see') and describing self-supervised robot vision trained in the wild by predicting future proprioceptive leg depth 1.5 seconds ahead on stairs and rough terrain."
+      },
+      {
+        "title": "With Spatial Intelligence, AI Will Understand the Real World (TED 2024)",
+        "url": "https://www.ted.com/talks/fei_fei_li_with_spatial_intelligence_ai_will_understand_the_real_world",
+        "theme_ids": [
+          "spatial-3d-4d-and-physical-worlds"
+        ],
+        "fetch_status": "video_or_gated",
+        "sha256": null,
+        "local_file": null,
+        "inspection_scope": "metadata_only",
+        "core_contribution": "Metadata only: TED Talk video page (video_or_gated, 0 chars fetched); cataloged in the CIS 6280 Talks & Seminars shelf alongside Fei-Fei Li's inspected 'From Words to Worlds' essay."
+      },
+      {
+        "title": "Fireside Chat with Yann LeCun (RAISE 2026)",
+        "url": "https://www.youtube.com/watch?v=iDpPFAXmcZc",
+        "theme_ids": [
+          "representation-and-latent-world-models"
+        ],
+        "fetch_status": "video_or_gated",
+        "sha256": null,
+        "local_file": null,
+        "inspection_scope": "metadata_only",
+        "core_contribution": "Metadata only: YouTube video (video_or_gated, 0 chars fetched); cataloged in the CIS 6280 Talks & Seminars shelf."
+      },
+      {
+        "title": "A Path Towards Autonomous Machine Intelligence (AFOSR 2024)",
+        "url": "https://www.youtube.com/watch?v=EvSe0ktD95k",
+        "theme_ids": [
+          "representation-and-latent-world-models"
+        ],
+        "fetch_status": "video_or_gated",
+        "sha256": null,
+        "local_file": null,
+        "inspection_scope": "metadata_only",
+        "core_contribution": "Metadata only: YouTube seminar video (video_or_gated, 0 chars fetched); cataloged in the CIS 6280 Talks & Seminars shelf."
+      },
+      {
+        "title": "A Path Towards Autonomous Machine Intelligence (IHES 2023)",
+        "url": "https://www.youtube.com/watch?v=OKkEdTchsiE",
+        "theme_ids": [
+          "representation-and-latent-world-models"
+        ],
+        "fetch_status": "video_or_gated",
+        "sha256": null,
+        "local_file": null,
+        "inspection_scope": "metadata_only",
+        "core_contribution": "Metadata only: YouTube seminar video (video_or_gated, 0 chars fetched); cataloged in the CIS 6280 Talks & Seminars shelf."
+      }
+    ],
+    "systems_demos": [
+      {
+        "title": "DreamerV3 (Hafner et al.)",
+        "url": "https://danijar.com/project/dreamerv3/",
+        "theme_ids": [
+          "representation-and-latent-world-models"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "3528815474317fd82ef12a2c0883b02416c3c4735e61dde277242dbc15b4dbf3",
+        "local_file": "raw-material/resources/fetched/dreamerv3-hafner-et-al.txt",
+        "inspection_scope": "complete_source_read",
+        "core_contribution": "General latent world-model RL algorithm using normalization, balancing, and transformations to outperform specialized methods across 150+ diverse tasks with a single hyperparameter configuration, and the first algorithm to collect diamonds in Minecraft from scratch without human data or curricula."
+      },
+      {
+        "title": "V-JEPA 2 (Meta AI)",
+        "url": "https://ai.meta.com/research/vjepa/",
+        "theme_ids": [
+          "representation-and-latent-world-models",
+          "robotics-world-action-and-llm-agents"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "85e80569e1c3b69343235fb668cf0a647a189cca4b1eaa33ba6cfe211373f59a",
+        "local_file": "raw-material/resources/fetched/v-jepa-2-meta-ai.txt",
+        "inspection_scope": "complete_source_read",
+        "core_contribution": "Self-supervised video joint-embedding predictive world model trained in two phases—visual pretraining on natural video followed by fine-tuning on 62 hours of Droid robot data—enabling action anticipation and zero-shot goal-image robot arm planning (reaching, grasping, pick-and-place) in unfamiliar environments."
+      },
+      {
+        "title": "Genie (Google DeepMind)",
+        "url": "https://deepmind.google/models/genie/",
+        "theme_ids": [
+          "generative-video-and-fast-sampling"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "9be08744350d27b660c64ddbccc54c137628196f8daa3a2c8e1d71f0d0742c24",
+        "local_file": "raw-material/resources/fetched/genie-google-deepmind.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "Interactive world-simulation model family (page presenting Genie 4, built on Gemini Omni and Gemini reasoning) that generates and edits explorable real-time worlds live from natural language, camera movement, new characters, and environmental changes while maintaining continuity."
+      },
+      {
+        "title": "Marble (World Labs)",
+        "url": "https://www.worldlabs.ai/blog/marble-world-model",
+        "theme_ids": [
+          "spatial-3d-4d-and-physical-worlds"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "93396876029768dbb9931bc5981bf890084fa73e3e33a66e4e12f141a7276bb9",
+        "local_file": "raw-material/resources/fetched/marble-world-labs.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "Multimodal 3D world model that creates, edits, expands, and combines persistent 3D environments from text, images, video, or coarse 3D layouts, exporting Gaussian splats, collision-capable meshes, or videos for gaming, VFX, design, and robotics."
+      },
+      {
+        "title": "GAIA-4 (Wayve)",
+        "url": "https://wayve.ai/thinking/gaia-4/",
+        "theme_ids": [
+          "generative-video-and-fast-sampling",
+          "spatial-3d-4d-and-physical-worlds",
+          "foundations-and-state-space"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "d7ed82bc443339931f4421192dea604a332532438b4d2744213ac3921d3dea6a",
+        "local_file": "raw-material/resources/fetched/gaia-4-wayve.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "Closed-loop autonomous-driving world model powering Wayve's Simulation 2.0 directly from recorded raw sensor logs without HD maps or hand-built scene graphs; uses a 'world-on-rails' counterfactual constraint where only the ego vehicle's actions alter its viewpoint and sensor stream while other road users replay logged behavior for conservative safety validation."
+      },
+      {
+        "title": "AIDO Cell Simulator (GenBio AI)",
+        "url": "https://genbio.ai/aido-cell-simulator/",
+        "theme_ids": [
+          "spatial-3d-4d-and-physical-worlds",
+          "foundations-and-state-space"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "1ccc8c00e49387ee6b941312e21b6334a7098ec8b8f2396cdc84bfbfd9b71762",
+        "local_file": "raw-material/resources/fetched/aido-cell-simulator-genbio-ai.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "Multi-scale biological world model paired with a stateful world-model harness that maintains a persistent whole-cell representation across sequential experimental interventions and decodes coherent multimodal readouts (chromatin accessibility, histone marks, expression, protein structure, morphology) from one shared state."
+      },
+      {
+        "title": "DayDreamer: World Models for Physical Robot Learning (Wu et al.)",
+        "url": "https://danijar.com/project/daydreamer/",
+        "theme_ids": [
+          "robotics-world-action-and-llm-agents",
+          "representation-and-latent-world-models"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "a6b981a6e3b9337e3d59f501ea137fedf1aef0564f66f6ce77f306f5ad20248f",
+        "local_file": "raw-material/resources/fetched/daydreamer-world-models-for-physical-robot-learning-wu-et-al.txt",
+        "inspection_scope": "complete_source_read",
+        "core_contribution": "Applies Dreamer directly online to four physical robots without simulators: trains a quadruped to roll over, stand, and walk from scratch in 1 hour (adapting to pushes in 10 minutes), two robot arms to pick-and-place from cameras and sparse rewards, and a wheeled robot to navigate from pixels."
+      },
+      {
+        "title": "DINO-WM: World Models on Pre-trained Visual Features (Zhou et al., ICML 2025)",
+        "url": "https://proceedings.mlr.press/v267/zhou25t.html",
+        "theme_ids": [
+          "representation-and-latent-world-models",
+          "robotics-world-action-and-llm-agents"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "0ebe4aef8ff8d484ce7ec2aab24a49cbb1cc283b3509547901ea0bb6a2892d41",
+        "local_file": "raw-material/resources/fetched/dino-wm-world-models-on-pre-trained-visual-features-zhou-et-.txt",
+        "inspection_scope": "complete_source_read",
+        "core_contribution": "Learns action-conditioned visual dynamics over frozen DINOv2 spatial patch features from offline trajectories without pixel reconstruction, reward modeling, or inverse models, enabling zero-shot test-time action optimization toward goal observations across six maze, push-manipulation, and multi-particle environments."
+      }
+    ],
+    "lecture_readings": [
+      {
+        "title": "World Models · MBRL History",
+        "url": "https://loqmansamani.github.io/articles/model_based_rl/index.html",
+        "theme_ids": [
+          "foundations-and-state-space",
+          "representation-and-latent-world-models"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "be70ff9def2270663a982ff8bb38adf15135edaa6692981fad345dfbce6c9751",
+        "local_file": "raw-material/resources/fetched/world-models-mbrl-history.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "Historical synthesis tracing three decades of model-based RL—from tabular planning and taming model bias through deep dynamics, imagination/dreaming, transformers, diffusion, and real-time neural simulation engines.",
+        "lecture_ref": "L2"
+      },
+      {
+        "title": "Gymnasium · Basic Usage",
+        "url": "https://gymnasium.farama.org/introduction/basic_usage/",
+        "theme_ids": [
+          "foundations-and-state-space"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "60d59b1e4b0594a79dd4efa5c36ef7fe99ceea61ef59bfcf7c3150fe6e8bc264",
+        "local_file": "raw-material/resources/fetched/gymnasium-basic-usage.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "Official Farama Gymnasium reference defining the standard environment API—environment creation, observation and action spaces, reset/step feedback loop, wrappers, and vectorized rollout interfaces.",
+        "lecture_ref": "L3"
+      },
+      {
+        "title": "Kalman Filter Tracking",
+        "url": "https://probml.github.io/dynamax/notebooks/linear_gaussian_ssm/kf_tracking.html",
+        "theme_ids": [
+          "foundations-and-state-space"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "0fa479d4bf30f61c0bf2899e7b1b93d299c16d60b924288c0e3d9f5d39c08d8b",
+        "local_file": "raw-material/resources/fetched/kalman-filter-tracking.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "Dynamax / ProbML notebook demonstrating object tracking with a Linear-Gaussian State-Space Model (LGSSM), illustrating exact filtering, smoothing, and uncertainty propagation alongside extensions to EKF/UKF nonlinear SSMs.",
+        "lecture_ref": "L4"
+      },
+      {
+        "title": "Contrastive Representation Learning",
+        "url": "https://lilianweng.github.io/posts/2021-05-31-contrastive/",
+        "theme_ids": [
+          "representation-and-latent-world-models"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "861f79737396fd7b0a1531921841682af047b7fd348c30eb188ad98e26e883f3",
+        "local_file": "raw-material/resources/fetched/contrastive-representation-learning.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "Comprehensive review of contrastive training objectives (Contrastive, Triplet, NCE, InfoNCE), augmentation strategies, memory banks, and self-supervised visual/language representation methods (SimCLR, MoCo, BYOL, Barlow Twins, CURL, CLIP).",
+        "lecture_ref": "L5"
+      },
+      {
+        "title": "Deep Dive into Yann LeCun’s JEPA",
+        "url": "https://rohitbandaru.github.io/blog/JEPA-Deep-Dive/",
+        "theme_ids": [
+          "representation-and-latent-world-models"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "1b7e263a565df4977ce879b359a9bb9340a6c745dbc71090e13616e65dcb07de",
+        "local_file": "raw-material/resources/fetched/deep-dive-into-yann-lecun-s-jepa.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "Detailed technical walkthrough of Yann LeCun's autonomous-AI blueprint (Actor, Cost, Configurator, World Model), Energy-Based Models, Hierarchical JEPA (H-JEPA), and concrete implementations including I-JEPA, V-JEPA, MC-JEPA, and V-JEPA 2.",
+        "lecture_ref": "L6"
+      },
+      {
+        "title": "From Autoencoder to Beta-VAE (Lilian Weng)",
+        "url": "https://lilianweng.github.io/posts/2018-08-12-vae/",
+        "theme_ids": [
+          "representation-and-latent-world-models"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "5cfb2c3ff7301763ac62f46b9edcbb66a4a3fdbfb9b781836615f180b823310a",
+        "local_file": "raw-material/resources/fetched/from-autoencoder-to-beta-vae-lilian-weng.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "Tutorial progressing from classical, denoising, sparse, and contractive autoencoders to VAEs, the ELBO derivation, the reparameterization trick, Beta-VAE disentanglement, discrete VQ-VAE/VQ-VAE-2, and temporal-difference TD-VAE.",
+        "lecture_ref": "L7"
+      },
+      {
+        "title": "Tutorial on Variational Autoencoders (Carl Doersch)",
+        "url": "https://arxiv.org/abs/1606.05908",
+        "theme_ids": [
+          "representation-and-latent-world-models"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "c9133d662aa7d2e5eba5816941e03422599293f97d0e324b20b90e733db080dd",
+        "local_file": "raw-material/resources/fetched/tutorial-on-variational-autoencoders-carl-doersch.txt",
+        "inspection_scope": "complete_source_read",
+        "core_contribution": "arXiv abstract and reference for Carl Doersch's foundational VAE tutorial introducing the intuition, variational mathematics, and empirical behavior of VAEs for generating complex distributions and predicting futures from images.",
+        "lecture_ref": "L7"
+      },
+      {
+        "title": "OpenVLA",
+        "url": "https://openvla.github.io/",
+        "theme_ids": [
+          "robotics-world-action-and-llm-agents"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "cd84165b56b238af5bc3da4a84a23a9e047639ff9d6be0aa8c3b4fb6d774c3d4",
+        "local_file": "raw-material/resources/fetched/openvla.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "7B-parameter open-source Vision-Language-Action (VLA) policy pretrained on 970k robot episodes from the Open X-Embodiment dataset, supporting multi-robot manipulation control and parameter-efficient fine-tuning.",
+        "lecture_ref": "L18"
+      },
+      {
+        "title": "DreamZero",
+        "url": "https://dreamzero0.github.io/",
+        "theme_ids": [
+          "robotics-world-action-and-llm-agents",
+          "generative-video-and-fast-sampling"
+        ],
+        "fetch_status": "ok_html",
+        "sha256": "9aeb936955c3c7bdc60012e89a02cb330710110ced75194774b01a1511f32935",
+        "local_file": "raw-material/resources/fetched/dreamzero.txt",
+        "inspection_scope": "selected_sections_read",
+        "core_contribution": "14B autoregressive video-diffusion World Action Model (WAM) that jointly predicts future video and robot actions at 7 Hz closed-loop, achieving >2x generalization over VLAs on unseen physical tasks, >42% gain from 10–20 minutes of video-only human/other-robot demos, and adaptation to a new robot (YAM) with 30 minutes of play data.",
+        "lecture_ref": "L18"
+      }
+    ]
+  },
+  "cross_repo_bridges": [
+    {
+      "sibling_repo": "stanford-aa203-optimal-learning-control-concepts-research",
+      "connected_themes": [
+        "foundations-and-state-space",
+        "representation-and-latent-world-models",
+        "robotics-world-action-and-llm-agents"
+      ],
+      "cis6280_lectures": [
+        "L4",
+        "L9",
+        "L17"
+      ],
+      "concrete_anchors": [
+        "analysis/why-ladder/dynamic-programming.json",
+        "analysis/why-ladder/costate-adjoint-variable.json",
+        "analysis/why-ladder/behavioral-cloning.json"
+      ],
+      "bridge_mechanism": "Connects CIS 6280's LGSSM planning, MPC/CEM/MPPI, gradient-based trajectory optimization, and robot imitation/VLA policies back to optimal control foundations: Bellman dynamic programming, Pontryagin costates/adjoints, and behavioral cloning compounding error."
+    },
+    {
+      "sibling_repo": "rl-first-principles",
+      "connected_themes": [
+        "foundations-and-state-space",
+        "representation-and-latent-world-models",
+        "robotics-world-action-and-llm-agents"
+      ],
+      "cis6280_lectures": [
+        "L2",
+        "L3",
+        "L10",
+        "L11",
+        "L19"
+      ],
+      "concrete_anchors": [
+        "analysis/why-ladder/bellman-backup.json",
+        "analysis/why-ladder/exploration-and-coverage.json",
+        "analysis/why-ladder/llm-post-training.json"
+      ],
+      "bridge_mechanism": "Grounds Dreamer value learning, imagination rollouts, model-bias exploration limits, and L19's LLM/agentic RL in first-principles Bellman backups, state-action coverage bottlenecks, and post-training reward-proxy dynamics."
+    },
+    {
+      "sibling_repo": "ammi-geometric-deep-learning-2022",
+      "connected_themes": [
+        "spatial-3d-4d-and-physical-worlds",
+        "representation-and-latent-world-models"
+      ],
+      "cis6280_lectures": [
+        "L5",
+        "L15",
+        "L16"
+      ],
+      "concrete_anchors": [
+        "analysis/why-ladder/geometric-priors-symmetry.json",
+        "analysis/why-ladder/geometric-message-passing.json",
+        "analysis/why-ladder/graphs-sets-message-passing.json"
+      ],
+      "bridge_mechanism": "Supplies the symmetry, equivariance, and relational message-passing foundations behind CIS 6280's 3D/4D geometric world representations (point clouds, meshes, coordinate frames, particle interactions, and multi-object physics)."
+    },
+    {
+      "sibling_repo": "stanford-cs329a-self-improving-ai-agents-concepts-research",
+      "connected_themes": [
+        "robotics-world-action-and-llm-agents",
+        "foundations-and-state-space"
+      ],
+      "cis6280_lectures": [
+        "L9",
+        "L19",
+        "TBD"
+      ],
+      "concrete_anchors": [
+        "analysis/why-ladder/test_time_compute.json",
+        "analysis/why-ladder/process_supervision.json",
+        "analysis/why-ladder/robust-verification-process-supervision.json"
+      ],
+      "bridge_mechanism": "Links CIS 6280's test-time planning/imagination, LLMs and code as executable world models, and world-model evaluation to test-time compute scaling, process verification, and verifier-grounded self-improvement."
+    },
+    {
+      "sibling_repo": "stanford-course-concepts-research",
+      "connected_themes": [
+        "representation-and-latent-world-models",
+        "generative-video-and-fast-sampling",
+        "robotics-world-action-and-llm-agents"
+      ],
+      "cis6280_lectures": [
+        "L8",
+        "L12",
+        "L13",
+        "L18",
+        "L19"
+      ],
+      "concrete_anchors": [
+        "analysis/why-ladder/attention.json",
+        "analysis/why-ladder/cme295-transformer-self-attention.json",
+        "analysis/why-ladder/credit_assignment.json",
+        "analysis/why-ladder/cs224r-offline-rl.json"
+      ],
+      "bridge_mechanism": "Connects DiT spatial-temporal attention, long-horizon credit assignment in Dreamer/imagination rollouts, and offline trajectory training (DINO-WM, OpenVLA) to transformer self-attention and offline RL fundamentals."
+    },
+    {
+      "sibling_repo": "eigensteve-concepts-research",
+      "connected_themes": [
+        "foundations-and-state-space",
+        "spatial-3d-4d-and-physical-worlds",
+        "robotics-world-action-and-llm-agents"
+      ],
+      "cis6280_lectures": [
+        "L4",
+        "L9",
+        "L17"
+      ],
+      "concrete_anchors": [
+        "analysis/why-ladder/cb-001-overview.json",
+        "analysis/why-ladder/cb-003-stability-eigenvalues.json",
+        "analysis/why-ladder/cb-006-controllability-eigenvalue-placement.json",
+        "analysis/why-ladder/cb-007-controllability-impulse-response.json"
+      ],
+      "bridge_mechanism": "Anchors CIS 6280's Lecture 4 state-space models, observability/controllability, Kalman filtering, and Lecture 17 classical robot MPC in linear dynamical systems, eigenvalue stability, and feedback control theory."
+    }
+  ]
+}

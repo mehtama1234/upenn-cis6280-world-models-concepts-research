@@ -1,0 +1,68 @@
+=== PAGE 1/3 ===
+StateSpaceModel GoalofWorldModelwithSSM
+Set St Set POetheheatieth hehistory
+ode at toatt hidden
+Plottthe.ae
+POeilhe.ae PlottsSetiPSetihe.atdsttl
+fplOealseeifpcseeilstael.pelhtdsedsey
+readout transition belief
+LGSSMLinearGaussianSSM
+AtBothintegralsaretradableunderLGSSMandtheresultsarestillGaussian
+1seeIseat NASetBatQ
+pCoensett NCCSeel R
+InfactifweassumewealreadyknowpSehe NMtI
+then
+pseeheat pseesehelpsitheldse
+f NCAmetBatARAI NHI PlotthtattfromseepSealheatdata
+NCCACPCTTR
+To y s
+Thenhowcanwecomputepesthe
+I
+
+=== PAGE 2/3 ===
+dTheideaistoderivepSehe PSetiheel Ifthisispossible
+wecanthenpropagateBothhavetobeGaussian
+PSetihey PloetiSetipSetihe.ae AaThisisBayes
+WhenPal2
+NQalcsetqgy.pl
+nottheintegral
+da
+expfIlsmeetPetesmeal expficoeCs Coenest
+ILSNITESAI
+dossme
+0
+PillsMell dossemen
+MtttiICTROttCME
+Let V Oet sc5 I
+MenA pis KU www kpei
+eme
+IP 5Ks
+Inthiscase wehavederivedthepropagationofStates
+MePt
+I
+iiF Metinitku
+Plt mm
+o
+PeelPKsk
+t.fimnewobservation
+Voe cicerro
+
+=== PAGE 3/3 ===
+AppendixI
+MetriPCTR IME y
+UOeti CtiOeel Chett Meetti
+Ott ChettCPCTROttiCMea
+ItCPCTR Ott Meti
+RtCECTRCoenCMN
+y.gg
+men
+tiffamana
+AppendixI
+PetCTRctpt
+PetK CTRCtPtPast
+CTRCEESTCTSt
+orLEIERs
+CTRY
+Pet PetKCtP
+Pet IKCpPKCP KPCTS
+PetPKS

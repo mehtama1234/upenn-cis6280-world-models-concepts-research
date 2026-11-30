@@ -1,0 +1,292 @@
+[
+  {
+    "title": "Ed Discussion",
+    "url": "https://edstem.org/us/courses/104588/discussion/8236931",
+    "status": "video_or_gated",
+    "file": null,
+    "chars": 0,
+    "sha256": null
+  },
+  {
+    "title": "World Models \u00b7 MBRL History",
+    "url": "https://loqmansamani.github.io/articles/model_based_rl/index.html",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/world-models-mbrl-history.txt",
+    "chars": 31607,
+    "sha256": "be70ff9def2270663a982ff8bb38adf15135edaa6692981fad345dfbce6c9751"
+  },
+  {
+    "title": "Gymnasium \u00b7 Basic Usage",
+    "url": "https://gymnasium.farama.org/introduction/basic_usage/",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/gymnasium-basic-usage.txt",
+    "chars": 15121,
+    "sha256": "60d59b1e4b0594a79dd4efa5c36ef7fe99ceea61ef59bfcf7c3150fe6e8bc264"
+  },
+  {
+    "title": "Kalman Filter Tracking",
+    "url": "https://probml.github.io/dynamax/notebooks/linear_gaussian_ssm/kf_tracking.html",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/kalman-filter-tracking.txt",
+    "chars": 10887,
+    "sha256": "0fa479d4bf30f61c0bf2899e7b1b93d299c16d60b924288c0e3d9f5d39c08d8b"
+  },
+  {
+    "title": "Contrastive Representation Learning",
+    "url": "https://lilianweng.github.io/posts/2021-05-31-contrastive/",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/contrastive-representation-learning.txt",
+    "chars": 64322,
+    "sha256": "861f79737396fd7b0a1531921841682af047b7fd348c30eb188ad98e26e883f3"
+  },
+  {
+    "title": "Deep Dive into Yann LeCun\u2019s JEPA",
+    "url": "https://rohitbandaru.github.io/blog/JEPA-Deep-Dive/",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/deep-dive-into-yann-lecun-s-jepa.txt",
+    "chars": 46867,
+    "sha256": "1b7e263a565df4977ce879b359a9bb9340a6c745dbc71090e13616e65dcb07de"
+  },
+  {
+    "title": "From Autoencoder to Beta-VAE (Lilian Weng)",
+    "url": "https://lilianweng.github.io/posts/2018-08-12-vae/",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/from-autoencoder-to-beta-vae-lilian-weng.txt",
+    "chars": 33761,
+    "sha256": "5cfb2c3ff7301763ac62f46b9edcbb66a4a3fdbfb9b781836615f180b823310a"
+  },
+  {
+    "title": "Tutorial on Variational Autoencoders (Carl Doersch)",
+    "url": "https://arxiv.org/abs/1606.05908",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/tutorial-on-variational-autoencoders-carl-doersch.txt",
+    "chars": 4176,
+    "sha256": "c9133d662aa7d2e5eba5816941e03422599293f97d0e324b20b90e733db080dd"
+  },
+  {
+    "title": "OpenVLA",
+    "url": "https://openvla.github.io/",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/openvla.txt",
+    "chars": 12328,
+    "sha256": "cd84165b56b238af5bc3da4a84a23a9e047639ff9d6be0aa8c3b4fb6d774c3d4"
+  },
+  {
+    "title": "DreamZero",
+    "url": "https://dreamzero0.github.io/",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/dreamzero.txt",
+    "chars": 10803,
+    "sha256": "9aeb936955c3c7bdc60012e89a02cb330710110ced75194774b01a1511f32935"
+  },
+  {
+    "title": "World Models ( Ha &amp; Schmidhuber )",
+    "url": "https://worldmodels.github.io/",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/world-models-ha-amp-schmidhuber.txt",
+    "chars": 63309,
+    "sha256": "47ae3c4fafe235457ea38430dad998ed94ffc0c55838d1bf01c4d3c75ade7429"
+  },
+  {
+    "title": "A Path Towards Autonomous Machine Intelligence ( Yann LeCun )",
+    "url": "https://openreview.net/forum?id=BZ5a1r-kVsf",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/a-path-towards-autonomous-machine-intelligence-yann-lecun.txt",
+    "chars": 288,
+    "sha256": "2fd6f13a23ae308de5aa3ae231f609f382434dea9ab53dab38def516a3adfe01"
+  },
+  {
+    "title": "From Words to Worlds ( Fei-Fei Li )",
+    "url": "https://drfeifei.substack.com/p/from-words-to-worlds-spatial-intelligence",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/from-words-to-worlds-fei-fei-li.txt",
+    "chars": 30372,
+    "sha256": "829910799556ec77fd2e0ddc37d74d0f55bd15ca55b9446562db2167fc9d2a8b"
+  },
+  {
+    "title": "A Functional Taxonomy of World Models ( World Labs )",
+    "url": "https://www.worldlabs.ai/blog/taxonomy-of-world-models",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/a-functional-taxonomy-of-world-models-world-labs.txt",
+    "chars": 13954,
+    "sha256": "e8557639b8960d1072a2d03284cbba509bf05bf0c507a65f6f73ff667b4ef6d5"
+  },
+  {
+    "title": "Agents That Imagine and Plan ( Google DeepMind )",
+    "url": "https://deepmind.google/blog/agents-that-imagine-and-plan/",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/agents-that-imagine-and-plan-google-deepmind.txt",
+    "chars": 11083,
+    "sha256": "5b211cd122bf60a2dd97349abc9e82deaccaa21ae4aaf1d86ce7cb973d4ae369"
+  },
+  {
+    "title": "The Quest for a Common Model of the Intelligent Decision Maker ( Richard Sutton )",
+    "url": "https://incompleteideas.net/papers/RLDM22-quest-common-model.pdf",
+    "status": "error:URLError",
+    "file": null,
+    "chars": 0,
+    "sha256": null
+  },
+  {
+    "title": "From Video Generation to World Model ( CVPR 2025 )",
+    "url": "https://world-model-tutorial.github.io/",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/from-video-generation-to-world-model-cvpr-2025.txt",
+    "chars": 10362,
+    "sha256": "933a4f5bf438076f808f95d25ef0adfa1071d999fb394e3a4d13f8fa81377f4e"
+  },
+  {
+    "title": "World Modeling Workshop ( Mila 2026 )",
+    "url": "https://world-model-mila.github.io/",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/world-modeling-workshop-mila-2026.txt",
+    "chars": 13395,
+    "sha256": "697574005cf09e950288763f2d1af36f099712c5e6a2180a7055553935540de3"
+  },
+  {
+    "title": "Awesome World Models ( Dong et al. )",
+    "url": "https://github.com/JiahuaDong/Awesome-World-Models",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/awesome-world-models-dong-et-al.txt",
+    "chars": 39221,
+    "sha256": "00f22c61bcd4aab935119dd80d30d5d50f888b8e5c89d79f2a5f2f8c73f33ce9"
+  },
+  {
+    "title": "From World Models to World Action Models ( Zhang et al. )",
+    "url": "https://clearlab-sustech.github.io/WorldModelSurvey/",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/from-world-models-to-world-action-models-zhang-et-al.txt",
+    "chars": 6302,
+    "sha256": "4d6dbbf7da704c08b2651a389d2640206c2a748d9d0dda96c6b11e33757f476b"
+  },
+  {
+    "title": "World Models ( CMU Generative AI )",
+    "url": "https://www.cs.cmu.edu/~mgormley/courses/10423/slides/lecture26-world-models.pdf",
+    "status": "ok_pdf",
+    "pages": 40,
+    "file": "raw-material/resources/fetched/world-models-cmu-generative-ai.txt",
+    "chars": 12313,
+    "sha256": "531f2104c1f4a47ac9e8482f0aae38bb8408fd94e5e8b21e26187b790081fe57"
+  },
+  {
+    "title": "The World of World Modeling ( Stanford CS234 )",
+    "url": "https://web.stanford.edu/class/cs234/slides/ShaneGuCS234_2026.pdf",
+    "status": "ok_pdf",
+    "pages": 36,
+    "file": "raw-material/resources/fetched/the-world-of-world-modeling-stanford-cs234.txt",
+    "chars": 7431,
+    "sha256": "54ca0cb5adfa174190b5a2476d9c42f99d7bdd438b87c844c2f56e40af342351"
+  },
+  {
+    "title": "Fireside Chat with Ilya Sutskever and Jensen Huang ( NVIDIA GTC 2023 )",
+    "url": "https://www.nvidia.com/en-us/on-demand/session/gtcspring23-s52092/",
+    "status": "video_or_gated",
+    "file": null,
+    "chars": 0,
+    "sha256": null
+  },
+  {
+    "title": "The Sensorimotor Road to Artificial Intelligence ( UC Berkeley 2023 )",
+    "url": "https://news.berkeley.edu/2023/03/24/berkeley-talks-jitendra-malik/",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/the-sensorimotor-road-to-artificial-intelligence-uc-berkeley.txt",
+    "chars": 5129,
+    "sha256": "543feb106b5967b39e0232d8e68841a4949b3131721fe6849d01d17bed044ca9"
+  },
+  {
+    "title": "With Spatial Intelligence, AI Will Understand the Real World ( TED 2024 )",
+    "url": "https://www.ted.com/talks/fei_fei_li_with_spatial_intelligence_ai_will_understand_the_real_world",
+    "status": "video_or_gated",
+    "file": null,
+    "chars": 0,
+    "sha256": null
+  },
+  {
+    "title": "Fireside Chat with Yann LeCun ( RAISE 2026 )",
+    "url": "https://www.youtube.com/watch?v=iDpPFAXmcZc",
+    "status": "video_or_gated",
+    "file": null,
+    "chars": 0,
+    "sha256": null
+  },
+  {
+    "title": "A Path Towards Autonomous Machine Intelligence ( AFOSR 2024 )",
+    "url": "https://www.youtube.com/watch?v=EvSe0ktD95k",
+    "status": "video_or_gated",
+    "file": null,
+    "chars": 0,
+    "sha256": null
+  },
+  {
+    "title": "A Path Towards Autonomous Machine Intelligence ( IHES 2023 )",
+    "url": "https://www.youtube.com/watch?v=OKkEdTchsiE",
+    "status": "video_or_gated",
+    "file": null,
+    "chars": 0,
+    "sha256": null
+  },
+  {
+    "title": "DreamerV3 ( Hafner et al. )",
+    "url": "https://danijar.com/project/dreamerv3/",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/dreamerv3-hafner-et-al.txt",
+    "chars": 3437,
+    "sha256": "3528815474317fd82ef12a2c0883b02416c3c4735e61dde277242dbc15b4dbf3"
+  },
+  {
+    "title": "V-JEPA 2 ( Meta AI )",
+    "url": "https://ai.meta.com/research/vjepa/",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/v-jepa-2-meta-ai.txt",
+    "chars": 3474,
+    "sha256": "85e80569e1c3b69343235fb668cf0a647a189cca4b1eaa33ba6cfe211373f59a"
+  },
+  {
+    "title": "Genie ( Google DeepMind )",
+    "url": "https://deepmind.google/models/genie/",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/genie-google-deepmind.txt",
+    "chars": 32303,
+    "sha256": "9be08744350d27b660c64ddbccc54c137628196f8daa3a2c8e1d71f0d0742c24"
+  },
+  {
+    "title": "Marble ( World Labs )",
+    "url": "https://www.worldlabs.ai/blog/marble-world-model",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/marble-world-labs.txt",
+    "chars": 18131,
+    "sha256": "93396876029768dbb9931bc5981bf890084fa73e3e33a66e4e12f141a7276bb9"
+  },
+  {
+    "title": "GAIA-4 ( Wayve )",
+    "url": "https://wayve.ai/thinking/gaia-4/",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/gaia-4-wayve.txt",
+    "chars": 23324,
+    "sha256": "d7ed82bc443339931f4421192dea604a332532438b4d2744213ac3921d3dea6a"
+  },
+  {
+    "title": "AIDO Cell Simulator ( GenBio AI )",
+    "url": "https://genbio.ai/aido-cell-simulator/",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/aido-cell-simulator-genbio-ai.txt",
+    "chars": 21442,
+    "sha256": "1ccc8c00e49387ee6b941312e21b6334a7098ec8b8f2396cdc84bfbfd9b71762"
+  },
+  {
+    "title": "DayDreamer: World Models for Physical Robot Learning ( Wu et al. )",
+    "url": "https://danijar.com/project/daydreamer/",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/daydreamer-world-models-for-physical-robot-learning-wu-et-al.txt",
+    "chars": 2495,
+    "sha256": "a6b981a6e3b9337e3d59f501ea137fedf1aef0564f66f6ce77f306f5ad20248f"
+  },
+  {
+    "title": "DINO-WM: World Models on Pre-trained Visual Features ( Zhou et al., ICML 2025 )",
+    "url": "https://proceedings.mlr.press/v267/zhou25t.html",
+    "status": "ok_html",
+    "file": "raw-material/resources/fetched/dino-wm-world-models-on-pre-trained-visual-features-zhou-et-.txt",
+    "chars": 6267,
+    "sha256": "0ebe4aef8ff8d484ce7ec2aab24a49cbb1cc283b3509547901ea0bb6a2892d41"
+  }
+]

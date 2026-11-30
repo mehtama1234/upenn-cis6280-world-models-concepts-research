@@ -1,0 +1,1038 @@
+=== PAGE 1/61 ===
+CIS 6280 · FALL 2026
+WORLD MODELS
+LECTURE 11
+Dreamer, Diffusion and Flow Matching
+Jiatao Gu University of Pennsylvania · October 13, 2026
+
+=== PAGE 2/61 ===
+DREAMER CIS 6280 · LECTURE 11
+Course announcements
+Final project
+Project information will be released on October 16.
+Assignment 2
+Due October 19.
+2 / 61
+
+=== PAGE 3/61 ===
+RECAP CIS 6280 · LECTURE 11
+Learning a latent representation
+World Models (2018): encode an observation and reconstruct it from its latent representation.
+VAE
+Infer a latent distribution and reconstruct the observation.
+JEPA
+Predict target features supplied by another encoder.
+The training objective shapes what the representation preserves.
+ · Ha and Schmidhuber, World Models (2018) Assran et al., I-JEPA (2023) 3 / 61
+
+=== PAGE 4/61 ===
+RECAP CIS 6280 · LECTURE 11
+Observing and predicting with an RSSM
+PlaNet: recurrent memory, stochastic state, actions, observations
+and rewards.
+Model state = recurrent memory + stochastic state.
+When an observation arrives
+Use real sensory evidence to update the posterior.
+When predicting a future
+Supply actions and use the transition prior. No future observations are
+available.
+x  =t (h  , s  )t t
+History informs the current state. Actions determine its predicted successors.
+Hafner et al., PlaNet (2019) 4 / 61
+
+=== PAGE 5/61 ===
+RECAP CIS 6280 · LECTURE 11
+Learning from recorded sequences
+Recorded observations and actions → Infer model states → Predict observed outcomes
+Training signal What the RSSM learns
+Observation reconstruction Retain information about sensory evidence.
+Reward prediction Connect predicted states to task feedback.
+Posterior–prior consistency Make dynamics predictions agree with observation-informed states.
+These updates change the world model. The recorded actions supply its inputs.
+Hafner et al., PlaNet (2019) 5 / 61
+
+=== PAGE 6/61 ===
+RECAP CIS 6280 · LECTURE 11
+Planning with a learned world model
+Our earlier Flappy Bird demo: the yellow
+path shows predicted motion under a
+selected plan.
+At the current inferred state:
+1. Propose candidate action sequences.
+2. Predict their consequences.
+3. Score the predicted outcomes and improve the candidates.
+After the search
+Execute the first action. Observe, update the state, and plan again.
+Planning changes candidate actions while the learned world model stays fixed.
+ · Instructor-provided Flappy Bird demo, shown in Lecture 10Hafner et al., PlaNet (2019) 6 / 61
+
+=== PAGE 7/61 ===
+RETURN AND VALUE CIS 6280 · LECTURE 11
+Return: total future reward
+Predicted rewards along the future
+r̂ ₁ r̂ ₂ r̂ ₃ … …
+Future return = discounted total future reward
+The quantity an action should improve
+Return combines rewards over future steps. Discounting determines how much later rewards contribute.
+R
+ 
+=t
+ 
+γ r
+ 
+k=0
+∑
+∞
+k
+t+k+1
+To compare predicted futures, estimate their return.
+Hafner et al., Dreamer, ICLR 2020 7 / 61
+
+=== PAGE 8/61 ===
+RETURN AND VALUE CIS 6280 · LECTURE 11
+Predicting a short future
+Posterior from real history
+x₀
+a₀
+x₁
+a₁
+r̂ ₁
+x₂
+…
+r̂ ₂
+xH
+r̂H
+Infer the starting state from real history. Supply actions and predict states and rewards.
+Local rollout indices: . Future real observations are unavailable.
+x  ∼t+1 p  (⋅ ∣θ x  , a  ),  =t t r^t+1 r  (x  )θ t+1
+x  , … , x  
+0 H
+Hafner et al., Dreamer, ICLR 2020 8 / 61
+
+=== PAGE 9/61 ===
+RETURN AND VALUE CIS 6280 · LECTURE 11
+The rollout ends before the task
+Posterior from real history
+x₀
+a₀
+x₁
+a₁
+r̂ ₁
+x₂
+…
+r̂ ₂
+xH
+r̂H
+Future continues
+Unknown reward tail
+Rollout cutoff H
+At , explicit prediction stops. Rewards can continue after that state.x  
+H
+A computational cutoff leaves a missing tail of return.
+Hafner et al., Dreamer, ICLR 2020 9 / 61
+
+=== PAGE 10/61 ===
+RETURN AND VALUE CIS 6280 · LECTURE 11
+Value estimates the remaining return
+Posterior from real history
+x₀
+a₀
+x₁
+a₁
+r̂ ₁
+x₂
+…
+r̂ ₂
+xH
+r̂H
+Future continues
+Future reward tail
+Rollout cutoff H
+Vψ(xH)
+The world model predicts a sequence of future states and rewards.
+The value model predicts one number: the expected reward remaining from a state.
+V(x) summarizes the future beyond the rollout. It assumes a specified way of continuing to act.
+Hafner et al., Dreamer, ICLR 2020 10 / 61
+
+=== PAGE 11/61 ===
+RETURN AND VALUE CIS 6280 · LECTURE 11
+Predicted rewards plus tail value
+Predicted reward prefix
+r̂ ₁, r̂ ₂, …, r̂H
+Predicted tail value Vψ(xH)
+Estimate beyond the rollout
+Return calculation
+discount and add
+Computed G₀
+Vψ is a prediction; G₀ is computed from a trajectory
+G is calculated from a rollout.V is predicted directly from a state.
+The rollout and value prediction refer to the same way of continuing to act.
+G  =0  +
+rewards inside the rollout
+  + γ  + ⋯ + γ  r^1 r^2 H−1r^H  
+estimated reward after the rollout
+ γ V  (x  )H ψ H
+Hafner et al., Dreamer, ICLR 2020 11 / 61
+
+=== PAGE 12/61 ===
+RETURN AND VALUE CIS 6280 · LECTURE 11
+Training the value model
+Prediction
+The number produced by the value model.
+Training target
+The return estimate calculated from a rollout.
+Train the prediction to match the target. This is a regression problem.
+Square the prediction error and average over training states. Keep G fixed during this update.
+V  (x  )ψ t G  t
+L  (ψ) =V E  V  (x  ) − sg(G  )[ 2 1 ( ψ t t )2]
+Hafner et al., Dreamer, ICLR 2020 12 / 61
+
+=== PAGE 13/61 ===
+RETURN AND VALUE CIS 6280 · LECTURE 11
+Where the training target comes from
+Next predicted reward
+Next-state value
+Computed target Gₜ
+Hold this target fixed
+Current-state value
+Fit prediction to Gₜ
+UPDATE ψOld prediction helps build the target
+Predict one transition. Add its reward to the value already predicted at the next state.
+A longer rollout uses more predicted rewards before asking the value model for the tail.
+G  =t  +
+next predicted reward
+  r^t+1 γ  
+predicted reward remaining after it
+ V  (x  )old t+1
+Hafner et al., Dreamer, ICLR 2020 13 / 61
+
+=== PAGE 14/61 ===
+RETURN AND VALUE CIS 6280 · LECTURE 11
+Why a target can contain a value prediction
+The current value should agree with the next reward plus the value of the next state.
+What anchors this relation?
+The reward predictions come from a world model trained on
+real rewards.
+What can still be wrong?
+The model and the next-state value can both make
+prediction errors.
+V (x  ) ≈t  +r^t+1 γV (x  )t+1
+Fitting this relation transfers reward information between states. It does not make the predictions automatically correct.
+Hafner et al., Dreamer, ICLR 2020 14 / 61
+
+=== PAGE 15/61 ===
+RETURN AND VALUE CIS 6280 · LECTURE 11
+Value learning repeats
+1. Calculate targets
+Roll out the model and use the current value prediction for
+the remaining tail.
+2. Fit the value model
+Hold those targets fixed. Update the value predictions
+toward them.
+Recompute targets with the updated value model, then fit again.
+G is a temporary training target. V is the reusable predictor we are learning.
+Hafner et al., Dreamer, ICLR 2020 15 / 61
+
+=== PAGE 16/61 ===
+CEM WITH VALUE CIS 6280 · LECTURE 11
+CEM planning with a value model
+Candidate actions
+a₀, …, aH₋₁
+Model rollouts
+states + rewards
+Score each sequence
+all H rewards + tail value
+CEM refit
+retain better plans
+Repeat search; execute the first action of the selected sequence
+Score the candidateʼs full action prefix, then use value for its subsequent continuation.
+Illustrative value-augmented CEM, not the original PlaNet scoring rule.
+Score(U) =  γ  +
+t=0
+∑
+H−1
+tr^t+1 γ V  (x  )H ψ H
+Hafner et al., Dreamer, ICLR 2020 16 / 61
+
+=== PAGE 17/61 ===
+POLICY LEARNING CIS 6280 · LECTURE 11
+Learning a reusable policy
+Search at each decision
+Train a shared policy repeatedly
+Current state xₜ CEM action search
+rollouts and refits for this state
+Execute action
+Current state xₜ Shared policy πφ
+parameters reused across states
+Execute action
+Search again
+Optimize shared parameters during training. Reuse the policy to choose actions at execution.
+Policy = actor.Value model = critic. These are their roles in actor–critic learning.
+Imagined actions and value targets now follow the current policy.
+a
+ 
+∼t π
+ 
+(⋅ ∣ϕ x
+ 
+)t
+Hafner et al., Dreamer, ICLR 2020 17 / 61
+
+=== PAGE 18/61 ===
+POLICY LEARNING CIS 6280 · LECTURE 11
+Two actor updates using the same world model
+Fixed imagined return: score-function gradient
+Differentiate imagined return: dynamics gradient
+Sample action a
+Hold the draw fixed
+Estimate return Weight ∇φ log πφ(a | x)
+No derivative through the environment
+Actor πφ Action a World model Differentiate G via a
+Update actor parameters φ
+Two ways to estimate the gradient of expected return
+Both routes use the current policyʼs imagined trajectories and return estimates.
+Policy gradient: use return to weight the log probability of a fixed sampled action.
+Dynamics gradient: differentiate return through the action and world model.
+Hafner et al., Dreamer, ICLR 2020 18 / 61
+
+=== PAGE 19/61 ===
+POLICY LEARNING CIS 6280 · LECTURE 11
+A stochastic policy-gradient surrogate
+Policy πφ
+sample a
+Sampled action a
+hold the draw fixed
+Future return
+evaluate this action
+Advantage A
+relative to a baseline
+Positive A: raise log πφ(a | x); negative A: lower it
+Update the action probability without differentiating the environment
+Advantage  compares the imagined return with the value prediction.
+Hold sampled states, actions and advantages fixed. Update φ through log probabilities.
+L  (ϕ) =SF −E  log π (a  ∣ x  ) A  fixed batch[ ϕ t t t]
+A  =t G  −t V  (x  )ψ t
+ · Sutton et al., Policy Gradient, NeurIPS 1999Hafner et al., Dreamer, ICLR 2020 19 / 61
+
+=== PAGE 20/61 ===
+POLICY LEARNING CIS 6280 · LECTURE 11
+Dreamer: differentiate the imagined return
+Policy πφ
+propose an action
+Action aₜ World model fθ
+predict next state
+Reward + value
+rθ(x), Vψ(x)
+Computed Gₜ
+return calculation
+Forward: imagine consequences and calculate return
+Backward: return gradients reach the policy through the model
+Change the action. The world model changes the predicted future. The return changes with it.
+L  (ϕ) =actor −E G  [ 0]
+Backpropagate through that computation to update the policy parameters φ.
+Hafner et al., Dreamer, ICLR 2020 20 / 61
+
+=== PAGE 21/61 ===
+POLICY LEARNING CIS 6280 · LECTURE 11
+Two gradient routes for the policy update
+Score-function gradient
+Treat imagined return as a fixed learning signal.
+Dynamics gradient
+Retain how imagined return changes with the action.
+Same world model, value model and imagined experience. Different actor-gradient computations.
+− log π  (a  ∣ϕ t x  ) sg(A  )t t −G  t
+Original continuous-action Dreamer uses the dynamics-gradient route.
+Hafner et al., Dreamer, ICLR 2020 21 / 61
+
+=== PAGE 22/61 ===
+POLICY LEARNING CIS 6280 · LECTURE 11
+Fixed parameters, active action derivatives
+Policy πφ
+propose an action
+Action aₜ World model fθ
+predict next state
+Reward + value
+rθ(x), Vψ(x)
+Computed Gₜ
+return calculation
+UPDATE φ FIX θ FIX ψ
+Keep input derivatives; update only policy parameters φ
+Update φ. Keep world-model parameters θ and critic parameters ψ fixed.
+Retain input derivatives through dynamics, rewards and values.
+Original implementation: detach each actorʼs state input, while retaining state propagation through the model.
+ · Hafner et al., Dreamer, ICLR 2020Original Dreamer implementation 22 / 61
+
+=== PAGE 23/61 ===
+POLICY LEARNING CIS 6280 · LECTURE 11
+Differentiating a sampled action
+Fixed noise ε
+Actor outputs μφ, σφ a = tanh(μ + σ ε) Future return
+Hold ε fixed; differentiate through the actor mean and scale
+For a fixed noise draw, the action is differentiable with respect to the actorʼs outputs.
+a  =t tanh μ  (sg(x  )) + σ  (sg(x  )) ⊙ ϵ  , ϵ  ∼( ϕ t ϕ t t) t N (0, I)
+ · Hafner et al., Dreamer, ICLR 2020Original Dreamer implementation 23 / 61
+
+=== PAGE 24/61 ===
+POLICY LEARNING CIS 6280 · LECTURE 11
+Differentiating a stochastic latent transition
+Fixed noise ε
+Action aₜ Recurrent memory
+next memory hₜ₊₁
+Prior μθ, σθ
+sₜ₊₁ = μθ + σθ ε
+Next latent xₜ₊₁
+FIX θ; keep derivatives from the next latent back to the action
+Full RSSM state: . Reparameterization retains the action-to-future-state derivative.
+s  =t+1 μ  (h ) +θ t+1 σ  (h  ) ⊙θ t+1 ξ  , ξ  ∼t t N (0, I)
+x  =t (h  , s  )t t
+Hafner et al., Dreamer, ICLR 2020 24 / 61
+
+=== PAGE 25/61 ===
+DREAMER TRAINING CIS 6280 · LECTURE 11
+A learned Dreamer agent
+Original Dreamer demonstration: a learned actor executes a visual-control task.
+Training
+Improve actor and critic using imagined returns.
+Execution
+Infer the state from real observations, then choose the
+actorʼs action.
+ · Hafner et al., Dreamer, ICLR 2020Original Dreamer demonstrations 25 / 61
+
+=== PAGE 26/61 ===
+DREAMER TRAINING CIS 6280 · LECTURE 11
+Training the three components
+Training stage Signal Update
+World model Real observations and rewards θ
+Value Imagined return target ψ
+Policy Expected imagined return φ
+World model: fit real experience. Critic: fit fixed return targets. Actor: improve imagined return.
+Alternate updates with different objectives and parameter sets.
+Hafner et al., Dreamer, ICLR 2020 26 / 61
+
+=== PAGE 27/61 ===
+DREAMER TRAINING CIS 6280 · LECTURE 11
+The complete Dreamer loop
+Real experience
+new observations
+Replay
+recorded histories
+Model update
+learn θ from real data
+Posterior starts
+infer latent states x₀
+Real execution
+use policy actions
+Behavior updates
+critic ψ + actor φ
+Computed G
+rewards + tail value
+Imagined rollout
+policy + world model
+Real experience improves the model; imagination improves behavior
+Real replay supplies posterior starting states. The model and actor generate imagined trajectories and returns.
+After actor and critic updates, real execution supplies new evidence for replay.
+Hafner et al., Dreamer, ICLR 2020 27 / 61
+
+=== PAGE 28/61 ===
+DREAMER TRAINING CIS 6280 · LECTURE 11
+Prediction error affects behavior learning
+Original model evaluation with recorded future actions: held-out observations, decoded predictions and differences.
+Errors in predicted states or rewards affect targets used by both critic and actor.
+This evaluation uses recorded future actions. It is not a rollout of newly selected policy actions.
+ · Hafner et al., Dreamer, ICLR 2020Original Dreamer demonstrations 28 / 61
+
+=== PAGE 29/61 ===
+DREAMER TRAINING CIS 6280 · LECTURE 11
+Value prediction and the imagination horizon
+Selected panels from Dreamer Figure 4. Horizontal: imagination horizon. Vertical: episode return.
+Dreamer with value Actor without value PlaNet planning
+In these tasks, tail-value prediction reduces sensitivity to the rollout horizon.
+Hafner et al., Dreamer, ICLR 2020 29 / 61
+
+=== PAGE 30/61 ===
+EARLY TERMINATION CIS 6280 · LECTURE 11
+Task termination and rollout cutoff
+True episode end Rollout cutoff H
+Predicted rewards end
+No future reward tail
+G = predicted rewards
+Predicted rewards xH
+Future continues
+Vψ(xH)
+G = rewards + tail value
+The task ends: no future reward remains.
+Only prediction stops: use the value model to estimate the future that remains.
+ · Hafner et al., Dreamer, ICLR 2020Original Dreamer implementation 30 / 61
+
+=== PAGE 31/61 ===
+GENERATIVE MODELS CIS 6280 · LECTURE 11
+Variational autoencoders
+Latent z Decoder pθ(y | z) Data y
+Sample a latent, then generate the observation
+Inference Generation
+q
+ 
+(z ∣ϕ y) p(z) p
+ 
+(y ∣θ z)
+A latent variable connects a simple prior to the data distribution.
+Kingma and Welling, VAE (2014) 31 / 61
+
+=== PAGE 32/61 ===
+GENERATIVE MODELS CIS 6280 · LECTURE 11
+A hierarchy of latent variables
+Noise Latent yⱼ Latent yⱼ₋₁ Data y₀
+Learned generative transitions
+Inference path from data to latents
+The data are . The intermediate  are latent variables.
+p
+ 
+(y
+ 
+) =θ 0:J p(y
+ 
+)
+ 
+p
+ 
+(y
+ 
+∣J
+j=1
+∏
+J
+θ j−1 y
+ 
+)j
+y  
+0 y  , … , y  1 J
+Generate through a sequence of conditional distributions.
+ ·  · Kingma and Welling, VAE (2014) Ho et al., DDPM (2020) CVPR diffusion tutorial (credited in CIS 7000) 32 / 61
+
+=== PAGE 33/61 ===
+DIFFUSION CIS 6280 · LECTURE 11
+Progressive image corruption
+Data
+ Less signal
+ Mixed
+ Mostly noise
+ Noise
+Choose an inference process that gradually removes the data signal.
+ · Ho et al., DDPM (2020) CVPR diffusion tutorial (credited in CIS 7000) 33 / 61
+
+=== PAGE 34/61 ===
+DIFFUSION CIS 6280 · LECTURE 11
+A Gaussian forward transition
+Fixed forward corruption, adapted from the CIS 7000 diffusion lecture.
+Retained signal
+ scales the previous sample.
+Added noise
+ sets the Gaussian covariance.
+The schedule  is fixed before training.
+q(y  ∣j y  ) =j−1 N  y  , β  I( 1 − β  j j−1 j )
+ 
+y
+ 
+1 − β
+ 
+j j−1 β
+ 
+Ij
+β  , … , β  
+1 J
+The index  counts corruption steps, not environment time.j
+ · Ho et al., DDPM (2020) CVPR diffusion tutorial (credited in CIS 7000) 34 / 61
+
+=== PAGE 35/61 ===
+DIFFUSION CIS 6280 · LECTURE 11
+Sampling a chosen noise level
+Clean data y₀
++
+Sampled noise ε
+→
+Noisy training input yⱼ
+α  =j 1 − β  ,  =j αˉj  α  
+i=1
+∏
+j
+i
+y  =j  y  + αˉj 0  ϵ, ϵ ∼1 −  αˉj N (0, I)
+Training can sample any noise level directly.
+ · Ho et al., DDPM (2020) CVPR diffusion tutorial (credited in CIS 7000) 35 / 61
+
+=== PAGE 36/61 ===
+DIFFUSION CIS 6280 · LECTURE 11
+Learning the reverse process
+Noise Latent yⱼ Latent yⱼ₋₁ Data y₀
+Learned generative transitions
+Inference path from data to latents
+Start from . A shared network predicts the reverse mean at each noise level.
+p  (y  ∣θ j−1 y  ) =j N μ  (y  , j), σ  I , j ≥( θ j j 2 ) 2
+y
+ 
+∼J N (0, I)
+Learning supplies the information missing from a noisy sample.
+ · Ho et al., DDPM (2020) CVPR diffusion tutorial (credited in CIS 7000) 36 / 61
+
+=== PAGE 37/61 ===
+GENERATIVE MODELS CIS 6280 · LECTURE 11
+VAE recap: the ELBO
+Reconstruction
+Use the inferred latent to explain the observed data.
+KL to the prior
+Compare the inferred latent distribution with the generative
+prior.
+log p  (y) ≥θ ELBO(y)
+ELBO(y) = E  [log p  (y ∣q  (z∣y)ϕ θ z)] − D  q  (z ∣ y) ∥ p(z)KL( ϕ )
+Maximize the ELBO. Equivalently, minimize the negative ELBO.
+ · Kingma and Welling, VAE (2014) Ho et al., DDPM (2020) 37 / 61
+
+=== PAGE 38/61 ===
+DIFFUSION CIS 6280 · LECTURE 11
+The ELBO for a latent chain
+Inference distribution
+The fixed forward process .
+Generative model
+The prior and learned reverse conditionals .
+log p  (y  ) ≥θ 0 ELBO(y  )0
+ELBO(y ) =0 E
+ 
+log p
+ 
+(y
+ 
+) − log q(y
+ 
+∣ y
+ 
+)q(y  ∣y  )1:J 0 [ θ 0:J 1:J 0 ]
+q(y  ∣1:J y  )0 p  (y  )θ 0:J
+L  (y  ) =negELBO 0 − ELBO(y  )0
+The same ELBO principle applies. Training minimizes its negative.
+ · Ho et al., DDPM (2020) CVPR diffusion tutorial (credited in CIS 7000) 38 / 61
+
+=== PAGE 39/61 ===
+DIFFUSION CIS 6280 · LECTURE 11
+Substituting the diffusion model into the ELBO
+Generative model: learned reverse transitions Inference: fixed forward transitions
+Each term now corresponds to a transition in one of the two chains.
+p
+ 
+(y
+ 
+) =θ 0:J p(y
+ 
+)
+ 
+p
+ 
+(y
+ 
+∣J
+j=1
+∏
+J
+θ j−1 y
+ 
+)j q(y
+ 
+∣1:J y
+ 
+) =0
+ 
+q(y
+ 
+∣
+j=1
+∏
+J
+j y
+ 
+)j−1
+ELBO(y  ) =0 E  log p(y  ) +  log p  (y  ∣ y  ) −  log q(y  ∣ y  )q[ J
+j=1
+∑
+J
+θ j−1 j
+j=1
+∑
+J
+j j−1 ]
+Only the reverse model depends on the learned parameters .θ
+ · Ho et al., DDPM (2020) Kingma and Welling, VAE (2014) 39 / 61
+
+=== PAGE 40/61 ===
+DIFFUSION CIS 6280 · LECTURE 11
+Matching the reverse transitions
+Target during training
+The posterior  uses the known clean sample.
+Prediction during generation
+The model  has only the current noisy sample.
+: data reconstruction. : final-noise prior matching.
+q(y  ∣1:J y  ) =0 q(y  ∣J y  )  q(y  ∣0
+j=2
+∏
+J
+j−1 y  , y  )j 0
+L  =negELBO L  +rec  L  +
+j=2
+∑
+J
+j L  prior
+L  =j E  D  q(y  ∣ y  , y  ) ∥ p  (y  ∣ y  )q(y  ∣y  )j 0 [ KL( j−1 j 0 θ j−1 j )]
+q(y  ∣j−1 y  , y  )j 0 p  (y  ∣θ j−1 y  )j
+L  
+rec Lprior
+Given the clean training sample, the Gaussian reverse target is tractable.
+ · Ho et al., DDPM (2020) CVPR diffusion tutorial (credited in CIS 7000) 40 / 61
+
+=== PAGE 41/61 ===
+DIFFUSION CIS 6280 · LECTURE 11
+The Gaussian target for one reverse step
+Multiply the Gaussian forward transition by the Gaussian marginal. Complete the square.
+q(y  ∣j−1 y  , y  ) ∝j 0 q(y  ∣j y  ) q(y  ∣j−1 j−1 y  ), j ≥0 2
+q(y  ∣j−1 y  , y  ) =j 0 N (   ,   I)μ~j β~ j
+  =μ~j  y  +
+clean-sample coefficient
+  
+1 −  αˉj
+ β   αˉj−1 j
+0 y  
+noisy-sample coefficient
+  
+1 −  αˉj
+ (1 −  )α  
+j αˉj−1
+j
+ =β~ j  β  
+1 −
+ 
+αˉj
+1 −
+ 
+αˉj−1
+j
+The target mean is computable from the clean and noisy training pair.
+Ho et al., DDPM (2020) 41 / 61
+
+=== PAGE 42/61 ===
+DIFFUSION CIS 6280 · LECTURE 11
+Gaussian KL becomes mean prediction error
+Training target Learned reverse model
+Assume fixed positive reverse variances .  is the sample dimension.
+q = N (   ,   I)μ~j β~ j p  =θ N (μ  , σ  I)θ j 2
+D
+ 
+(q ∥ p
+ 
+) =KL θ
+ +2σ  
+j
+2
+∥   − μ  (y  , j)∥μ~j θ j 2
+ 
+independent of θ for fixed variances
+   
+− 1 − log
+ 
+2
+d [ σ  
+j
+2
+  β~ j
+σ
+ 
+j
+2
+  β~ j ]
+σ  
+j
+2 d
+Learning the reverse distribution reduces to predicting its mean.
+Ho et al., DDPM (2020) 42 / 61
+
+=== PAGE 43/61 ===
+DIFFUSION CIS 6280 · LECTURE 11
+The ELBO gives a weighted regression loss
+Exact negative ELBO
+Keep the variance-dependent weights and the
+reconstruction endpoint.
+Reweighted training objective
+Changing the level weights changes the emphasis of the
+loss.
+ contains terms independent of .
+L  =negELBO L  +rec  E    ∥   − μ  (y  , j)∥  +
+j=2
+∑
+J
+q(y  ∣y  )j 0
+noise-level weight
+  
+2σ  
+j
+2
+1 μ~j θ j 2 C
+C θ
+The weighted mean error comes from the ELBO; reweighting is a separate choice.
+Ho et al., DDPM (2020) 43 / 61
+
+=== PAGE 44/61 ===
+DIFFUSION CIS 6280 · LECTURE 11
+What should the network predict?
+Output Training target Meaning
+Mean of the next reverse step
+Noise added to the clean sample
+ (x₀ prediction) The clean data sample
+Diffusion A signal–noise combination
+The algorithms below use -prediction.
+y  =j a y  +j 0 b  ϵ, a  =j j  , b  = αˉj j  1 −  αˉj
+μ  
+θ
+  (y  , y  )μ~j j 0
+ϵθ ϵ
+  y^0,θ y  0
+v  
+θ a  ϵ −j b  y  j 0
+ϵ
+μ  =θ  y  −  ϵ  
+ α  
+j
+1 ( j
+ 1 −  αˉj
+β
+ 
+j
+θ)
+Equivalent output parameterizations. Plain MSE gives different level weights.
+ · Ho et al., DDPM (2020) Salimans and Ho, Progressive Distillation (2022) 44 / 61
+
+=== PAGE 45/61 ===
+DIFFUSION CIS 6280 · LECTURE 11
+One DDPM training iteration
+Ho et al., DDPM, Algorithm 1.
+One supervised pair
+Draw .
+Construct the noisy input .
+Predict , compare with , and update .
+In the original algorithm,  corresponds to our .
+This algorithm uses the simplified noise MSE: a reweighting of the ELBO-derived terms.
+y
+ 
+, j, ϵ0
+y  
+j
+ϵ  
+θ ϵ θ
+x  
+t y  j
+A training iteration samples one noise level.
+Ho et al., DDPM (2020) 45 / 61
+
+=== PAGE 46/61 ===
+DIFFUSION CIS 6280 · LECTURE 11
+The DDPM sampling loop
+Ho et al., DDPM, Algorithm 2.
+Repeated generation steps
+Start with Gaussian noise .
+Evaluate the same network for .
+Sample each reverse transition and return .
+Use fresh  except at the final step.
+y  
+J
+j = J, … , 1
+y  
+0
+y  =j−1 μ  (y  , j) +θ j σ  ξ  j j
+ξ  ∼j N (0, I)
+Sampling starts with noise and repeatedly applies the learned reverse transitions.
+Ho et al., DDPM (2020) 46 / 61
+
+=== PAGE 47/61 ===
+DDIM CIS 6280 · LECTURE 11
+Do reverse steps need fresh noise?
+Fresh noise at each reverse step
+Random start; deterministic updates
+Initial noise Noisy yⱼ Noisy yᵢ Generated data
+Random draw
+Initial noise Noisy yⱼ Noisy yᵢ Generated data
+Random draw
+Fresh ξⱼ Fresh ξᵢ
+No fresh noise at final endpoint
+Different initial draws still produce different outputs.
+Is fresh randomness at every step necessary to generate a distribution?
+y  =j−1 μ  (y  , j) +θ j σ  ξ  (DDPM)j j
+DDIM asks whether randomness can come from the initial sample alone.
+ · Song et al., DDIM (2020) CVPR diffusion tutorial (credited in CIS 7000) 47 / 61
+
+=== PAGE 48/61 ===
+DDIM CIS 6280 · LECTURE 11
+The denoising task does not fix a unique path
+Same marginal distributions at selected noise levels
+Noise Noisy data Data
+Training samples one level
+Coupling A
+Coupling B
+The cross-level trajectory is not fixed by that marginal objective.
+Training constructs one noisy sample at a chosen level. It does not run a whole generation path.
+q(y  ∣j y  ) =0 N  y  , (1 −  )I(  αˉj 0 αˉj )
+DDIM preserves these noisy marginals while changing how levels are connected.
+ · Song et al., DDIM (2020) Ho et al., DDPM (2020) 48 / 61
+
+=== PAGE 49/61 ===
+DDIM CIS 6280 · LECTURE 11
+Estimate the clean and noise components
+Estimated clean component
+ describes the data signal.
+Estimated noise component
+ describes the residual noise.
+y  =j  y  + αˉj 0  ϵ (training construction)1 −  αˉj
+=ϵ^ ϵ  (y  , j),   =θ j y^0  
+  αˉj
+y  −  
+j 1 −  αˉj ϵ^
+  y^0 ϵ^
+Use the current noisy input to estimate both components—not a known clean image.
+Song et al., DDIM (2020) 49 / 61
+
+=== PAGE 50/61 ===
+DDIM CIS 6280 · LECTURE 11
+Move to a lower noise level without fresh noise
+Keep the estimates. Change the signal–noise proportions.
+Clean component
+Scale  using the signal coefficient at level .
+Noise component
+Reuse the predicted noise with the noise coefficient at level
+.
+y  =j    + αˉj y^0  1 −  αˉj ϵ^
+y  =i    + αˉi y^0  , i <1 −  αˉi ϵ^ j
+  y^0 i i
+This is deterministic DDIM ( ). Re-evaluate the network after moving.η = 0
+Song et al., DDIM (2020) 50 / 61
+
+=== PAGE 51/61 ===
+DDIM CIS 6280 · LECTURE 11
+Deterministic updates can still generate diverse images
+Original DDIM: interpolate the initial noise, then generate a finished image from each starting point.
+Same starting noise
+The same deterministic sampler follows the same path.
+Different starting noise
+Different starts can produce different images.
+y  ∼J N (0, I) ⟶ y  =0 F  (y  )θ J
+A random input—not a random step—is sufficient for output diversity.
+Song et al., DDIM (2020) 51 / 61
+
+=== PAGE 52/61 ===
+DDIM CIS 6280 · LECTURE 11
+An additional benefit: fewer sampling steps
+yⱼ yⱼ₋₁ … yₖ y₀
+A chosen subsequence of noise levels
+Use the same denoiser with a different sampling schedule
+Original DDIM samples: each column uses the same initial noise across different sampling step counts.
+Evaluate the network at the selected levels. Fewer evaluations reduce sampling cost and can change sample quality.
+J = j  >K j  >K−1 ⋯ > j  =0 0
+Choose a shorter level sequence without retraining the denoiser.
+ · Song et al., DDIM (2020) CVPR diffusion tutorial (credited in CIS 7000) 52 / 61
+
+=== PAGE 53/61 ===
+FLOW MATCHING CIS 6280 · LECTURE 11
+Can we learn the motion directly?
+DDIM showed that a generated sample can follow a deterministic path.
+DDIM: discrete reverse update Flow matching: continuous field
+Denoising network
+Predict a clean/noise description
+Velocity network
+Predict motion at the current position
+Clean and noise estimates Direction and speed of motion
+Construct a denoising step Integrate a velocity step
+Two related views of movement during generation
+Move from predicting a denoised endpoint to learning how the sample moves.
+ · Song et al., DDIM (2020) Lipman et al., Flow Matching (2023) 53 / 61
+
+=== PAGE 54/61 ===
+FLOW MATCHING CIS 6280 · LECTURE 11
+Flow matching: a velocity field
+Current sample rτ Velocity network vθ Direction and speed
+at this position and time
+Integrate the field from the noise distribution toward the data distribution
+The network predicts how the current sample should move.
+ =dτ dr  τ v  (r  , τ)θ τ
+ is noise.  is data.τ = 0 τ = 1
+Lipman et al., Flow Matching (2023) 54 / 61
+
+=== PAGE 55/61 ===
+FLOW MATCHING CIS 6280 · LECTURE 11
+A path from noise to data
+Noise distribution Data distribution
+τ = 0 Construct training positions and velocities τ = 1
+Draw the noise and data independently. Interpolate them at a sampled .
+z ∼ N (0, I), y ∼ p  , r  =data τ (1 − τ)z + τ y
+τ ∈ [0, 1]
+The path defines a training input at every generation time.
+Lipman et al., Flow Matching (2023) 55 / 61
+
+=== PAGE 56/61 ===
+FLOW MATCHING CIS 6280 · LECTURE 11
+The velocity of a paired path
+Position
+Interpolate the sampled noise–data pair.
+Velocity
+The endpoint displacement gives the direction and speed.
+r  =τ (1 − τ)z + τ y
+ =dτ dr  τ y − z
+The target velocity is known for each constructed training pair.
+Lipman et al., Flow Matching (2023) 56 / 61
+
+=== PAGE 57/61 ===
+FLOW MATCHING CIS 6280 · LECTURE 11
+Learning the velocity field
+Input
+Interpolated sample  and generation time .
+Target
+The paired path velocity .
+L  =CFM E  ∥v  (r  , τ) − (y − z)∥z,y,τ [ θ τ 2]
+r  
+τ τ y − z
+Training constructs intermediate samples directly, without integrating the learned field.
+Lipman et al., Flow Matching (2023) 57 / 61
+
+=== PAGE 58/61 ===
+FLOW MATCHING CIS 6280 · LECTURE 11
+Training paths and sampling trajectories
+Same intermediate input
+Pair-specific targets
+Mean velocity
+Regress different pair targets at the same position and generation time
+Many noise–data pairs can produce the same intermediate input.
+v (r, τ) =∗ E[ y − z ∣ r  =τ r, τ ]
+Straight training segments can produce curved sampling trajectories.
+Lipman et al., Flow Matching (2023) 58 / 61
+
+=== PAGE 59/61 ===
+FLOW MATCHING CIS 6280 · LECTURE 11
+Sampling with the velocity field
+Original flow matching sample trajectories, from noise to generated images (Lipman et al., Figure 6).
+Euler sampling: predict the current velocity, take a small step, then evaluate again.
+r  ∼0 N (0, I), r  ≈τ+Δτ r  +τ Δτ v  (r  , τ)θ τ
+Follow the learned field from  to .τ = 0 τ = 1
+Lipman et al., Flow Matching (2023) 59 / 61
+
+=== PAGE 60/61 ===
+FLOW MATCHING CIS 6280 · LECTURE 11
+Denoising and velocity prediction
+DDPM / DDIM
+Predict noise along a prescribed Gaussian corruption
+schedule.
+The sampler determines the reverse updates.
+Flow matching
+Predict velocity along a chosen noise–data path.
+The sampler integrates the learned field.
+y  =j a  y +j 0 b  ϵj r  =τ (1 − τ)z + τ y
+Path, prediction target, and sampling rule are connected design choices.
+ ·  · Ho et al., DDPM (2020) Song et al., DDIM (2020) Lipman et al., Flow Matching (2023) 60 / 61
+
+=== PAGE 61/61 ===
+WORLD MODELS CIS 6280 · LECTURE 11
+Next
+How do diffusion and flow matching
+fit into the world-model framework?
+61 / 61

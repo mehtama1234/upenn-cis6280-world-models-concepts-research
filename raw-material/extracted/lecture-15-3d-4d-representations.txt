@@ -1,0 +1,1019 @@
+=== PAGE 1/60 ===
+CIS 6280 · FALL 2026
+WORLD MODELS
+LECTURE 15
+3D & 4D World Models I
+Representations
+Jiatao Gu University of Pennsylvania · November 3, 2026
+
+=== PAGE 2/60 ===
+COURSE OPENING CIS 6280 · LECTURE 15
+Course announcements
+Assignment 3 Release date: November 2
+Due: November 18 (unchanged)
+Final project Data released
+Instructions and updates on Canvas
+Office hours Thursday, 4:30–5:30 PM
+AGH 423
+CIS 6280 course materials 2 / 60
+
+=== PAGE 3/60 ===
+RECALL: VIDEO WORLD MODELS CIS 6280 · LECTURE 15
+Recall: video world models
+Observed history → Future video
+Actions can also condition the prediction in an interactive model.
+Earlier
+ Later
+ Later still
+Predict in pixels or video latents.
+3D geometry and motion can remain implicit.
+Today: how can we represent the 3D scene and its motion explicitly?
+Gu, CIS 6280 · Lecture 13 (Wan video frames; video prediction) 3 / 60
+
+=== PAGE 4/60 ===
+RECALL: L3 SIMULATION CIS 6280 · LECTURE 15
+The Physical World in PushT
+static boundary
+fixed in the world
+kinematic pusher
+follows commanded motion
+dynamic T-block
+responds to contact
+goal overlay
+scores the task; no collision
+A rigid body keeps its shape while the whole body translates and rotates.
+Gu, CIS 6280 · Lecture 3, page 4 4 / 60
+
+=== PAGE 5/60 ===
+RECALL: L3 SIMULATION CIS 6280 · LECTURE 15
+The Simulator Advances State, Then Produces Pixels
+COMPLETE INTERNAL SIMULATOR STATE
+sₜ contains different bodies with different roles
+Kinematic pusher position pₜ and velocity vₜ controller prescribes its motion
+Dynamic T-block pose (xₜ, yₜ, φₜ), linear velocity, angular velocity ωₜ contact physics determines its response
+render
+/ sense
+→
+AGENT OBSERVATION
+oₜ = pixels
+Shows appearance, but may hide velocity and
+body role.
+physics: (sₜ, aₜ) → sₜ₊₁ observation: oₜ = render / sense(sₜ)
+Gu, CIS 6280 · Lecture 3, page 6 5 / 60
+
+=== PAGE 6/60 ===
+RECALL: L3 SIMULATION CIS 6280 · LECTURE 15
+A Physics Simulator Is a World Model
+state + action + physical parameters → next state
+s =t+1 F  (s  , a  ; θ)physics t t
+Predictive: it answers what happens after an action.
+Executable: we can call it repeatedly to generate a future.
+Physics-based: its transition rule is specified by
+mechanics, geometry, and numerical algorithms—not
+learned from data.
+Still a model: rigid bodies, friction, time steps, and
+parameters are approximations of reality.
+Gu, CIS 6280 · Lecture 3, page 13 6 / 60
+
+=== PAGE 7/60 ===
+RECALL: L3 SIMULATION CIS 6280 · LECTURE 15
+Recall: the simulation loop
+World state
+Positions and velocities
+Geometry and properties
+Simulation step
+Move the pusher
+Integrate and resolve contact
+Next world state
+Updated positions and motion
+Ready for the next step
+Action / external conditions
+Camera + renderer
+Produce an observation Image
+Recall L3: simulation advances the state; rendering produces the observation.
+The simulation loop from Lecture 3, with the world representation made explicit.
+Today we open the world-state box: what must a 3D world model store?
+Gu, CIS 6280 · Environments, Simulators, and Rollouts 7 / 60
+
+=== PAGE 8/60 ===
+WORLD-MODEL QUERIES CIS 6280 · LECTURE 15
+Exploring a world
+Atlas · World Labs official demonstration of camera-controlled spatial generation.
+What should the same world look like from another camera?
+World Labs, Atlas (September 2026) 8 / 60
+
+=== PAGE 9/60 ===
+WORLD-MODEL QUERIES CIS 6280 · LECTURE 15
+Predicting an interaction
+PointWorld · RGB-D observations and proposed robot motion condition the predicted 3D response.
+What will move if the robot takes this action?
+Huang et al., PointWorld (2026) 9 / 60
+
+=== PAGE 10/60 ===
+CAMERAS AND GEOMETRY CIS 6280 · LECTURE 15
+3D representations
+Spatial data structures from last yearʼs course.
+Geometry
+Where are surfaces and occupied regions?
+Attributes
+Appearance, velocity, or material information.
+Structure
+Which points or regions belong together?
+A representation specifies what can be queried, rendered, and updated.
+ · Gu, CIS 7000 · 3D Generative Models (2025) Mescheder et al., Occupancy Networks (2019) 10 / 60
+
+=== PAGE 11/60 ===
+CAMERAS AND GEOMETRY CIS 6280 · LECTURE 15
+A camera connects a 3D scene to a 2D image
+Pinhole model: light passes through a small opening and reaches the image plane.
+The opening is the camera center.
+The sensor is the image plane.
+A camera model tells us where a 3D point
+appears in an image.
+3D → 2D
+Follow the line from a scene point through the camera
+center. It lands at one image location.
+2D → 3D
+A pixel gives a viewing ray. We still need depth to locate a
+point along that ray.
+We need this link to recover geometry from images and render a 3D world from a chosen view.
+Hata & Savarese, CS231A · Camera Models 11 / 60
+
+=== PAGE 12/60 ===
+CAMERAS AND GEOMETRY CIS 6280 · LECTURE 15
+World, camera, and image coordinates
+The figure labels the 3D point P; in our equations it is .
+World coordinates 
+A shared 3D reference for the scene.
+The origin and axes are chosen once.
+Camera coordinates 
+The same point, relative to the camera.
+Origin: camera center. : forward depth.
+Image coordinates 
+A 2D location measured in pixels.
+Origin: image corner. Depth is not included.
+World→ change the 3D reference frame →Camera→ project into pixels →Image
+X
+X
+ 
+w
+X
+ 
+c
+Z  
+c
+(u, v)
+OpenCV · Camera Calibration and 3D Reconstruction 12 / 60
+
+=== PAGE 13/60 ===
+CAMERAS AND GEOMETRY CIS 6280 · LECTURE 15
+K: camera coordinates to image pixels
+Zoom in on the camera-to-image step: f sets the projection scale; (cₓ, cᵧ) locates
+the optical axis in the image.
+: scale in pixels
+Larger focal length spreads the same viewing directions over
+more pixels.
+: principal point
+The pixel where the optical axis meets the image, usually near its
+center.
+ in the drawing is a physical distance.
+ express its scale in pixel units.
+Camera coordinates → divide by depth → scale and shift into image pixels
+K =      
+f  
+x
+0
+0
+0
+f  
+y
+0
+c  
+x
+c  
+y
+1
+f
+ 
+, f
+ 
+x y
+(c  , c  )x y
+f
+f  , f  
+x y
+u = f   +x Z  
+c
+X  
+c c  
+x v = f   +y Z  
+c
+Y  
+c c  
+y
+ · OpenCV · Camera Calibration and 3D ReconstructionHata & Savarese, CS231A · Camera Models 13 / 60
+
+=== PAGE 14/60 ===
+CAMERAS AND GEOMETRY CIS 6280 · LECTURE 15
+P: world coordinates to image pixels
+1. World → camera
+: express the point along the camera axes.
+: account for the camera origin.
+ is the world-to-camera extrinsic matrix.
+The point stays in place; its coordinates change.
+2. Camera → image
+Viewing direction
+↓
+Pixel position
+Divide by forward depth.
+Use K to set image scale and center.
+Combine the two transformations
+World point → camera-relative point → image pixel
+P packages the complete projection, including the cameraʼs position, orientation, and intrinsics.
+X  =c RX  +w t
+R
+t
+[R ∣ t]
+P  =cam   
+intrinsics
+ K
+extrinsics
+ [R ∣ t]
+ · OpenCV · Camera Calibration and 3D ReconstructionSimek, Dissecting the Camera Matrix · Extrinsics 14 / 60
+
+=== PAGE 15/60 ===
+CAMERAS AND GEOMETRY CIS 6280 · LECTURE 15
+Depth maps and pointmaps
+RGB observation Depth: one value Reconstructed 3D points
+Same kitchen scene. Depth is shown in false color; the 3D reconstruction combines views.
+Depth map: one forward depth  per pixel.
+Pointmap: one 3D position  per pixel.  gives a viewing direction; depth selects a point on it.
+Camera → world: apply the inverse of the world-to-camera transform.
+d = Z  
+c
+X  (u, v)c
+X  (u, v) =c d(u, v)K [u, v, 1]−1 ⊤
+K−1
+ · Wang et al., DUSt3R (2024) Huang et al., PointWorld (2026) 15 / 60
+
+=== PAGE 16/60 ===
+SPATIAL AND NEURAL REPRESENTATIONS CIS 6280 · LECTURE 15
+Point clouds
+Points sample visible surfaces. Each point can carry additional features.
+Position  and optional features .
+Attributes may include color or velocity.
+The pointʼs meaning must be specified.
+A single RGB-D view usually reveals only part of the scene.
+P = {(x  , f  )}  
+i i i=1 N
+x  ∈i R3 f  i
+ · Gu, CIS 7000 · 3D Generative Models (2025) Huang et al., PointWorld (2026) 16 / 60
+
+=== PAGE 17/60 ===
+SPATIAL AND NEURAL REPRESENTATIONS CIS 6280 · LECTURE 15
+A mesh stores vertices and faces
+Triangles sharing edges approximate the surface.
+N vertices and M triangular faces
+Vertex array V: positions
+Each row stores one 3D point .
+Face array F: connections
+A row  connects  into one triangle.
+It stores vertex indices, not new coordinates.
+V tells us where the points are. F tells us which surface lies between them.
+V ∈ RN×3
+v  =i (x  , y  , z  )i i i
+F ∈ {1, … , N}M×3
+(i, j, k) v  , v  , v  
+i j k
+ · PyTorch3D · Meshes and IOGu, CIS 7000 · 3D Generative Models (2025) 17 / 60
+
+=== PAGE 18/60 ===
+SPATIAL AND NEURAL REPRESENTATIONS CIS 6280 · LECTURE 15
+Building and using a mesh
+Surface samples
+Point positions and estimated surface directions
+→
+Reconstructed triangles
+Choose connections that follow the local surface
+Obtain vertices
+Design them in CAD, or recover geometry
+from depth / multiple views.
+Construct faces
+Build local surface connections, or extract
+triangles from a volume.
+Render or deform
+Project and shade the faces; update vertex
+positions to change the shape.
+Points alone do not determine a unique surface. Meshing must resolve gaps and connectivity.
+ · Open3D · Surface reconstructionPyTorch3D · Meshes and IO 18 / 60
+
+=== PAGE 19/60 ===
+SPATIAL AND NEURAL REPRESENTATIONS CIS 6280 · LECTURE 15
+Mesh rendering: triangle rasterization
+3D triangle
+Project its three vertices
+→
+Triangle in the image
+Find the covered pixels
+→
+Pixel colors
+Depth test, then shade
+Rasterization: start from a projected primitive and determine which pixels it covers.
+For opaque meshes, the nearest surface supplies the visible pixel.
+PyTorch3D · Renderer 19 / 60
+
+=== PAGE 20/60 ===
+SPATIAL AND NEURAL REPRESENTATIONS CIS 6280 · LECTURE 15
+Why use a mesh for a world model?
+What the mesh provides Why it is useful
+An explicit surface
+Faces fill the gaps between vertices.
+Rendering, surface normals, and geometric contact queries
+operate on triangles.
+Shared connectivity
+Neighbors and surface elements are known.
+Move V while keeping F to track and deform the same surface
+over time.
+Storage on the boundary
+Detail follows the object's surface.
+Avoid filling empty 3D space with a dense grid; refine where
+geometry needs detail.
+Limitations: tearing or merging may require new connections. A surface mesh does not describe the interior or provide material physics.
+For 4D modeling: changing vertex positions is straightforward; changing connectivity is a separate problem.
+ · PyTorch3D · Meshes and IOPfaff et al., MeshGraphNets (2021) 20 / 60
+
+=== PAGE 21/60 ===
+SPATIAL AND NEURAL REPRESENTATIONS CIS 6280 · LECTURE 15
+Voxel grids represent fields
+Divide a 3D region into cells.
+A voxel specifies where to store information.
+Each cell can store occupancy, density, color, or velocity.
+A field specifies what a query returns.
+Give a 3D location; return a scalar or vector at that location.
+Grid values plus interpolation provide field queries between stored samples.
+ · Gu, CIS 7000 · 3D Generative Models (2025) Fridovich-Keil et al., Plenoxels (2022) 21 / 60
+
+=== PAGE 22/60 ===
+SPATIAL AND NEURAL REPRESENTATIONS CIS 6280 · LECTURE 15
+Dense and sparse volumes
+Dense and sparse structures allocate computation differently. Adapted from the previous
+course.
+Dense grids allocate every cell.
+Sparse grids allocate selected regions.
+Octrees and multiresolution features change the
+balance between detail, memory, and query cost.
+An unallocated cell is not automatically a known empty region.
+ ·  · Gu, CIS 7000 · 3D Generative Models (2025) Müller et al., Instant-NGP (2022) Xiang et al., TRELLIS.2 (2025) 22 / 60
+
+=== PAGE 23/60 ===
+SPATIAL AND NEURAL REPRESENTATIONS CIS 6280 · LECTURE 15
+Occupancy and signed distance fields
+Query a location . What value should the field return?
+2D illustration
+Boundary
+d(x) = 0
+Inside
+d(x) < 0
+|d(x)|
+|d(x)|
+Outside
+d(x) > 0
+Dashed lines: shortest distance to the boundary.
+Occupancy
+Is  inside the object?
+Inside / outside. No distance information.
+Signed distance function (SDF)
+ is one signed distance at .
+Magnitude: shortest distance to the surface.
+Sign: negative inside, positive outside.
+Closed shape; this slide uses the inside-negative convention. Distance uses
+the same units as position.
+The 3D surface is all locations where .
+x
+x
+d(x) x
+d(x) = 0
+ · Mescheder et al., Occupancy Networks (2019) Park et al., DeepSDF (2019) 23 / 60
+
+=== PAGE 24/60 ===
+SPATIAL AND NEURAL REPRESENTATIONS CIS 6280 · LECTURE 15
+Neural fields
+Query
+Position x
+Optional time t
+Field representation
+Stored samples + interpolation
+or neural function fθ
+or grid features + neural function
+Value
+Geometry or appearance
+A physical quantity
+The output meaning comes from the quantity we choose to represent.
+The same query interface can represent different geometric or physical quantities.
+x: query location. θ: parameters encoding the field.
+The output may be geometry, optical density, or a physical
+velocity.
+A network shares information across locations; a hybrid grid
+plus network can reduce query cost.
+The representation trades storage, query cost, and approximation error.
+f  (x) =θ field value at x
+ · Xie et al., Neural Fields in Visual Computing and Beyond (2022) Deng et al., Neural Flow Maps (2023) 24 / 60
+
+=== PAGE 25/60 ===
+FROM NEURAL FIELDS TO GAUSSIAN RASTERIZATION CIS 6280 · LECTURE 15
+Neural radiance fields
+NeRF queries a continuous scene representation along camera rays.
+: location, : viewing direction.
+: color, : optical density.
+The scene is represented by a function that can be rendered from new cameras.
+f  (x, d) =θ (c, σ)
+x d
+c σ
+Mildenhall et al., NeRF (2020) 25 / 60
+
+=== PAGE 26/60 ===
+FROM NEURAL FIELDS TO GAUSSIAN RASTERIZATION CIS 6280 · LECTURE 15
+Volume rendering
+Query the field along a camera ray
+Camera
+x₁
+σ₁, c₁
+x₂
+σ₂, c₂
+x₃
+σ₃, c₃
+x₄
+σ₄, c₄
+Each sample provides density and color.
+Accumulate visible color contributions.
+Samples along a ray contribute color according to visibility and density.
+: segment opacity — the fraction blocked by this segment.
+: optical density. : segment length.
+: transmittance — the fraction still visible after all earlier
+segments.
+Each segment contributes through the visibility left by the segments in front.
+(r) =C  T  α  c  
+i
+∑ i i i
+α  =i 1 − e−σ  Δ  i i
+α  
+i
+σ  
+i Δ  i
+T  =1 1, T  =i+1 T  (1 −i α  )i
+T  
+i
+Mildenhall et al., NeRF (2020) 26 / 60
+
+=== PAGE 27/60 ===
+FROM NEURAL FIELDS TO GAUSSIAN RASTERIZATION CIS 6280 · LECTURE 15
+NSVF: skip empty regions
+NSVF: sparse voxel structure with local features and a shared neural decoder.
+Divide the scene
+Keep voxels around relevant scene
+content.
+Skip empty intervals
+A ray samples inside the retained voxels.
+Query local features
+Interpolate voxel features, then decode
+density and color.
+The representation is spatially sparse. Rendering still samples along rays.
+Liu, Gu et al., NSVF (2020) 27 / 60
+
+=== PAGE 28/60 ===
+FROM NEURAL FIELDS TO GAUSSIAN RASTERIZATION CIS 6280 · LECTURE 15
+Instant-NGP: make each query cheaper
+Coarse grid
+features
+Medium grid
+features
+Fine grid
+features
+→ Small MLP
+decoder
+→
+Density
+Color
+Query grid features at several resolutions, then decode the combined features.
+A compact hash table stores the grid features. A separate occupancy structure helps skip empty regions.
+A smaller network is much faster, but each ray still needs field samples.
+Could the radiance field use directly evaluated local functions?
+ · Müller et al., Instant-NGP (2022) Fridovich-Keil and Yu et al., Plenoxels (2022) 28 / 60
+
+=== PAGE 29/60 ===
+FROM NEURAL FIELDS TO GAUSSIAN RASTERIZATION CIS 6280 · LECTURE 15
+Gaussian splatting: explicit local functions
+Network-based field
+Query a network
+at each sample
+→
+Explicit local functions
+Place elements where the scene needs them.
+Each element stores a center, shape, opacity, and color. Its Gaussian function gives a smooth spatial weight.
+Elements can overlap, stretch, and rotate. Empty regions need few or no elements.
+Store local functions in 3D, then project and blend their image footprints.
+Kerbl et al., 3D Gaussian Splatting (2023) 29 / 60
+
+=== PAGE 30/60 ===
+FROM NEURAL FIELDS TO GAUSSIAN RASTERIZATION CIS 6280 · LECTURE 15
+Why Gaussians?
+Cross-section through a footprint.
+Spatial extent
+A point needs a footprint to cover image pixels.
+Smooth falloff
+Small changes in position or size change its contribution
+smoothly.
+Flexible shape
+Stretch and rotate the Gaussian to fit local scene structure.
+Smooth weights, flexible shape, and a simple form under local camera projection.
+Kerbl et al., 3D Gaussian Splatting (2023) 30 / 60
+
+=== PAGE 31/60 ===
+FROM NEURAL FIELDS TO GAUSSIAN RASTERIZATION CIS 6280 · LECTURE 15
+One 3D Gaussian
+A constant-weight surface. The Gaussian extends smoothly beyond it.
+Center: where the element sits.
+Shape: its three axis lengths and orientation.
+Opacity: how strongly it contributes.
+Color: may depend on viewing direction .
+ is a 3D query position.  is strongest at the center and decreases with distance in the ellipsoid's coordinates.
+μ
+Σ
+o
+c(d) d
+G(x) = exp −  (x − μ) Σ (x − μ)[ 2 1 ⊤ −1 ]
+x G
+Kerbl et al., 3D Gaussian Splatting (2023) 31 / 60
+
+=== PAGE 32/60 ===
+FROM NEURAL FIELDS TO GAUSSIAN RASTERIZATION CIS 6280 · LECTURE 15
+One ray through several Gaussians
+One camera ray
+Camera
+Front Behind it Further back
+α₁ c₁ (1 − α₁) α₂ c₂ (1 − α₁)(1 − α₂) α₃ c₃
+Each element contributes color through the transparency left by the elements in front.
+Same alpha-compositing equation as NeRF. A different way to obtain the contributions.
+=C  T  α  c  , T  =
+i
+∑ i i i i  (1 −
+j<i
+∏ α  )j
+ · Mildenhall et al., NeRF (2020) Kerbl et al., 3D Gaussian Splatting (2023) 32 / 60
+
+=== PAGE 33/60 ===
+FROM NEURAL FIELDS TO GAUSSIAN RASTERIZATION CIS 6280 · LECTURE 15
+Projecting a Gaussian into the image
+The same 3D Gaussian produces different 2D footprints in different views.
+Project the center.
+Transform its spatial extent into a pixel-space ellipse.
+: world-to-camera pose.
+: perspective division and intrinsics.
+J is a 2 × 3 Jacobian at the center:
+An affine projection preserves Gaussian form. Perspective uses this local approximation.
+μ  =px π  (Rμ +K t)
+Σ  ≈px JRΣR J⊤ ⊤
+R, t
+π  
+K
+ ≈
+small pixel shift
+ δp J  
+small camera-space shift
+ δX  
+c
+Kerbl et al., 3D Gaussian Splatting (2023) 33 / 60
+
+=== PAGE 34/60 ===
+FROM NEURAL FIELDS TO GAUSSIAN RASTERIZATION CIS 6280 · LECTURE 15
+Color, opacity, and occlusion
+For a pixel , Gaussian  contributes opacity .
+Front Gaussian
+Contributes first.
+Next Gaussian
+Receives the visibility left by the first.
+Further back
+Receives what remains after both.
+: projected Gaussian weight. : transmittance before element . Contributions follow front-to-back depth order.
+The same compositing idea as volume rendering, now applied to projected Gaussians.
+p i α  (p) =i o  G  (p)i i 2D
+α  c  
+1 1 (1 − α  )α  c  1 2 2 (1 − α  )(1 −1 α  )α  c  2 3 3
+(p) =C  T  (p) α  (p) c  , T  (p) =
+i
+∑ i i i i  (1 −
+j<i
+∏ α  (p))j
+G  
+i
+2D T  
+i i
+Kerbl et al., 3D Gaussian Splatting (2023) 34 / 60
+
+=== PAGE 35/60 ===
+FROM NEURAL FIELDS TO GAUSSIAN RASTERIZATION CIS 6280 · LECTURE 15
+Gaussian rasterization
+Project to image footprints Process covered tiles
+Highlighted = candidate tiles
+Blend at one overlap pixel
+front
+back
+pixel color
+Front color + visible back color
+Project
+Each Gaussian produces a weighted 2D
+footprint.
+Restrict work
+Skip tiles outside the retained footprint.
+Composite
+Sort by depth; blend the visible
+contributions.
+Projection is shared across pixels; blending is evaluated at each covered pixel.
+ · PyTorch3D · Renderer Kerbl et al., 3D Gaussian Splatting (2023) 35 / 60
+
+=== PAGE 36/60 ===
+FROM NEURAL FIELDS TO GAUSSIAN RASTERIZATION CIS 6280 · LECTURE 15
+Why rasterization can be faster
+Ray marching in original NeRF
+For each pixel, visit many locations along its ray.
+At each location, run a network to obtain density and color.
+Repeat this work across nearby rays.
+Gaussian splatting
+Project each visible Gaussian once per view.
+Reuse its footprint across the pixels it covers.
+Evaluate simple weights in relevant tiles, with no per-sample
+MLP.
+The saving is fewer expensive field queries and shared projection work.
+Cost still depends on footprint size, overlap, sorting, and memory. Ray count alone does not predict speed.
+ · Kerbl et al., 3D Gaussian Splatting (2023) Müller et al., Instant-NGP (2022) 36 / 60
+
+=== PAGE 37/60 ===
+MOTION AND 4D REPRESENTATIONS CIS 6280 · LECTURE 15
+Tracking and optical flow
+Tracking: select a surface point and locate that same point at later times.
+Image at t Image at t + Δt
+u
+v
+p(t)
+p(t + Δt)
+Image displacement
+Optical flow: the pointʼs 2D pixel displacement between two images.
+The point stays the same; its pixel location changes with object or camera motion.
+Δp = p(t + Δt) − p(t), p = (u, v)
+ · SpatialTrackerV2D4RT 37 / 60
+
+=== PAGE 38/60 ===
+MOTION AND 4D REPRESENTATIONS CIS 6280 · LECTURE 15
+Scene flow: displacement in 3D
+X
+Z
+Y One fixed world frameX(t): earlier position
+X(t + Δt): later position
+3D displacement
+Three coordinates per point. Both positions refer to the same surface point in the same coordinate frame.
+Optical flow measures image displacement. Scene flow measures 3D displacement.
+ΔX = X(t + Δt) − X(t), X = (X, Y , Z)
+ · SpatialTrackerV2D4RT 38 / 60
+
+=== PAGE 39/60 ===
+MOTION AND 4D REPRESENTATIONS CIS 6280 · LECTURE 15
+Point trajectories: positions across time
+One surface point at several times
+t₀
+t₁
+t₂
+t₃
+Each track follows one selected surface point through the requested times.
+N points, T times, and 3 coordinates per position, all in one reference frame.
+Subtract adjacent positions to get scene flow. Keep the sequence to get a trajectory.
+X ∈ RN×T ×3
+ · SpatialTrackerV2D4RT 39 / 60
+
+=== PAGE 40/60 ===
+MOTION AND 4D REPRESENTATIONS CIS 6280 · LECTURE 15
+From a 2D track to a 3D track
+Tracked pixel
+Which image location shows the
+point?
+→
+Add depth
+Where is it along the camera ray? →
+Use camera pose
+Express the position in one fixed
+frame.
+Camera
+A pixel specifies a ray.
+Depth selects a position on that ray.
+Repeat across time with consistent correspondences, depth, and camera poses.
+ · SpatialTrackerV2D4RT 40 / 60
+
+=== PAGE 41/60 ===
+MOTION AND 4D REPRESENTATIONS CIS 6280 · LECTURE 15
+A point can move out of view
+Visible Hidden behind another surface Visible again
+Estimated position
+The dashed segment represents inferred motion during occlusion.
+Position
+Where the tracker estimates the point to be.
+Visibility
+Whether this camera can currently observe it.
+An inferred hidden position is not a direct observation. Report uncertainty separately.
+ · SpatialTrackerV2D4RT 41 / 60
+
+=== PAGE 42/60 ===
+MOTION AND 4D REPRESENTATIONS CIS 6280 · LECTURE 15
+Reading a 3D tracking result
+An observed dynamic video and its reconstructed geometry and point motion.
+Which surface point does each
+colored track follow?
+We need geometry, correspondence, and a
+reference frame.
+Feng et al., St4RTrack (2025) 42 / 60
+
+=== PAGE 43/60 ===
+MOTION AND 4D REPRESENTATIONS CIS 6280 · LECTURE 15
+Rigid, articulated and deformable motion
+Rigid Articulated Deformable
+One fixed shape Parts linked by a joint Shape changes locally
+joint
+All point distances stay fixed. Each part keeps its shape. Local distances can change.
+Solid lines: changed configuration. Dashed lines: reference configuration where shown.
+These describe motion structure; each can use several spatial representations.
+ · Huang et al., PointWorld (2026) Pfaff et al., MeshGraphNets (2021) 43 / 60
+
+=== PAGE 44/60 ===
+MOTION AND 4D REPRESENTATIONS CIS 6280 · LECTURE 15
+Object pose: six degrees of freedom
+x
+z
+y
+World frame
+x
+z
+y
+Object frame
+3 translations: x, y, z
+3 rotations: about x, y, z
+6DoF describes position and orientation.
+R: rotate the object frame. t: translate its origin. Rotation + translation form a rigid transform, called SE(3).
+x  =world Rx  +object t
+Modern Robotics · Configuration space 44 / 60
+
+=== PAGE 45/60 ===
+MOTION AND 4D REPRESENTATIONS CIS 6280 · LECTURE 15
+From point tracks to local rigid motion
+MoSE3 output detail: local frames attached to the moving surface.
+A point track
+Tells us where one point goes.
+A local SE(3) transform
+Also describes how the surrounding part rotates and translates.
+Points moving together can share a local transform.
+MoSE3 combines 3D tracks and soft rigid groups to recover local SE(3) motion.
+ · Cheng et al., MoSE3 (2026) MoSE3 · Official project 45 / 60
+
+=== PAGE 46/60 ===
+MOTION AND 4D REPRESENTATIONS CIS 6280 · LECTURE 15
+Canonical shapes and deformation
+Reference shape
+x_ref Deformation at time t
+Reference → current
+Deformed shape at t
+x_t
+Store one reference configuration and a map that moves its points.
+The reference shape is also called the canonical shape.
+x  =t Φ  (x  )t ref
+ · Pumarola et al., D-NeRF (2021) Wu et al., 4D Gaussian Splatting (2024) 46 / 60
+
+=== PAGE 47/60 ===
+MOTION AND 4D REPRESENTATIONS CIS 6280 · LECTURE 15
+Deformation can be stored through local changes
+Reference patches
+Shared edge and vertices
+→
+Independent local changes
+Two positions for one vertex
+→
+Consistent shape
+Shared vertices agree
+f: reference position → deformed position.
+J: local rotation, stretch, and shear around that position.
+Neural Jacobian Fields store local changes, then recover a shape with shared vertices.
+J(x) =  
+∂x
+∂f
+Aigerman et al., Neural Jacobian Fields (2022) 47 / 60
+
+=== PAGE 48/60 ===
+MOTION AND 4D REPRESENTATIONS CIS 6280 · LECTURE 15
+Dynamic NeRF
+D-NeRF reconstructs and renders a dynamic scene across time and viewpoint.
+Current sample + time
+Where are we querying the changing scene?
+↓ map current → reference
+Canonical sample
+The corresponding reference location.
+↓
+Same radiance field
+Query color and optical density.
+D-NeRF maps each time-dependent query back to one canonical field.
+Pumarola et al., D-NeRF (2021) 48 / 60
+
+=== PAGE 49/60 ===
+MOTION AND 4D REPRESENTATIONS CIS 6280 · LECTURE 15
+Dynamic Gaussian representations
+Dynamic Gaussian rendering at different views and times.
+Canonical Gaussians + time
+↓ deformation
+Updated center, rotation, scale
+↓
+Same Gaussian renderer
+Project and blend the updated elements.
+Rendering elements: their centers need not follow the same
+material points.
+Time selects a represented configuration. A new action also needs a state-update rule.
+ · Wu et al., 4D Gaussian Splatting (2024) Kerbl et al., 3D Gaussian Splatting (2023) 49 / 60
+
+=== PAGE 50/60 ===
+PHYSICAL STATE AND NEURAL SIMULATION CIS 6280 · LECTURE 15
+Rigid-body state: pose and velocity
+Same current pose
+Moving left Moving right
+Pose: where is the body?
+Position and orientation, represented by rotation R and
+translation t.
+Velocity: how is it moving?
+Linear velocity v and angular velocity ω.
+To compute the next state, also specify physical properties, forces, and constraints.
+Modern Robotics · Configuration space 50 / 60
+
+=== PAGE 51/60 ===
+PHYSICAL STATE AND NEURAL SIMULATION CIS 6280 · LECTURE 15
+Mass and inertia: resistance to acceleration
+Same net force
+Lower mass
+Larger acceleration
+Higher mass
+Smaller acceleration
+Mass
+For the same net force, more mass gives less linear
+acceleration.
+Rotational inertia
+Resistance to angular acceleration depends on mass
+distribution about the rotation axis.
+Shape alone does not tell us mass, center of mass, or rotational inertia.
+MuJoCo · Dynamics and constraints 51 / 60
+
+=== PAGE 52/60 ===
+PHYSICAL STATE AND NEURAL SIMULATION CIS 6280 · LECTURE 15
+Contact: sliding and bouncing
+Friction changes sliding
+Motion
+Friction opposes relative slip.
+Restitution changes rebound
+Lower e Higher e
+Friction coefficient µ
+Controls the contact force needed to start sliding, and
+resistance during sliding.
+Restitution coefficient e
+Controls how much relative normal speed is recovered after
+impact.
+Contact parameters describe a pair of interacting surfaces, not just their visible geometry.
+MuJoCo · Dynamics and constraints 52 / 60
+
+=== PAGE 53/60 ===
+PHYSICAL STATE AND NEURAL SIMULATION CIS 6280 · LECTURE 15
+Elasticity: resistance to deformation
+Same tensile load, same starting shape
+Lower E: more extension Higher E: less extension
+Youngʼs modulus E
+How much tensile stress is needed for a given relative
+extension.
+Poissonʼs ratio ν
+How axial stretching couples to sideways contraction.
+Material stiffness differs from the stiffness of an entire shape or structure.
+ · OpenStax · Stress, strain, elastic modulusMuJoCo · Elasticity parameters 53 / 60
+
+=== PAGE 54/60 ===
+PHYSICAL STATE AND NEURAL SIMULATION CIS 6280 · LECTURE 15
+Fluids: density and viscosity
+Density: mass in a fixed volume
+Lower density Higher density
+Viscosity: resistance between layers
+Relative motion creates shear stress.
+Density ρ
+Mass per volume. Affects inertia and buoyancy.
+Dynamic viscosity η
+Larger η requires more shear stress for the same difference in
+layer velocities.
+Gravity, external forces, and boundary conditions are additional inputs.
+OpenStax · Viscosity 54 / 60
+
+=== PAGE 55/60 ===
+PHYSICAL STATE AND NEURAL SIMULATION CIS 6280 · LECTURE 15
+Advancing the represented world
+Read the state
+Positions and velocities on points, a
+mesh, or a field.
+→
+Compute the response
+Use material laws, external forces, and
+contact constraints.
+→
+Advance time
+Update motion, then repeat with the
+new state.
+Recall the time update from L3.
+: acceleration from the chosen physical model.
+: one simulation time step.
+Rendering reads the updated geometry through the camera model.
+v  =next v + Δt a
+x  =next x + Δt v  next
+a
+Δt
+ · Gu, CIS 6280 · Environments, Simulators, and RolloutsInteractive Computer Graphics · Mass–spring simulation 55 / 60
+
+=== PAGE 56/60 ===
+PHYSICAL STATE AND NEURAL SIMULATION CIS 6280 · LECTURE 15
+From a velocity field to a flow map
+Local queries: u(x, t)
+u
+u
+Starting position
+Later position
+Φ: start → endpoint
+Local velocity
+Query again at the particleʼs new position and time.
+Finite-time flow map
+Return the endpoint for the selected time interval.
+Integrating local velocities traces the path; Φ packages its endpoint.
+u(x, t) Φ  (x  ) =t  →t  
+a b a x
+ 
+b
+Deng et al., Fluid Simulation on Neural Flow Maps (2023) 56 / 60
+
+=== PAGE 57/60 ===
+PHYSICAL STATE AND NEURAL SIMULATION CIS 6280 · LECTURE 15
+Flow maps transport material through the scene
+Earlier dye distribution
+Forward map
+Later material position
+Backward map
+Follow a dye parcel forward to find where it arrives, or trace a later location backward to find where its material came
+from.
+q is a passively transported value, such as dye concentration, with no diffusion or source term.
+q(x  , t  ) =b b q Φ  (x  ), t  ( t  →t  
+b a b a)
+Deng et al., Fluid Simulation on Neural Flow Maps (2023) 57 / 60
+
+=== PAGE 58/60 ===
+PHYSICAL STATE AND NEURAL SIMULATION CIS 6280 · LECTURE 15
+A neural velocity field inside a physical simulator
+Official Neural Flow Maps ink-drop simulation.
+Represent the velocity history
+Sparse grid features and a small network answer uθ(x, t).
+Compute flow maps
+Query velocities along material paths, forward or backward in
+time.
+Advance the fluid
+The physics solver handles forces and pressure.
+Neural Flow Maps uses the network to store and query velocity, within a physics-based simulator.
+Deng et al., Fluid Simulation on Neural Flow Maps (2023) 58 / 60
+
+=== PAGE 59/60 ===
+PHYSICAL STATE AND NEURAL SIMULATION CIS 6280 · LECTURE 15
+Neural simulation does not require a voxel grid
+What is represented? Where does the network enter? What happens next?
+A field over space
+Grid features or a coordinate function
+Answer field queries, such as velocity. A physics solver uses those values.
+Moving particles
+Nearby particles form a graph
+Compute interactions and motion updates. Integrate particle motion.
+A mesh
+Vertices and edges form a graph
+Compute updates using mesh and contact
+neighborhoods.
+Advance the represented state.
+Representation and update rule are separate choices: neural methods can use fields, particles, or meshes.
+ ·  · Deng et al., Fluid Simulation on Neural Flow Maps (2023) Sanchez-Gonzalez et al., GNS (2020) Pfaff et al., MeshGraphNets (2021) 59 / 60
+
+=== PAGE 60/60 ===
+PHYSICAL STATE AND NEURAL SIMULATION CIS 6280 · LECTURE 15
+The same world-model loop
+World representation
+Geometry and attributes
+Positions, velocities, fields
+Simulation step
+Read the represented quantities
+Apply dynamics and constraints
+Next world state
+Updated positions and motion
+Ready for the next step
+Action / external conditions
+Camera + renderer
+Produce an observation Image
+Neural fields can supply geometry or physical attributes to this same loop.
+The Lecture 3 loop with the representations developed today.
+Neural representations supply fields. Neural dynamics models supply transition predictions.
+ · Gu, CIS 6280 · Environments, Simulators, and RolloutsDeng et al., Neural Flow Maps (2023) 60 / 60

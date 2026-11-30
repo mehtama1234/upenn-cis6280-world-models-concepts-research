@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>35-Resource Survey · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="kit/site.css">
+  <link rel="stylesheet" href="kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="index.html">Start</a>
+      <a href="themes.html">Themes &amp; Subthemes</a>
+      <a href="lectures.html">20 Lecture Briefs</a>
+      <a href="survey.html">35-Resource Survey</a>
+      <a href="labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">Syllabus &amp; External Literature Survey</div>
+        <h1>All 35 Shared Readings, Essays, Tutorials, Talks &amp; Systems</h1>
+        <p class="lead">29 public web/PDF resources fetched and SHA-256 pinned in <code>raw-material/resources/fetched/</code>; 6 video/gated links explicitly marked <code>metadata_only</code> with zero invented claims.</p>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+        <section class="wm-card" style="margin-bottom:1.5rem;">
+          <div class="wm-kicker">01 · Essays &amp; Perspectives</div>
+          <table class="wm-table">
+            <thead><tr><th>Resource</th><th>Status</th><th>Evidence-Grounded Contribution</th><th>SHA-256</th></tr></thead>
+            <tbody>
+            <tr>
+              <td><a href="https://worldmodels.github.io/" target="_blank" rel="noopener"><strong>World Models (Ha &amp; Schmidhuber)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Canonical 2018 interactive essay introducing the V-M-C latent world model (VAE visual encoder, MDN-RNN dynamics model, compact linear controller) and demonstrating that an agent can be trained entirely inside its own hallucinated dream environment and transferred back to the real environment.</td>
+              <td><code>47ae3c4fafe2</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://openreview.net/forum?id=BZ5a1r-kVsf" target="_blank" rel="noopener"><strong>A Path Towards Autonomous Machine Intelligence (Yann LeCun)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Metadata only: the fetched OpenReview URL returned a 288-character browser verification gate rather than paper text; cataloged in the CIS 6280 Essays &amp; Perspectives shelf as Yann LeCun&#x27;s foundational JEPA/autonomous-intelligence position paper (whose architecture is analyzed via the inspected &#x27;Deep Dive into Yann LeCun&#x27;s JEPA&#x27; reading).</td>
+              <td><code>2fd6f13a23ae</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://drfeifei.substack.com/p/from-words-to-worlds-spatial-intelligence" target="_blank" rel="noopener"><strong>From Words to Worlds (Fei-Fei Li)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Argues that LLMs remain &#x27;wordsmiths in the dark&#x27; and defines spatial intelligence as AI&#x27;s next frontier, specifying three essential capabilities of world models—Generative (3D/physical consistency), Multimodal, and Interactive—and identifying three technical bottlenecks: a universal task function, large-scale 3D/spatial data extraction from RGB+synthetic/tactile sources, and 3D/4D-aware architectures beyond 1D/2D tokenization (citing World Labs&#x27; RTFM and Marble).</td>
+              <td><code>829910799556</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://www.worldlabs.ai/blog/taxonomy-of-world-models" target="_blank" rel="noopener"><strong>A Functional Taxonomy of World Models (World Labs)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Grounds the overloaded &#x27;world model&#x27; term in the classical POMDP agent-action-state-observation loop and partitions current systems into Renderers (output pixels, e.g., Genie 3, RTFM), Simulators (output geometrically and physically faithful state, e.g., Marble), and Planners (output actions, e.g., VLAs and WAMs), arguing that simulation is the structural linchpin and that the three categories are converging.</td>
+              <td><code>e8557639b896</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://deepmind.google/blog/agents-that-imagine-and-plan/" target="_blank" rel="noopener"><strong>Agents That Imagine and Plan (Google DeepMind)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Introduces Imagination-Augmented Agents (I2A) and a learned planning manager that extract useful clues from imperfect internal rollouts beyond scalar rewards, adapt the number and cost of imagined trajectories to task difficulty, and outperform imagination-less baselines and fixed search on irreversible Sokoban puzzles and nonlinear spaceship control.</td>
+              <td><code>5b211cd122bf</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://incompleteideas.net/papers/RLDM22-quest-common-model.pdf" target="_blank" rel="noopener"><strong>The Quest for a Common Model of the Intelligent Decision Maker (Richard Sutton)</strong></a></td>
+              <td><span class="wm-tag">error:URLError</span></td>
+              <td>Metadata only: automated fetch failed with URLError (0 chars retrieved); listed on the CIS 6280 Essays &amp; Perspectives shelf as Richard Sutton&#x27;s RLDM 2022 perspective on a common model of the intelligent decision maker.</td>
+              <td><code>metadata_onl</code></td>
+            </tr></tbody>
+          </table>
+        </section>
+        <section class="wm-card" style="margin-bottom:1.5rem;">
+          <div class="wm-kicker">02 · Tutorials &amp; Collections</div>
+          <table class="wm-table">
+            <thead><tr><th>Resource</th><th>Status</th><th>Evidence-Grounded Contribution</th><th>SHA-256</th></tr></thead>
+            <tbody>
+            <tr>
+              <td><a href="https://world-model-tutorial.github.io/" target="_blank" rel="noopener"><strong>From Video Generation to World Model (CVPR 2025)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Full-day CVPR 2025 tutorial bridging text-to-video diffusion models (Sora, Kling, Genie, MovieGen) to controllable, physics-grounded interactive world models, featuring talks on scaling foundation world models from internet video for open-ended agent curricula (Jack Parker-Holder) and physics-grounded generation, interaction, and evaluation.</td>
+              <td><code>933a4f5bf438</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://world-model-mila.github.io/" target="_blank" rel="noopener"><strong>World Modeling Workshop (Mila 2026)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>February 2026 Mila workshop uniting isolated subfields—self-supervised learning, generative modeling, RL, robotics, and LLMs—around a shared vocabulary and common challenges for action-conditioned environment dynamics, prediction, planning, and generalization.</td>
+              <td><code>697574005cf0</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/JiahuaDong/Awesome-World-Models" target="_blank" rel="noopener"><strong>Awesome World Models (Dong et al.)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Comprehensive literature index and survey categorizing world models into four formal branches—RL-based, observation-level generative (language, visual, 3D/4D), latent-space, and object-centric—spanning robotics, autonomous driving, science, virtual games, GUI agents, interpretability, benchmarks, and physics engines.</td>
+              <td><code>00f22c61bcd4</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://clearlab-sustech.github.io/WorldModelSurvey/" target="_blank" rel="noopener"><strong>From World Models to World Action Models (Zhang et al.)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Concise robotics tutorial organizing world models into observation-space vs. state-space formulations (classified by observation explicitness, action abstraction, and retained state) and defining World Action Models (WAMs) via four coupling modes—explicit, latent, joint, or auxiliary—between imagined futures and robot actions.</td>
+              <td><code>4d6dbbf7da70</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://www.cs.cmu.edu/~mgormley/courses/10423/slides/lecture26-world-models.pdf" target="_blank" rel="noopener"><strong>World Models (CMU Generative AI)</strong></a></td>
+              <td><span class="wm-tag">ok_pdf</span></td>
+              <td>CMU 10-x23 lecture slides (Matt Gormley &amp; Aran Nayebi) defining a world model formally as s&#x27; ~ p(s&#x27; | s, a), connecting world models to hypothetical thinking in psychology, and enumerating six core use cases: robotics simulation, autonomous driving simulation, prompted interactive games, 3D graphics editing, physical hypothesis testing, and VR/AR creation.</td>
+              <td><code>531f2104c1f4</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://web.stanford.edu/class/cs234/slides/ShaneGuCS234_2026.pdf" target="_blank" rel="noopener"><strong>The World of World Modeling (Stanford CS234)</strong></a></td>
+              <td><span class="wm-tag">ok_pdf</span></td>
+              <td>Stanford CS234 guest lecture slides (Shane Gu, 2026) contrasting Schmidhuber&#x27;s RNN world models and Malik&#x27;s &#x27;dynamics model&#x27; critique, linking prediction to Solomonoff induction and causal OOD generalization, formulating three levels of predictability maximization (passive fit, active fit, fitting the world to the model), and comparing shooting vs. direct collocation (Contact Invariant Optimization) for planning.</td>
+              <td><code>54ca0cb5adfa</code></td>
+            </tr></tbody>
+          </table>
+        </section>
+        <section class="wm-card" style="margin-bottom:1.5rem;">
+          <div class="wm-kicker">03 · Talks &amp; Seminars</div>
+          <table class="wm-table">
+            <thead><tr><th>Resource</th><th>Status</th><th>Evidence-Grounded Contribution</th><th>SHA-256</th></tr></thead>
+            <tbody>
+            <tr>
+              <td><a href="https://www.nvidia.com/en-us/on-demand/session/gtcspring23-s52092/" target="_blank" rel="noopener"><strong>Fireside Chat with Ilya Sutskever and Jensen Huang (NVIDIA GTC 2023)</strong></a></td>
+              <td><span class="wm-tag">video_or_gated</span></td>
+              <td>Metadata only: NVIDIA On-Demand video session (video_or_gated, 0 chars fetched); cataloged in the CIS 6280 Talks &amp; Seminars shelf.</td>
+              <td><code>metadata_onl</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://news.berkeley.edu/2023/03/24/berkeley-talks-jitendra-malik/" target="_blank" rel="noopener"><strong>The Sensorimotor Road to Artificial Intelligence (UC Berkeley 2023)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Berkeley Talks summary of Jitendra Malik&#x27;s 2023 Faculty Research Lecture grounding intelligence in Cambrian-era sensorimotor evolution (&#x27;we see in order to move and we move in order to see&#x27;) and describing self-supervised robot vision trained in the wild by predicting future proprioceptive leg depth 1.5 seconds ahead on stairs and rough terrain.</td>
+              <td><code>543feb106b59</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://www.ted.com/talks/fei_fei_li_with_spatial_intelligence_ai_will_understand_the_real_world" target="_blank" rel="noopener"><strong>With Spatial Intelligence, AI Will Understand the Real World (TED 2024)</strong></a></td>
+              <td><span class="wm-tag">video_or_gated</span></td>
+              <td>Metadata only: TED Talk video page (video_or_gated, 0 chars fetched); cataloged in the CIS 6280 Talks &amp; Seminars shelf alongside Fei-Fei Li&#x27;s inspected &#x27;From Words to Worlds&#x27; essay.</td>
+              <td><code>metadata_onl</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://www.youtube.com/watch?v=iDpPFAXmcZc" target="_blank" rel="noopener"><strong>Fireside Chat with Yann LeCun (RAISE 2026)</strong></a></td>
+              <td><span class="wm-tag">video_or_gated</span></td>
+              <td>Metadata only: YouTube video (video_or_gated, 0 chars fetched); cataloged in the CIS 6280 Talks &amp; Seminars shelf.</td>
+              <td><code>metadata_onl</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://www.youtube.com/watch?v=EvSe0ktD95k" target="_blank" rel="noopener"><strong>A Path Towards Autonomous Machine Intelligence (AFOSR 2024)</strong></a></td>
+              <td><span class="wm-tag">video_or_gated</span></td>
+              <td>Metadata only: YouTube seminar video (video_or_gated, 0 chars fetched); cataloged in the CIS 6280 Talks &amp; Seminars shelf.</td>
+              <td><code>metadata_onl</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://www.youtube.com/watch?v=OKkEdTchsiE" target="_blank" rel="noopener"><strong>A Path Towards Autonomous Machine Intelligence (IHES 2023)</strong></a></td>
+              <td><span class="wm-tag">video_or_gated</span></td>
+              <td>Metadata only: YouTube seminar video (video_or_gated, 0 chars fetched); cataloged in the CIS 6280 Talks &amp; Seminars shelf.</td>
+              <td><code>metadata_onl</code></td>
+            </tr></tbody>
+          </table>
+        </section>
+        <section class="wm-card" style="margin-bottom:1.5rem;">
+          <div class="wm-kicker">04 · Systems &amp; Demos</div>
+          <table class="wm-table">
+            <thead><tr><th>Resource</th><th>Status</th><th>Evidence-Grounded Contribution</th><th>SHA-256</th></tr></thead>
+            <tbody>
+            <tr>
+              <td><a href="https://danijar.com/project/dreamerv3/" target="_blank" rel="noopener"><strong>DreamerV3 (Hafner et al.)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>General latent world-model RL algorithm using normalization, balancing, and transformations to outperform specialized methods across 150+ diverse tasks with a single hyperparameter configuration, and the first algorithm to collect diamonds in Minecraft from scratch without human data or curricula.</td>
+              <td><code>352881547431</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://ai.meta.com/research/vjepa/" target="_blank" rel="noopener"><strong>V-JEPA 2 (Meta AI)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Self-supervised video joint-embedding predictive world model trained in two phases—visual pretraining on natural video followed by fine-tuning on 62 hours of Droid robot data—enabling action anticipation and zero-shot goal-image robot arm planning (reaching, grasping, pick-and-place) in unfamiliar environments.</td>
+              <td><code>85e80569e1c3</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://deepmind.google/models/genie/" target="_blank" rel="noopener"><strong>Genie (Google DeepMind)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Interactive world-simulation model family (page presenting Genie 4, built on Gemini Omni and Gemini reasoning) that generates and edits explorable real-time worlds live from natural language, camera movement, new characters, and environmental changes while maintaining continuity.</td>
+              <td><code>9be08744350d</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://www.worldlabs.ai/blog/marble-world-model" target="_blank" rel="noopener"><strong>Marble (World Labs)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Multimodal 3D world model that creates, edits, expands, and combines persistent 3D environments from text, images, video, or coarse 3D layouts, exporting Gaussian splats, collision-capable meshes, or videos for gaming, VFX, design, and robotics.</td>
+              <td><code>933968760297</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://wayve.ai/thinking/gaia-4/" target="_blank" rel="noopener"><strong>GAIA-4 (Wayve)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Closed-loop autonomous-driving world model powering Wayve&#x27;s Simulation 2.0 directly from recorded raw sensor logs without HD maps or hand-built scene graphs; uses a &#x27;world-on-rails&#x27; counterfactual constraint where only the ego vehicle&#x27;s actions alter its viewpoint and sensor stream while other road users replay logged behavior for conservative safety validation.</td>
+              <td><code>d7ed82bc4433</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://genbio.ai/aido-cell-simulator/" target="_blank" rel="noopener"><strong>AIDO Cell Simulator (GenBio AI)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Multi-scale biological world model paired with a stateful world-model harness that maintains a persistent whole-cell representation across sequential experimental interventions and decodes coherent multimodal readouts (chromatin accessibility, histone marks, expression, protein structure, morphology) from one shared state.</td>
+              <td><code>1ccc8c00e493</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://danijar.com/project/daydreamer/" target="_blank" rel="noopener"><strong>DayDreamer: World Models for Physical Robot Learning (Wu et al.)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Applies Dreamer directly online to four physical robots without simulators: trains a quadruped to roll over, stand, and walk from scratch in 1 hour (adapting to pushes in 10 minutes), two robot arms to pick-and-place from cameras and sparse rewards, and a wheeled robot to navigate from pixels.</td>
+              <td><code>a6b981a6e3b9</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://proceedings.mlr.press/v267/zhou25t.html" target="_blank" rel="noopener"><strong>DINO-WM: World Models on Pre-trained Visual Features (Zhou et al., ICML 2025)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Learns action-conditioned visual dynamics over frozen DINOv2 spatial patch features from offline trajectories without pixel reconstruction, reward modeling, or inverse models, enabling zero-shot test-time action optimization toward goal observations across six maze, push-manipulation, and multi-particle environments.</td>
+              <td><code>0ebe4aef8ff8</code></td>
+            </tr></tbody>
+          </table>
+        </section>
+        <section class="wm-card" style="margin-bottom:1.5rem;">
+          <div class="wm-kicker">05 · Per-Lecture Readings &amp; Notebooks</div>
+          <table class="wm-table">
+            <thead><tr><th>Resource</th><th>Status</th><th>Evidence-Grounded Contribution</th><th>SHA-256</th></tr></thead>
+            <tbody>
+            <tr>
+              <td><a href="https://loqmansamani.github.io/articles/model_based_rl/index.html" target="_blank" rel="noopener"><strong>World Models · MBRL History</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Historical synthesis tracing three decades of model-based RL—from tabular planning and taming model bias through deep dynamics, imagination/dreaming, transformers, diffusion, and real-time neural simulation engines.</td>
+              <td><code>be70ff9def22</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://gymnasium.farama.org/introduction/basic_usage/" target="_blank" rel="noopener"><strong>Gymnasium · Basic Usage</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Official Farama Gymnasium reference defining the standard environment API—environment creation, observation and action spaces, reset/step feedback loop, wrappers, and vectorized rollout interfaces.</td>
+              <td><code>60d59b1e4b05</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://probml.github.io/dynamax/notebooks/linear_gaussian_ssm/kf_tracking.html" target="_blank" rel="noopener"><strong>Kalman Filter Tracking</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Dynamax / ProbML notebook demonstrating object tracking with a Linear-Gaussian State-Space Model (LGSSM), illustrating exact filtering, smoothing, and uncertainty propagation alongside extensions to EKF/UKF nonlinear SSMs.</td>
+              <td><code>0fa479d4bf30</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://lilianweng.github.io/posts/2021-05-31-contrastive/" target="_blank" rel="noopener"><strong>Contrastive Representation Learning</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Comprehensive review of contrastive training objectives (Contrastive, Triplet, NCE, InfoNCE), augmentation strategies, memory banks, and self-supervised visual/language representation methods (SimCLR, MoCo, BYOL, Barlow Twins, CURL, CLIP).</td>
+              <td><code>861f79737396</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://rohitbandaru.github.io/blog/JEPA-Deep-Dive/" target="_blank" rel="noopener"><strong>Deep Dive into Yann LeCun’s JEPA</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Detailed technical walkthrough of Yann LeCun&#x27;s autonomous-AI blueprint (Actor, Cost, Configurator, World Model), Energy-Based Models, Hierarchical JEPA (H-JEPA), and concrete implementations including I-JEPA, V-JEPA, MC-JEPA, and V-JEPA 2.</td>
+              <td><code>1b7e263a565d</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://lilianweng.github.io/posts/2018-08-12-vae/" target="_blank" rel="noopener"><strong>From Autoencoder to Beta-VAE (Lilian Weng)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>Tutorial progressing from classical, denoising, sparse, and contractive autoencoders to VAEs, the ELBO derivation, the reparameterization trick, Beta-VAE disentanglement, discrete VQ-VAE/VQ-VAE-2, and temporal-difference TD-VAE.</td>
+              <td><code>5cfb2c3ff730</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://arxiv.org/abs/1606.05908" target="_blank" rel="noopener"><strong>Tutorial on Variational Autoencoders (Carl Doersch)</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>arXiv abstract and reference for Carl Doersch&#x27;s foundational VAE tutorial introducing the intuition, variational mathematics, and empirical behavior of VAEs for generating complex distributions and predicting futures from images.</td>
+              <td><code>c9133d662aa7</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://openvla.github.io/" target="_blank" rel="noopener"><strong>OpenVLA</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>7B-parameter open-source Vision-Language-Action (VLA) policy pretrained on 970k robot episodes from the Open X-Embodiment dataset, supporting multi-robot manipulation control and parameter-efficient fine-tuning.</td>
+              <td><code>cd84165b56b2</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://dreamzero0.github.io/" target="_blank" rel="noopener"><strong>DreamZero</strong></a></td>
+              <td><span class="wm-tag">ok_html</span></td>
+              <td>14B autoregressive video-diffusion World Action Model (WAM) that jointly predicts future video and robot actions at 7 Hz closed-loop, achieving &gt;2x generalization over VLAs on unseen physical tasks, &gt;42% gain from 10–20 minutes of video-only human/other-robot demos, and adaptation to a new robot (YAM) with 30 minutes of play data.</td>
+              <td><code>9aeb936955c3</code></td>
+            </tr></tbody>
+          </table>
+        </section></main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,717 @@
+=== PAGE 1/63 ===
+CIS 6280 · FALL 2026
+WORLD MODELS
+LECTURE 1
+Jiatao Gu University of Pennsylvania · August 25, 2026
+1 / 63
+
+=== PAGE 2/63 ===
+COURSE INFORMATION CIS 6280 · LECTURE 1
+Course staff
+Jiatao Gu
+Instructor
+Mutian Tong
+Teaching Assistant
+Yong-Hyun Park
+Teaching Assistant
+Enxin Song
+Teaching Assistant
+Xinyue Ai
+Teaching Assistant
+Office hours and the preferred contact channel will be posted on the course website.
+2 / 63
+
+=== PAGE 3/63 ===
+WORLD MODELS CIS 6280 · LECTURE 1
+NOVEMBER 2025
+I had an idea for a new course on generative models.
+FROM THE COURSE PROPOSAL EMAIL
+3 / 63
+
+=== PAGE 4/63 ===
+WORLD MODELS CIS 6280 · LECTURE 1
+Then I found two excellent courses.
+René's Deep Generative Models Fall 2025
+ Pranam's Discrete Generative Models Fall 2026
+4 / 63
+
+=== PAGE 5/63 ===
+WORLD MODELS CIS 6280 · LECTURE 1
+Meanwhile, the same phrase was appearing everywhere.
+WORLD MODELS.
+Why not go straight there?
+5 / 63
+
+=== PAGE 6/63 ===
+WORLD MODELS CIS 6280 · LECTURE 1
+Then, near the start of this semester, I started looking for another
+course on world models. for reference...
+6 / 63
+
+=== PAGE 7/63 ===
+WHAT IS A
+WORLD MODEL?
+7 / 63
+
+=== PAGE 8/63 ===
+WORLD MODELS CIS 6280 · LECTURE 1
+Digital agents already act in software.
+Watch for four things: what is visible, what can be changed, what gives feedback, and what can be undone?
+OpenAI Codex — an agent works inside a software project  · OpenAI · 2026 · 00:40–00:58
+legible state explicit tools fast tests many reversible edits
+Introducing the Codex app
+8 / 63
+
+=== PAGE 9/63 ===
+WORLD MODELS CIS 6280 · LECTURE 1
+Now shift to the physical world.
+What must the robot anticipate before it moves?
+A robot acts from a current scene toward a goal  · Meta AI · 2025 · official demo
+partial views contact delay real consequences
+V-JEPA 2
+9 / 63
+
+=== PAGE 10/63 ===
+WORLD MODELS CIS 6280 · LECTURE 1
+What might prediction force a learner to discover?
+HYPOTHESIS 1 / 5 · What must be inferred beyond the next token?
+Ilya Sutskever — prediction as compression of an
+underlying process  · NVIDIA GTC · 2023 · 21:10–22:25
+Fireside Chat with Ilya Sutskever and Jensen Huang
+10 / 63
+
+=== PAGE 11/63 ===
+WORLD MODELS CIS 6280 · LECTURE 1
+What is missing from data on the web?
+HYPOTHESIS 2 / 5 · Which early experience is not digitized?
+Jitendra Malik — web-scale language data misses
+embodied childhood experience  · UC Berkeley · 2023 · 15:18–16:22
+The Sensorimotor Road to Artificial Intelligence
+11 / 63
+
+=== PAGE 12/63 ===
+WORLD MODELS CIS 6280 · LECTURE 1
+What can interaction teach that text alone cannot?
+HYPOTHESIS 3 / 5 · Where does evidence about action consequences come from?
+Richard Sutton — learning from the consequences of
+action  · Dwarkesh Podcast · 2025 · 02:09–03:19
+Richard Sutton: Father of RL Thinks LLMs Are a Dead End
+12 / 63
+
+=== PAGE 13/63 ===
+WORLD MODELS CIS 6280 · LECTURE 1
+For physical interaction, what structure must be preserved?
+HYPOTHESIS 4 / 5 · Which relations do you use before the glass falls?
+Fei-Fei Li — geometry, 3D relations, prediction, and the
+urge to act  · TED · 2024 · 05:54–06:31
+With Spatial Intelligence, AI Will Understand the Real World
+13 / 63
+
+=== PAGE 14/63 ===
+WORLD MODELS CIS 6280 · LECTURE 1
+Before the bottle lands, what do you already predict?
+HYPOTHESIS 5 / 5 · Choose one consequence. What did you not need to predict?
+Yann LeCun — the bottle-drop test  · RAISE Summit · 2026 · 03:42–04:22
+Fireside Chat with Yann LeCun
+14 / 63
+
+=== PAGE 15/63 ===
+WORLD MODELS CIS 6280 · LECTURE 1
+Five claims. One question.
+Ilya Prediction may reveal the process behind data.
+Jitendra Web data omits much embodied experience.
+Richard Interaction reveals what actions actually do.
+Fei-Fei Physical action depends on spatial structure.
+Yann Useful prediction need not reproduce every detail.
+What lets an agent act beyond familiar situations?
+15 / 63
+
+=== PAGE 16/63 ===
+WORLD MODELS CIS 6280 · LECTURE 1
+Will this tower fall?
+Pause first. Predict one outcome and name the visual relation you used.
+Block-stack stability experiment — predict first, then
+observe  · eLife · 2024
+A stochastic world model on gravity for stability inference
+16 / 63
+
+=== PAGE 17/63 ===
+WHY WORLD MODELS? CIS 6280 · LECTURE 1
+the world available now
+→
+how it may change
+World modeling is the ability to represent a world and predict
+how it may change—including the consequences of interaction.
+17 / 63
+
+=== PAGE 18/63 ===
+WHY WORLD MODELS? CIS 6280 · LECTURE 1
+This robot succeeds by reacting—not by first predicting what
+happens next.
+Watch for behavior produced by fast feedback rather than a complete world replica.
+Rodney Brooks — robust behavior without a
+centralized world replica  · MIT CSAIL archive · excerpt 05:00–06:05
+Rod Brooks and Robotics
+MIT ARCHIVE
+18 / 63
+
+=== PAGE 19/63 ===
+WHY WORLD MODELS? CIS 6280 · LECTURE 1
+When the task stays the same, fast feedback can be enough.
+observe →react →observe again
+same objective rapid feedback cheap correction
+19 / 63
+
+=== PAGE 20/63 ===
+WHY WORLD MODELS? CIS 6280 · LECTURE 1
+The task: retrieve the cup without knocking over the tower.
+GOAL
+retrieve the cup
+the robot has retrieved cups before
+The objects are familiar. This combination of arrangement, goal, and constraint is new.
+CONSTRAINT
+keep the tower standing
+this exact arrangement is new
+20 / 63
+
+=== PAGE 21/63 ===
+WHY WORLD MODELS? CIS 6280 · LECTURE 1
+By the time the robot gets feedback, the tower is already falling.
+reach→contact →collapse →feedback
+Feedback can improve the next attempt; it cannot undo this one.
+21 / 63
+
+=== PAGE 22/63 ===
+WHY WORLD MODELS? CIS 6280 · LECTURE 1
+The future depends on what the robot does.
+reach outside
+cup moves · tower stays
+The same scene can unfold differently under different actions.
+reach across
+contact · tower falls
+move tower
+layout changes · path opens
+22 / 63
+
+=== PAGE 23/63 ===
+WHY WORLD MODELS? CIS 6280 · LECTURE 1
+Could the robot learn the right response directly?
+current scene + task
+LEARNED RESPONSE
+→
+choose the safe reach
+In principle, yes. With enough representative experience, a learned response may generalize to a situation it has not seen exactly before.
+But training cannot densely cover every combination of scene, goal, and constraint.
+23 / 63
+
+=== PAGE 24/63 ===
+WHY WORLD MODELS? CIS 6280 · LECTURE 1
+A familiar response can solve a familiar task. A world model
+makes familiar consequences reusable.
+FAMILIAR TASK
+the same situation repeats
+recognize the task → reuse the action
+Reuse the action that worked before.
+A world model supports reasoning about consequences.
+NEW GOAL OR CONSTRAINT
+the useful action may change
+reuse known consequences → choose for the new goal
+The model predicts; the agent chooses again.
+24 / 63
+
+=== PAGE 25/63 ===
+WHY WORLD MODELS? CIS 6280 · LECTURE 1
+The cup-and-tower task contains three recurring questions.
+Representation WHAT ABOUT THE SCENE MUST THE ROBOT KEEP TRACK OF?
+Prediction WHAT HAPPENS AFTER EACH POSSIBLE ACTION?
+Interaction HOW DOES ACTING REVEAL NEW EVIDENCE—AND CHANGE THE NEXT STEP?
+A world model links all three; we separate them only to inspect each one.
+25 / 63
+
+=== PAGE 26/63 ===
+THREAD 1 · RECURS THROUGHOUT
+REPRESENTATION
+What can experience teach the model to carry forward?
+26 / 63
+
+=== PAGE 27/63 ===
+REPRESENTATION CIS 6280 · LECTURE 1
+The robot receives this camera view—not “the whole world.”
+This image is one representation of the scene, shaped by its sensor and viewpoint.
+appearance
+visible geometry
+viewpoint
+image boundary
+27 / 63
+
+=== PAGE 28/63 ===
+REPRESENTATION CIS 6280 · LECTURE 1
+One camera frame cannot reveal motion, contact history, or what
+lies outside the view.
++
+where the arm was one moment ago
+whether contact just occurred
+what lies outside the image
+→
+working
+representation
+supported by history
+A world model can combine the current frame with history to represent what cannot be seen directly.
+CURRENT FRAME
+28 / 63
+
+=== PAGE 29/63 ===
+REPRESENTATION CIS 6280 · LECTURE 1
+We cannot hand-design every variable. The representation must
+be learned.
+observations across experience
+→
+LEARNED REPRESENTATION
+information that can be
+reused in a new scene
+learned from many observations rather than specified by
+hand
+Representation learning turns experience into information the model can reuse.
+29 / 63
+
+=== PAGE 30/63 ===
+REPRESENTATION CIS 6280 · LECTURE 1
+Prediction can train a representation without manual labels.
+ordinary experience unfolding over time
+TO PREDICT THIS CROWD
+track who is where and
+how each person is moving
+the next frame reveals what actually happened
+The future supplies the answer: what actually happened.
+30 / 63
+
+=== PAGE 31/63 ===
+REPRESENTATION CIS 6280 · LECTURE 1
+Whether it predicts pixels or features, prediction teaches the
+model what matters.
+Different support → different outcome  · synthetic illustration
+For this tower, support is what separates “fall” from “stay.”
+Block-tower stimulus
+31 / 63
+
+=== PAGE 32/63 ===
+REPRESENTATION CIS 6280 · LECTURE 1
+What part of the future should the model predict?
+NEXT OBSERVATION
+Predict the future camera frame.
+Compare it with what the camera actually saw.
+FUTURE REPRESENTATION
+Predict features computed from
+that future frame.
+Compare them in the learned feature space.
+It can predict the next image—or a learned representation of that image.
+32 / 63
+
+=== PAGE 33/63 ===
+REPRESENTATION CIS 6280 · LECTURE 1
+Color can change without changing the future. Support predicts
+whether the tower falls.
+COLOR CHANGES
+→
+geometry unchanged
+color need not change the stability prediction
+SUPPORT PREDICTS FAILURE
+→
+this support pattern → collapse
+the representation must preserve it
+A useful representation keeps the differences that change predicted consequences.
+33 / 63
+
+=== PAGE 34/63 ===
+THREAD 2 · RECURS THROUGHOUT
+PREDICTION
+Prediction asks about futures. Generative modeling learns how to model them.
+34 / 63
+
+=== PAGE 35/63 ===
+PREDICTION CIS 6280 · LECTURE 1
+Prediction can ask about change—with or without an action.
+THE WORLD CHANGES
+What may happen next?
+weather Where will the storm move?
+video What will the person do next?
+object Will the motion settle or continue?
+The system watches; no action from our agent is required.
+AN AGENT INTERVENES
+What may happen next if it
+does this?
+The action becomes part of the information used to predict.
+Both are prediction. Only the second depends on an action.
+robot What if it pushes?
+vehicle What if it accelerates?
+experiment What if we apply a force?
+35 / 63
+
+=== PAGE 36/63 ===
+PREDICTION CIS 6280 · LECTURE 1
+Knowing the action still does not determine the future.
+same visible history
+same light
+push →
+The action changes the possibilities; hidden factors can still leave several outcomes plausible.
+barely moves falls left falls right
+36 / 63
+
+=== PAGE 37/63 ===
+PREDICTION CIS 6280 · LECTURE 1
+When several futures are possible, prediction becomes a
+generative modeling problem.
+SAME QUERY
+same scene
++ same push
+Run the same model more than
+once.
+→
+RUN 1
+stays upright
+RUN 2
+falls left
+RUN 3
+falls right
+FAILURE
+blocks change shape ✕
+One rollout = one sample. Repeat the same query to reveal the plausible futures the model has learned—and the impossible futures it invents.
+37 / 63
+
+=== PAGE 38/63 ===
+PREDICTION CIS 6280 · LECTURE 1
+During a long rollout, a mistake becomes the next input.
+Find the first error. Then watch it become part of the generated history.
+World Models — generated rollout leaves the road  · 2018
+One-step accuracy is not enough when future predictions depend on earlier predicted frames.
+Ha & Schmidhuber
+38 / 63
+
+=== PAGE 39/63 ===
+PREDICTION CIS 6280 · LECTURE 1
+Prediction must extend far enough for the goal and constraint
+to matter.
+grab now
+→
+early progress · task failure
+The relevant horizon is long enough to reveal whether the task actually succeeds.
+move obstacle first
+→
+slower first step · goal and constraint satisfied
+39 / 63
+
+=== PAGE 40/63 ===
+PREDICTION CIS 6280 · LECTURE 1
+Prediction proposes a result. The world returns evidence.
+BEFORE PLAY
+What should change?
+What should stay the
+same?
+Interaction compares an expected consequence with an observed one.
+AFTER PLAY
+What actually changed?
+Where did expectation
+fail?
+40 / 63
+
+=== PAGE 41/63 ===
+PREDICTION CIS 6280 · LECTURE 1
+Once the agent can act, the current scene is not enough.
+SAME CURRENT SCENE
+WATCHING
+What may happen next?
+The world may change without an action from our agent.
+The action changes the prediction question; it does not guarantee one outcome.
+INTERVENING
+What may happen next if the robot moves
+the tower?
+The action changes which consequences are relevant.
+WORLD MODEL
+predicts consequences
+AGENT + GOAL
+chooses an action
+41 / 63
+
+=== PAGE 42/63 ===
+PREDICTION CIS 6280 · LECTURE 1
+A predicted consequence is still only a proposal.
+PREDICTED CONSEQUENCE
+Move the tower → the path should open.
+NOT YET OBSERVED
+→
+EXECUTE
+NEW OBSERVATION
+?
+Prediction offers possibilities. Interaction supplies evidence.
+confirm · contradict · surprise
+42 / 63
+
+=== PAGE 43/63 ===
+THREAD 3 · RECURS THROUGHOUT
+INTERACTION
+ACT · OBSERVE · CHOOSE AGAIN
+43 / 63
+
+=== PAGE 44/63 ===
+INTERACTION CIS 6280 · LECTURE 1
+Feedback changes what the agent does next.
+predict: moving the tower should open the path
+ACT · OBSERVE
+→
+new evidence: where is the tower now?
+The observation becomes the starting point for the next prediction.
+PATH OPEN reach for the cup
+PATH STILL BLOCKED move again—or try another side
+44 / 63
+
+=== PAGE 45/63 ===
+INTERACTION CIS 6280 · LECTURE 1
+One interaction updates the situation. Many interactions can
+improve the model.
+THIS EPISODE
+Update what is happening now.
+observe the path is partly open
+update the cup is still blocked
+choose move again or try another side
+No retraining is required for this immediate update.
+ACROSS EXPERIENCE
+Learn better consequences.
+Accumulated trajectories can improve future predictions.
+Immediate feedback changes this decision; accumulated experience can improve reusable predictions.
+soft push → shifts hard push → topples support first → stays upright
+45 / 63
+
+=== PAGE 46/63 ===
+WHAT CAN
+WORLD
+MODELS DO?
+46 / 63
+
+=== PAGE 47/63 ===
+APPLICATIONS CIS 6280 · LECTURE 1
+Build an interactive world—and step inside.
+As the user moves, what changes—and what stays coherent?
+Genie 3 — a generated continuation responds as the user
+explores  · Google DeepMind · official demo
+The application is not one video: it is a world that continues in response to the user.
+Genie 3
+47 / 63
+
+=== PAGE 48/63 ===
+APPLICATIONS CIS 6280 · LECTURE 1
+Turn an image into a persistent 3D world.
+Turn around: does the same room remain? Edit an object: does the change persist?
+Marble — persistent and editable spatial generation  · World Labs · official demo
+A spatial world model can support navigation, editing, design, and simulation.
+Marble
+48 / 63
+
+=== PAGE 49/63 ===
+APPLICATIONS CIS 6280 · LECTURE 1
+Test a driving decision before putting the car on the road.
+Same recorded context. Watch where “slow down” and “speed up” begin to diverge.
+GAIA-4 — action-conditioned counterfactual sensor futures  · Wayve · 2025 · official demo
+Action-conditioned futures can expose consequences before a real vehicle commits.
+GAIA-4
+49 / 63
+
+=== PAGE 50/63 ===
+APPLICATIONS CIS 6280 · LECTURE 1
+Forecast the planet—not just the next video frame.
+The “world” can be represented by physical variables rather than pixels.
+GraphCast — learned global weather forecasting  · Science 2023
+10 days
+forecast horizon in the reported system
+< 1 minute
+reported runtime for one forecast
+global weather variables over time
+Google DeepMind
+50 / 63
+
+=== PAGE 51/63 ===
+APPLICATIONS CIS 6280 · LECTURE 1
+Test a gene edit or drug before the wet lab.
+The ambition is a persistent cell state whose response can be read across biological scales.
+AIDO Cell 1.0 — virtual-cell world-model prototype  · August 2026
+A virtual cell can be perturbed, observed, cloned, and perturbed again.
+GenBio AI
+51 / 63
+
+=== PAGE 52/63 ===
+APPLICATIONS CIS 6280 · LECTURE 1
+Let a robot practice inside a learned world.
+DayDreamer — world-model learning and imagined
+behavior learning on real robots  · Hafner et al. · CoRL 2022
+Imagined practice can reduce hardware trials—but only if the learned model is accurate enough.
+DayDreamer
+52 / 63
+
+=== PAGE 53/63 ===
+APPLICATIONS CIS 6280 · LECTURE 1
+What should this robot remember, predict, and check?
+REPRESENTATION
+Where are the cup and tower—even when the arm blocks the view?
+PREDICTION
+What happens if the arm reaches over—or moves the tower first?
+INTERACTION
+After the first move, what should the robot inspect before choosing
+again?
+Pairs · 60 seconds · then one answer per question.
+53 / 63
+
+=== PAGE 54/63 ===
+COURSE INFORMATION CIS 6280 · LECTURE 1
+Different worlds, the same three questions.
+REPRESENTATIONWhat does the model observe? What must it remember?
+PREDICTION What could happen next? How does an action change the future?
+INTERACTION What can the agent change? What feedback returns?
+We will ask them about videos, robots, weather, cells, and software agents.
+54 / 63
+
+=== PAGE 55/63 ===
+COURSE INFORMATION CIS 6280 · LECTURE 1
+Tentative schedule · 24 lectures
+The course website is the source of truth · topics and order may change.
+55 / 63
+
+=== PAGE 56/63 ===
+COURSE INFORMATION CIS 6280 · LECTURE 1
+Tentative schedule · Lectures 01–06
+01 World Models: An Overview 02 World Modeling: Probabilistic Formulation
+03Environments, Simulators, and Rollouts 04State-Space Models
+05Self-Supervised Representation Learning
+I: Foundations
+06Self-Supervised Representation Learning
+II: JEPA
+Topics and order may change.
+56 / 63
+
+=== PAGE 57/63 ===
+COURSE INFORMATION CIS 6280 · LECTURE 1
+Tentative schedule · Lectures 07–12
+07 Generative Model Foundations I: Latent-
+Variable and Adversarial Models
+08Generative Model Foundations II:
+Autoregressive Models
+09Generative Model Foundations III:
+Diffusion and Flow Matching
+10Generative Model Foundations IV:
+Normalizing and Autoregressive Flows
+11 Sequential Generative World Models 12 Model-Based Reinforcement Learning,
+Planning, and Control
+Topics and order may change.
+57 / 63
+
+=== PAGE 58/63 ===
+COURSE INFORMATION CIS 6280 · LECTURE 1
+Tentative schedule · Lectures 13–18
+13 Video World Models I: Generative
+Architectures and Rollout
+14 Video World Models II: Interaction,
+Memory, and Efficiency
+15 Spatial World Models I: Geometry and 3D
+Representations
+16Spatial World Models II: 4D Dynamics and
+Interaction
+17 Neural Physics and Learned Physical
+Dynamics
+18 World Models for Robot Learning I:
+Simulation, Control, and Sim-to-Real
+Topics and order may change.
+58 / 63
+
+=== PAGE 59/63 ===
+COURSE INFORMATION CIS 6280 · LECTURE 1
+Tentative schedule · Lectures 19–24
+19 World Models for Robot Learning II:
+Vision-Language-Action and World-
+Action Models
+20LLMs as World Models: Simulation, State
+Tracking, and Grounding
+21 Reasoning Models: Deliberation,
+Recurrence, and Test-Time Computation
+22 World Models for Digital Agents
+23Evaluating World Models: Utility,
+Robustness, and Open Problems
+24Course Synthesis and Open Problems
+Topics and order may change.
+59 / 63
+
+=== PAGE 60/63 ===
+COURSE INFORMATION CIS 6280 · LECTURE 1
+Your grade has four components.
+ATTENDANCE
+In-class attendance
+3
+Coding assignments
+1
+Major project
+proposal · checkpoint · presentation · report + code
+FINAL
+Written exam
+one-page cheat sheet allowed
+Exact grading weights will be announced separately.
+60 / 63
+
+=== PAGE 61/63 ===
+COURSE INFORMATION CIS 6280 · LECTURE 1
+Three coding assignments: environment, world model, policy.
+01
+Environment
+Design your own environment:
+define its rules, observations,
+actions, and feedback.
+→
+02
+World model
+Learn a representation and predict
+how the world changes. →
+03
+Policy
+Use the model or feedback to
+choose actions and complete a
+task.
+Each assignment isolates a part of the same agent–world loop.
+61 / 63
+
+=== PAGE 62/63 ===
+COURSE INFORMATION CIS 6280 · LECTURE 1
+Major project: teams of 1–3 design a world model.
+PROVIDED
+Environment
+A shared world and evaluation
+setting. →
+YOUR TEAM · 1–3 PEOPLE
+World model
+Choose the representation,
+prediction target, and learning
+method.
+→
+SHARED RESULT
+Leaderboard
+Compare what works under the
+same evaluation.
+Proposal → checkpoint → presentation → report + code
+62 / 63
+
+=== PAGE 63/63 ===
+COURSE INFORMATION CIS 6280 · LECTURE 1
+Three assignments lead into one research project.
+SEP 09 → 23
+Assignment 1
+SEP 30 → OCT 19
+Assignment
+2
+OCT 14
+Proposal
+OCT 21 → NOV 18
+Assignment
+3
+NOV 16
+Checkpoint
+DEC 03
+Presentation
+DEC 14
+Report +
+code
+63 / 63

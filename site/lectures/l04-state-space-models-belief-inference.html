@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>State-Space Models and Belief Inference: Tracking Hidden Reality from Noisy Clues · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="../kit/tokens.css">
+  <link rel="stylesheet" href="../kit/site.css">
+  <link rel="stylesheet" href="../kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="../index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="../index.html">Start</a>
+      <a href="../themes.html">Themes &amp; Subthemes</a>
+      <a href="../lectures.html">20 Lecture Briefs</a>
+      <a href="../survey.html">35-Resource Survey</a>
+      <a href="../labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">course_concept:cis6280-l04-state-space-models-belief-inference · <a href="../lectures.html" style="color:#f28c63;">All Lectures</a></div>
+        <h1>State-Space Models and Belief Inference: Tracking Hidden Reality from Noisy Clues</h1>
+        <p class="lead">How can an agent keep track of hidden motion like speed when its sensor only gives noisy clues about position?</p>
+        <div><span class="wm-tag">information</span> <span class="wm-tag wm-tag-dark">draft_awaiting_meaning_review</span></div>
+      </div>
+    </header>
+    <main class="wm-wrap wm-section">
+      <div class="wm-prov">
+        <strong>Source:</strong> <code>raw-material/extracted/lecture-04-state-space-models.txt</code> ·
+        <strong>SHA-256:</strong> <code>5cbd543f906800e104f4aaaea1d145b5d5ce2b1b0369c1f747736579685f8d3b</code> ·
+        <strong>Scope:</strong> <code>complete_source_read</code>
+      </div>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 1 · Everyday Words First</div>
+        <div><span class="wm-tag wm-tag-dark">hidden</span><span class="wm-tag wm-tag-dark">clue</span><span class="wm-tag wm-tag-dark">guess</span><span class="wm-tag wm-tag-dark">surprise</span><span class="wm-tag wm-tag-dark">spread</span></div>
+        <p style="font-size:1.08rem;margin-top:0.85rem;">One noisy clue about where an object sits cannot tell you how fast it is moving. To track hidden motion, an agent keeps both a best guess and a spread showing how unsure it is. After each move, it uses its motion rules to predict the next spot and grow the spread. When a new clue arrives, the gap between the clue and the prediction is a surprise. Because position and speed move together over time, that single position surprise updates both the guessed position and the hidden speed, shrinking the spread.</p>
+        <p><strong>Answer-changing condition:</strong> If the hidden variable never affects any future sensor reading, no sequence of clues can ever reveal it, and if the dynamics split into separate branches, one single bell-shaped spread can land between them.</p>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">5-Rung Why-Ladder</div>
+        <ol style="padding-left:1.25rem;">
+          <li><strong>What changed:</strong> A State-Space Model (SSM) explicitly separates the hidden Markov world state s_t from noisy observations o_t via three probability laws—initial p(s_0), transition p(s_{t+1} | s_t, a_t), and observation p(o_t | s_t)—and maintains a recursive posterior belief p(s_t | h_t) updated by alternating dynamics prediction and Bayesian sensor correction (exact Kalman filtering for LGSSMs and finite-sum filtering for HMMs).</li>
+          <li><strong>Why it helps:</strong> Tracking both the estimated state mean and its full uncertainty covariance (especially the off-diagonal cross-covariance between observed and hidden variables) lets a single noisy position reading update an unmeasured variable like velocity, while preventing the estimator from over-trusting either a noisy sensor or a drifting prediction.</li>
+          <li><strong>Why that matters (information):</strong> A single sensor reading leaves hidden state variables structurally underdetermined (one position measurement fits every possible velocity), so only fusing temporal dynamics with sequential noisy observations overcomes the partial-information limit when the system is observable.</li>
+          <li><strong>Simple picture:</strong> Tracking a ship in thick fog with only brief radar blips of its location works because comparing where the blip landed against where your speed guess predicted lets you correct both its location and its hidden speed at the same time.</li>
+          <li><strong>Disproof test:</strong> Take a 1D moving object whose sensor reports only noisy position; if setting the position-velocity cross-covariance to zero or discarding past observations estimates velocity and future position just as accurately as the full Kalman predict-correct recursion, the belief-inference mechanism is disproved.</li>
+        </ol>
+      </section>
+
+      <section class="wm-card" style="margin-bottom:1.25rem;">
+        <div class="wm-kicker">Layer 2 · Analogy &amp; Unfamiliar Transfer</div>
+        <p><strong>Familiar situation:</strong> You try to follow a runner on a misty track by glancing at the stopwatch only when they pass each corner; if they arrive earlier than expected, you update both where they are now and your estimate of their hidden running pace.</p>
+        <p><strong>What the analogy does not preserve:</strong> In the linear-Gaussian Kalman filter, the motion and sensor rules are strictly linear and the uncertainty spread stays a single symmetric bell shape, whereas real camera images depend nonlinearly on lighting and occlusion and real contacts can split future paths into multiple separate branches.</p>
+        <p><strong>Transfer puzzle:</strong> A battery management chip can only measure noisy terminal voltage every second, not the hidden internal temperature or true charge level directly. How can the chip track hidden charge and temperature over time, and what happens if voltage is completely unaffected by temperature?</p>
+        <details>
+          <summary>Reveal Transfer Rubric &amp; Mechanism Note</summary>
+          <p><strong>Same mechanism:</strong> Just as position measurements reveal hidden velocity through coupled dynamics over multiple steps, sequential voltage readings reveal hidden charge and temperature only if those hidden variables leave a coupled trace in future voltage (observability).</p>
+          <ul>
+            <li><strong>Strong:</strong> Explains the predict-correct loop using coupled dynamics and cross-uncertainty to update hidden charge/temperature from voltage surprises, and states that if temperature leaves no trace in voltage, it fails observability and remains permanently ambiguous.</li>
+            <li><strong>Partial:</strong> Describes averaging multiple voltage readings to reduce sensor noise, but misses how dynamics couple hidden variables to observed ones or why uncoupled variables cannot be recovered.</li>
+            <li><strong>Misconception:</strong> Assumes a single instantaneous voltage reading is enough to read off all hidden internal states directly once sensor noise is filtered out.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="wm-card">
+        <div class="wm-kicker">Layer 3 · Formal Terms &amp; Source Evidence</div>
+        <ul><li><strong>Markov world state (s_t)</strong> — A complete internal state summary such that, once known along with the next action, earlier states add no extra information for predicting the next state.</li><li><strong>Observability matrix (O_H)</strong> — The stacked linear sensor-and-dynamics test checking whether a noise-free window of observations uniquely determines the starting hidden state (requires full column rank n).</li><li><strong>Kalman filter (predict-correct recursion)</strong> — The exact closed-form Gaussian belief update that propagates mean and covariance through linear dynamics, then corrects both using the innovation residual weighted by the Kalman gain K = P^- C^T S^-1.</li><li><strong>Cross-covariance (P_vp^-)</strong> — The off-diagonal link measuring how predicted position error and velocity error move together, which enables a position-only sensor to update the hidden velocity estimate.</li><li><strong>Sequence negative log-likelihood (NLL)</strong> — The learning objective summing normalized prediction error (nu_t^T S_t^-1 nu_t) and predictive width (log |S_t|) across the Kalman forward pass, optimized via direct gradients or EM.</li></ul>
+        <p><strong>Source spans:</strong></p>
+        <ul><li>Pages 3-12: Simulator state s_t vs camera observation o_t, Markov state vs contextualized representation z_t, SSM three probability laws, LGSSM linear-Gaussian equations, and the 1D position-velocity example (A, B, C matrices) plus the three operations (Model, Inference, Learning).</li><li>Pages 13-17: Structural ambiguity vs estimation uncertainty, noise-free observability test, 1D two-observation proof (rank(O_2) = 2), and general observability matrix O_H full column rank condition.</li><li>Pages 18-36: Generic Bayesian predict-correct recursion, exact Kalman filter derivation (mean propagation, covariance AP A^T + Q, joint state-observation Gaussian, optimal gain K_KF = P^- C^T S^-1 via zero cross-covariance residual r, and posterior update; also mirrored in lecture-04-lgssm-handwritten-notes.txt).</li><li>Pages 37-39: Worked numerical 1D position-velocity example showing how nonzero off-diagonal cross-covariance P_vp^- = 1 yields K_1 = [3/4, 1/4]^T so a position-only observation o_1 = 5/2 updates velocity mean from 2 to 9/4.</li><li>Pages 40-55: Marginal likelihood learning via forward Kalman pass (balancing nu_t^T S_t^-1 nu_t vs log|S_t|), direct gradient differentiation vs EM, discrete Hidden Markov Model (HMM) finite-sum filtering, and the 5 explicit SSM/LGSSM boundaries (Markov sufficiency, nonlinear dynamics, nonlinear image observations, unimodal Gaussian merging modes, and time-varying parameters).</li></ul>
+        <p><strong>Evidence boundaries:</strong> The lecture derives exact recursive inference and marginal-likelihood learning for LGSSMs (and finite-sum filtering for HMMs) while explicitly bounding where exact Kalman filtering breaks down: non-Markov state choices, nonlinear contact/image maps, and multimodal futures where a single Gaussian places its mean on an implausible trajectory.</p>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>
