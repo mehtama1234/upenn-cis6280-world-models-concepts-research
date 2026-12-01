@@ -1,11 +1,16 @@
-name: Signal-Desk First-Principles Gate & Backfill Inventory
+name: Signal-Desk Autonomous World Models Pipeline
 
 on:
+  schedule:
+    # Run automatically every Monday at 08:00 UTC to check for new CIS 6280 lectures/content
+    - cron: "0 8 * * 1"
   push:
+    branches: [main]
     paths:
       - "mml/**"
       - "labs/**"
       - "intake/**"
+      - "raw-material/**"
       - "research/**"
       - "docs/**"
       - "signal-desk.json"
@@ -14,12 +19,16 @@ on:
       - "mml/**"
       - "labs/**"
       - "intake/**"
+      - "raw-material/**"
       - "research/**"
       - "docs/**"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  signal-desk-gate:
+  signal-desk-autonomous-loop:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -30,28 +39,41 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install pypdf for automatic lecture PDF extraction
+        run: pip install -q pypdf
+
+      - name: Check CIS 6280 course page for newly published lecture PDFs
+        run: python3 tools/auto_ingest_cis6280.py
+
       - name: Validate all MML packets (5-Rung Why-Ladder + Plain-Language Gate)
         run: |
           if ls mml/*.json >/dev/null 2>&1; then
             for f in mml/*.json; do
               python3 tools/why_ladder.py validate "$f"
             done
-          else
-            echo "No mml/*.json packets yet."
           fi
 
-      - name: Run Zero-GPU Verification Labs (if present)
+      - name: Run all Zero-GPU Verification Labs
         run: |
           if [ -f labs/run_all_labs.py ]; then
             python3 labs/run_all_labs.py
           fi
 
-      - name: Refresh Card-Once Backfill & New-Content Queue
-        run: |
-          python3 tools/backfill_content.py --target .
+      - name: Refresh Card-Once Backfill Queue & Compiled NotebookLM Collections
+        run: python3 tools/backfill_content.py --target . --export-notebooklm-sources
 
       - name: Build Standalone NotebookLM Packs & Active Learning Workbench
+        run: python3 tools/build_repo_pack.py
+
+      - name: Auto-commit refreshed queue, extracted lectures, and NotebookLM packs (main/cron only)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
-          if [ -f tools/build_repo_pack.py ]; then
-            python3 tools/build_repo_pack.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add raw-material/extracted data/exports data/state site/learn.html
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(signal-desk): autonomous CIS 6280 ingest, backfill queue & NotebookLM pack refresh"
+            git push
+          else
+            echo "No new content changes to commit."
           fi
