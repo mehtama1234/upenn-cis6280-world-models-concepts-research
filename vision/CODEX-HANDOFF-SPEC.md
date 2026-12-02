@@ -80,22 +80,34 @@ worldos-platform/
 
 ---
 
-## 3. Copy-Paste Handoff Prompt for Codex
+## 3. Copy-Paste Handoff Prompt for Codex (Deepen Vision + Build End-to-End)
 
-Paste the following prompt directly into Codex:
+Paste the following prompt directly into Codex inside `upenn-cis6280-world-models-concepts-research`:
 
 ```text
-Build the WorldOS Full-Stack MVP according to the architecture, product PRDs, and engineering handoff spec in:
+Read all vision, architecture, contract, and first-principles files in this repository first:
 - `vision/NORTH-STAR-VISION.md`
 - `vision/SYSTEM-DESIGN-ARCHITECTURE.md`
 - `vision/PRODUCTS-A-B-C-D-SPECS.md`
+- `vision/ADRS-AND-EXTENSION-CHARTER.md`
+- `vision/CROSS-REPO-MECHANISMS.md`
+- `vision/contracts/api-fixtures.json`
 - `vision/CODEX-HANDOFF-SPEC.md`
-- `papers/findings-ledger.json`
-- `labs/lab01_*.py` through `labs/lab08_*.py` (use these verified deterministic physics/control/eval formulas as the Zero-GPU backend kernels).
+- `papers/findings-ledger.json` and `papers/CATALOG.md`
+- `labs/lab01_*.py` through `labs/lab08_*.py`
 
-Execute Milestones 1, 2, and 3 cleanly under `platform/`:
-1. Build `platform/backend/` (Python 3.12 FastAPI + Pydantic v2 + SQLite default + WebSocket telemetry + AST-sandboxed WorldCoder executor + all 4 product engines & routers + `/api/v1/papers`).
-2. Write and pass all 4 pytest suites (`test_sim_product_a.py`, `test_wam_product_b.py`, `test_sandbox_product_c.py`, `test_truthbench_product_d.py`), verifying AST sandbox security, 3D loop-closure reduction, Fast-WAM <200ms + AA203 shield interception, and TruthBench visual-proxy inversion.
-3. Build `platform/frontend/` (Next.js 15 + React 19 + TypeScript + Tailwind CSS + Recharts) with all 5 interactive views (`/`, `/sim`, `/wam`, `/sandbox`, `/truthbench`) using the warm-stone/espresso editorial palette (`#1d1815` + `#c8522a` rust accent).
-4. Verify `pytest`, `npm run build`, and Playwright E2E across all 5 routes with 0 console errors. Do not hardcode fake static results in the UI—every chart and table must be driven live by the FastAPI backend.
+Execute this in two clear phases without cutting corners:
+
+### Phase 0 — Deepen & Extend the Platform North Star (`vision/NORTH-STAR-EXTENSIONS.md`)
+Before writing application code, critically extend the WorldOS platform vision per `vision/ADRS-AND-EXTENSION-CHARTER.md`:
+1. Design the **Closed-Loop Cross-Product Flywheel** (`POST /api/v1/flywheel/remediate`) linking Product D (TruthBench failure) -> Product A (Counterfactual 3D stress test) -> Product B (Fast-WAM + AA203 shield validation) -> Product C (Executable Sandbox regression invariant).
+2. Formalize the **BaseWorldModelAdapter** plugin protocol (so real GPU models like Cosmos-Predict2.5, PointWorld, V-JEPA 2-AC, and Fast-WAM plug in cleanly alongside deterministic Zero-GPU kernels).
+3. Formalize Product B's **Safety & Fallback State Machine** (`NOMINAL_FAST_WAM` -> `ASYNC_OOD_WARNING` -> `AA203_INVARIANT_OVERRIDE` -> `SAFE_STOP_RECOVERY`) and a **Compute & Unit-Economics Model** (50-step diffusion vs 2-step Flow Map vs Fast-WAM vs JEPA).
+
+### Phases 1–3 — Build & Verify the Full-Stack WorldOS MVP (`platform/`)
+Follow every ADR in `vision/ADRS-AND-EXTENSION-CHARTER.md` (zero-Docker SQLite default, zero hardcoded UI mock arrays, strict AST allowlist sandbox, SHA-256 provenance on every run, editorial warm-stone/espresso/rust palette):
+1. Build `platform/backend/` (Python 3.12 FastAPI + Pydantic v2 + SQLite + WebSocket telemetry + all 4 product engines + Closed-Loop Flywheel router + `/api/v1/papers` + `BaseWorldModelAdapter` plugin interface).
+2. Write comprehensive `pytest` suites covering Products A, B, C (including adversarial AST escape tests), D, and the Closed-Loop Flywheel.
+3. Build `platform/frontend/` (Next.js 15 + React 19 + TypeScript + Tailwind + Recharts) with all 5 live interactive views (`/`, `/sim`, `/wam`, `/sandbox`, `/truthbench`) plus a 1-click **Closed-Loop Flywheel** trigger and Compute Economics widget.
+4. Run `bash vision/verify_platform.sh` until it exits `0` (all backend pytest suites, live FastAPI curl checks, `npm run build`, and Playwright E2E with 0 console errors).
 ```
