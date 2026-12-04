@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Start · CIS 6280 World Models</title>
+  
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="kit/site.css">
+  <link rel="stylesheet" href="kit/boards.css">
+  <style>
+    :root {
+      --wm-accent: #c8522a;
+      --wm-accent-soft: rgba(200, 82, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg, #f7f4ee);
+      color: var(--ink, #1e1a17);
+      line-height: 1.6;
+    }
+    .wm-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+    }
+    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
+    .wm-nav a:hover { color: #f28c63; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-hero {
+      background: #1d1815; color: #f7f2ea;
+      padding: 3.5rem 1.5rem 3rem;
+      border-bottom: 3px solid var(--wm-accent);
+    }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-kicker {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
+      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
+    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .wm-stat {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 1rem 1.1rem;
+    }
+    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
+    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-card {
+      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
+      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-tag {
+      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+    }
+    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-btn {
+      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
+    }
+    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
+    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
+    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
+    .wm-bar-row { margin: 0.5rem 0; }
+    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
+    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
+    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-prov {
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
+      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; word-break: break-word;
+    }
+    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    footer {
+      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
+      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+    }
+    footer a { color: #f28c63; }
+  </style>
+
+</head>
+<body>
+  
+  <nav class="wm-nav">
+    <a href="earlier-index.html">CIS 6280 · World Models Desk</a>
+    <div class="wm-nav-links">
+      <a href="earlier-index.html">Start</a>
+      <a href="themes.html">Themes &amp; Subthemes</a>
+      <a href="lectures.html">20 Lecture Briefs</a>
+      <a href="survey.html">35-Resource Survey</a>
+      <a href="labs.html">Zero-GPU Labs</a>
+    </div>
+  </nav>
+
+  
+    <header class="wm-hero">
+      <div class="wm-wrap">
+        <div class="wm-kicker">University of Pennsylvania · CIS 6280 · Fall 2026 · Jiatao Gu</div>
+        <h1>How Can an Agent Predict Tomorrow Without Memorizing Every Pixel?</h1>
+        <p class="lead"><em>A first-principles, SHA-256 source-pinned study desk covering all 21 CIS 6280 lecture PDFs (1,302 slides), 20 validated 5-Rung Why-Ladder &amp; MML briefs, 35 external syllabus readings &amp; systems, and 5 deterministic zero-GPU verification labs.</em></p>
+        <div>
+          <a class="wm-btn wm-btn-primary" href="themes.html">Explore 5 Themes &amp; 18 Subthemes</a>
+          <a class="wm-btn wm-btn-ghost" href="lectures.html">Read All 20 Lecture Briefs</a>
+          <a class="wm-btn wm-btn-ghost" href="survey.html">Browse 35-Resource Survey</a>
+        </div>
+        <div class="wm-stats">
+          <div class="wm-stat"><div class="num">21</div><div class="lbl">Source PDFs (1,302 Slides)</div></div>
+          <div class="wm-stat"><div class="num">20</div><div class="lbl">Validated Why-Ladder Briefs</div></div>
+          <div class="wm-stat"><div class="num">5 × 18</div><div class="lbl">Themes &amp; Subthemes</div></div>
+          <div class="wm-stat"><div class="num">35</div><div class="lbl">Syllabus Resources Audited</div></div>
+        </div>
+      </div>
+    </header>
+    <main class="wm-wrap">
+      <section class="wm-section">
+        <div class="wm-kicker">Course Arc</div>
+        <h2>From Hidden Belief States to Interactive 4D &amp; World-Action Models</h2>
+        
+    <svg viewBox="0 0 1120 220" width="100%" role="img" aria-label="CIS 6280 World Models 5-Theme Pipeline" style="display:block;margin:1.5rem 0;background:#fffdf9;border:1px solid #e2dacd;border-radius:10px;">
+      <rect x="20" y="38" width="195" height="140" rx="10" fill="#f7f2ea" stroke="#26201c" stroke-width="1.5"/>
+      <text x="36" y="68" font-family="IBM Plex Sans Condensed,sans-serif" font-size="13" font-weight="700" fill="#c8522a">01 · FOUNDATIONS</text>
+      <text x="36" y="95" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="700" fill="#1e1a17">Belief &amp; Rollouts</text>
+      <text x="36" y="122" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">L1–L4 · SSMs, Kalman,</text>
+      <text x="36" y="140" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">POMDPs, Simulators</text>
+
+      <line x1="215" y1="108" x2="242" y2="108" stroke="#c8522a" stroke-width="2.5"/>
+      <rect x="242" y="38" width="195" height="140" rx="10" fill="#f7f2ea" stroke="#26201c" stroke-width="1.5"/>
+      <text x="258" y="68" font-family="IBM Plex Sans Condensed,sans-serif" font-size="13" font-weight="700" fill="#c8522a">02 · LATENT WMs</text>
+      <text x="258" y="95" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="700" fill="#1e1a17">JEPA &amp; Dreamer</text>
+      <text x="258" y="122" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">L5–L10 · V-JEPA, VAE,</text>
+      <text x="258" y="140" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">RSSM, MPC/CEM/MPPI</text>
+
+      <line x1="437" y1="108" x2="464" y2="108" stroke="#c8522a" stroke-width="2.5"/>
+      <rect x="464" y="38" width="195" height="140" rx="10" fill="#fff4ee" stroke="#c8522a" stroke-width="2.5"/>
+      <text x="480" y="68" font-family="IBM Plex Sans Condensed,sans-serif" font-size="13" font-weight="700" fill="#c8522a">03 · VIDEO &amp; FLOWS</text>
+      <text x="480" y="95" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="700" fill="#1e1a17">Forcing &amp; Speed</text>
+      <text x="480" y="122" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">L11–L14 + ST · Self Forcing,</text>
+      <text x="480" y="140" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">MeanFlow, Norm. Flows</text>
+
+      <line x1="659" y1="108" x2="686" y2="108" stroke="#c8522a" stroke-width="2.5"/>
+      <rect x="686" y="38" width="195" height="140" rx="10" fill="#f7f2ea" stroke="#26201c" stroke-width="1.5"/>
+      <text x="702" y="68" font-family="IBM Plex Sans Condensed,sans-serif" font-size="13" font-weight="700" fill="#c8522a">04 · 3D &amp; 4D WORLDS</text>
+      <text x="702" y="95" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="700" fill="#1e1a17">Spatial Physics</text>
+      <text x="702" y="122" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">L15–L16 · NeRF, 3DGS,</text>
+      <text x="702" y="140" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">PointWorld, Marble</text>
+
+      <line x1="881" y1="108" x2="908" y2="108" stroke="#c8522a" stroke-width="2.5"/>
+      <rect x="908" y="38" width="192" height="140" rx="10" fill="#f7f2ea" stroke="#26201c" stroke-width="1.5"/>
+      <text x="924" y="68" font-family="IBM Plex Sans Condensed,sans-serif" font-size="13" font-weight="700" fill="#c8522a">05 · AGENTS &amp; ROBOTS</text>
+      <text x="924" y="95" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="700" fill="#1e1a17">WAMs &amp; LLMs</text>
+      <text x="924" y="122" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">L17–L19 · OpenVLA,</text>
+      <text x="924" y="140" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">DreamZero, Code WMs</text>
+    </svg>
+    
+      </section>
+      <section class="wm-section">
+        <div class="wm-kicker">Thematic Map</div>
+        <h2>Five Themes, Eighteen Subthemes</h2>
+        <div class="wm-grid">
+        <div class="wm-card">
+          <div class="wm-kicker">Theme 01</div>
+          <h3>Foundations, Probabilistic Formulations &amp; State-Space Inference</h3>
+          <p><em>How does an agent infer what is really happening in the world when it only sees noisy, partial snapshots?</em></p>
+          <div><span class="wm-tag">information</span><span class="wm-tag">feedback_or_delay</span></div>
+          <ul style="padding-left:1.15rem;margin-top:0.65rem;"><li><strong>POMDP Loop &amp; Functional Taxonomy (Renderers, Simulators, Planners)</strong> (information)</li><li><strong>Trajectory Distributions, One-Step vs. Rollout Objectives &amp; Compounding Error</strong> (feedback_or_delay)</li><li><strong>Environment Interfaces, Reset/Step Contracts &amp; Closed-Loop Rollout Harnesses</strong> (boundary_constraint)</li><li><strong>Linear-Gaussian State-Space Models, Filtering, Smoothing &amp; Observability</strong> (information)</li></ul>
+        </div>
+        <div class="wm-card">
+          <div class="wm-kicker">Theme 02</div>
+          <h3>Self-Supervised Representations, Latent Dynamics &amp; Model-Based Control</h3>
+          <p><em>What should a world model keep and what should it discard so it can plan in imagination without wasting capacity on unpredictable pixel noise?</em></p>
+          <div><span class="wm-tag">information</span><span class="wm-tag">sample_support</span><span class="wm-tag">incentive_or_proxy_gap</span></div>
+          <ul style="padding-left:1.15rem;margin-top:0.65rem;"><li><strong>Contrastive, Masked &amp; Autoregressive Feature Learning and Linear Probing</strong> (information)</li><li><strong>Joint-Embedding Predictive Architectures (I-JEPA, V-JEPA 2, DINO-WM, LeWM)</strong> (information)</li><li><strong>VAEs, ELBO, Posterior Collapse, World Models (2018) &amp; RSSM</strong> (information)</li><li><strong>MPC, CEM, MPPI, Dreamer / DreamerV3 &amp; Imagination-Augmented Planning</strong> (sample_support)</li></ul>
+        </div>
+        <div class="wm-card">
+          <div class="wm-kicker">Theme 03</div>
+          <h3>Generative Video World Models, Fast Sampling &amp; Interactive Rollouts</h3>
+          <p><em>How can a slow video generator become a real-time, action-responsive simulator that stays coherent beyond a few seconds?</em></p>
+          <div><span class="wm-tag">waiting_or_movement</span><span class="wm-tag">feedback_or_delay</span></div>
+          <ul style="padding-left:1.15rem;margin-top:0.65rem;"><li><strong>Diffusion, DDIM, Flow Matching &amp; Normalizing Flows as World Backbones</strong> (waiting_or_movement)</li><li><strong>U-Net vs. DiT, Spatial-Temporal Attention &amp; Latent Video Generation</strong> (waiting_or_movement)</li><li><strong>Teacher Forcing, Diffusion Forcing, Self Forcing &amp; Causal Rollout Stability</strong> (feedback_or_delay)</li><li><strong>Flow Maps, Consistency, MeanFlow, Distribution Matching &amp; Interactive Simulators</strong> (waiting_or_movement)</li></ul>
+        </div>
+        <div class="wm-card">
+          <div class="wm-kicker">Theme 04</div>
+          <h3>Spatial, 3D/4D &amp; Multi-Scale Physical World Models</h3>
+          <p><em>Why do 2D video frames break down when you move around a corner, and what 3D/4D structures keep geometry and physics consistent over time?</em></p>
+          <div><span class="wm-tag">boundary_constraint</span><span class="wm-tag">sample_support</span></div>
+          <ul style="padding-left:1.15rem;margin-top:0.65rem;"><li><strong>Points, Meshes, Voxels, NeRF, Gaussian Splats &amp; Persistent 4D Point Trajectories</strong> (boundary_constraint)</li><li><strong>Pointmaps, Native vs. Video-Based 3D Generation, Marble &amp; PointWorld</strong> (sample_support)</li><li><strong>Multi-Scale Scientific &amp; Closed-Loop Physical Simulators (Cell Biology &amp; Driving)</strong> (boundary_constraint)</li></ul>
+        </div>
+        <div class="wm-card">
+          <div class="wm-kicker">Theme 05</div>
+          <h3>Robotics, World-Action Models, LLM Agents &amp; Evaluation</h3>
+          <p><em>How do we turn imagined futures into reliable physical actions and symbolic reasoning—and how do we test whether a world model actually helps?</em></p>
+          <div><span class="wm-tag">incentive_or_proxy_gap</span><span class="wm-tag">sample_support</span><span class="wm-tag">feedback_or_delay</span></div>
+          <ul style="padding-left:1.15rem;margin-top:0.65rem;"><li><strong>Proprioception, Touch, Classical MPC, DayDreamer &amp; Sim-to-Real Transfer</strong> (sample_support)</li><li><strong>Vision-Language-Action Policies (OpenVLA) vs. World-Action Models (DreamZero)</strong> (feedback_or_delay)</li><li><strong>LLMs &amp; Code as Executable World Models, Agentic RL &amp; World Model Evaluation</strong> (incentive_or_proxy_gap)</li></ul>
+        </div></div>
+      </section>
+    </main>
+    
+  
+  <footer>
+    <div class="wm-wrap">
+      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+    </div>
+  </footer>
+
+</body>
+</html>
