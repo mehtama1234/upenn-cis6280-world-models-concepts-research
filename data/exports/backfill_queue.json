@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-11-30T23:52:15+00:00",
+  "generated_at": "2026-12-07T21:26:02+00:00",
   "domain_id": "upenn-cis6280-world-models-concepts-research",
   "source_type": "course",
   "drive_subfolder": "upenn-cis6280-world-models-concepts-research",
-  "files_scanned": 102,
-  "new_files": 4,
+  "files_scanned": 81,
+  "new_files": 0,
   "changed_files": 0,
-  "unchanged_files": 98,
+  "unchanged_files": 81,
   "existing_mml_packets": 8,
   "cluster_count": 3,
   "wave_size": 4,
@@ -14,43 +14,18 @@
     {
       "wave": 1,
       "clusters": [
-        "research-deep-surveys",
         "raw-material",
-        "analysis"
+        "analysis",
+        "research-deep-surveys"
       ]
     }
   ],
   "clusters": [
     {
-      "cluster": "research-deep-surveys",
-      "file_count": 8,
-      "new_or_changed": 4,
-      "total_kb": 25.1,
-      "has_mml_packet": false,
-      "needs_action": true,
-      "sample_files": [
-        "research/deep-surveys/autoregressive-video-forcing-and-flow-maps.md",
-        "research/deep-surveys/evaluating-world-models-and-systems-taxonomy.md",
-        "research/deep-surveys/foundations-simulators-and-belief-inference.md",
-        "research/deep-surveys/latent-planning-vs-imagined-policy-learning.md",
-        "research/deep-surveys/latent-world-models-and-jepa.md"
-      ],
-      "all_files": [
-        "research/deep-surveys/autoregressive-video-forcing-and-flow-maps.md",
-        "research/deep-surveys/evaluating-world-models-and-systems-taxonomy.md",
-        "research/deep-surveys/foundations-simulators-and-belief-inference.md",
-        "research/deep-surveys/latent-planning-vs-imagined-policy-learning.md",
-        "research/deep-surveys/latent-world-models-and-jepa.md",
-        "research/deep-surveys/normalizing-flows-for-world-models.md",
-        "research/deep-surveys/spatial-3d-4d-pointworld-and-geometry.md",
-        "research/deep-surveys/world-action-models-and-executable-code-wms.md"
-      ]
-    },
-    {
       "cluster": "raw-material",
-      "file_count": 72,
+      "file_count": 51,
       "new_or_changed": 0,
-      "total_kb": 275588.9,
+      "total_kb": 1242.4,
       "has_mml_packet": false,
       "needs_action": true,
       "sample_files": [
@@ -83,27 +58,6 @@
         "raw-material/extracted/lecture-18-world-models-for-robotics-ii.txt",
         "raw-material/extracted/lecture-19-llms-as-world-models.txt",
         "raw-material/extracted/special-topic-normalizing-flows-world-models.txt",
-        "raw-material/lectures/lecture-01-world-models-overview.pdf",
-        "raw-material/lectures/lecture-02-world-models-history-foundations-probabilistic-formulation.pdf",
-        "raw-material/lectures/lecture-03-environments-simulators-rollouts.pdf",
-        "raw-material/lectures/lecture-04-lgssm-handwritten-notes.pdf",
-        "raw-material/lectures/lecture-04-state-space-models.pdf",
-        "raw-material/lectures/lecture-05-representation-learning-i.pdf",
-        "raw-material/lectures/lecture-06-representation-learning-ii.pdf",
-        "raw-material/lectures/lecture-07-generative-models-i.pdf",
-        "raw-material/lectures/lecture-08-latent-world-models.pdf",
-        "raw-material/lectures/lecture-09-planning-control-world-models.pdf",
-        "raw-material/lectures/lecture-10-policy-value-world-models.pdf",
-        "raw-material/lectures/lecture-11-dreamer-diffusion-flow-matching.pdf",
-        "raw-material/lectures/lecture-12-video-diffusion-models.pdf",
-        "raw-material/lectures/lecture-13-video-world-models-fast-sampling.pdf",
-        "raw-material/lectures/lecture-14-fast-sampling-interactive-world-models.pdf",
-        "raw-material/lectures/lecture-15-3d-4d-representations.pdf",
-        "raw-material/lectures/lecture-16-learning-3d-4d-world-models.pdf",
-        "raw-material/lectures/lecture-17-world-models-for-robotics-i.pdf",
-        "raw-material/lectures/lecture-18-world-models-for-robotics-ii.pdf",
-        "raw-material/lectures/lecture-19-llms-as-world-models.pdf",
-        "raw-material/lectures/special-topic-normalizing-flows-world-models.pdf",
         "raw-material/resources/fetched/a-functional-taxonomy-of-world-models-world-labs.txt",
         "raw-material/resources/fetched/a-path-towards-autonomous-machine-intelligence-yann-lecun.txt",
         "raw-material/resources/fetched/agents-that-imagine-and-plan-google-deepmind.txt",
@@ -172,6 +126,31 @@
         "analysis/why-ladder/l18-robotics-vla-world-action-models.md",
         "analysis/why-ladder/l19-llms-code-executable-world-models.md",
         "analysis/why-ladder/st-normalizing-flows-world-models.md"
+      ]
+    },
+    {
+      "cluster": "research-deep-surveys",
+      "file_count": 8,
+      "new_or_changed": 0,
+      "total_kb": 25.1,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "research/deep-surveys/autoregressive-video-forcing-and-flow-maps.md",
+        "research/deep-surveys/evaluating-world-models-and-systems-taxonomy.md",
+        "research/deep-surveys/foundations-simulators-and-belief-inference.md",
+        "research/deep-surveys/latent-planning-vs-imagined-policy-learning.md",
+        "research/deep-surveys/latent-world-models-and-jepa.md"
+      ],
+      "all_files": [
+        "research/deep-surveys/autoregressive-video-forcing-and-flow-maps.md",
+        "research/deep-surveys/evaluating-world-models-and-systems-taxonomy.md",
+        "research/deep-surveys/foundations-simulators-and-belief-inference.md",
+        "research/deep-surveys/latent-planning-vs-imagined-policy-learning.md",
+        "research/deep-surveys/latent-world-models-and-jepa.md",
+        "research/deep-surveys/normalizing-flows-for-world-models.md",
+        "research/deep-surveys/spatial-3d-4d-pointworld-and-geometry.md",
+        "research/deep-surveys/world-action-models-and-executable-code-wms.md"
       ]
     }
   ]

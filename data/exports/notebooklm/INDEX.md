@@ -1,6 +1,6 @@
 # upenn-cis6280-world-models-concepts-research — NotebookLM Source & First-Principles Companion Index
 
-Generated: `2026-11-30` | Drive subfolder: `Signal-Desk-NotebookLM/upenn-cis6280-world-models-concepts-research/`
+Generated: `2026-12-07` | Drive subfolder: `Signal-Desk-NotebookLM/upenn-cis6280-world-models-concepts-research/`
 
 | Slug | Fundamental Limit | NotebookLM Source | Custom Host Prompt | Clean 3-Min Writeup |
 | --- | --- | --- | --- | --- |
