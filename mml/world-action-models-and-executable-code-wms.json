@@ -24,7 +24,7 @@
   },
   "familiar_situation": {
     "example": "A carpenter who builds spatial intuition through years of measuring and cutting, then adjusts a saw stroke in milliseconds by feel without drafting a new blueprint mid-cut.",
-    "what_analogy_does_not_preserve": "A human seamlessly switches between fast reflex and deliberate mental simulation, whereas current WAM architectures must explicitly choose direct decoding (Fast-WAM) or asynchronous overlapped paths (LingBot-VA)."
+    "what_analogy_does_not_preserve": "A human smoothly switches between fast reflex and deliberate mental simulation, whereas current WAM architectures must explicitly choose direct decoding (Fast-WAM) or asynchronous overlapped paths (LingBot-VA)."
   },
   "concepts": [
     {

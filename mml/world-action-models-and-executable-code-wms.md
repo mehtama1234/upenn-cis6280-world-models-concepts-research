@@ -16,7 +16,7 @@ Robot action logs are scarce, while videos showing how objects move are abundant
 
 ## Layer 2 — Familiar Example, Break Point & Transfer Check
 - **Familiar situation:** A carpenter who builds spatial intuition through years of measuring and cutting, then adjusts a saw stroke in milliseconds by feel without drafting a new blueprint mid-cut.
-- **Where the analogy breaks:** A human seamlessly switches between fast reflex and deliberate mental simulation, whereas current WAM architectures must explicitly choose direct decoding (Fast-WAM) or asynchronous overlapped paths (LingBot-VA).
+- **Where the analogy breaks:** A human smoothly switches between fast reflex and deliberate mental simulation, whereas current WAM architectures must explicitly choose direct decoding (Fast-WAM) or asynchronous overlapped paths (LingBot-VA).
 - **Boundary / counterexample:** Direct fast reaction without test-time lookahead struggles on novel multi-step obstacle puzzles, and executable code world models only apply cleanly where environment rules can be formalized.
 - **Transfer puzzle:** A warehouse grasping team upgrades from a fast reactive policy to a joint video-and-action model. Offline scores rise, yet on the moving conveyor belt the gripper misses packages because control lag jumped from 190 ms to 810 ms. *How can the team keep the physical understanding gained from future-prediction training without paying the 810 ms live lag?*
   - *Strong answer:* Explains the training-vs-deployment latency split: keep joint future-prediction training so the shared backbone retains physical dynamics, then switch inference to direct action decoding (Fast-WAM) or asynchronous overlapped execution (LingBot-VA) to restore sub-200 ms control.
