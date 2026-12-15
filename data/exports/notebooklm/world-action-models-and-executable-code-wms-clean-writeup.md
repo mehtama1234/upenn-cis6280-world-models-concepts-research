@@ -16,7 +16,7 @@ Robot action logs are scarce, while videos showing how objects move are abundant
 
 ## 3. Analogy & Where It Breaks
 - **Familiar example:** A carpenter who builds spatial intuition through years of measuring and cutting, then adjusts a saw stroke in milliseconds by feel without drafting a new blueprint mid-cut.
-- **Where it breaks:** A human seamlessly switches between fast reflex and deliberate mental simulation, whereas current WAM architectures must explicitly choose direct decoding (Fast-WAM) or asynchronous overlapped paths (LingBot-VA).
+- **Where it breaks:** A human smoothly switches between fast reflex and deliberate mental simulation, whereas current WAM architectures must explicitly choose direct decoding (Fast-WAM) or asynchronous overlapped paths (LingBot-VA).
 
 ## 4. Active-Recall Transfer Check
 - **Scenario:** A warehouse grasping team upgrades from a fast reactive policy to a joint video-and-action model. Offline scores rise, yet on the moving conveyor belt the gripper misses packages because control lag jumped from 190 ms to 810 ms.

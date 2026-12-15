@@ -1,6 +1,6 @@
 # Signal-Desk Backfill & New-Content Queue — `upenn-cis6280-world-models-concepts-research`
 
-Generated: `2026-12-07` | Source type: `course` | Drive subfolder: `Signal-Desk-NotebookLM/upenn-cis6280-world-models-concepts-research/`
+Generated: `2026-12-15` | Source type: `course` | Drive subfolder: `Signal-Desk-NotebookLM/upenn-cis6280-world-models-concepts-research/`
 Files scanned: **81** (`0` new, `0` changed, `81` unchanged) | Existing MML packets: **8** | Clusters: **3**
 
 ## Bounded Promotion Waves (4 Topics per Wave)

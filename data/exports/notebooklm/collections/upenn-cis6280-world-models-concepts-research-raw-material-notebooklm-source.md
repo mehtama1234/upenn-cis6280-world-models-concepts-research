@@ -1,6 +1,6 @@
 # upenn-cis6280-world-models-concepts-research — Collection: raw-material
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-07`) | Files: 51
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-15`) | Files: 51
 
 ## Source: `raw-material/course-homepage.html`
 
