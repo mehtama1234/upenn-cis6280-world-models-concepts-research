@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How World Models Predict Physical Action — 16-Slide Conference Keynote Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f4ede1;
+      --sheet: #fbf8f2;
+      --sand: #efe7d8;
+      --frame: #dccfba;
+      --frame-strong: #bfa98c;
+      --espresso: #3a2e26;
+      --espresso-deep: #29201a;
+      --ink: #241c17;
+      --muted: #5d5147;
+      --rust: #9b4019;
+      --rust-soft: #f6e7df;
+      --crema: #e3b98f;
+      --forest: #266541;
+      --forest-soft: #e6f1ea;
+      --font-serif: 'Source Serif 4', Georgia, serif;
+      --font-sans: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+      --font-cond: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      height: 100%;
+    }
+
+    /* ─── Top Chrome Bar ─── */
+    .deck-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 52px;
+      background: var(--espresso);
+      color: var(--sheet);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      z-index: 100;
+      border-bottom: 2px solid var(--espresso-deep);
+      gap: 12px;
+      font-size: 13px;
+    }
+    .deck-bar-left, .deck-bar-center, .deck-bar-right { display: flex; align-items: center; gap: 8px; }
+
+    .brand-pill {
+      font-family: var(--font-cond);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--crema);
+      font-size: 14px;
+      padding-right: 10px;
+      border-right: 1px solid rgba(251, 248, 242, 0.22);
+      white-space: nowrap;
+    }
+
+    .nav-link {
+      color: rgba(251, 248, 242, 0.88);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .nav-link:hover { background: rgba(251, 248, 242, 0.12); color: #fff; }
+
+    .ctrl-btn, .slide-select {
+      background: rgba(251, 248, 242, 0.1);
+      color: var(--sheet);
+      border: 1px solid rgba(251, 248, 242, 0.24);
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .ctrl-btn:hover, .slide-select:hover { background: rgba(251, 248, 242, 0.2); border-color: var(--crema); }
+    .ctrl-btn.active { background: var(--rust); border-color: var(--crema); color: #fff; }
+    .slide-select { background: var(--espresso-deep); max-width: 260px; }
+
+    .progress-track {
+      position: fixed;
+      top: 52px; left: 0; right: 0;
+      height: 4px;
+      background: var(--frame);
+      z-index: 99;
+    }
+    .progress-fill { height: 100%; background: var(--rust); width: 6.25%; transition: width 0.25s ease; }
+
+    /* ─── Stage & 16:9 Slide Frame ─── */
+    .stage {
+      padding-top: 64px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-left: 20px;
+      padding-right: 20px;
+      padding-bottom: 24px;
+    }
+
+    .deck-viewport {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      transform-origin: center center;
+    }
+
+    .slide {
+      display: none;
+      width: 1280px;
+      height: 720px;
+      background: var(--sheet);
+      border: 1.5px solid var(--frame);
+      border-radius: 6px;
+      box-shadow: 0 20px 54px rgba(58, 46, 38, 0.14), 0 2px 8px rgba(58, 46, 38, 0.08);
+      padding: 34px 44px 36px 44px;
+      position: relative;
+      overflow: hidden;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .slide.active { display: flex; }
+    .slide.dark {
+      background: var(--espresso);
+      color: var(--sheet);
+      border-color: var(--espresso-deep);
+      box-shadow: 0 24px 60px rgba(36, 28, 23, 0.34);
+    }
+
+    /* ─── Header ─── */
+    .slide-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1.5px solid var(--frame);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .slide.dark .slide-head { border-bottom-color: rgba(227, 185, 143, 0.28); }
+
+    .kicker {
+      font-family: var(--font-cond);
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--rust);
+      margin-bottom: 3px;
+    }
+    .slide.dark .kicker { color: var(--crema); }
+
+    .slide-title {
+      font-family: var(--font-serif);
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.14;
+      margin: 0;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .slide.dark .slide-title { color: var(--sheet); }
+
+    .limit-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 4px;
+      background: var(--sand);
+      border: 1px solid var(--frame);
+      color: var(--espresso);
+      white-space: nowrap;
+      margin-top: 4px;
+    }
+    .slide.dark .limit-badge {
+      background: rgba(227, 185, 143, 0.14);
+      border-color: rgba(227, 185, 143, 0.4);
+      color: var(--crema);
+    }
+
+    /* ─── Slide Body Layouts ─── */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+      min-height: 0;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      gap: 26px;
+      align-items: center;
+      height: 100%;
+    }
+    .two-col.even { grid-template-columns: 1fr 1fr; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 10px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-box {
+      background: rgba(251, 248, 242, 0.08);
+      border: 1px solid rgba(227, 185, 143, 0.34);
+      border-top: 3px solid var(--crema);
+      border-radius: 6px;
+      padding: 16px 18px;
+    }
+    .kpi-num {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--crema);
+      margin-bottom: 4px;
+    }
+    .kpi-desc { font-size: 14.5px; line-height: 1.4; color: rgba(251, 248, 242, 0.88); }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--frame);
+      border-top: 3px solid var(--rust);
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+    .card.green { border-top-color: var(--forest); }
+    .card-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--rust);
+      margin-bottom: 5px;
+    }
+    .card.green .card-kicker { color: var(--forest); }
+    .card h3 {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      margin: 0 0 6px;
+      color: var(--espresso-deep);
+    }
+    .card p { margin: 0; font-size: 14px; line-height: 1.42; color: var(--ink); }
+
+    .bullets {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .bullets li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 16.5px;
+      line-height: 1.44;
+      color: var(--ink);
+    }
+    .bullets li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--rust);
+    }
+    .slide.dark .bullets li { color: rgba(251, 248, 242, 0.92); }
+    .slide.dark .bullets li::before { background: var(--crema); }
+
+    .disproof-pill {
+      background: var(--sand);
+      border: 1px solid var(--frame-strong);
+      border-left: 4px solid var(--espresso);
+      border-radius: 5px;
+      padding: 10px 14px;
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--espresso-deep);
+    }
+
+    .visual-box {
+      background: var(--paper);
+      border: 1px solid var(--frame);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .visual-box img {
+      width: 100%;
+      max-height: 390px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--frame-strong);
+      display: block;
+    }
+    .visual-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: var(--sheet);
+      border: 1px solid var(--frame);
+      border-radius: 4px;
+    }
+    .visual-cap {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--sheet);
+      border: 1px solid var(--frame);
+    }
+    th {
+      background: var(--espresso);
+      color: var(--sheet);
+      font-family: var(--font-cond);
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 9px 11px;
+    }
+    td {
+      padding: 9px 11px;
+      border-top: 1px solid var(--frame);
+      vertical-align: top;
+      line-height: 1.38;
+    }
+    tr:nth-child(even) td { background: var(--paper); }
+
+    .closing-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .closing-btn {
+      background: var(--rust);
+      color: #fff;
+      text-decoration: none;
+      font-family: var(--font-cond);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 9px 16px;
+      border-radius: 4px;
+      border: 1px solid var(--crema);
+    }
+    .closing-btn.secondary { background: rgba(251, 248, 242, 0.1); }
+    .closing-btn:hover { opacity: 0.92; }
+
+    /* ─── Footer & Notes ─── */
+    .slide-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--frame);
+      padding-top: 9px;
+      margin-top: 10px;
+    }
+    .slide.dark .slide-foot { color: rgba(251, 248, 242, 0.68); border-top-color: rgba(227, 185, 143, 0.25); }
+    .slide-num { font-weight: 600; color: var(--espresso); }
+    .slide.dark .slide-num { color: var(--crema); }
+    .slide-note-data { display: none; }
+
+    .speaker-notes-panel {
+      display: none;
+      width: min(1280px, 96vw);
+      margin-top: 14px;
+      background: var(--espresso);
+      color: var(--sheet);
+      border: 1px solid var(--crema);
+      border-radius: 6px;
+      padding: 12px 18px;
+    }
+    body.show-notes .speaker-notes-panel { display: block; }
+    .speaker-notes-label {
+      font-family: var(--font-cond);
+      font-size: 12.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--crema);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .speaker-notes-text { margin: 0; font-size: 14.5px; line-height: 1.48; }
+
+    /* ─── Overview Grid Mode ─── */
+    body.overview-mode .stage { justify-content: flex-start; padding-top: 74px; }
+    body.overview-mode .deck-viewport {
+      width: 100%;
+      max-width: 1360px;
+      height: auto;
+      transform: none !important;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 18px;
+    }
+    body.overview-mode .slide {
+      display: flex;
+      width: 100%;
+      height: auto;
+      min-height: 240px;
+      cursor: pointer;
+      padding: 18px 20px;
+    }
+    body.overview-mode .slide-title { font-size: 19px; }
+    body.overview-mode .bullets li { font-size: 13px; }
+    body.overview-mode .visual-box { display: none; }
+
+    /* ─── Mobile 0px Overflow ─── */
+    @media (max-width: 920px) {
+      html, body { overflow-x: hidden; max-width: 100%; }
+      .deck-bar { height: auto; flex-wrap: wrap; padding: 8px 10px; gap: 6px; }
+      .deck-bar-left, .deck-bar-center, .deck-bar-right { flex-wrap: wrap; gap: 6px; max-width: 100%; }
+      .slide-select { max-width: 150px; }
+      .progress-track { display: none; }
+      .stage { padding: 118px 10px 24px; min-height: auto; }
+      .deck-viewport { transform: none !important; width: 100% !important; height: auto !important; }
+      .slide { width: 100% !important; max-width: 100% !important; height: auto !important; min-height: auto !important; padding: 18px 14px !important; }
+      .two-col, .two-col.even, .hero-grid, .grid-3, .grid-5 { grid-template-columns: 1fr !important; }
+      table { display: block; width: 100%; max-width: 100%; overflow-x: auto; }
+    }
+
+    @media print {
+      .deck-bar, .progress-track, .speaker-notes-panel { display: none !important; }
+      body, html { background: #fff; }
+      .stage { padding: 0; display: block; }
+      .deck-viewport { transform: none !important; width: auto; height: auto; }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+        box-shadow: none;
+        margin: 0 auto 12px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="deck-bar">
+    <div class="deck-bar-left">
+      <span class="brand-pill">Keynote Deck · 16 Slides</span>
+      <a class="nav-link" href="index.html">Portal</a>
+      <a class="nav-link" href="whitepaper.html">Whitepaper</a>
+      <a class="nav-link" href="lectures.html">Lectures</a>
+      <a class="nav-link" href="labs.html">Labs</a>
+    </div>
+    <div class="deck-bar-center">
+      <button class="ctrl-btn" id="btnPrev" type="button">← Prev</button>
+      <select class="slide-select" id="slideSelect" aria-label="Jump to slide"></select>
+      <button class="ctrl-btn" id="btnNext" type="button">Next →</button>
+    </div>
+    <div class="deck-bar-right">
+      <button class="ctrl-btn" id="btnOverview" type="button">Overview (O)</button>
+      <button class="ctrl-btn" id="btnNotes" type="button">Notes (N)</button>
+      <button class="ctrl-btn" id="btnPrint" type="button">Print / PDF</button>
+    </div>
+  </header>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <main class="stage">
+    <div class="deck-viewport" id="deckViewport">
+
+      <!-- SLIDE 01 -->
+      <section class="slide dark active" data-slide="1" data-title="01 · Title: World Models">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">UPenn CIS 6280 · Fall 2026 Keynote · Zero Assumed Background</div>
+            <h1 class="slide-title" style="font-size:40px; max-width:24ch;">How World Models Predict Physical Action Without Fooling Themselves</h1>
+          </div>
+          <div class="limit-badge">DRAFT · HUMAN REVIEW</div>
+        </div>
+        <div class="slide-body">
+          <p style="font-size:20px; line-height:1.45; color:rgba(251,248,242,0.92); max-width:64ch; margin:0;">A plain-English, first-principles walkthrough of all 20 lectures (1,342 slides) and 8 deterministic verification labs.</p>
+          <div class="hero-grid">
+            <div class="kpi-box">
+              <div class="kpi-num">10.96x</div>
+              <div class="kpi-desc">Tighter 360-degree loop closure with persistent 3D points (1.02 px vs 11.21 px) [Lab Check].</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-num">25x</div>
+              <div class="kpi-desc">Fewer sampling steps with 2-step flow shortcuts (0.0064 error vs 50-step Euler 0.02) [Lab Check].</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-num">+61.0 pts</div>
+              <div class="kpi-desc">Physical task success saved by rejecting video beauty proxies (92.0% vs 31.0%) [Lab Check].</div>
+            </div>
+          </div>
+          <div style="font-family:var(--font-mono); font-size:12.5px; color:var(--crema); border:1px solid rgba(227,185,143,0.35); border-radius:5px; padding:10px 14px; background:rgba(155,64,25,0.22);">
+            review_status: "draft_awaiting_meaning_review" · claims_allowed: false · Sources: data/exports/lab-verification-results.json &amp; 21 lecture PDFs
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>UPenn CIS 6280 · Jiatao Gu · First-Principles Synthesis</span>
+          <span class="slide-num">01 / 16</span>
+        </div>
+        <div class="slide-note-data">Welcome everyone. You do not need any background in machine learning, robotics, or probability to follow this talk. We start from the five plain steps inside every world model and test every core claim with eight verified labs.</div>
+      </section>
+
+      <!-- SLIDE 02 -->
+      <section class="slide" data-slide="2" data-title="02 · Start Here: 5 Plain Steps">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Start Here · Zero Prerequisites</div>
+            <h2 class="slide-title">How a World Model Works (In 5 Plain Steps)</h2>
+          </div>
+          <div class="limit-badge">CORE PHYSICAL LOOP</div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-5">
+            <div class="card">
+              <div class="card-kicker">STEP 01</div>
+              <h3>Read noisy sensors</h3>
+              <p>Cameras and joint encoders record partial, noisy scene snapshots.</p>
+            </div>
+            <div class="card">
+              <div class="card-kicker">STEP 02</div>
+              <h3>Estimate hidden state</h3>
+              <p>Blend new readings with prior estimates to track position and speed.</p>
+            </div>
+            <div class="card">
+              <div class="card-kicker">STEP 03</div>
+              <h3>Predict next state</h3>
+              <p>Compute how a proposed motor command changes the physical state.</p>
+            </div>
+            <div class="card">
+              <div class="card-kicker">STEP 04</div>
+              <h3>Check candidate plans</h3>
+              <p>Score multiple action sequences before moving real hardware.</p>
+            </div>
+            <div class="card green">
+              <div class="card-kicker">STEP 05</div>
+              <h3>Execute &amp; correct</h3>
+              <p>Act in the real world, read fresh sensors, and fix state drift.</p>
+            </div>
+          </div>
+          <div class="visual-box" style="padding:10px;">
+            <img src="assets/world_models_overview_25d.jpg" alt="Camera sensors feeding a state estimator cube, 3D wireframe room, and robotic arm." style="max-height:255px;" />
+            <div class="visual-cap">Plate 1 · End-to-end physical loop: Camera -&gt; State Estimator -&gt; 3D Geometry -&gt; Robot Arm</div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Every system in all 20 lectures implements these five steps</span>
+          <span class="slide-num">02 / 16</span>
+        </div>
+        <div class="slide-note-data">Every world model in all 20 lectures runs these exact five steps. Whenever a deployed system fails, one of these five links broke: noisy sensing, cluttered state encoding, compounding forecast drift, slow planning, or missing sensor feedback.</div>
+      </section>
+
+      <!-- SLIDE 03 -->
+      <section class="slide" data-slide="3" data-title="03 · Six Fundamental Limits">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">First-Principles Map · 20 Lectures · 8 Verified Labs</div>
+            <h2 class="slide-title">The Six Fundamental Limits Driving the Entire Field</h2>
+          </div>
+          <div class="limit-badge">6 LIMITS</div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-kicker">LIMIT 01 · information</div>
+              <h3>Hidden State &amp; Branches</h3>
+              <p>Single frames hide velocity and split futures. Addressed by Kalman filtering (Lab 05) and exact probability scoring (Lab 07).</p>
+            </div>
+            <div class="card">
+              <div class="card-kicker">LIMIT 02 · incentive_or_proxy_gap</div>
+              <h3>Pretty Pixels vs. Control</h3>
+              <p>Visual beauty rewards background gloss instead of action control. Tested in compact state prediction (Lab 01) and utility evaluation (Lab 08).</p>
+            </div>
+            <div class="card">
+              <div class="card-kicker">LIMIT 03 · boundary_constraint</div>
+              <h3>Horizon &amp; 3D Continuity</h3>
+              <p>Short planning windows and 2D frames break physical continuity. Fixed by terminal values (Lab 06) and persistent 3D points (Lab 03).</p>
+            </div>
+            <div class="card green">
+              <div class="card-kicker">LIMIT 04 · feedback_or_delay</div>
+              <h3>Self-Fed Drift</h3>
+              <p>Predictors trained only on ground-truth history drift when fed their own outputs. Fixed by self-fed video training (Lab 02).</p>
+            </div>
+            <div class="card green">
+              <div class="card-kicker">LIMIT 05 · waiting_or_movement</div>
+              <h3>Slow Inference Lag</h3>
+              <p>Waiting 810 ms to render video leaves robots moving on stale commands. Fixed by 2-step flow shortcuts (Lab 02) and 190 ms direct decoding (Lab 04).</p>
+            </div>
+            <div class="card green">
+              <div class="card-kicker">LIMIT 06 · sample_support</div>
+              <h3>Shifted Real Physics</h3>
+              <p>Real surfaces shift friction outside recorded training data. Verified under a 0.45x friction drop (Lab 04).</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Every engineering decision tightens or loosens one of these six limits</span>
+          <span class="slide-num">03 / 16</span>
+        </div>
+        <div class="slide-note-data">Instead of memorizing dozens of paper names, anchor every design choice to one of six physical or mathematical limits. The next eleven slides test each limit with deterministic lab checks.</div>
+      </section>
+
+      <!-- SLIDE 04 -->
+      <section class="slide" data-slide="4" data-title="04 · Lab 05: Belief Filtering">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Lab 05 [Lab Check] · Lectures 01–04</div>
+            <h2 class="slide-title">Closed-Loop Belief Filtering Beats Raw Sensors and Blind Rollouts</h2>
+          </div>
+          <div class="limit-badge">LIMIT: information</div>
+        </div>
+        <div class="slide-body">
+          <div class="two-col">
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <ul class="bullets">
+                <li>Raw noisy sensors pass measurement jitter straight into control: <strong>0.4507</strong> average position error.</li>
+                <li>Running the dynamics model blind without sensor updates compounds drift to <strong>3.3985</strong> error.</li>
+                <li>A closed-loop Kalman belief filter blends dynamics forecasts with live measurements, cutting error to <strong>0.2208</strong>.</li>
+              </ul>
+              <div class="disproof-pill"><strong>Disproof Test:</strong> Set both sensor noise and dynamics noise to zero; the filter advantage over raw sensing vanishes.</div>
+            </div>
+            <div class="visual-box">
+              <svg viewBox="0 0 600 330" role="img" aria-label="Lab 05 position error comparison bar chart.">
+                <rect x="0" y="0" width="600" height="330" fill="#fbf8f2" />
+                <text x="24" y="34" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3a2e26">AVERAGE POSITION ERROR (LOWER IS BETTER)</text>
+                <line x1="40" y1="268" x2="560" y2="268" stroke="#bfa98c" stroke-width="1.5" />
+
+                <!-- Bar 1: Open loop 3.3985 -->
+                <rect x="75" y="72" width="110" height="196" rx="4" fill="#9b4019" />
+                <text x="130" y="60" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="700" fill="#9b4019">3.3985</text>
+                <text x="130" y="290" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="#241c17">Blind Open-Loop</text>
+                <text x="130" y="308" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#5d5147">No sensor updates</text>
+
+                <!-- Bar 2: Raw sensor 0.4507 -->
+                <rect x="245" y="242" width="110" height="26" rx="4" fill="#c98a5b" />
+                <text x="300" y="230" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="700" fill="#3a2e26">0.4507</text>
+                <text x="300" y="290" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="#241c17">Raw Sensor Only</text>
+                <text x="300" y="308" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#5d5147">No dynamics filter</text>
+
+                <!-- Bar 3: Kalman 0.2208 -->
+                <rect x="415" y="254" width="110" height="14" rx="4" fill="#266541" />
+                <text x="470" y="242" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="700" fill="#266541">0.2208</text>
+                <text x="470" y="290" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#266541">Kalman Filter</text>
+                <text x="470" y="308" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#266541">15.39x vs blind</text>
+              </svg>
+              <div class="visual-cap">Lab 05 · lab05_kalman_belief_filter</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>[Lab Check] Closed-loop belief updates cut error 2.04x vs raw sensing</span>
+          <span class="slide-num">04 / 16</span>
+        </div>
+        <div class="slide-note-data">Never trust a single raw sensor frame and never run a predictor blind. Blending both signals cuts position error by half compared to raw sensors and by over 15 times compared to blind rollout.</div>
+      </section>
+
+      <!-- SLIDE 05 -->
+      <section class="slide" data-slide="5" data-title="05 · Lab 01: Pixel vs Compact State">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Lab 01 [Lab Check] · Lectures 05–08</div>
+            <h2 class="slide-title">Pixel Reconstruction Wastes Capacity on Background Noise</h2>
+          </div>
+          <div class="limit-badge">LIMIT: incentive_or_proxy_gap</div>
+        </div>
+        <div class="slide-body">
+          <div class="two-col">
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <ul class="bullets">
+                <li>Real scenes carry uncontrollable background variance <strong>18.61x</strong> larger than controllable robot motion.</li>
+                <li>Pixel reconstruction spends its capacity memorizing background noise: <strong>0/2</strong> controllable dimensions captured (<strong>1.0</strong> error).</li>
+                <li>Action-predictive compact state skips pixel decoding: <strong>2/2</strong> controllable dimensions captured (<strong>0.0001</strong> error).</li>
+              </ul>
+              <div class="disproof-pill"><strong>Disproof Test:</strong> Remove all background distractors; pixel reconstruction recovers both controllable dimensions.</div>
+            </div>
+            <div class="visual-box">
+              <svg viewBox="0 0 600 330" role="img" aria-label="Lab 01 comparison of pixel reconstruction versus action-predictive compact state.">
+                <rect x="0" y="0" width="600" height="330" fill="#fbf8f2" />
+                <text x="24" y="34" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3a2e26">UNDER 18.61x BACKGROUND VARIANCE</text>
+
+                <rect x="24" y="58" width="262" height="236" rx="6" fill="#f6e7df" stroke="#9b4019" stroke-width="1.5" />
+                <text x="44" y="92" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#9b4019">PIXEL RECONSTRUCTION</text>
+                <text x="44" y="144" font-family="IBM Plex Mono, monospace" font-size="34" font-weight="700" fill="#9b4019">0 / 2</text>
+                <text x="44" y="172" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="600" fill="#241c17">Controllable dims captured</text>
+                <line x1="44" y1="194" x2="266" y2="194" stroke="#dccfba" />
+                <text x="44" y="226" font-family="IBM Plex Mono, monospace" font-size="22" font-weight="700" fill="#783010">1.0000</text>
+                <text x="44" y="252" font-family="Source Sans 3, sans-serif" font-size="14" fill="#5d5147">Planning squared error</text>
+                <text x="44" y="276" font-family="Source Sans 3, sans-serif" font-size="13" fill="#783010">Overwhelmed by background noise</text>
+
+                <rect x="314" y="58" width="262" height="236" rx="6" fill="#e6f1ea" stroke="#266541" stroke-width="1.5" />
+                <text x="334" y="92" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#266541">COMPACT STATE PREDICTION</text>
+                <text x="334" y="144" font-family="IBM Plex Mono, monospace" font-size="34" font-weight="700" fill="#266541">2 / 2</text>
+                <text x="334" y="172" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="600" fill="#241c17">Controllable dims captured</text>
+                <line x1="334" y1="194" x2="556" y2="194" stroke="#b5d5c1" />
+                <text x="334" y="226" font-family="IBM Plex Mono, monospace" font-size="22" font-weight="700" fill="#266541">0.0001</text>
+                <text x="334" y="252" font-family="Source Sans 3, sans-serif" font-size="14" fill="#5d5147">Planning squared error</text>
+                <text x="334" y="276" font-family="Source Sans 3, sans-serif" font-size="13" fill="#266541">10,000x lower error</text>
+              </svg>
+              <div class="visual-cap">Lab 01 · lab01_latent_jepa</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>[Lab Check] Dropping pixel reconstruction removes the background noise trap</span>
+          <span class="slide-num">05 / 16</span>
+        </div>
+        <div class="slide-note-data">When background motion carries 18.61 times more variance than the robot, pixel reconstruction spends its entire budget memorizing clutter and captures zero controllable variables. Action-predictive compact states capture both variables cleanly.</div>
+      </section>
+
+      <!-- SLIDE 06 -->
+      <section class="slide" data-slide="6" data-title="06 · Compact State Architecture">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Lectures 05–08 [Published Paper] · Representation Design</div>
+            <h2 class="slide-title">Compact State Prediction Tracks Only Controllable Variables</h2>
+          </div>
+          <div class="limit-badge">NO PIXEL DECODER</div>
+        </div>
+        <div class="slide-body">
+          <div class="visual-box" style="padding:18px;">
+            <svg viewBox="0 0 1100 300" role="img" aria-label="Flow diagram of action-predictive compact state architecture skipping pixel decoding.">
+              <rect x="0" y="0" width="1100" height="300" fill="#fbf8f2" />
+              <!-- Input Frame -->
+              <rect x="30" y="75" width="190" height="100" rx="6" fill="#efe7d8" stroke="#3a2e26" stroke-width="1.8" />
+              <text x="125" y="114" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-size="18" font-weight="700" fill="#3a2e26">CAMERA FRAME t</text>
+              <text x="125" y="142" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14" fill="#5d5147">Robot + 18.61x noise</text>
+
+              <line x1="220" y1="125" x2="278" y2="125" stroke="#3a2e26" stroke-width="2" />
+              <polygon points="278,119 292,125 278,131" fill="#3a2e26" />
+
+              <!-- Encoder -->
+              <rect x="292" y="75" width="190" height="100" rx="6" fill="#3a2e26" />
+              <text x="387" y="114" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-size="18" font-weight="700" fill="#e3b98f">STATE ENCODER</text>
+              <text x="387" y="142" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14" fill="#fbf8f2">Drops clutter pixels</text>
+
+              <line x1="482" y1="125" x2="540" y2="125" stroke="#3a2e26" stroke-width="2" />
+              <polygon points="540,119 554,125 540,131" fill="#3a2e26" />
+
+              <!-- Action box -->
+              <rect x="574" y="14" width="170" height="44" rx="5" fill="#f6e7df" stroke="#9b4019" stroke-width="1.5" />
+              <text x="659" y="42" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#9b4019">MOTOR ACTION a_t</text>
+              <line x1="659" y1="58" x2="659" y2="68" stroke="#9b4019" stroke-width="2" />
+              <polygon points="653,66 659,75 665,66" fill="#9b4019" />
+
+              <!-- Forward Predictor -->
+              <rect x="554" y="75" width="210" height="100" rx="6" fill="#266541" />
+              <text x="659" y="114" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-size="18" font-weight="700" fill="#fbf8f2">FORWARD PREDICTOR</text>
+              <text x="659" y="142" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14" fill="#e6f1ea">Predicts compact state t+1</text>
+
+              <line x1="764" y1="125" x2="822" y2="125" stroke="#266541" stroke-width="2" />
+              <polygon points="822,119 836,125 822,131" fill="#266541" />
+
+              <!-- Target Compare -->
+              <rect x="836" y="75" width="234" height="100" rx="6" fill="#e6f1ea" stroke="#266541" stroke-width="1.8" />
+              <text x="953" y="114" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-size="18" font-weight="700" fill="#266541">COMPACT TARGET LOSS</text>
+              <text x="953" y="142" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14" fill="#241c17">Match encoded frame t+1</text>
+
+              <!-- Crossed out pixel decoder -->
+              <rect x="330" y="216" width="440" height="58" rx="6" fill="#f6e7df" stroke="#9b4019" stroke-dasharray="6,4" stroke-width="1.5" />
+              <text x="550" y="250" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="15" font-weight="700" fill="#9b4019">REMOVED: Full-Frame Pixel Decoder (No gradient spent on background)</text>
+            </svg>
+          </div>
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-kicker">MECHANISM</div>
+              <h3>Action-Conditioned Filter</h3>
+              <p>Only variables that respond to motor actions help lower prediction error in compact space.</p>
+            </div>
+            <div class="card">
+              <div class="card-kicker">INDUSTRIAL LABS</div>
+              <h3>Zero-Shot Feature Planning</h3>
+              <p>Pretrained visual feature predictors plan robot goals directly without generating raw pixels.</p>
+            </div>
+            <div class="card green">
+              <div class="card-kicker">CAUTION</div>
+              <h3>Contact Detail Limit</h3>
+              <p>Over-compressed states can drop fine finger-contact geometry unless paired with physical checks.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>[Published Paper] Self-supervised compact prediction across Lectures 05–08</span>
+          <span class="slide-num">06 / 16</span>
+        </div>
+        <div class="slide-note-data">By scoring predictions inside compact feature space instead of raw pixels, uncontrollable background textures carry no gradient value and drop out automatically.</div>
+      </section>
+
+      <!-- SLIDE 07 -->
+      <section class="slide" data-slide="7" data-title="07 · Lab 06: Short-Sighted Planning">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Lab 06 Part 1 [Lab Check] · Lectures 09–10</div>
+            <h2 class="slide-title">Short-Sighted Planning Fails Without Learned Future Value</h2>
+          </div>
+          <div class="limit-badge">LIMIT: boundary_constraint</div>
+        </div>
+        <div class="slide-body">
+          <div class="two-col">
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <ul class="bullets">
+                <li>A 2-step planner stops counting rewards after step 2, creating a hard horizon cutoff.</li>
+                <li>Without a terminal value estimate, 2-step search grabs Plan A (<strong>5.0</strong> vs Plan B <strong>0.0</strong>).</li>
+                <li>Attaching a learned terminal value at step 2 raises Plan B to <strong>8.1</strong> vs Plan A <strong>5.0</strong>, flipping the decision to the optimal plan.</li>
+              </ul>
+              <div class="disproof-pill"><strong>Disproof Test:</strong> Set all rewards past step 2 to zero; removing the terminal value produces the exact same plan choice.</div>
+            </div>
+            <div class="visual-box">
+              <svg viewBox="0 0 600 330" role="img" aria-label="Lab 06 Plan A versus Plan B scores with and without terminal value.">
+                <rect x="0" y="0" width="600" height="330" fill="#fbf8f2" />
+                <text x="24" y="34" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3a2e26">2-STEP PLANNER SCORE COMPARISON</text>
+                <line x1="40" y1="268" x2="560" y2="268" stroke="#bfa98c" stroke-width="1.5" />
+
+                <!-- Group 1: No terminal value -->
+                <text x="155" y="64" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-size="14.5" font-weight="700" fill="#9b4019">NO TERMINAL VALUE (WRONG)</text>
+                <rect x="80" y="158" width="66" height="110" rx="4" fill="#9b4019" />
+                <text x="113" y="148" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="700" fill="#9b4019">5.0</text>
+                <text x="113" y="288" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="600" fill="#241c17">Plan A</text>
+
+                <rect x="164" y="262" width="66" height="6" rx="2" fill="#bfa98c" />
+                <text x="197" y="252" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#5d5147">0.0</text>
+                <text x="197" y="288" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#5d5147">Plan B</text>
+
+                <!-- Divider -->
+                <line x1="296" y1="54" x2="296" y2="296" stroke="#dccfba" stroke-dasharray="4,4" />
+
+                <!-- Group 2: With terminal value -->
+                <text x="435" y="64" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-size="14.5" font-weight="700" fill="#266541">WITH TERMINAL VALUE (OPTIMAL)</text>
+                <rect x="358" y="158" width="66" height="110" rx="4" fill="#c98a5b" />
+                <text x="391" y="148" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#3a2e26">5.0</text>
+                <text x="391" y="288" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#241c17">Plan A</text>
+
+                <rect x="442" y="90" width="66" height="178" rx="4" fill="#266541" />
+                <text x="475" y="80" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="700" fill="#266541">8.1</text>
+                <text x="475" y="288" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="700" fill="#266541">Plan B</text>
+              </svg>
+              <div class="visual-cap">Lab 06 · lab06_horizon_myopia_dreamer (Horizon = 2 steps)</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>[Lab Check] Terminal value summarizes delayed rewards past the planning cutoff</span>
+          <span class="slide-num">07 / 16</span>
+        </div>
+        <div class="slide-note-data">Cutting off search at step 2 makes the planner short-sighted: it picks Plan A for an immediate 5.0 and misses Plan B's larger delayed payoff. Adding a learned terminal value at step 2 flips the score to 8.1 vs 5.0.</div>
+      </section>
+
+      <!-- SLIDE 08 -->
+      <section class="slide" data-slide="8" data-title="08 · Lab 06: 45,000 Steps to 1">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Lab 06 Part 2 [Lab Check] · Lectures 09–10</div>
+            <h2 class="slide-title">Pre-Trained Policies Cut Per-Step Search from 45,000 Steps to 1</h2>
+          </div>
+          <div class="limit-badge">LIMIT: waiting_or_movement</div>
+        </div>
+        <div class="slide-body">
+          <div class="two-col">
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <ul class="bullets">
+                <li>Online trajectory search evaluates hundreds of candidate sequences at every control tick: <strong>45,000</strong> simulated steps per tick.</li>
+                <li>Training an action policy offline inside the world model compiles repeated search into fixed network weights.</li>
+                <li>At deployment time, the pre-trained policy outputs the next action in <strong>1</strong> forward step per tick.</li>
+              </ul>
+              <div class="disproof-pill"><strong>Design Trade-off:</strong> Online search adapts to brand-new goals on the fly; pre-trained policies meet strict real-time robot budgets.</div>
+            </div>
+            <div class="visual-box">
+              <svg viewBox="0 0 600 320" role="img" aria-label="Lab 06 compute comparison showing 45,000 simulated steps versus 1 step per tick.">
+                <rect x="0" y="0" width="600" height="320" fill="#fbf8f2" />
+                <text x="24" y="36" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3a2e26">TEST-TIME COMPUTE PER CONTROL TICK</text>
+
+                <text x="24" y="92" font-family="Source Sans 3, sans-serif" font-size="15" font-weight="700" fill="#9b4019">Online Multi-Step Trajectory Search</text>
+                <rect x="24" y="106" width="540" height="44" rx="5" fill="#9b4019" />
+                <text x="42" y="134" font-family="IBM Plex Mono, monospace" font-size="17" font-weight="700" fill="#fbf8f2">45,000 simulated steps / tick</text>
+
+                <text x="24" y="200" font-family="Source Sans 3, sans-serif" font-size="15" font-weight="700" fill="#266541">Pre-Trained Action Policy (Offline World-Model Training)</text>
+                <rect x="24" y="214" width="22" height="44" rx="5" fill="#266541" />
+                <text x="60" y="242" font-family="IBM Plex Mono, monospace" font-size="17" font-weight="700" fill="#266541">1 step / tick (45,000x less search)</text>
+
+                <text x="24" y="294" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5d5147">Source: lab06_horizon_myopia_dreamer · Shifts search cost from live control to offline training</text>
+              </svg>
+              <div class="visual-cap">Lab 06 · Online Search vs. Pre-Trained Action Policy</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>[Lab Check] Offline policy learning removes per-tick trajectory search latency</span>
+          <span class="slide-num">08 / 16</span>
+        </div>
+        <div class="slide-note-data">Evaluating 45,000 simulated steps at every control tick stalls real-time hardware. Training an action policy inside the learned world model reduces deployment cost to a single forward pass.</div>
+      </section>
+
+      <!-- SLIDE 09 -->
+      <section class="slide" data-slide="9" data-title="09 · Lab 02: Self-Fed Video Training">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Lab 02 Part 1 [Lab Check] · Lectures 11–13</div>
+            <h2 class="slide-title">Self-Fed Video Training Stops 50-Step Prediction Drift</h2>
+          </div>
+          <div class="limit-badge">LIMIT: feedback_or_delay</div>
+        </div>
+        <div class="slide-body">
+          <div class="two-col">
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <ul class="bullets">
+                <li>Ground-truth history training feeds clean real frames at every step, hiding compounding error until deployment.</li>
+                <li>Over a 50-step rollout, ground-truth training drifts to <strong>4.2374</strong> accumulated error.</li>
+                <li>Self-fed video training feeds the model its own generated frames during training, cutting 50-step error to <strong>0.3806</strong>.</li>
+              </ul>
+              <div class="disproof-pill"><strong>Disproof Test:</strong> Evaluate only 1-step prediction from clean ground truth; self-fed training shows no advantage without a feedback loop.</div>
+            </div>
+            <div class="visual-box">
+              <svg viewBox="0 0 600 320" role="img" aria-label="Lab 02 50-step video rollout drift curves comparing ground-truth training against self-fed training.">
+                <rect x="0" y="0" width="600" height="320" fill="#fbf8f2" />
+                <text x="24" y="34" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3a2e26">50-STEP ROLLOUT ERROR TRAJECTORY</text>
+                <line x1="60" y1="258" x2="548" y2="258" stroke="#bfa98c" stroke-width="1.5" />
+                <line x1="60" y1="60" x2="60" y2="258" stroke="#bfa98c" stroke-width="1.5" />
+
+                <!-- Exponential drift curve for ground-truth training -->
+                <path d="M 60 252 Q 240 242, 360 185 T 520 74" fill="none" stroke="#9b4019" stroke-width="4" />
+                <circle cx="520" cy="74" r="6" fill="#9b4019" />
+                <text x="412" y="72" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="700" fill="#9b4019">4.2374</text>
+                <text x="315" y="102" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="600" fill="#9b4019">Ground-Truth Training</text>
+
+                <!-- Bounded curve for self-fed training -->
+                <path d="M 60 252 Q 220 246, 360 243 T 520 239" fill="none" stroke="#266541" stroke-width="4" />
+                <circle cx="520" cy="239" r="6" fill="#266541" />
+                <text x="444" y="226" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="700" fill="#266541">0.3806</text>
+                <text x="280" y="232" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="700" fill="#266541">Self-Fed Video Training</text>
+
+                <text x="60" y="282" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5d5147">Step 0</text>
+                <text x="290" y="282" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5d5147">Step 25</text>
+                <text x="520" y="282" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5d5147">Step 50</text>
+              </svg>
+              <div class="visual-cap">Lab 02 · 11.13x lower 50-step drift with self-fed training</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>[Lab Check] Training on self-generated prefixes prevents error snowballing</span>
+          <span class="slide-num">09 / 16</span>
+        </div>
+        <div class="slide-note-data">Standard video training never teaches the model how to recover from its own small mistakes. Training on self-fed rollouts cuts 50-step drift from 4.2374 down to 0.3806.</div>
+      </section>
+
+      <!-- SLIDE 10 -->
+      <section class="slide" data-slide="10" data-title="10 · Lab 02: 2-Step Flow Shortcuts">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Lab 02 Part 2 [Lab Check] · Lecture 14</div>
+            <h2 class="slide-title">Two-Step Flow Shortcuts Beat 50-Step Integration</h2>
+          </div>
+          <div class="limit-badge">25x FEWER STEPS</div>
+        </div>
+        <div class="slide-body">
+          <div class="two-col">
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <ul class="bullets">
+                <li>Plain 50-step Euler integration reaches <strong>0.02</strong> error, but 50 sequential neural passes per frame is too slow.</li>
+                <li>Forcing plain Euler into 2 big steps breaks accuracy: error jumps to <strong>0.5183</strong>.</li>
+                <li>A learned 2-step flow shortcut predicts curved jumps directly, hitting <strong>0.0064</strong> error in <strong>25x</strong> fewer steps.</li>
+              </ul>
+              <div class="disproof-pill"><strong>Causal Mechanism:</strong> Straight Euler steps overshoot curved paths; flow shortcuts integrate path curvature directly.</div>
+            </div>
+            <div class="visual-box">
+              <svg viewBox="0 0 600 320" role="img" aria-label="Lab 02 comparison of 2-step Euler, 50-step Euler, and 2-step flow shortcut errors.">
+                <rect x="0" y="0" width="600" height="320" fill="#fbf8f2" />
+                <text x="24" y="34" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3a2e26">GENERATION ERROR BY METHOD (LOWER IS BETTER)</text>
+                <line x1="40" y1="258" x2="560" y2="258" stroke="#bfa98c" stroke-width="1.5" />
+
+                <rect x="70" y="72" width="115" height="186" rx="4" fill="#9b4019" />
+                <text x="127" y="60" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="700" fill="#9b4019">0.5183</text>
+                <text x="127" y="280" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="#241c17">2-Step Euler</text>
+                <text x="127" y="298" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#9b4019">Fast, high error</text>
+
+                <rect x="242" y="244" width="115" height="14" rx="4" fill="#c98a5b" />
+                <text x="299" y="232" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="700" fill="#3a2e26">0.0200</text>
+                <text x="299" y="280" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="#241c17">50-Step Euler</text>
+                <text x="299" y="298" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#5d5147">Accurate, 50 steps</text>
+
+                <rect x="415" y="250" width="115" height="8" rx="3" fill="#266541" />
+                <text x="472" y="238" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="700" fill="#266541">0.0064</text>
+                <text x="472" y="280" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#266541">2-Step Flow Map</text>
+                <text x="472" y="298" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#266541">25x fewer steps</text>
+              </svg>
+              <div class="visual-cap">Lab 02 · lab02_video_self_forcing (Flow Shortcut Distillation)</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>[Lab Check] 2-step flow shortcuts beat both 2-step and 50-step plain Euler</span>
+          <span class="slide-num">10 / 16</span>
+        </div>
+        <div class="slide-note-data">Running 50 neural evaluations per frame cannot keep up with interactive speeds. A 2-step flow shortcut learns curved jumps directly and hits 0.0064 error in 25 times fewer steps.</div>
+      </section>
+
+      <!-- SLIDE 11 -->
+      <section class="slide" data-slide="11" data-title="11 · Lab 03: Persistent 3D Points">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Lab 03 [Lab Check] · Lectures 15–16</div>
+            <h2 class="slide-title">Persistent 3D Points Fix 360-Degree Camera Drift</h2>
+          </div>
+          <div class="limit-badge">LIMIT: boundary_constraint</div>
+        </div>
+        <div class="slide-body">
+          <div class="two-col">
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <ul class="bullets">
+                <li>Unanchored 2D video generators repaint scenes from fading pixel history without a shared 3D coordinate system.</li>
+                <li>After a 360-degree orbit, 2D frame rollout accumulates <strong>11.21 px</strong> of loop-closure drift.</li>
+                <li>Persistent 3D point anchors project every angle from fixed coordinates, holding loop error to <strong>1.02 px</strong> (<strong>10.96x</strong> tighter).</li>
+              </ul>
+              <div class="disproof-pill"><strong>Disproof Test:</strong> Move a camera straight forward without ever looking back; loop-closure drift does not trigger until revisit.</div>
+            </div>
+            <div class="visual-box">
+              <img src="assets/world_models_self_forcing_3d_25d.jpg" alt="2D frame drift accumulating to 11.21 pixels versus persistent 3D point alignment at 1.02 pixels." />
+              <div class="visual-cap">Plate 2 · Lab 03: 11.21 px (2D frames) vs. 1.02 px (Persistent 3D points)</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>[Lab Check] Shared 3D coordinates enforce geometric loop closure across 360 degrees</span>
+          <span class="slide-num">11 / 16</span>
+        </div>
+        <div class="slide-note-data">Without persistent 3D coordinates, rotating a camera 360 degrees causes furniture to drift by more than 11 pixels. Anchoring views to persistent 3D points closes the loop within 1.02 pixels.</div>
+      </section>
+
+      <!-- SLIDE 12 -->
+      <section class="slide" data-slide="12" data-title="12 · Lab 04: Fast Direct Robot Action">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Lab 04 [Lab Check] · Lectures 17–19</div>
+            <h2 class="slide-title">Fast Direct Robot Action Beats Slow Video Generation</h2>
+          </div>
+          <div class="limit-badge">LIMIT: waiting_or_movement</div>
+        </div>
+        <div class="slide-body">
+          <div class="two-col">
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <ul class="bullets">
+                <li>Under a <strong>0.45x</strong> surface friction shift, a nominal direct policy incurs <strong>0.1452</strong> tracking cost.</li>
+                <li>Pausing <strong>810 ms</strong> to generate future video adds 3 ticks of dead time and spikes tracking cost to <strong>2.062</strong>.</li>
+                <li>Decoupling video training from live <strong>190 ms</strong> direct action decoding drops tracking cost to <strong>0.0162</strong>.</li>
+              </ul>
+              <div class="disproof-pill"><strong>Disproof Test:</strong> Slow the object until it barely moves during 810 ms; the video-wait penalty vanishes in static tasks.</div>
+            </div>
+            <div class="visual-box">
+              <img src="assets/world_models_wam_sim2real_25d.jpg" alt="Robotic arm on workbench with live sensor feedback loop under 0.45x friction shift." />
+              <div class="visual-cap">Plate 3 · Lab 04: 810 ms video wait (2.062 cost) vs. 190 ms direct action (0.0162 cost)</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>[Lab Check] Train with video supervision; execute with fast 190 ms direct control</span>
+          <span class="slide-num">12 / 16</span>
+        </div>
+        <div class="slide-note-data">Video prediction is valuable during offline training, but waiting 810 milliseconds to render frames during live control wrecks tracking on a slippery surface. Direct 190-millisecond decoding cuts cost to 0.0162.</div>
+      </section>
+
+      <!-- SLIDE 13 -->
+      <section class="slide" data-slide="13" data-title="13 · Lab 07: Exact Probability Checks">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Lab 07 [Lab Check] · Special Topic: Exact Probability Flows</div>
+            <h2 class="slide-title">Exact Probability Checks Catch Blurred Middles and Impossible Jumps</h2>
+          </div>
+          <div class="limit-badge">LIMIT: information</div>
+        </div>
+        <div class="slide-body">
+          <div class="two-col">
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <ul class="bullets">
+                <li>When paths split left and right around a barrier, squared-error predictors average them into an impossible middle.</li>
+                <li>Exact probability density scoring rates valid left or right branches at <strong>-0.562</strong>.</li>
+                <li>The blurred impossible middle drops to <strong>-16.196</strong> (margin <strong>15.633</strong>) and an impossible teleport plunges to <strong>-65.868</strong>.</li>
+              </ul>
+              <div class="disproof-pill"><strong>Why It Matters:</strong> Exact scores block planners from exploiting impossible shortcut states.</div>
+            </div>
+            <div class="visual-box">
+              <svg viewBox="0 0 600 320" role="img" aria-label="Lab 07 log probability scores separating valid branches from blurred middles and impossible teleports.">
+                <rect x="0" y="0" width="600" height="320" fill="#fbf8f2" />
+                <text x="24" y="34" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3a2e26">EXACT LOG PROBABILITY SCORE (NEAR 0 = PHYSICALLY VALID)</text>
+
+                <text x="24" y="88" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#266541">Valid Left / Right Branch</text>
+                <rect x="24" y="98" width="12" height="32" rx="3" fill="#266541" />
+                <text x="48" y="120" font-family="IBM Plex Mono, monospace" font-size="16" font-weight="700" fill="#266541">-0.562 (Accepted)</text>
+
+                <text x="24" y="166" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="600" fill="#783010">Blurred Impossible Middle (Margin 15.633)</text>
+                <rect x="24" y="176" width="130" height="32" rx="3" fill="#c98a5b" />
+                <text x="166" y="198" font-family="IBM Plex Mono, monospace" font-size="16" font-weight="700" fill="#783010">-16.196 (Rejected)</text>
+
+                <text x="24" y="244" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="600" fill="#9b4019">Impossible Teleport Jump</text>
+                <rect x="24" y="254" width="440" height="32" rx="3" fill="#9b4019" />
+                <text x="476" y="276" font-family="IBM Plex Mono, monospace" font-size="16" font-weight="700" fill="#9b4019">-65.868</text>
+              </svg>
+              <div class="visual-cap">Lab 07 · lab07_normalizing_flow_ood_likelihood</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>[Lab Check] Exact density scores flag blurred averages and impossible jumps automatically</span>
+          <span class="slide-num">13 / 16</span>
+        </div>
+        <div class="slide-note-data">Exact probability density scoring gives a planner a built-in physical alarm. Valid branches score near zero, blurred impossible averages score minus 16.196, and impossible teleports drop to minus 65.868.</div>
+      </section>
+
+      <!-- SLIDE 14 -->
+      <section class="slide" data-slide="14" data-title="14 · Lab 08: Visual Proxy Trap">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Lab 08 [Lab Check] · Evaluation Session</div>
+            <h2 class="slide-title">Pretty Video Scores Hide Physical Task Failure</h2>
+          </div>
+          <div class="limit-badge">LIMIT: incentive_or_proxy_gap</div>
+        </div>
+        <div class="slide-body">
+          <div class="two-col">
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <ul class="bullets">
+                <li>Ranking world models by video aesthetics selects a sharp 2D renderer with only <strong>31.0%</strong> closed-loop physical task success.</li>
+                <li>Ranking by closed-loop physical utility selects a grounded 3D action model with <strong>92.0%</strong> task success.</li>
+                <li>Using the visual beauty proxy throws away <strong>61.0</strong> percentage points of real task performance.</li>
+              </ul>
+              <div class="disproof-pill"><strong>Deployment Rule:</strong> Never select a control world model using visual sharpness scores alone.</div>
+            </div>
+            <div class="visual-box">
+              <svg viewBox="0 0 600 320" role="img" aria-label="Lab 08 comparison of 31 percent task success for top video beauty model versus 92 percent for grounded 3D model.">
+                <rect x="0" y="0" width="600" height="320" fill="#fbf8f2" />
+                <text x="24" y="34" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3a2e26">CLOSED-LOOP PHYSICAL TASK SUCCESS RATE</text>
+                <line x1="40" y1="258" x2="560" y2="258" stroke="#bfa98c" stroke-width="1.5" />
+
+                <rect x="105" y="196" width="140" height="62" rx="4" fill="#9b4019" />
+                <text x="175" y="182" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="22" font-weight="700" fill="#9b4019">31.0%</text>
+                <text x="175" y="282" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="600" fill="#241c17">Top Video Beauty Model</text>
+                <text x="175" y="300" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#9b4019">Glossy 2D renderer</text>
+
+                <rect x="355" y="74" width="140" height="184" rx="4" fill="#266541" />
+                <text x="425" y="60" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="22" font-weight="700" fill="#266541">92.0%</text>
+                <text x="425" y="282" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14.5" font-weight="700" fill="#266541">Grounded 3D Action Model</text>
+                <text x="425" y="300" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#266541">+61.0 points saved</text>
+              </svg>
+              <div class="visual-cap">Lab 08 · lab08_visual_proxy_vs_physics_eval</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>[Lab Check] Visual beauty proxies cost 61.0 percentage points of physical task success</span>
+          <span class="slide-num">14 / 16</span>
+        </div>
+        <div class="slide-note-data">A video can look sharp to human eyes while still violating contact physics. Selecting by visual beauty picks a 31 percent model instead of a 92 percent physically grounded 3D model.</div>
+      </section>
+
+      <!-- SLIDE 15 -->
+      <section class="slide" data-slide="15" data-title="15 · Three-Lens Field Map">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Field Synthesis [Published Paper] · 5 Themes · 35 Readings</div>
+            <h2 class="slide-title">Three-Lens Map: Academia, Industrial Labs, and Production Reality</h2>
+          </div>
+          <div class="limit-badge">3-LENS GAP DIAGNOSIS</div>
+        </div>
+        <div class="slide-body">
+          <table>
+            <thead>
+              <tr>
+                <th>Course Theme</th>
+                <th>Academia Signal</th>
+                <th>Industrial Lab Signal</th>
+                <th>Production Reality</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Belief &amp; State</strong> (L01–L04)</td>
+                <td>Exact Kalman filtering &amp; state-space observability</td>
+                <td>Renderer vs. simulator vs. planner split</td>
+                <td>Deterministic reset/step closed-loop harnesses</td>
+              </tr>
+              <tr>
+                <td><strong>Compact Latent</strong> (L05–L10)</td>
+                <td>Action-predictive state beats pixel reconstruction</td>
+                <td>Self-supervised visual feature planning</td>
+                <td>Fine contact details lost if overly compressed</td>
+              </tr>
+              <tr>
+                <td><strong>Video &amp; Flow</strong> (L11–L14)</td>
+                <td>Rollout drift &amp; flow-map integration math</td>
+                <td>Self-fed training &amp; 2-step fast sampling</td>
+                <td>High compute cost &amp; drift past 60 seconds</td>
+              </tr>
+              <tr>
+                <td><strong>3D Geometry</strong> (L15–L16)</td>
+                <td>Projective geometry &amp; loop-closure bounds</td>
+                <td>Persistent 3D point &amp; 4D scene memory</td>
+                <td>Non-rigid and deformable objects remain hard</td>
+              </tr>
+              <tr>
+                <td><strong>Robot Action</strong> (L17–L19)</td>
+                <td>Control latency &amp; friction-shift bounds</td>
+                <td>Video-pretrained direct action decoding</td>
+                <td>Sub-200 ms control loops are mandatory</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="slide-foot">
+          <span>Triangulated across 20 lectures and 35 cataloged syllabus readings</span>
+          <span class="slide-num">15 / 16</span>
+        </div>
+        <div class="slide-note-data">Comparing all three lenses exposes the real engineering gap: academia proves the limits, industrial labs scale the architectures, and production robotics enforces strict sub-200 millisecond control budgets.</div>
+      </section>
+
+      <!-- SLIDE 16 -->
+      <section class="slide dark" data-slide="16" data-title="16 · Five Disproof Tests">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Closing Checklist · Draft Awaiting Human Review</div>
+            <h2 class="slide-title" style="font-size:34px;">Five Disproof Tests Before Deploying Any World Model</h2>
+          </div>
+          <div class="limit-badge">VERIFICATION GATE</div>
+        </div>
+        <div class="slide-body">
+          <ul class="bullets">
+            <li><strong>1. Closed-loop sensor check (Lab 05):</strong> Verify position error stays bounded when live measurements correct drift.</li>
+            <li><strong>2. Background distractor check (Lab 01):</strong> Inject high-variance clutter and confirm controllable state survives.</li>
+            <li><strong>3. 360-degree loop-closure check (Lab 03):</strong> Orbit the camera in a full circle and measure reprojection drift.</li>
+            <li><strong>4. Latency-under-friction check (Lab 04):</strong> Cut surface friction in half and keep control latency under 200 ms.</li>
+            <li><strong>5. Closed-loop utility check (Lab 08):</strong> Rank candidate models by physical task completion, never by video beauty alone.</li>
+          </ul>
+          <div class="closing-links">
+            <a class="closing-btn" href="whitepaper.html">Read Full Whitepaper</a>
+            <a class="closing-btn secondary" href="index.html">Course Portal</a>
+            <a class="closing-btn secondary" href="lectures.html">20 Lecture Briefs</a>
+            <a class="closing-btn secondary" href="labs.html">8 Verified Labs</a>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>review_status: "draft_awaiting_meaning_review" · claims_allowed: false</span>
+          <span class="slide-num">16 / 16</span>
+        </div>
+        <div class="slide-note-data">Before trusting any world model on real hardware, run these five disproof tests. All companion lecture briefs, whitepaper prose, and deterministic verification scripts are linked in the portal.</div>
+      </section>
+
+    </div>
+
+    <aside class="speaker-notes-panel" id="notesPanel" aria-live="polite">
+      <div class="speaker-notes-label">Speaker Notes</div>
+      <p class="speaker-notes-text" id="notesText"></p>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const select = document.getElementById('slideSelect');
+      const progress = document.getElementById('progressFill');
+      const notesText = document.getElementById('notesText');
+      const viewport = document.getElementById('deckViewport');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnOverview = document.getElementById('btnOverview');
+      const btnNotes = document.getElementById('btnNotes');
+      const btnPrint = document.getElementById('btnPrint');
+
+      let current = 0;
+
+      slides.forEach((s, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = s.getAttribute('data-title') || ('Slide ' + (idx + 1));
+        select.appendChild(opt);
+        s.addEventListener('click', () => {
+          if (document.body.classList.contains('overview-mode')) {
+            document.body.classList.remove('overview-mode');
+            btnOverview.classList.remove('active');
+            showSlide(idx);
+          }
+        });
+      });
+
+      function showSlide(idx) {
+        current = Math.max(0, Math.min(slides.length - 1, idx));
+        slides.forEach((s, i) => s.classList.toggle('active', i === current));
+        select.value = String(current);
+        progress.style.width = (((current + 1) / slides.length) * 100).toFixed(2) + '%';
+        const noteEl = slides[current].querySelector('.slide-note-data');
+        notesText.textContent = noteEl ? noteEl.textContent.trim() : '';
+        scaleViewport();
+      }
+
+      function scaleViewport() {
+        if (window.innerWidth <= 920 || document.body.classList.contains('overview-mode')) {
+          viewport.style.transform = 'none';
+          return;
+        }
+        const availW = window.innerWidth - 40;
+        const notesH = document.body.classList.contains('show-notes') ? 110 : 0;
+        const availH = window.innerHeight - 92 - notesH;
+        const scale = Math.min(1, availW / 1280, availH / 720);
+        viewport.style.transform = 'scale(' + Math.max(0.45, scale).toFixed(4) + ')';
+      }
+
+      btnPrev.addEventListener('click', () => showSlide(current - 1));
+      btnNext.addEventListener('click', () => showSlide(current + 1));
+      select.addEventListener('change', () => showSlide(parseInt(select.value, 10)));
+      btnOverview.addEventListener('click', () => {
+        document.body.classList.toggle('overview-mode');
+        btnOverview.classList.toggle('active');
+        scaleViewport();
+      });
+      btnNotes.addEventListener('click', () => {
+        document.body.classList.toggle('show-notes');
+        btnNotes.classList.toggle('active');
+        scaleViewport();
+      });
+      btnPrint.addEventListener('click', () => window.print());
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT')) return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') showSlide(current + 1);
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') showSlide(current - 1);
+        else if (e.key === 'o' || e.key === 'O') btnOverview.click();
+        else if (e.key === 'n' || e.key === 'N') btnNotes.click();
+      });
+      window.addEventListener('resize', scaleViewport);
+
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>
