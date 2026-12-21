@@ -1,6 +1,6 @@
 # upenn-cis6280-world-models-concepts-research — Collection: analysis
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-15`) | Files: 22
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-21`) | Files: 22
 
 ## Source: `analysis/survey/syllabus-and-resources-survey.md`
 
