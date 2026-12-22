@@ -537,7 +537,8 @@
         <li><a href="#sec-3d">7. Persistent 3D vs. 2D Drift</a></li>
         <li><a href="#sec-robot">8. Fast Direct Robot Action</a></li>
         <li><a href="#sec-eval">9. Probability Checks &amp; Proxy Trap</a></li>
-        <li><a href="#sec-table">10. Master Table &amp; Disproof Tests</a></li>
+        <li><a href="#sec-outlook">10. Next 3–5 Years (2027–2031) &amp; Commercial Map</a></li>
+        <li><a href="#sec-table">11. Master Table &amp; Disproof Tests</a></li>
       </ol>
     </aside>
 
@@ -915,9 +916,124 @@
         </figure>
       </section>
 
-      <!-- SECTION 10 -->
+      <!-- SECTION 10: NEXT 3-5 YEARS (2027-2031) OUTLOOK & COMMERCIAL OPPORTUNITIES -->
+      <section class="section" id="sec-outlook">
+        <div class="sec-kicker">Section 10 · Next 3–5 Years (2027–2031) · <span class="tag tag-paper">[3–5 Year Outlook]</span></div>
+        <h2>Next 3–5 Years (2027–2031): Where the Field Is Headed &amp; Commercial Opportunities</h2>
+        <p><strong>Projection Boundary (<span class="tag tag-paper">[3–5 Year Outlook]</span>):</strong> This section presents forward-looking engineering and commercial projections for 2027–2031. It is strictly separated from verified <span class="tag tag-lab">[Lab Check]</span> scripts and <span class="tag tag-paper">[Published Paper]</span> measurements above.</p>
+
+        <h3>What Gets Practical by 2027–2031 vs. Which Physical Walls Remain</h3>
+        <p>Over the next five years, world models will move from offline video demos into live physical control. Two-step flow video generators will replace slow 50-step samplers. That change cuts per-frame steps by 25 times. Persistent 3D point memory will lock room geometry across full camera orbits. Fast direct action decoders will run inside strict sub-200 millisecond robot budgets.</p>
+        <p>These gains will make real-time control practical in warehouses, factories, and vehicles. However, three hard physical walls will remain through 2031:</p>
+        <ul>
+          <li><strong>Partial sensor visibility stays physical (<code>information</code>):</strong> Single cameras cannot read hidden mass, back-side geometry, or speed alone. Systems still need closed-loop filtering and live sensor updates.</li>
+          <li><strong>Real-world friction shifts stay unavoidable (<code>sample_support</code>):</strong> Wet floors, worn tires, and dusty belts fall outside training recordings. Robots still need fast closed-loop correction.</li>
+          <li><strong>The gap between pretty video and task success stays fixed (<code>incentive_or_proxy_gap</code>):</strong> Models ranked on sharp textures alone still fail closed-loop tasks. Teams must grade models on real physical completion.</li>
+        </ul>
+
+        <figure>
+          <svg viewBox="0 0 920 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2026 to 2028 to 2031 Horizon and Commercial Opportunity Map for World Models">
+            <rect width="920" height="420" fill="#fbf8f2" rx="4"/>
+            <text x="24" y="30" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3a2e26" letter-spacing="0.06em">FIGURE 6 · [3-5 YEAR OUTLOOK] 2026 → 2028 → 2031 HORIZON &amp; COMMERCIAL OPPORTUNITY MAP</text>
+            <line x1="24" y1="40" x2="896" y2="40" stroke="#dccfba" stroke-width="1"/>
+
+            <!-- Milestone 2026 -->
+            <rect x="24" y="52" width="272" height="122" rx="5" fill="#f4ede1" stroke="#3a2e26" stroke-width="1.5"/>
+            <rect x="24" y="52" width="272" height="26" rx="4" fill="#3a2e26"/>
+            <text x="160" y="69" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#e3b98f">2026 · TODAY</text>
+            <text x="38" y="99" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231c17">• Slow 50-step video generators</text>
+            <text x="38" y="119" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231c17">• 2D frame drift on 360° orbits</text>
+            <text x="38" y="139" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231c17">• 810 ms video-wait robot lag</text>
+            <text x="38" y="162" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5c5046">Mostly offline video demos</text>
+
+            <line x1="296" y1="113" x2="316" y2="113" stroke="#3a2e26" stroke-width="2"/>
+            <polygon points="322,113 313,107 313,119" fill="#3a2e26"/>
+
+            <!-- Milestone 2028 -->
+            <rect x="324" y="52" width="272" height="122" rx="5" fill="#f4ede1" stroke="#9b4019" stroke-width="1.5"/>
+            <rect x="324" y="52" width="272" height="26" rx="4" fill="#9b4019"/>
+            <text x="460" y="69" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#fbf8f2">2028 · NEAR TERM</text>
+            <text x="338" y="99" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231c17">• 2-step flow video shortcuts</text>
+            <text x="338" y="119" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231c17">• Persistent 3D point memory</text>
+            <text x="338" y="139" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231c17">• Sub-200 ms direct action heads</text>
+            <text x="338" y="162" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5c5046">Pilot factory &amp; warehouse loops</text>
+
+            <line x1="596" y1="113" x2="616" y2="113" stroke="#3a2e26" stroke-width="2"/>
+            <polygon points="622,113 613,107 613,119" fill="#3a2e26"/>
+
+            <!-- Milestone 2031 -->
+            <rect x="624" y="52" width="272" height="122" rx="5" fill="#f4ede1" stroke="#266541" stroke-width="1.5"/>
+            <rect x="624" y="52" width="272" height="26" rx="4" fill="#266541"/>
+            <text x="760" y="69" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#fbf8f2">2031 · MATURE</text>
+            <text x="638" y="99" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231c17">• Real-time 3D robot fleet control</text>
+            <text x="638" y="119" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231c17">• Closed-loop task sign-off gates</text>
+            <text x="638" y="139" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231c17">• Exact-likelihood safety guards</text>
+            <text x="638" y="162" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5c5046">Certified physical deployments</text>
+
+            <!-- Hard Physical Walls Strip -->
+            <rect x="24" y="190" width="872" height="54" rx="5" fill="#f4ede1" stroke="#9b4019" stroke-width="1.5"/>
+            <rect x="24" y="190" width="7" height="54" rx="2" fill="#9b4019"/>
+            <text x="44" y="211" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#9b4019">PHYSICAL WALLS THAT REMAIN THROUGH 2031</text>
+            <text x="44" y="232" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#231c17">Partial sensor visibility · Real-world friction shifts · Gap between pretty video and physical task success</text>
+
+            <!-- Commercial Card 1 -->
+            <rect x="24" y="260" width="208" height="142" rx="5" fill="#f4ede1" stroke="#9b4019" stroke-width="1.5"/>
+            <rect x="24" y="260" width="208" height="6" rx="2" fill="#9b4019"/>
+            <text x="36" y="286" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#231c17">1. Friction-Shift Suite</text>
+            <text x="36" y="309" font-family="Source Sans 3, sans-serif" font-size="11" fill="#5c5046">Buyer: Robot &amp; vehicle teams</text>
+            <text x="36" y="330" font-family="Source Sans 3, sans-serif" font-size="11" fill="#231c17">Blocks 61-pt beauty proxy trap</text>
+            <rect x="34" y="356" width="188" height="28" rx="4" fill="#3a2e26"/>
+            <text x="128" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#e3b98f">Pre-flight compliance audit</text>
+
+            <!-- Commercial Card 2 -->
+            <rect x="245" y="260" width="208" height="142" rx="5" fill="#f4ede1" stroke="#3a2e26" stroke-width="1.5"/>
+            <rect x="245" y="260" width="208" height="6" rx="2" fill="#3a2e26"/>
+            <text x="257" y="286" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#231c17">2. Edge 3D Point Engine</text>
+            <text x="257" y="309" font-family="Source Sans 3, sans-serif" font-size="11" fill="#5c5046">Buyer: Drone &amp; factory arms</text>
+            <text x="257" y="330" font-family="Source Sans 3, sans-serif" font-size="11" fill="#231c17">Cuts 360° drift >10x under cap</text>
+            <rect x="255" y="356" width="188" height="28" rx="4" fill="#3a2e26"/>
+            <text x="349" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#e3b98f">Per-cluster software license</text>
+
+            <!-- Commercial Card 3 -->
+            <rect x="466" y="260" width="208" height="142" rx="5" fill="#f4ede1" stroke="#9b4019" stroke-width="1.5"/>
+            <rect x="466" y="260" width="208" height="6" rx="2" fill="#9b4019"/>
+            <text x="478" y="286" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#231c17">3. Flow-Action Compiler</text>
+            <text x="478" y="309" font-family="Source Sans 3, sans-serif" font-size="11" fill="#5c5046">Buyer: Physical AI labs</text>
+            <text x="478" y="330" font-family="Source Sans 3, sans-serif" font-size="11" fill="#231c17">Cuts lag from 810 ms to 190 ms</text>
+            <rect x="476" y="356" width="188" height="28" rx="4" fill="#3a2e26"/>
+            <text x="570" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#e3b98f">Per-cluster software license</text>
+
+            <!-- Commercial Card 4 -->
+            <rect x="687" y="260" width="208" height="142" rx="5" fill="#f4ede1" stroke="#266541" stroke-width="1.5"/>
+            <rect x="687" y="260" width="208" height="6" rx="2" fill="#266541"/>
+            <text x="699" y="286" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#231c17">4. Exact-Odds Safety Gate</text>
+            <text x="699" y="309" font-family="Source Sans 3, sans-serif" font-size="11" fill="#5c5046">Buyer: Vehicle &amp; surgical safety</text>
+            <text x="699" y="330" font-family="Source Sans 3, sans-serif" font-size="11" fill="#231c17">Blocks blurred &amp; jump paths</text>
+            <rect x="697" y="356" width="188" height="28" rx="4" fill="#3a2e26"/>
+            <text x="791" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#e3b98f">Managed safety service</text>
+          </svg>
+          <figcaption><strong>Figure 6 [3–5 Year Outlook]:</strong> Two-step flow shortcuts, persistent 3D point memory, and sub-200 ms action decoders make live control practical by 2031, while partial visibility, friction shifts, and the video-versus-physics gap remain permanent physical walls.</figcaption>
+        </figure>
+
+        <h3>Commercial Opportunities (2027–2031): Buyers, Products &amp; Moats</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Product Category</th><th>Primary Buyer</th><th>Measurable Cost or Risk Cut</th><th>Why Simple Monitors Cannot Copy It</th><th>Business Model</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>1. Closed-Loop Physical Evaluation &amp; Friction-Shift Suite</strong></td><td>Robot makers, warehouse teams, and vehicle safety groups</td><td>Prevents deploying pretty-video models that lose 61 points in physical task completion under friction shifts</td><td>Video sharpness scores miss closed-loop collapse; active friction-shift replay measures real task success</td><td>Pre-flight compliance audit</td></tr>
+              <tr><td><strong>2. Persistent 3D Scene-Memory Engine for Edge Hardware</strong></td><td>Drone, factory-arm, and mobile-robot platform teams</td><td>Cuts 360-degree camera drift by over 10x while keeping edge chip memory under hardware caps</td><td>Standard 2D video buffers drift and leak memory; error-gated 3D point anchors enforce loop closure and fixed memory caps</td><td>Per-cluster software license</td></tr>
+              <tr><td><strong>3. Fast Flow Distillation &amp; Action-Decoder Compiler</strong></td><td>Physical AI labs and embedded robotics teams</td><td>Cuts synchronous video control lag from 810 ms to under 190 ms while preserving training-time physics</td><td>Generic profilers only report slow frames; decoupling video training from direct action decoding removes the wait</td><td>Per-cluster software license</td></tr>
+              <tr><td><strong>4. Exact-Likelihood Physical Safety Gate</strong></td><td>Autonomous-vehicle, surgical-robot, and industrial safety officers</td><td>Flags impossible averaged paths and sudden teleport jumps before motor commands reach hardware</td><td>Squared-error alerts blur split obstacle paths into false averages; exact probability scoring separates valid branches cleanly</td><td>Managed safety and verification service</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 11 -->
       <section class="section" id="sec-table">
-        <div class="sec-kicker">Section 10 · Complete Evidence Ledger</div>
+        <div class="sec-kicker">Section 11 · Complete Evidence Ledger</div>
         <h2>Master Verification Table &amp; Five Disproof Tests</h2>
         <p>Every numerical claim in this whitepaper maps directly to one of the eight deterministic verification scripts recorded in <code>data/exports/lab-verification-results.json</code>.</p>
 

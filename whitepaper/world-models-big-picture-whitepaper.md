@@ -197,7 +197,34 @@ Benchmarks often rank world models using video aesthetics scores that measure vi
 
 ---
 
-## 10. Complete Verification Table, Three-Lens Synthesis & Five Disproof Tests
+## 10. Next 3–5 Years (2027–2031): Where the Field Is Headed & Commercial Opportunities `[3–5 Year Outlook]`
+
+> **Projection Boundary (`[3–5 Year Outlook]`):** This section presents forward-looking engineering and commercial projections for 2027–2031. It is separate from the verified `[Lab Check]` scripts and `[Published Paper]` measurements above.
+
+### What Gets Practical by 2027–2031 vs. Which Physical Walls Remain
+
+Over the next five years, world models will move from offline video demos into live physical control. Two-step flow video generators will replace slow 50-step samplers. That change cuts per-frame steps by 25 times. Persistent 3D point memory will lock room geometry across full camera orbits. Fast direct action decoders will run inside strict sub-200 millisecond robot budgets.
+
+These gains will make real-time control practical in warehouses, factories, and vehicles. However, three hard physical walls will remain through 2031:
+
+1. **Partial sensor visibility stays physical (`information`):** Single cameras cannot read hidden mass, back-side geometry, or velocity alone. Systems still need closed-loop filtering and live sensor updates.
+2. **Real-world friction shifts stay unavoidable (`sample_support`):** Wet floors, worn tires, and dusty belts fall outside training recordings. Robots still need fast closed-loop correction.
+3. **The gap between pretty video and task success stays fixed (`incentive_or_proxy_gap`):** Models ranked on sharp textures alone still fail closed-loop tasks. Teams must grade models on real physical completion.
+
+### Commercial Opportunities (2027–2031): Buyers, Products & Moats
+
+Robotics and vehicle teams cannot ship glossy video models that miss deadlines or drift in 3D space. Four concrete product categories fit this gap:
+
+| Product Category | Primary Buyer | Measurable Cost or Risk Cut | Why Simple Monitors Cannot Copy It | Business Model |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Closed-Loop Physical Evaluation & Friction-Shift Suite** | Robot makers, warehouse automation teams, and vehicle safety groups | Prevents deploying pretty-video models that drop 61 points in physical task completion under friction shifts | Video sharpness metrics and offline logs miss closed-loop control collapse; active friction-shift replay measures real task success | Pre-flight compliance audit |
+| **2. Persistent 3D Scene-Memory Engine for Edge Hardware** | Drone, factory-arm, and mobile-robot platform teams | Cuts 360-degree camera drift by over 10x while keeping edge chip memory strictly under hardware caps | Standard 2D video buffers drift and leak memory; error-gated 3D point anchors enforce loop closure and fixed memory ceilings | Per-cluster software license |
+| **3. Fast Flow Distillation & Action-Decoder Compiler** | Physical AI labs and embedded robotics teams | Cuts synchronous video control lag from 810 ms to under 190 ms while preserving training-time physics | Generic model profilers only report slow frames; decoupling video training from direct action decoding removes the wait | Per-cluster software license |
+| **4. Exact-Likelihood Physical Safety Gate** | Autonomous-vehicle, surgical-robot, and industrial safety officers | Flags impossible averaged paths and sudden teleport jumps before motor commands reach hardware | Squared-error alerts blur split obstacle paths into false averages; exact probability density scoring separates valid branches cleanly | Managed safety and verification service |
+
+---
+
+## 11. Complete Verification Table, Three-Lens Synthesis & Five Disproof Tests
 
 ### All 8 Verified Zero-GPU Labs (`data/exports/lab-verification-results.json`)
 
