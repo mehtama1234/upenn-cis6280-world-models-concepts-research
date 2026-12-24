@@ -78,7 +78,7 @@ def base_css(prefix: str = "") -> str:
       border: 1px solid var(--on-espresso-muted, var(--on-espresso));
       border-radius: 6px; padding: 0.75rem 0.9rem;
     }}
-    .wm-stat .num {{ white-space: nowrap; line-height: 1.2; font-family: var(--font-display, 'Fraunces', Georgia, serif); font-size: 1.6rem; font-weight: 700; color: var(--on-espresso); }}
+    .wm-stat .wm-num {{ white-space: nowrap; line-height: 1.2; font-family: var(--font-display, 'Fraunces', Georgia, serif); font-size: 1.6rem; font-weight: 700; color: var(--on-espresso); }}
     .wm-stat .lbl {{ font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif); font-size: 14px; color: var(--on-espresso-muted, var(--on-espresso)); text-transform: uppercase; letter-spacing: 0.05em; }}
     .wm-section {{ padding: 2.5rem 0; }}
     .wm-wrap.wm-section {{ padding: 2.5rem 1.25rem; }}
@@ -316,15 +316,15 @@ def build_index(tax: dict, packets: list[tuple[str, dict]], exp: dict, ext_idx: 
         <p class="lead">These are study notes on Penn CIS 6280, World Models, built from all {len(ext_idx)} lecture PDFs ({total_pages:,} slides). They are for readers who want to know how a program can work out what it cannot see and predict what happens when it acts. You will learn how a model tracks hidden state, plans inside a small learned space, keeps video and 3D scenes steady, and turns its guesses into actions.</p>
         <p class="ask">How can an agent predict tomorrow without memorizing every pixel?</p>
         <div>
-          <a class="wm-btn wm-btn-primary" href="themes.html">Explore 5 Themes &amp; {n_subthemes} Subthemes</a>
-          <a class="wm-btn wm-btn-ghost" href="lectures.html">Read All {len(packets)} Lecture Briefs</a>
-          <a class="wm-btn wm-btn-ghost" href="survey.html">Browse {n_resources}-Resource Survey</a>
+          <a class="wm-btn wm-btn-primary" href="themes.html">See the {n_themes} themes of the course</a>
+          <a class="wm-btn wm-btn-ghost" href="lectures.html">Read the {len(packets)} lecture write-ups</a>
+          <a class="wm-btn wm-btn-ghost" href="survey.html">See the {n_resources} syllabus readings</a>
         </div>
         <div class="wm-stats">
-          <div class="wm-stat"><div class="num">{len(ext_idx)}</div><div class="lbl">Source PDFs ({total_pages:,} Slides)</div></div>
-          <div class="wm-stat"><div class="num">{len(packets)}</div><div class="lbl">Validated Why-Ladder Briefs</div></div>
-          <div class="wm-stat"><div class="num">{n_themes} × {n_subthemes}</div><div class="lbl">Themes &amp; Subthemes</div></div>
-          <div class="wm-stat"><div class="num">{n_resources}</div><div class="lbl">Syllabus Resources Audited</div></div>
+          <div class="wm-stat"><div class="wm-num">{len(ext_idx)}</div><div class="lbl">Lecture PDFs read ({total_pages:,} slides)</div></div>
+          <div class="wm-stat"><div class="wm-num">{len(packets)}</div><div class="lbl">Lecture write-ups, each checked</div></div>
+          <div class="wm-stat"><div class="wm-num">{n_themes}</div><div class="lbl">Themes, split into {n_subthemes} subthemes</div></div>
+          <div class="wm-stat"><div class="wm-num">{n_resources}</div><div class="lbl">Syllabus readings, each checked</div></div>
         </div>
        </div>
        {hero_figure("Unit1Hero")}
