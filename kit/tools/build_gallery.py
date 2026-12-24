@@ -65,9 +65,9 @@ def gallery(kit=".", home="demo/index.html", phone_src=None):
     parts = []
     cards = [{"label": "Components", "value": "17 pieces", "note": "each with a live example"}, {"label": "Drawings", "value": f"{len(idx)} glyphs", "note": "the boards' own, plus 8 new"},
              {"label": "Charts", "value": "12 builders", "note": "data in, SVG out"}, {"label": "Runtime", "value": "0 requests", "note": "fonts and scripts are local"}]
-    parts.append(R.hero_html("Course kit · gallery", "k.", "Signal Desk look · from the boards", "Course kit",
+    parts.append(R.hero_html("Course kit · gallery", "k.", "House look · from the boards", "Course kit",
                              "Every piece of a course page, shown working. <i>Copy the markup under each one.</i>",
-                             "Taken from the Sense to Silicon and Atom to Answer boards: their stylesheet, their drawings, their type and colour tokens.", cards, home=home))
+                             "Taken from the house boards A and house boards B boards: their stylesheet, their drawings, their type and colour tokens.", cards, home=home))
     parts.append('<main id="main" style="display:contents">')
     parts.append(R.strip_html([{"label": "Styles", "value": "`tokens.css`, `boards.css`, `course.css`"}, {"label": "Scripts", "value": "`charts.js`, `course.js`"},
                                {"label": "Generator", "value": "`render_lecture.py`"}, {"label": "Themes", "value": "light and dark"}], "Gallery"))
@@ -136,9 +136,9 @@ def gallery(kit=".", home="demo/index.html", phone_src=None):
         add("Phone layout", "Every component above reflows at 390 px: one column, the panel under its prose, cards two by two, rows stacked. This frame shows a demo lecture at phone width.",
             f'<div style="display:flex;justify-content:center"><iframe src="{esc(phone_src)}" title="A demo lecture at phone width" loading="lazy" style="width:390px;max-width:100%;height:760px;border:1.5px solid var(--line-strong);border-radius:22px;background:var(--page)"></iframe></div>')
     # drawings
-    kinds = [("line", "The 41 problem drawings (Atom to Answer, As33Gallery): 2.5 px ink outline, one rust fill.", "ln"), ("filled", "Filled glyphs for sand tiles (Sense to Silicon and Atom to Answer boards).", ""),
-             ("course", "Drawn for the course kit in the same hand: one per lecture door, one per disturbance model.", ""), ("spot", "Mechanism sketches with labels (Atom to Answer, As20Domains).", ""),
-             ("mini", "Small filled marks, 40 and 52 grids (Sense to Silicon, Ch1CameraChallenge).", ""), ("icons", "Line icons on 24 and 40 grids; they take the text colour.", "")]
+    kinds = [("line", "The 41 problem drawings (house boards B, As33Gallery): 2.5 px ink outline, one rust fill.", "ln"), ("filled", "Filled glyphs for sand tiles (house boards A and house boards B boards).", ""),
+             ("course", "Drawn for the course kit in the same hand: one per lecture door, one per disturbance model.", ""), ("spot", "Mechanism sketches with labels (house boards B, As20Domains).", ""),
+             ("mini", "Small filled marks, 40 and 52 grids (house boards A, Ch1CameraChallenge).", ""), ("icons", "Line icons on 24 and 40 grids; they take the text colour.", "")]
     gal = ""
     for kind, text, cls in kinds:
         figs = "".join(f'<figure class="{cls}"><div>{(KIT / "glyphs" / g["file"]).read_text()}</div><figcaption>{g["kind"]}/{g["name"]}</figcaption></figure>' for g in idx if g["kind"] == kind)

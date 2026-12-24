@@ -1,6 +1,6 @@
 # Vendored course kit
 
-Copied from `course-concept-library`, branch `claude/course-kit`, commit `9fcb0c2` (kit/; first vendored at `da5a1bb`, re-vendored with scenes, KaTeX maths, components and slides.css, and the changes below merged back on top).
+Copied from `course-concept-library`, branch `main`, commit `4b94cb7` (kit/; re-copied on 2026-12-24 for the house style and with private names removed; earlier copy `9fcb0c2`; first vendored at `da5a1bb`, re-vendored with scenes, KaTeX maths, components and slides.css, and the changes below merged back on top).
 
 Changes made in this copy (to go back into the kit):
 

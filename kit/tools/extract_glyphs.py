@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Copy the boards' own drawings into kit/glyphs/ as inline-SVG partials, unchanged.
 
-Usage: python3 extract_glyphs.py <sense-to-silicon/project> <atom-to-answer/project>
+Usage: python3 extract_glyphs.py <boards-a/project> <boards-b/project>
 
 The drawings are taken as they are (paths, colours, stroke widths). The only edits are:
 the fixed width/height attributes are dropped so CSS can size the drawing, and class="kit-glyph"
@@ -44,8 +44,8 @@ def label(svg):
     m = re.search(r'aria-label="([^"]*)"', svg[: svg.find(">")])
     return html.unescape(m.group(1)) if m else ""
 
-def main(s2s, a2a):
-    s2s, a2a = Path(s2s), Path(a2a)
+def main(boards_a, boards_b):
+    boards_a, boards_b = Path(boards_a), Path(boards_b)
     index = []
     def save(kind, name, svg, source, lab=None):
         d = OUT / kind; d.mkdir(parents=True, exist_ok=True)
@@ -54,13 +54,13 @@ def main(s2s, a2a):
         index.append({"name": name, "kind": kind, "file": f"{kind}/{name}.svg", "viewBox": vb,
                       "label": lab if lab is not None else label(svg), "source": source})
     # 1. the 41 line drawings, one per problem
-    gal = [s for s in svgs(a2a / "As33Gallery.dc.html") if 'viewBox="0 0 240 150"' in s]
+    gal = [s for s in svgs(boards_b / "As33Gallery.dc.html") if 'viewBox="0 0 240 150"' in s]
     assert len(gal) == 41 == len(LINE_NAMES), len(gal)
     for name, svg in zip(LINE_NAMES, gal):
-        save("line", name, svg, "Atom to Answer · As33Gallery")
+        save("line", name, svg, "house boards B · As33Gallery")
     # 2. filled glyphs
     seen = set()
-    for board, f in [("Sense to Silicon · WsHome", s2s / "WsHome.dc.html"), ("Atom to Answer · As20Domains", a2a / "As20Domains.dc.html")]:
+    for board, f in [("house boards A · WsHome", boards_a / "WsHome.dc.html"), ("house boards B · As20Domains", boards_b / "As20Domains.dc.html")]:
         for svg in svgs(f):
             lab = label(svg)
             for pre, name in {**FILLED, **SPOT}.items():
@@ -85,7 +85,7 @@ def main(s2s, a2a):
     }
     sizes = r'viewBox="0 0 (380 190|24 24|40 40|52 52|240 116|280 130|240 130)"'
     got = set()
-    files = sorted(list(s2s.glob("*.dc.html")) + list(a2a.glob("*.dc.html")), key=lambda p: (p.parent != a2a, p.name))
+    files = sorted(list(boards_a.glob("*.dc.html")) + list(boards_b.glob("*.dc.html")), key=lambda p: (p.parent != boards_b, p.name))
     for f in files:
         n = 0
         for s in svgs(f):
@@ -96,7 +96,7 @@ def main(s2s, a2a):
             got.add(body)
             kind_name = picks.get(f.name[:-8], {}).get(n); n += 1
             if kind_name:
-                board = ("Sense to Silicon" if f.parent == s2s else "Atom to Answer") + " · " + f.name[:-8]
+                board = ("house boards A" if f.parent == boards_a else "house boards B") + " · " + f.name[:-8]
                 save(kind_name[0], kind_name[1], s, board, lab="")
     (OUT / "index.json").write_text(json.dumps(index, indent=1) + "\n")
     print(len(index), "glyphs")

@@ -24,9 +24,9 @@ def sections(add):
         "Put one in a lecture with <code>{\"scene\": {\"scene\": \"landscape\", \"args\": {...}}}</code> in the visuals file. See DRAWING.md, “Composing a scene”.")
     # ---- one board scene large, with its meaning strip
     big = R.scene_block({"board": "base-camps-mountain", "panel": "Board scene · `scenes.board('base-camps-mountain')`", "chip": "illustration",
-                         "caption": "Taken from the L&T canvas as it is. Pass `labels={n: 'words'}` to replace a label by its number.",
+                         "caption": "Taken from house boards C as it is. Pass `labels={n: 'words'}` to replace a label by its number.",
                          "meaning": [("Camps", "the steps of the method, in order"), ("Acclimatising", "evidence gathered before the next step"), ("Turning back", "stopping counts as a result"), ("Summit", "the claim, once every step holds")]})
-    big += R.scene_block({"board": "chip-layout", "panel": "Board scene · `scenes.board('chip-layout')`", "chip": "from the lecture", "caption": "The lab's converter layout from Sense to Silicon: 898 shapes on 21 layers.", "min_width": 620})
+    big += R.scene_block({"board": "chip-layout", "panel": "Board scene · `scenes.board('chip-layout')`", "chip": "from the lecture", "caption": "The lab's converter layout from house boards A: 898 shapes on 21 layers.", "min_width": 620})
     idx = SC.board_index(); groups = {}
     for i in idx: groups.setdefault(i["group"], []).append(i)
     titles = {"device": "Devices and cutaways", "place": "Places and sections", "metaphor": "Engineering-sheet metaphors", "storyboard": "Storyboard frames", "steps": "Steps, trails and ladders",
