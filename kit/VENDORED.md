@@ -1,6 +1,6 @@
 # Vendored course kit
 
-Copied from `course-concept-library`, branch `main`, commit `4b94cb7` (kit/; re-copied on 2026-12-24 for the house style and with private names removed; earlier copy `9fcb0c2`; first vendored at `da5a1bb`, re-vendored with scenes, KaTeX maths, components and slides.css, and the changes below merged back on top).
+Copied from `course-concept-library`, branch `main`, commit `76fe300` (kit/; re-copied on 2026-12-24 from `4b94cb7` for the house style and with private names removed, then moved to `76fe300` for Markdown rendering, first-screen slots and the chart, breadcrumb, text-size and label-colour fixes; this copy's `charts.js` edits were merged three ways onto `76fe300` with base kit `abb3379`; earlier copy `9fcb0c2`; first vendored at `da5a1bb`, re-vendored with scenes, KaTeX maths, components and slides.css, and the changes below merged back on top).
 
 Changes made in this copy (to go back into the kit):
 
