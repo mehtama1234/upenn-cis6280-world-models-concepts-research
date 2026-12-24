@@ -1,0 +1,154 @@
+<svg class="sd-cu__hero-svg sd-cu__hero-wide sd-cu__u4" viewBox="0 0 980 372" role="img" aria-label="An isometric drawing of three small machines on three plates. Guess each frame: a ring of eight camera views around a block, where a full turn ends at a dashed view with a rust line back to the first view, so the loop does not close. Keep points in 3D: the same ring, with a cloud of rust points at the centre that every view reads, and the full turn ends exactly on the first view. Follow the points: three layers, one for each moment in time, with dots that shift between layers, rust tracks through two of them, and a hand pushing from the side." focusable="false"><defs><pattern id="hw-u4" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch" x1="0" y1="0" x2="0" y2="6" />
+      </pattern>
+      </defs>
+      <g transform="translate(0 0)"><polygon class="shadow" fill="url(#hw-u4)" points="152,126 306,203 152,280 -2,203" />
+      <polygon class="slab fb" points="-2,199 152,276 152,269 -2,192" />
+      <polygon class="slab fa" points="306,199 152,276 152,269 306,192" />
+      <polygon class="slab ft" points="152,115 306,192 152,269 -2,192" />
+      <ellipse class="cl" cx="152" cy="191.8" rx="55" ry="27.5" />
+      <polygon class="f fb" points="134.4,192 152,200.8 152,180.8 134.4,172" />
+      <polygon class="f fa" points="169.6,192 152,200.8 152,180.8 169.6,172" />
+      <polygon class="f ft" points="152,163.2 169.6,172 152,180.8 134.4,172" />
+      <polygon class="f fb" points="194.7,219.5 207,225.7 207,216.7 194.7,210.5" />
+      <polygon class="f fa" points="219.3,219.5 207,225.7 207,216.7 219.3,210.5" />
+      <polygon class="f ft" points="207,204.3 219.3,210.5 207,216.7 194.7,210.5" />
+      <polygon class="f fb" points="139.7,230.9 152,237.1 152,228.1 139.7,221.9" />
+      <polygon class="f fa" points="164.3,230.9 152,237.1 152,228.1 164.3,221.9" />
+      <polygon class="f ft" points="152,215.7 164.3,221.9 152,228.1 139.7,221.9" />
+      <polygon class="f fb" points="84.7,219.5 97,225.7 97,216.7 84.7,210.5" />
+      <polygon class="f fa" points="109.3,219.5 97,225.7 97,216.7 109.3,210.5" />
+      <polygon class="f ft" points="97,204.3 109.3,210.5 97,216.7 84.7,210.5" />
+      <polygon class="f fb" points="61.9,192 74.2,198.2 74.2,189.2 61.9,183" />
+      <polygon class="f fa" points="86.5,192 74.2,198.2 74.2,189.2 86.5,183" />
+      <polygon class="f ft" points="74.2,176.8 86.5,183 74.2,189.2 61.9,183" />
+      <polygon class="f fb" points="84.7,164.5 97,170.7 97,161.7 84.7,155.5" />
+      <polygon class="f fa" points="109.3,164.5 97,170.7 97,161.7 109.3,155.5" />
+      <polygon class="f ft" points="97,149.3 109.3,155.5 97,161.7 84.7,155.5" />
+      <polygon class="f fb" points="139.7,153.1 152,159.3 152,150.3 139.7,144.1" />
+      <polygon class="f fa" points="164.3,153.1 152,159.3 152,150.3 164.3,144.1" />
+      <polygon class="f ft" points="152,137.9 164.3,144.1 152,150.3 139.7,144.1" />
+      <polygon class="f fb" points="194.7,164.5 207,170.7 207,161.7 194.7,155.5" />
+      <polygon class="f fa" points="219.3,164.5 207,170.7 207,161.7 219.3,155.5" />
+      <polygon class="f ft" points="207,149.3 219.3,155.5 207,161.7 194.7,155.5" />
+      <polygon class="f fb" points="217.5,192 229.8,198.2 229.8,189.2 217.5,183" />
+      <polygon class="f fa" points="242.1,192 229.8,198.2 229.8,189.2 242.1,183" />
+      <polygon class="f ft" points="229.8,176.8 242.1,183 229.8,189.2 217.5,183" />
+      <polygon class="dd" points="202.6,230.9 214.9,237.1 202.6,243.3 190.3,237.1" />
+      <path class="rl2" d="M207 219.2L202.6 236.8" />
+      <text class="call2" x="152" y="62" text-anchor="middle">Frame by frame, a full turn</text>
+      <text class="call2" x="152" y="82" text-anchor="middle">ends off the start</text>
+      <g class="lab-g"><text class="nm" x="152" y="312">Guess each frame</text>
+      <text class="sy" x="152" y="336">Each view built on the last</text>
+      <g class="ic" transform="translate(82 348) scale(1)"><path class="a" d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0" />
+      <path class="r" d="M9 9l6 6M15 9l-6 6" />
+      </g>
+      <text class="vd" x="112" y="366">The loop does not close</text>
+      </g>
+      </g>
+      <g transform="translate(338 0)"><polygon class="shadow" fill="url(#hw-u4)" points="152,126 306,203 152,280 -2,203" />
+      <polygon class="slab fb" points="-2,199 152,276 152,269 -2,192" />
+      <polygon class="slab fa" points="306,199 152,276 152,269 306,192" />
+      <polygon class="slab ft" points="152,115 306,192 152,269 -2,192" />
+      <ellipse class="cl" cx="152" cy="191.8" rx="55" ry="27.5" />
+      <circle class="dot kept" cx="152" cy="179" r="3.2" />
+      <circle class="dot kept" cx="174" cy="190" r="3.2" />
+      <circle class="dot kept" cx="152" cy="201" r="3.2" />
+      <circle class="dot kept" cx="130" cy="190" r="3.2" />
+      <circle class="dot kept" cx="152" cy="159" r="3.2" />
+      <circle class="dot kept" cx="174" cy="170" r="3.2" />
+      <circle class="dot kept" cx="152" cy="181" r="3.2" />
+      <circle class="dot kept" cx="130" cy="170" r="3.2" />
+      <circle class="dot kept" cx="152" cy="180" r="3.2" />
+      <circle class="dot kept" cx="163" cy="174.5" r="3.2" />
+      <circle class="dot kept" cx="163" cy="185.5" r="3.2" />
+      <circle class="dot kept" cx="141" cy="174.5" r="3.2" />
+      <polygon class="f fb" points="194.7,219.5 207,225.7 207,216.7 194.7,210.5" />
+      <polygon class="f fa" points="219.3,219.5 207,225.7 207,216.7 219.3,210.5" />
+      <polygon class="f ft" points="207,204.3 219.3,210.5 207,216.7 194.7,210.5" />
+      <polygon class="f fb" points="139.7,230.9 152,237.1 152,228.1 139.7,221.9" />
+      <polygon class="f fa" points="164.3,230.9 152,237.1 152,228.1 164.3,221.9" />
+      <polygon class="f ft" points="152,215.7 164.3,221.9 152,228.1 139.7,221.9" />
+      <polygon class="f fb" points="84.7,219.5 97,225.7 97,216.7 84.7,210.5" />
+      <polygon class="f fa" points="109.3,219.5 97,225.7 97,216.7 109.3,210.5" />
+      <polygon class="f ft" points="97,204.3 109.3,210.5 97,216.7 84.7,210.5" />
+      <polygon class="f fb" points="61.9,192 74.2,198.2 74.2,189.2 61.9,183" />
+      <polygon class="f fa" points="86.5,192 74.2,198.2 74.2,189.2 86.5,183" />
+      <polygon class="f ft" points="74.2,176.8 86.5,183 74.2,189.2 61.9,183" />
+      <polygon class="f fb" points="84.7,164.5 97,170.7 97,161.7 84.7,155.5" />
+      <polygon class="f fa" points="109.3,164.5 97,170.7 97,161.7 109.3,155.5" />
+      <polygon class="f ft" points="97,149.3 109.3,155.5 97,161.7 84.7,155.5" />
+      <polygon class="f fb" points="139.7,153.1 152,159.3 152,150.3 139.7,144.1" />
+      <polygon class="f fa" points="164.3,153.1 152,159.3 152,150.3 164.3,144.1" />
+      <polygon class="f ft" points="152,137.9 164.3,144.1 152,150.3 139.7,144.1" />
+      <polygon class="f fb" points="194.7,164.5 207,170.7 207,161.7 194.7,155.5" />
+      <polygon class="f fa" points="219.3,164.5 207,170.7 207,161.7 219.3,155.5" />
+      <polygon class="f ft" points="207,149.3 219.3,155.5 207,161.7 194.7,155.5" />
+      <polygon class="f fb" points="217.5,192 229.8,198.2 229.8,189.2 217.5,183" />
+      <polygon class="f fa" points="242.1,192 229.8,198.2 229.8,189.2 242.1,183" />
+      <polygon class="f ft" points="229.8,176.8 242.1,183 229.8,189.2 217.5,183" />
+      <polygon class="gp fb" points="194.7,219.5 207,225.7 207,216.7 194.7,210.5" />
+      <polygon class="gp fa" points="219.3,219.5 207,225.7 207,216.7 219.3,210.5" />
+      <polygon class="gp ft" points="207,204.3 219.3,210.5 207,216.7 194.7,210.5" />
+      <path class="cl" d="M152 221.9L152 178" />
+      <path class="cl" d="M74.2 183L152 178" />
+      <path class="cl" d="M207 155.5L152 178" />
+      <text class="call" x="152" y="62" text-anchor="middle">Points kept in 3D</text>
+      <text class="call2" x="152" y="86" text-anchor="middle">every view reads the same points</text>
+      <g class="lab-g"><text class="nm rust" x="152" y="312">Keep points in 3D</text>
+      <text class="sy" x="152" y="336">A scene apart from any camera</text>
+      <g class="ic" transform="translate(82 348) scale(1)"><path class="a" d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0" />
+      <path class="a" d="M8 12.5l2.8 2.8 5.2-6" />
+      </g>
+      <text class="vd rust" x="112" y="366">The loop closes</text>
+      </g>
+      </g>
+      <g transform="translate(676 0)"><polygon class="shadow" fill="url(#hw-u4)" points="152,126 306,203 152,280 -2,203" />
+      <polygon class="slab fb" points="-2,199 152,276 152,269 -2,192" />
+      <polygon class="slab fa" points="306,199 152,276 152,269 306,192" />
+      <polygon class="slab ft" points="152,115 306,192 152,269 -2,192" />
+      <polygon class="f fb" points="86,192 152,225 152,223 86,190" />
+      <polygon class="f fa" points="218,192 152,225 152,223 218,190" />
+      <polygon class="f ft" points="152,157 218,190 152,223 86,190" />
+      <circle class="dot" cx="143.2" cy="173.6" r="3.2" />
+      <circle class="dot kept" cx="176.2" cy="181.3" r="3.2" />
+      <circle class="dot kept" cx="160.8" cy="200" r="3.2" />
+      <circle class="dot" cx="130" cy="191.2" r="3.2" />
+      <circle class="dot" cx="152" cy="189" r="3.2" />
+      <polygon class="f fb" points="86,170 152,203 152,201 86,168" />
+      <polygon class="f fa" points="218,170 152,203 152,201 218,168" />
+      <polygon class="f ft" points="152,135 218,168 152,201 86,168" />
+      <circle class="dot" cx="144.7" cy="154.3" r="3.2" />
+      <circle class="dot kept" cx="180.6" cy="167" r="3.2" />
+      <circle class="dot kept" cx="165.2" cy="185.7" r="3.2" />
+      <circle class="dot" cx="131.5" cy="171.9" r="3.2" />
+      <circle class="dot" cx="153.5" cy="169.7" r="3.2" />
+      <polygon class="f fb" points="86,148 152,181 152,179 86,146" />
+      <polygon class="f fa" points="218,148 152,181 152,179 218,146" />
+      <polygon class="f ft" points="152,113 218,146 152,179 86,146" />
+      <circle class="dot" cx="146.3" cy="135" r="3.2" />
+      <circle class="dot kept" cx="185" cy="152.7" r="3.2" />
+      <circle class="dot kept" cx="169.6" cy="171.4" r="3.2" />
+      <circle class="dot" cx="133.1" cy="152.6" r="3.2" />
+      <circle class="dot" cx="155.1" cy="150.4" r="3.2" />
+      <path class="rl2" d="M176.2 181.3L180.6 167L185 152.7" />
+      <path class="rl2" d="M160.8 200L165.2 185.7L169.6 171.4" />
+      <polygon class="f fb" points="220.2,214 240,223.9 240,213.9 220.2,204" />
+      <polygon class="f fa" points="259.8,214 240,223.9 240,213.9 259.8,204" />
+      <polygon class="f ft" points="240,194.1 259.8,204 240,213.9 220.2,204" />
+      <polygon class="road" points="234.3,208.4 201.3,205.1 199.5,209.7 232.5,213" />
+      <polygon class="ah" points="197.1,206.8 217.1,202.9 212.5,214.3" />
+      <text class="call" x="152" y="62" text-anchor="middle">Points over time</text>
+      <text class="call2" x="152" y="86" text-anchor="middle">the action pushes, they move</text>
+      <g class="lab-g"><text class="nm" x="152" y="312">Follow the points</text>
+      <text class="sy" x="152" y="336">Forecast how they move</text>
+      <g class="ic" transform="translate(82 348) scale(1)"><path class="a" d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0" />
+      <path class="a" d="M8 12.5l2.8 2.8 5.2-6" />
+      </g>
+      <text class="vd" x="112" y="366">Where contact falls</text>
+      </g>
+      </g>
+      <path class="wire" d="M306 192H336" />
+      <path class="wirehead" d="M327 187L336 192L327 197" />
+      <path class="wire" d="M644 192H674" />
+      <path class="wirehead" d="M665 187L674 192L665 197" />
+      </svg>

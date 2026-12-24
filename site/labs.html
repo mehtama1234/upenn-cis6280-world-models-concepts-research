@@ -8,102 +8,128 @@
   <link rel="stylesheet" href="kit/tokens.css">
   <link rel="stylesheet" href="kit/site.css">
   <link rel="stylesheet" href="kit/boards.css">
+  <link rel="stylesheet" href="art.css">
   <style>
-    :root {
-      --wm-accent: #c8522a;
-      --wm-accent-soft: rgba(200, 82, 42, 0.12);
-    }
     body {
       margin: 0;
-      font-family: 'Source Serif 4', Georgia, serif;
-      background: var(--bg, #f7f4ee);
-      color: var(--ink, #1e1a17);
+      font-family: var(--font-body, 'Source Serif 4', Georgia, serif);
+      font-size: 17px;
+      background: var(--page);
+      color: var(--ink);
       line-height: 1.6;
     }
+    a { color: var(--ink); }
     .wm-nav {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(26, 22, 19, 0.96); color: #f6f1e8;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      padding: 0.75rem 1.5rem;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
-      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      background: var(--espresso); color: var(--on-espresso);
+      border-bottom: 1px solid var(--line);
+      padding: 0.2rem 1.25rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem;
+      font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif);
     }
-    .wm-nav a { color: #f6f1e8; text-decoration: none; font-weight: 600; letter-spacing: 0.02em; }
-    .wm-nav a:hover { color: #f28c63; }
-    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .wm-nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--on-espresso); font-weight: 600; font-size: 15px; letter-spacing: 0.02em; text-underline-offset: 3px; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 0 1.1rem; align-items: center; }
+    .wm-nav-links a { text-decoration: underline; }
+    .wm-nav > a { text-decoration: none; }
     .wm-hero {
-      background: #1d1815; color: #f7f2ea;
-      padding: 3.5rem 1.5rem 3rem;
-      border-bottom: 3px solid var(--wm-accent);
+      background: var(--espresso); color: var(--on-espresso);
+      padding: 2.6rem 0 2.4rem;
     }
-    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .wm-hero a { color: var(--on-espresso); }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; box-sizing: border-box; }
+    .wm-first { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+    .wm-first .art-fig { color: var(--ink); }
     .wm-kicker {
-      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
-      text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem;
-      color: #f28c63; font-weight: 700; margin-bottom: 0.5rem;
+      font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif);
+      text-transform: uppercase; letter-spacing: 0.1em; font-size: 14px;
+      color: var(--muted); font-weight: 700; margin-bottom: 0.5rem;
     }
-    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
-    .wm-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.2rem 0 0.9rem; color: #fffaf2; }
-    .wm-hero p.lead { font-size: 1.15rem; max-width: 760px; color: #dfd6ca; margin: 0 0 1.5rem; }
+    .wm-hero .wm-kicker { color: var(--on-espresso-muted, var(--on-espresso)); }
+    h1, h2, h3 { font-family: var(--font-display, 'Fraunces', Georgia, serif); line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(1.9rem, 4vw, 3rem); margin: 0.2rem 0 0.9rem; color: var(--on-espresso); display: flex; gap: 0.7rem; align-items: center; }
+    .wm-hero h1 .art-ic--lg { width: 44px; height: 44px; color: var(--ink); }
+    .wm-hero p.lead { font-size: 1.12rem; max-width: 760px; color: var(--on-espresso); margin: 0 0 1rem; }
+    .wm-hero p.ask { font-style: italic; font-size: 1.05rem; max-width: 760px; color: var(--on-espresso-muted, var(--on-espresso)); margin: 0 0 1.25rem; }
     .wm-stats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
-      margin-top: 1.75rem;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem;
+      margin-top: 1.25rem; max-width: 900px;
     }
     .wm-stat {
-      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 10px; padding: 1rem 1.1rem;
+      border: 1px solid var(--on-espresso-muted, var(--on-espresso));
+      border-radius: 6px; padding: 0.75rem 0.9rem;
     }
-    .wm-stat .num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #f28c63; }
-    .wm-stat .lbl { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.85rem; color: #d8cfc3; text-transform: uppercase; letter-spacing: 0.06em; }
+    .wm-stat .num { white-space: nowrap; line-height: 1.2; font-family: var(--font-display, 'Fraunces', Georgia, serif); font-size: 1.6rem; font-weight: 700; color: var(--on-espresso); }
+    .wm-stat .lbl { font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif); font-size: 14px; color: var(--on-espresso-muted, var(--on-espresso)); text-transform: uppercase; letter-spacing: 0.05em; }
     .wm-section { padding: 2.5rem 0; }
-    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .wm-wrap.wm-section { padding: 2.5rem 1.25rem; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.25rem; }
     .wm-card {
-      background: #fffdf9; border: 1px solid #e2dacd; border-radius: 10px;
-      padding: 1.35rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
+      padding: 1.35rem; min-width: 0;
     }
     .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-card h2 { display: flex; gap: 0.6rem; align-items: center; }
+    @media (max-width: 560px) { .wm-card { padding: 1.1rem 0.9rem; } .wm-card > .art-fig { margin: 0 -0.9rem; border-left: 0; border-right: 0; border-radius: 0; } }
+    .wm-card__top { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
     .wm-tag {
-      display: inline-block; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
-      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-      padding: 0.2rem 0.55rem; border-radius: 999px;
-      background: var(--wm-accent-soft); color: var(--wm-accent); margin-right: 0.35rem; margin-bottom: 0.35rem;
+      display: inline-block; font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif);
+      font-size: 14px; font-weight: 600; letter-spacing: 0.04em;
+      padding: 0.12rem 0.55rem; border-radius: 999px;
+      background: var(--page); color: var(--ink); border: 1px solid var(--line);
+      margin-right: 0.35rem; margin-bottom: 0.35rem;
     }
-    .wm-tag-dark { background: #26201c; color: #f6f1e8; }
+    .wm-tag-dark { background: var(--espresso); color: var(--on-espresso); border-color: var(--espresso); }
+    .wm-hero .wm-tag { background: transparent; color: var(--on-espresso); border-color: var(--on-espresso-muted, var(--on-espresso)); }
     .wm-btn {
-      display: inline-block; padding: 0.6rem 1.1rem; border-radius: 7px;
-      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700;
+      display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; padding: 0.4rem 1.1rem; border-radius: 6px;
+      font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif); font-weight: 700; font-size: 15px;
       text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
     }
-    .wm-btn-primary { background: var(--wm-accent); color: #fff; }
-    .wm-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
-    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
-    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2dacd; vertical-align: top; }
-    .wm-table th { font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: #665b50; }
-    .wm-bar-row { margin: 0.5rem 0; }
-    .wm-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; }
-    .wm-bar-track { height: 12px; background: #ebe4d8; border-radius: 6px; overflow: hidden; margin-top: 0.2rem; }
-    .wm-bar-fill { height: 100%; background: var(--wm-accent); border-radius: 6px; }
+    .wm-hero .wm-btn-primary { background: var(--on-espresso); color: var(--espresso); }
+    .wm-hero .wm-btn-ghost { background: transparent; color: var(--on-espresso); border: 1px solid var(--on-espresso-muted, var(--on-espresso)); }
+    .wm-steps { margin: 1.5rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 0.9rem; }
+    .wm-steps li { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 1rem 1.1rem; }
+    .wm-steps .art-ic { display: block; margin-bottom: 0.4rem; }
+    .wm-steps b { display: block; font-family: var(--font-label, system-ui, sans-serif); font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; }
+    .wm-steps strong { display: block; font-family: var(--font-display, Georgia, serif); font-size: 1.05rem; margin: 0.2rem 0; }
+    .wm-steps span { font-size: 15px; color: var(--muted); }
+    .wm-table-wrap { overflow-x: auto; }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 15px; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .wm-table th { font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif); text-transform: uppercase; font-size: 14px; letter-spacing: 0.05em; color: var(--muted); }
+    .wm-table td a { display: inline-flex; gap: 0.5rem; align-items: flex-start; }
+    .wm-table td a .art-ic { margin-top: 2px; }
     .wm-prov {
-      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.82rem;
-      background: #f1ebe0; border-left: 3px solid var(--wm-accent); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
-      margin: 1rem 0; word-break: break-word;
+      font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif); font-size: 15px;
+      background: var(--page); border-left: 3px solid var(--ink); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; overflow-wrap: anywhere;
     }
-    details { background: #f8f4ec; border: 1px solid #e2dacd; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
-    summary { cursor: pointer; font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-weight: 700; }
+    code { overflow-wrap: anywhere; }
+    .wm-charts { display: grid; gap: 1rem; margin-top: 0.85rem; }
+    .wm-topics { background: var(--paper); border-bottom: 1px solid var(--line); }
+    .wm-topics details { background: transparent; border: 0; padding: 0; margin: 0; }
+    .wm-topics summary { display: flex; align-items: center; min-height: 44px; font-size: 15px; }
+    .wm-topics ul { list-style: none; margin: 0; padding: 0 0 0.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 0 1.1rem; }
+    .wm-topics a { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; font-family: var(--font-label, system-ui, sans-serif); font-size: 15px; color: var(--ink); }
+    .wm-topics a[aria-current] { font-weight: 700; text-decoration-thickness: 2px; }
+    .wm-pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: 1.5rem; }
+    .wm-pager a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-family: var(--font-label, system-ui, sans-serif); font-size: 15px; }
+    details { background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif); font-weight: 700; }
     footer {
-      background: #1d1815; color: #c7bdb0; padding: 2rem 1.5rem; margin-top: 3rem;
-      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif; font-size: 0.9rem;
+      background: var(--espresso); color: var(--on-espresso); padding: 2rem 0; margin-top: 3rem;
+      font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif); font-size: 15px;
     }
-    footer a { color: #f28c63; }
+    footer a { color: var(--on-espresso); }
   </style>
 
 </head>
 <body>
   
   <nav class="wm-nav">
-    <a href="earlier-index.html">CIS 6280 · World Models Desk</a>
+    <a href="index.html">CIS 6280 · World Models Desk</a>
     <div class="wm-nav-links">
-      <a href="earlier-index.html">Start</a>
+      <a href="index.html">Start</a>
       <a href="themes.html">Themes &amp; Subthemes</a>
       <a href="lectures.html">20 Lecture Briefs</a>
       <a href="survey.html">35-Resource Survey</a>
@@ -115,7 +141,7 @@
     <header class="wm-hero">
       <div class="wm-wrap">
         <div class="wm-kicker">Zero-GPU Deterministic Verification Labs</div>
-        <h1>Measured Local Reruns Across All 5 Themes</h1>
+        <h1>Simulated Local Reruns Across All 5 Themes</h1>
         <p class="lead">Reproducible pure-Python simulations in <code>experiments/run_all.py</code> testing each theme's core causal claim without GPUs or external packages.</p>
       </div>
     </header>
@@ -124,93 +150,37 @@
           <div class="wm-kicker">exp1_kalman_vs_open_loop · information</div>
           <h3>Kalman Belief-State Filtering vs. Open-Loop Rollout</h3>
           <p>Closed-loop belief filtering cuts position RMSE well below both raw noisy sensing and unanchored open-loop rollouts.</p>
-          <div style="margin-top:0.85rem;">
-            <div class="wm-bar-row">
-              <div class="wm-bar-label"><span>Open-Loop Rollout RMSE</span><strong>3.3985</strong></div>
-              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:100.0%"></div></div>
-            </div>
-            <div class="wm-bar-row">
-              <div class="wm-bar-label"><span>Raw Noisy Observation RMSE</span><strong>0.4507</strong></div>
-              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:13.3%"></div></div>
-            </div>
-            <div class="wm-bar-row">
-              <div class="wm-bar-label"><span>Kalman Belief Filter RMSE</span><strong>0.2208</strong></div>
-              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:6.5%"></div></div>
-            </div></div>
+          <div class="wm-charts"><figure class="art-fig"><figcaption class="art-fig__head"><span>Kalman Belief-State Filtering vs. Open-Loop Rollout</span><span class="art-chip art-chip--simulated">Simulated</span></figcaption><ul class="art-bars" role="list"><li><span class="art-bars__lab">Open-Loop Rollout RMSE</span><span class="art-bars__lane"><span class="art-bars__bar art-bars__bar--soft" style="width:100.00%"></span></span><span class="art-bars__val">3.3985</span></li><li><span class="art-bars__lab">Raw Noisy Observation RMSE</span><span class="art-bars__lane"><span class="art-bars__bar art-bars__bar--soft" style="width:13.26%"></span></span><span class="art-bars__val">0.4507</span></li><li><span class="art-bars__lab">Kalman Belief Filter RMSE</span><span class="art-bars__lane"><span class="art-bars__bar" style="width:6.50%"></span></span><span class="art-bars__val">0.2208</span></li></ul><p class="art-bars__axis">Lower is better. Bars start at zero.</p><p class="art-fig__src">Source: <code>experiments/results/summary.json</code>, written by <code>experiments/run_all.py</code></p></figure></div>
         </section>
         <section class="wm-card" style="margin-bottom:1.25rem;">
           <div class="wm-kicker">exp2_jepa_vs_pixel_distractor · information</div>
           <h3>Latent Action-Prediction (JEPA) vs. Pixel Reconstruction Under Distractors</h3>
           <p>When high-variance background distractors dominate pixel variance, reconstruction bottlenecks spend all capacity on noise while action-conditioned latent prediction captures 2/2 controllable dimensions.</p>
-          <div style="margin-top:0.85rem;">
-            <div class="wm-bar-row">
-              <div class="wm-bar-label"><span>Pixel-Recon Bottleneck Planning MSE</span><strong>1.0</strong></div>
-              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:100.0%"></div></div>
-            </div>
-            <div class="wm-bar-row">
-              <div class="wm-bar-label"><span>JEPA Latent-Prediction Planning MSE</span><strong>0.0001</strong></div>
-              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:4.0%"></div></div>
-            </div></div>
+          <div class="wm-charts"><figure class="art-fig"><figcaption class="art-fig__head"><span>Latent Action-Prediction (JEPA) vs. Pixel Reconstruction Under Distractors</span><span class="art-chip art-chip--simulated">Simulated</span></figcaption><ul class="art-bars" role="list"><li><span class="art-bars__lab">Pixel-Recon Bottleneck Planning MSE</span><span class="art-bars__lane"><span class="art-bars__bar art-bars__bar--soft" style="width:100.00%"></span></span><span class="art-bars__val">1.0</span></li><li><span class="art-bars__lab">JEPA Latent-Prediction Planning MSE</span><span class="art-bars__lane"><span class="art-bars__bar" style="width:0.01%"></span></span><span class="art-bars__val">0.0001</span></li></ul><p class="art-bars__axis">Lower is better. Bars start at zero.</p><p class="art-fig__src">Source: <code>experiments/results/summary.json</code>, written by <code>experiments/run_all.py</code></p></figure></div>
         </section>
         <section class="wm-card" style="margin-bottom:1.25rem;">
           <div class="wm-kicker">exp3_self_forcing_and_flow_steps · feedback_or_delay</div>
           <h3>Autoregressive Rollout Drift (Teacher vs. Self Forcing) &amp; Flow-Map Sampling</h3>
           <p>Training on self-generated rollouts bounds 50-step drift, while 2-step flow maps match 50-step ODE accuracy at 25x fewer function evaluations.</p>
-          <div style="margin-top:0.85rem;">
-            <div class="wm-bar-row">
-              <div class="wm-bar-label"><span>Teacher Forcing (50-step Drift)</span><strong>4.2374</strong></div>
-              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:100.0%"></div></div>
-            </div>
-            <div class="wm-bar-row">
-              <div class="wm-bar-label"><span>Self Forcing (50-step Drift)</span><strong>0.3806</strong></div>
-              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:9.0%"></div></div>
-            </div>
-            <div class="wm-bar-row">
-              <div class="wm-bar-label"><span>Naive 2-Step Euler Error</span><strong>0.5183</strong></div>
-              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:12.2%"></div></div>
-            </div>
-            <div class="wm-bar-row">
-              <div class="wm-bar-label"><span>Distilled 2-Step Flow Map Error</span><strong>0.0064</strong></div>
-              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:4.0%"></div></div>
-            </div></div>
+          <div class="wm-charts"><figure class="art-fig"><figcaption class="art-fig__head"><span>Teacher Forcing (50-step Drift) vs. Self Forcing (50-step Drift)</span><span class="art-chip art-chip--simulated">Simulated</span></figcaption><ul class="art-bars" role="list"><li><span class="art-bars__lab">Teacher Forcing (50-step Drift)</span><span class="art-bars__lane"><span class="art-bars__bar art-bars__bar--soft" style="width:100.00%"></span></span><span class="art-bars__val">4.2374</span></li><li><span class="art-bars__lab">Self Forcing (50-step Drift)</span><span class="art-bars__lane"><span class="art-bars__bar" style="width:8.98%"></span></span><span class="art-bars__val">0.3806</span></li></ul><p class="art-bars__axis">Lower is better. Bars start at zero.</p><p class="art-fig__src">Source: <code>experiments/results/summary.json</code>, written by <code>experiments/run_all.py</code></p></figure><figure class="art-fig"><figcaption class="art-fig__head"><span>Naive 2-Step Euler Error vs. Distilled 2-Step Flow Map Error</span><span class="art-chip art-chip--simulated">Simulated</span></figcaption><ul class="art-bars" role="list"><li><span class="art-bars__lab">Naive 2-Step Euler Error</span><span class="art-bars__lane"><span class="art-bars__bar art-bars__bar--soft" style="width:100.00%"></span></span><span class="art-bars__val">0.5183</span></li><li><span class="art-bars__lab">Distilled 2-Step Flow Map Error</span><span class="art-bars__lane"><span class="art-bars__bar" style="width:1.23%"></span></span><span class="art-bars__val">0.0064</span></li></ul><p class="art-bars__axis">Lower is better. Bars start at zero.</p><p class="art-fig__src">Source: <code>experiments/results/summary.json</code>, written by <code>experiments/run_all.py</code></p></figure></div>
         </section>
         <section class="wm-card" style="margin-bottom:1.25rem;">
           <div class="wm-kicker">exp4_3d_consistency_vs_2d_drift · boundary_constraint</div>
           <h3>360-Degree Loop-Closure Consistency: Persistent 3D Points vs. 2D Frame Rollout</h3>
           <p>Maintaining explicit 3D geometry preserves camera loop-closure consistency, whereas 2D frame-by-frame prediction drifts by over 10 pixels on a 360-degree turn.</p>
-          <div style="margin-top:0.85rem;">
-            <div class="wm-bar-row">
-              <div class="wm-bar-label"><span>2D Frame Rollout Loop Error (px)</span><strong>11.21</strong></div>
-              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:100.0%"></div></div>
-            </div>
-            <div class="wm-bar-row">
-              <div class="wm-bar-label"><span>3D Persistent PointWorld Error (px)</span><strong>1.02</strong></div>
-              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:9.1%"></div></div>
-            </div></div>
+          <div class="wm-charts"><figure class="art-fig"><figcaption class="art-fig__head"><span>360-Degree Loop-Closure Consistency: Persistent 3D Points vs. 2D Frame Rollout</span><span class="art-chip art-chip--simulated">Simulated</span></figcaption><ul class="art-bars" role="list"><li><span class="art-bars__lab">2D Frame Rollout Loop Error (px)</span><span class="art-bars__lane"><span class="art-bars__bar art-bars__bar--soft" style="width:100.00%"></span></span><span class="art-bars__val">11.21</span></li><li><span class="art-bars__lab">3D Persistent PointWorld Error (px)</span><span class="art-bars__lane"><span class="art-bars__bar" style="width:9.10%"></span></span><span class="art-bars__val">1.02</span></li></ul><p class="art-bars__axis">Lower is better. Bars start at zero.</p><p class="art-fig__src">Source: <code>experiments/results/summary.json</code>, written by <code>experiments/run_all.py</code></p></figure></div>
         </section>
         <section class="wm-card" style="margin-bottom:1.25rem;">
           <div class="wm-kicker">exp5_sim2real_and_wam_planning · sample_support</div>
           <h3>Sim-to-Real Friction Shift: Nominal Policy vs. Domain Randomization vs. Adaptive WAM</h3>
           <p>When real-world actuator gain drops to 0.45x nominal, an online-adapted world-action model closes the sim-to-real gap faster than both nominal policies and static domain randomization.</p>
-          <div style="margin-top:0.85rem;">
-            <div class="wm-bar-row">
-              <div class="wm-bar-label"><span>Nominal Policy (Sim-Only) Cost</span><strong>0.1452</strong></div>
-              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:100.0%"></div></div>
-            </div>
-            <div class="wm-bar-row">
-              <div class="wm-bar-label"><span>Domain-Randomized Policy Cost</span><strong>0.0689</strong></div>
-              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:47.5%"></div></div>
-            </div>
-            <div class="wm-bar-row">
-              <div class="wm-bar-label"><span>Online-Adapted WAM Cost</span><strong>0.0162</strong></div>
-              <div class="wm-bar-track"><div class="wm-bar-fill" style="width:11.2%"></div></div>
-            </div></div>
+          <div class="wm-charts"><figure class="art-fig"><figcaption class="art-fig__head"><span>Sim-to-Real Friction Shift: Nominal Policy vs. Domain Randomization vs. Adaptive WAM</span><span class="art-chip art-chip--simulated">Simulated</span></figcaption><ul class="art-bars" role="list"><li><span class="art-bars__lab">Nominal Policy (Sim-Only) Cost</span><span class="art-bars__lane"><span class="art-bars__bar art-bars__bar--soft" style="width:100.00%"></span></span><span class="art-bars__val">0.1452</span></li><li><span class="art-bars__lab">Domain-Randomized Policy Cost</span><span class="art-bars__lane"><span class="art-bars__bar art-bars__bar--soft" style="width:47.45%"></span></span><span class="art-bars__val">0.0689</span></li><li><span class="art-bars__lab">Online-Adapted WAM Cost</span><span class="art-bars__lane"><span class="art-bars__bar" style="width:11.16%"></span></span><span class="art-bars__val">0.0162</span></li></ul><p class="art-bars__axis">Lower is better. Bars start at zero.</p><p class="art-fig__src">Source: <code>experiments/results/summary.json</code>, written by <code>experiments/run_all.py</code></p></figure></div>
         </section></main>
     
   
   <footer>
     <div class="wm-wrap">
-      <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      <strong>UPenn CIS 6280 · World Models (Fall 2026)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
       All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
     </div>
   </footer>

@@ -1,0 +1,103 @@
+/* House drawing styles for this site. The drawings come from the house course boards; colours are the kit's tokens, so dark mode follows the system. */
+
+/* Text sizes the drawings use (the kit's own sizes; nothing under 14 px). */
+.art{--text-14:14px;--text-15:15px;--text-16:16px;--text-17:17px;--text-18:18px;--text-19:19px;--text-20:20px;--text-21:21px;--text-22:22px;--text-24:24px;--text-26:26px;--text-28:28px;--text-30:30px;--text-34:34px;--font-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--radius:6px;--radius-inner:4px;--stroke-board:1px;color:var(--ink)}
+.art svg{max-width:100%}
+.art .sd-cu__hero-svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+.art .sd-cu__hero-tall{display:none;max-width:360px;margin:0 auto}
+@media (max-width:1020px){.art .sd-cu__hero-wide{display:none}.art .sd-cu__hero-tall{display:block}}
+/* The figure frame: title, one evidence label, the drawing on page colour, a plain caption, the source. */
+.art-fig{box-sizing:border-box;margin:0;padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:6px;color:var(--ink);display:flex;flex-direction:column;gap:10px;min-width:0}
+.art-fig__head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;font:600 14px/1.3 var(--font-label);letter-spacing:.06em;text-transform:uppercase}
+.art-fig__pad{background:var(--page);border-radius:4px;padding:10px 6px;overflow-x:auto}
+.art-fig__pad .iso-c{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+.art-fig__cap{margin:0;font:400 16px/1.5 var(--font-body);color:var(--ink)}
+.art-fig__src{margin:0;font:500 14px/1.4 var(--font-label);color:var(--muted)}
+.art-chip{display:inline-flex;align-items:center;min-height:28px;padding:2px 10px;border-radius:999px;font:600 14px/1 var(--font-label);letter-spacing:.04em;text-transform:none;color:var(--ink);background:var(--page);border:1.5px solid var(--ink)}
+.art-chip--illustrative{border-style:dotted}
+.art-chip--simulated,.art-chip--planning-estimate,.art-chip--assumed{border-style:dashed}
+.art-chip--not-known{border-style:dashed;color:var(--muted);border-color:var(--muted)}
+
+/* Line icons: 24 px, stroke only, the colour of the text beside them. */
+.art-ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-5px}
+.art-ic--lg{width:34px;height:34px;padding:4px;box-sizing:border-box;border:1px solid var(--line);border-radius:6px;background:var(--page)}
+.art-ic .dot{fill:currentColor;stroke:none}
+
+/* Hand-drawn bar charts in ink, to scale; words are HTML so they stay 14 px or more on a phone. */
+.art-bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.art-bars li{display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr) 9.5rem;gap:4px 14px;align-items:center}
+.art-bars__lab{font:500 15px/1.3 var(--font-label);color:var(--ink)}
+.art-bars__lane{display:block;min-width:0;border-left:1.5px solid var(--ink);padding:3px 0}
+.art-bars__bar{display:block;height:18px;min-width:2px;background:var(--ink);border-radius:0 2px 2px 0}
+.art-bars__bar--soft{background:var(--paper);border:1.5px solid var(--ink);border-left:0;box-sizing:border-box}
+.art-bars__val{font:600 15px/1.25 var(--font-label);color:var(--ink)}
+.art-bars__axis{font:500 14px/1.3 var(--font-label);color:var(--muted);margin:4px 0 0}
+@media (max-width:560px){.art-bars li{grid-template-columns:minmax(0,1fr) 7.5rem}.art-bars__lab{grid-column:1 / -1}}
+
+/* Drawing parts */
+.art .sd-cu__hero-svg .f{stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+.art .sd-cu__hero-svg .ft{fill:var(--paper)}
+.art .sd-cu__hero-svg .fb{fill:var(--page)}
+.art .sd-cu__hero-svg .fa{fill:var(--sand)}
+.art .sd-cu__hero-svg .slab.ft{fill:var(--paper)}
+.art .sd-cu__hero-svg .slab.fb{fill:var(--sand)}
+.art .sd-cu__hero-svg .slab.fa{fill:var(--sand)}
+.art .sd-cu__hero-svg .gp{stroke:var(--rust);stroke-width:1.5;stroke-linejoin:round}
+.art .sd-cu__hero-svg .gp.ft{fill:var(--peach)}
+.art .sd-cu__hero-svg .gp.fb{fill:var(--paper)}
+.art .sd-cu__hero-svg .gp.fa{fill:var(--peach)}
+.art .sd-cu__hero-svg .lintel{fill:var(--peach);stroke:var(--rust);stroke-width:1.5;stroke-linejoin:round}
+.art .sd-cu__hero-svg .bar{fill:none;stroke:var(--rust);stroke-width:1.5;stroke-linecap:round}
+.art .sd-cu__hero-svg .road{fill:var(--sand);stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+.art .sd-cu__hero-svg .cl{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:1 6;stroke-linecap:round}
+.art .sd-cu__hero-svg .ah{fill:var(--ink)}
+.art .sd-cu__hero-svg .shadow{stroke:none}
+.art .sd-cu__hero-svg .hatch{stroke:var(--muted);stroke-width:1;stroke-opacity:.5}
+.art .sd-cu__hero-svg .dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
+.art .sd-cu__hero-svg .dot.kept{fill:var(--rust);stroke:var(--rust)}
+.art .sd-cu__hero-svg .dot.off{fill:var(--sand);stroke:var(--muted);stroke-dasharray:2 2}
+.art .sd-cu__hero-svg .nl{font:600 var(--text-18) var(--font-display);fill:var(--ink);text-anchor:middle}
+.art .sd-cu__hero-svg .nm{font:600 var(--text-24) var(--font-display);fill:var(--ink);text-anchor:middle}
+.art .sd-cu__hero-svg .sy{font:500 var(--text-16) var(--font-label);fill:var(--muted);text-anchor:middle}
+.art .sd-cu__hero-svg .vd{font:600 var(--text-17) var(--font-label);fill:var(--ink);text-anchor:start}
+.art .sd-cu__hero-svg .rust{fill:var(--rust)}
+.art .sd-cu__hero-svg .wire{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:1 7;stroke-linecap:round}
+.art .sd-cu__hero-svg .wirehead{fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.art .sd-cu__hero-svg .lead{fill:none;stroke:var(--rust);stroke-width:1.5}
+.art .sd-cu__hero-svg .call{font:600 var(--text-20) var(--font-display);fill:var(--rust)}
+.art .sd-cu__hero-svg .call2{font:500 var(--text-16) var(--font-label);fill:var(--rust)}
+.art .sd-cu__hero-svg .ic{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.art .sd-cu__hero-svg .ic .r{stroke:var(--rust)}
+.art .sd-cu__hero-svg .gh{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 3;stroke-linejoin:round}
+.art .sd-cu__hero-svg .ml{fill:var(--peach);fill-opacity:.28;stroke:var(--ink);stroke-width:1.2;stroke-dasharray:1 5;stroke-linecap:round}
+.art .sd-cu__u1 .dd{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4;stroke-linejoin:round;stroke-linecap:round}
+.art .sd-cu__u1 .ddr{fill:none;stroke:var(--rust);stroke-width:1.8;stroke-dasharray:5 4;stroke-linecap:round}
+.art .sd-cu__hero-svg.sd-cu__w2 .dd{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4;stroke-linejoin:round;stroke-linecap:round}
+.art .sd-cu__hero-svg.sd-cu__w2 .il{stroke:var(--ink);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.art .sd-cu__hero-svg.sd-cu__w2 .fillr{fill:var(--rust);stroke:none}
+.art .sd-cu__hero-svg.sd-cu__w2 .mid{text-anchor:middle}
+.art .sd-cu__hero-svg.sd-cu__u3 .dd{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4;stroke-linejoin:round;stroke-linecap:round}
+.art .sd-cu__hero-svg.sd-cu__u3 .rl2{stroke:var(--rust);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.art .sd-cu__hero-svg.sd-cu__u3 .il{stroke:var(--ink);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.art .sd-cu__hero-svg.sd-cu__u3 .mid{text-anchor:middle}
+.art .sd-cu__hero-svg.sd-cu__u3 .end{text-anchor:end}
+.art .sd-cu__u4 .dd{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4;stroke-linejoin:round;stroke-linecap:round}
+.art .sd-cu__u4 .rl2{stroke:var(--rust);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.art .sd-cu__u4 .il{stroke:var(--ink);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.art .sd-cu__u4 .mid{text-anchor:middle}
+.art .sd-cu__u4 .end{text-anchor:end}
+.art .sd-cu__hero-svg.sd-cu__u5 .dd{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4;stroke-linejoin:round;stroke-linecap:round}
+.art .sd-cu__hero-svg.sd-cu__u5 .il{stroke:var(--ink);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.art .sd-cu__hero-svg.sd-cu__u5 .mid{text-anchor:middle}
+
+/* One rust mark: callout words and leaders are ink; only the part in focus stays rust. */
+.art .iso text.call,.art .sd-cu__hero-svg text.call{fill:var(--ink)}
+.art .iso text.call2,.art .sd-cu__hero-svg text.call2{fill:var(--muted)}
+.art .iso path.lead,.art .sd-cu__hero-svg path.lead{stroke:var(--muted)}
+.art .iso text.rust,.art .sd-cu__hero-svg text.rust{fill:var(--ink)}
+.art .ic path.r,.art .ic line.r,.art .ic circle.r,.art .sd-cu__hero-svg .ic .r{stroke:var(--ink)}
+.art .ic .rf{fill:var(--ink)}
+/* The phone version: its title line is set smaller so it fits the 320-wide sheet. */
+.art .sd-cu__hero-tall text.nm{font-size:18px}
+/* On a phone the frame gives the drawing as much width as it can, so its words stay 14 px or more. */
+@media (max-width:560px){.art-fig{padding:10px 6px}.art-fig__head,.art-fig__cap,.art-fig__src{padding:0 6px}.art-fig__pad{padding:6px 0}}

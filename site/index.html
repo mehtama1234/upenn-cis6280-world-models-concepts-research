@@ -4,678 +4,217 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Start · CIS 6280 World Models</title>
+  
   <link rel="stylesheet" href="kit/tokens.css">
   <link rel="stylesheet" href="kit/site.css">
   <link rel="stylesheet" href="kit/boards.css">
+  <link rel="stylesheet" href="art.css">
   <style>
-    :root {
-      --wm-accent: #c8522a;
-      --wm-accent-hover: #a9401d;
-      --wm-accent-soft: rgba(200, 82, 42, 0.12);
-      --wm-espresso: #1d1815;
-      --wm-cream: #f7f4ee;
-      --wm-card: #fffdf9;
-      --wm-border: #e2dacd;
-      --wm-ink: #1e1a17;
-      --wm-muted: #5a5147;
-    }
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-    html, body {
-      margin: 0;
-      padding: 0;
-      max-width: 100%;
-      overflow-x: clip;
-    }
     body {
-      font-family: 'Source Serif 4', Georgia, serif;
-      background: var(--bg, var(--wm-cream));
-      color: var(--ink, var(--wm-ink));
+      margin: 0;
+      font-family: var(--font-body, 'Source Serif 4', Georgia, serif);
+      font-size: 17px;
+      background: var(--page);
+      color: var(--ink);
       line-height: 1.6;
     }
-    img, svg {
-      max-width: 100%;
-      height: auto;
-      display: block;
-    }
+    a { color: var(--ink); }
     .wm-nav {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(26, 22, 19, 0.97);
-      color: #f6f1e8;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 0.75rem 1.25rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem 1.25rem;
-      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+      position: sticky; top: 0; z-index: 40;
+      background: var(--espresso); color: var(--on-espresso);
+      border-bottom: 1px solid var(--line);
+      padding: 0.2rem 1.25rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem;
+      font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif);
     }
-    .wm-nav a {
-      color: #f6f1e8;
-      text-decoration: none;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      font-size: 0.95rem;
-    }
-    .wm-nav a:hover {
-      color: #f28c63;
-    }
-    .wm-nav-brand {
-      font-size: 1rem;
-      font-weight: 700;
-    }
-    .wm-nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.65rem 1.05rem;
-      align-items: center;
-    }
-    .wm-nav-links a.wm-nav-pill {
-      background: var(--wm-accent);
-      color: #ffffff;
-      padding: 0.25rem 0.65rem;
-      border-radius: 5px;
-    }
-    .wm-nav-links a.wm-nav-pill:hover {
-      background: var(--wm-accent-hover);
-      color: #ffffff;
-    }
+    .wm-nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--on-espresso); font-weight: 600; font-size: 15px; letter-spacing: 0.02em; text-underline-offset: 3px; }
+    .wm-nav-links { display: flex; flex-wrap: wrap; gap: 0 1.1rem; align-items: center; }
+    .wm-nav-links a { text-decoration: underline; }
+    .wm-nav > a { text-decoration: none; }
     .wm-hero {
-      background: var(--wm-espresso);
-      color: #f7f2ea;
-      padding: 3rem 0 2.75rem;
-      border-bottom: 3px solid var(--wm-accent);
+      background: var(--espresso); color: var(--on-espresso);
+      padding: 2.6rem 0 2.4rem;
     }
-    .wm-wrap {
-      width: 100%;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 1.25rem;
-    }
+    .wm-hero a { color: var(--on-espresso); }
+    .wm-wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; box-sizing: border-box; }
+    .wm-first { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+    .wm-first .art-fig { color: var(--ink); }
     .wm-kicker {
-      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      font-size: 0.8rem;
-      color: #f28c63;
-      font-weight: 700;
-      margin-bottom: 0.45rem;
+      font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif);
+      text-transform: uppercase; letter-spacing: 0.1em; font-size: 14px;
+      color: var(--muted); font-weight: 700; margin-bottom: 0.5rem;
     }
-    main .wm-kicker {
-      color: var(--wm-accent);
-    }
-    h1, h2, h3 {
-      font-family: 'Fraunces', Georgia, serif;
-      line-height: 1.22;
-      margin-top: 0;
-    }
-    .wm-hero h1 {
-      font-size: clamp(1.85rem, 4vw, 3rem);
-      margin: 0.2rem 0 0.9rem;
-      color: #fffaf2;
-    }
-    .wm-hero p.lead {
-      font-size: 1.1rem;
-      max-width: 780px;
-      color: #dfd6ca;
-      margin: 0 0 1.4rem;
-    }
-    .wm-cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      margin-bottom: 0.5rem;
-    }
-    .wm-btn {
-      display: inline-block;
-      padding: 0.6rem 1.05rem;
-      border-radius: 7px;
-      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
-      font-weight: 700;
-      font-size: 0.95rem;
-      text-decoration: none;
-      line-height: 1.3;
-    }
-    .wm-btn-primary {
-      background: var(--wm-accent);
-      color: #ffffff;
-    }
-    .wm-btn-primary:hover {
-      background: var(--wm-accent-hover);
-    }
-    .wm-btn-warm {
-      background: #f28c63;
-      color: #1d1815;
-    }
-    .wm-btn-warm:hover {
-      background: #f5a07d;
-    }
-    .wm-btn-ghost {
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-    }
-    .wm-btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.18);
-    }
+    .wm-hero .wm-kicker { color: var(--on-espresso-muted, var(--on-espresso)); }
+    h1, h2, h3 { font-family: var(--font-display, 'Fraunces', Georgia, serif); line-height: 1.2; }
+    .wm-hero h1 { font-size: clamp(1.9rem, 4vw, 3rem); margin: 0.2rem 0 0.9rem; color: var(--on-espresso); display: flex; gap: 0.7rem; align-items: center; }
+    .wm-hero h1 .art-ic--lg { width: 44px; height: 44px; color: var(--ink); }
+    .wm-hero p.lead { font-size: 1.12rem; max-width: 760px; color: var(--on-espresso); margin: 0 0 1rem; }
+    .wm-hero p.ask { font-style: italic; font-size: 1.05rem; max-width: 760px; color: var(--on-espresso-muted, var(--on-espresso)); margin: 0 0 1.25rem; }
     .wm-stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
-      gap: 0.9rem;
-      margin-top: 1.65rem;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem;
+      margin-top: 1.25rem; max-width: 900px;
     }
     .wm-stat {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 10px;
-      padding: 0.95rem 1.1rem;
+      border: 1px solid var(--on-espresso-muted, var(--on-espresso));
+      border-radius: 6px; padding: 0.75rem 0.9rem;
     }
-    .wm-stat .num {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.85rem;
-      font-weight: 700;
-      color: #f28c63;
-      line-height: 1.15;
-    }
-    .wm-stat .lbl {
-      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
-      font-size: 0.84rem;
-      color: #d8cfc3;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-top: 0.2rem;
-    }
-    .wm-section {
-      padding: 2.35rem 0;
-      border-bottom: 1px solid var(--wm-border);
-    }
-    .wm-section:last-of-type {
-      border-bottom: none;
-    }
-    .wm-section-intro {
-      max-width: 780px;
-      color: var(--wm-muted);
-      margin-top: 0.35rem;
-      margin-bottom: 1.35rem;
-    }
-    .wm-steps-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
-      gap: 1rem;
-    }
-    .wm-step-card {
-      background: var(--wm-card);
-      border: 1px solid var(--wm-border);
-      border-top: 4px solid var(--wm-accent);
-      border-radius: 10px;
-      padding: 1.15rem;
-      min-width: 0;
-    }
-    .wm-step-num {
-      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--wm-accent);
-      margin-bottom: 0.35rem;
-    }
-    .wm-step-card h3 {
-      font-size: 1.08rem;
-      margin-bottom: 0.45rem;
-    }
-    .wm-step-card p {
-      margin: 0;
-      font-size: 0.94rem;
-      color: var(--wm-muted);
-    }
-    .wm-plates-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-      gap: 1.25rem;
-    }
-    .wm-plate-card {
-      margin: 0;
-      background: var(--wm-card);
-      border: 1px solid var(--wm-border);
-      border-radius: 10px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    .wm-plate-card img {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      border-bottom: 1px solid var(--wm-border);
-    }
-    .wm-plate-card figcaption {
-      padding: 1rem 1.15rem 1.15rem;
-      font-size: 0.93rem;
-      color: var(--wm-muted);
-    }
-    .wm-plate-card figcaption strong {
-      display: block;
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.04rem;
-      color: var(--wm-ink);
-      margin-bottom: 0.35rem;
-    }
-    .wm-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
-      gap: 1.25rem;
-    }
+    .wm-stat .num { white-space: nowrap; line-height: 1.2; font-family: var(--font-display, 'Fraunces', Georgia, serif); font-size: 1.6rem; font-weight: 700; color: var(--on-espresso); }
+    .wm-stat .lbl { font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif); font-size: 14px; color: var(--on-espresso-muted, var(--on-espresso)); text-transform: uppercase; letter-spacing: 0.05em; }
+    .wm-section { padding: 2.5rem 0; }
+    .wm-wrap.wm-section { padding: 2.5rem 1.25rem; }
+    .wm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.25rem; }
     .wm-card {
-      background: var(--wm-card);
-      border: 1px solid var(--wm-border);
-      border-radius: 10px;
-      padding: 1.3rem;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-      min-width: 0;
+      background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
+      padding: 1.35rem; min-width: 0;
     }
-    .wm-card h3 {
-      margin-top: 0.2rem;
-      margin-bottom: 0.45rem;
-      font-size: 1.18rem;
-    }
-    .wm-card ul {
-      padding-left: 1.15rem;
-      margin: 0.65rem 0 0;
-    }
-    .wm-card li {
-      margin-bottom: 0.35rem;
-      font-size: 0.95rem;
-    }
+    .wm-card h3 { margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+    .wm-card h2 { display: flex; gap: 0.6rem; align-items: center; }
+    @media (max-width: 560px) { .wm-card { padding: 1.1rem 0.9rem; } .wm-card > .art-fig { margin: 0 -0.9rem; border-left: 0; border-right: 0; border-radius: 0; } }
+    .wm-card__top { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
     .wm-tag {
-      display: inline-block;
-      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 0.18rem 0.52rem;
-      border-radius: 999px;
-      background: var(--wm-accent-soft);
-      color: var(--wm-accent);
-      margin-right: 0.35rem;
-      margin-bottom: 0.35rem;
+      display: inline-block; font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif);
+      font-size: 14px; font-weight: 600; letter-spacing: 0.04em;
+      padding: 0.12rem 0.55rem; border-radius: 999px;
+      background: var(--page); color: var(--ink); border: 1px solid var(--line);
+      margin-right: 0.35rem; margin-bottom: 0.35rem;
     }
-    .wm-svg-frame {
-      margin: 1.25rem 0 0;
-      background: var(--wm-card);
-      border: 1px solid var(--wm-border);
-      border-radius: 10px;
-      padding: 0.5rem;
-      overflow: hidden;
+    .wm-tag-dark { background: var(--espresso); color: var(--on-espresso); border-color: var(--espresso); }
+    .wm-hero .wm-tag { background: transparent; color: var(--on-espresso); border-color: var(--on-espresso-muted, var(--on-espresso)); }
+    .wm-btn {
+      display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; padding: 0.4rem 1.1rem; border-radius: 6px;
+      font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif); font-weight: 700; font-size: 15px;
+      text-decoration: none; margin-right: 0.6rem; margin-bottom: 0.5rem;
     }
-    .wm-table-wrap {
-      width: 100%;
-      max-width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      background: var(--wm-card);
-      border: 1px solid var(--wm-border);
-      border-radius: 10px;
+    .wm-hero .wm-btn-primary { background: var(--on-espresso); color: var(--espresso); }
+    .wm-hero .wm-btn-ghost { background: transparent; color: var(--on-espresso); border: 1px solid var(--on-espresso-muted, var(--on-espresso)); }
+    .wm-steps { margin: 1.5rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 0.9rem; }
+    .wm-steps li { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 1rem 1.1rem; }
+    .wm-steps .art-ic { display: block; margin-bottom: 0.4rem; }
+    .wm-steps b { display: block; font-family: var(--font-label, system-ui, sans-serif); font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; }
+    .wm-steps strong { display: block; font-family: var(--font-display, Georgia, serif); font-size: 1.05rem; margin: 0.2rem 0; }
+    .wm-steps span { font-size: 15px; color: var(--muted); }
+    .wm-table-wrap { overflow-x: auto; }
+    .wm-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 15px; }
+    .wm-table th, .wm-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .wm-table th { font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif); text-transform: uppercase; font-size: 14px; letter-spacing: 0.05em; color: var(--muted); }
+    .wm-table td a { display: inline-flex; gap: 0.5rem; align-items: flex-start; }
+    .wm-table td a .art-ic { margin-top: 2px; }
+    .wm-prov {
+      font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif); font-size: 15px;
+      background: var(--page); border-left: 3px solid var(--ink); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0; overflow-wrap: anywhere;
     }
-    .wm-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.93rem;
-      min-width: 620px;
-    }
-    .wm-table th, .wm-table td {
-      text-align: left;
-      padding: 0.7rem 0.85rem;
-      border-bottom: 1px solid var(--wm-border);
-      vertical-align: top;
-    }
-    .wm-table tr:last-child td {
-      border-bottom: none;
-    }
-    .wm-table th {
-      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
-      text-transform: uppercase;
-      font-size: 0.78rem;
-      letter-spacing: 0.06em;
-      color: var(--wm-muted);
-      background: #f2ece1;
-    }
+    code { overflow-wrap: anywhere; }
+    .wm-charts { display: grid; gap: 1rem; margin-top: 0.85rem; }
+    .wm-topics { background: var(--paper); border-bottom: 1px solid var(--line); }
+    .wm-topics details { background: transparent; border: 0; padding: 0; margin: 0; }
+    .wm-topics summary { display: flex; align-items: center; min-height: 44px; font-size: 15px; }
+    .wm-topics ul { list-style: none; margin: 0; padding: 0 0 0.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 0 1.1rem; }
+    .wm-topics a { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; font-family: var(--font-label, system-ui, sans-serif); font-size: 15px; color: var(--ink); }
+    .wm-topics a[aria-current] { font-weight: 700; text-decoration-thickness: 2px; }
+    .wm-pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: 1.5rem; }
+    .wm-pager a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-family: var(--font-label, system-ui, sans-serif); font-size: 15px; }
+    details { background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: 0.75rem 1rem; margin-top: 0.75rem; }
+    summary { cursor: pointer; font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif); font-weight: 700; }
     footer {
-      background: var(--wm-espresso);
-      color: #c7bdb0;
-      padding: 2rem 0;
-      margin-top: 2rem;
-      font-family: 'IBM Plex Sans Condensed', system-ui, sans-serif;
-      font-size: 0.92rem;
+      background: var(--espresso); color: var(--on-espresso); padding: 2rem 0; margin-top: 3rem;
+      font-family: var(--font-label, 'IBM Plex Sans Condensed', system-ui, sans-serif); font-size: 15px;
     }
-    footer a {
-      color: #f28c63;
-      text-decoration: none;
-    }
-    footer a:hover {
-      text-decoration: underline;
-    }
-    .wm-footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem 1.1rem;
-      margin-top: 0.75rem;
-    }
-    @media (max-width: 640px) {
-      .wm-nav {
-        padding: 0.7rem 1rem;
-      }
-      .wm-wrap {
-        padding: 0 1rem;
-      }
-      .wm-hero {
-        padding: 2.25rem 0 2rem;
-      }
-      .wm-section {
-        padding: 1.85rem 0;
-      }
-    }
+    footer a { color: var(--on-espresso); }
   </style>
+
 </head>
 <body>
-  <nav class="wm-nav" aria-label="Primary navigation">
-    <a class="wm-nav-brand" href="index.html">CIS 6280 · World Models Desk</a>
+  
+  <nav class="wm-nav">
+    <a href="index.html">CIS 6280 · World Models Desk</a>
     <div class="wm-nav-links">
-      <a href="index.html" aria-current="page">Start</a>
-      <a class="wm-nav-pill" href="whitepaper.html">Big-Picture Whitepaper</a>
-      <a class="wm-nav-pill" href="deck.html">16-Slide Keynote Deck</a>
+      <a href="index.html">Start</a>
       <a href="themes.html">Themes &amp; Subthemes</a>
       <a href="lectures.html">20 Lecture Briefs</a>
       <a href="survey.html">35-Resource Survey</a>
       <a href="labs.html">Zero-GPU Labs</a>
-      <a href="learn.html">Active Learning</a>
     </div>
   </nav>
 
-  <header class="wm-hero">
-    <div class="wm-wrap">
-      <div class="wm-kicker">University of Pennsylvania · CIS 6280 · Fall 2026 · Jiatao Gu</div>
-      <h1>How Can a Computer Predict Tomorrow Without Memorizing Every Pixel?</h1>
-      <p class="lead">A world model is software that reads noisy sensors, estimates hidden physical state, and predicts what happens next when a person or robot acts. This SHA-256 source-pinned study desk covers all 21 lecture PDFs (1,342 slides), 20 plain-language lecture briefs, 35 audited syllabus resources, and 8 reproducible zero-GPU verification labs.</p>
-      <div class="wm-cta-row">
-        <a class="wm-btn wm-btn-primary" href="whitepaper.html">Big-Picture Whitepaper</a>
-        <a class="wm-btn wm-btn-warm" href="deck.html">16-Slide Keynote Deck</a>
-        <a class="wm-btn wm-btn-ghost" href="themes.html">Explore 5 Themes &amp; 18 Subthemes</a>
-        <a class="wm-btn wm-btn-ghost" href="lectures.html">Read 20 Lecture Briefs</a>
-        <a class="wm-btn wm-btn-ghost" href="labs.html">Inspect 8 Zero-GPU Labs</a>
-        <a class="wm-btn wm-btn-ghost" href="learn.html">Active Learning Workbench</a>
-        <a class="wm-btn wm-btn-ghost" href="survey.html">35-Resource Survey</a>
+  
+    <header class="wm-hero">
+      <div class="wm-wrap wm-first">
+       <div>
+        <div class="wm-kicker">University of Pennsylvania · CIS 6280 · Fall 2026</div>
+        <h1>CIS 6280: World Models</h1>
+        <p class="lead">These are study notes on Penn CIS 6280, World Models, built from all 21 lecture PDFs (1,302 slides). They are for readers who want to know how a program can work out what it cannot see and predict what happens when it acts. You will learn how a model tracks hidden state, plans inside a small learned space, keeps video and 3D scenes steady, and turns its guesses into actions.</p>
+        <p class="ask">How can an agent predict tomorrow without memorizing every pixel?</p>
+        <div>
+          <a class="wm-btn wm-btn-primary" href="themes.html">Explore 5 Themes &amp; 18 Subthemes</a>
+          <a class="wm-btn wm-btn-ghost" href="lectures.html">Read All 20 Lecture Briefs</a>
+          <a class="wm-btn wm-btn-ghost" href="survey.html">Browse 35-Resource Survey</a>
+        </div>
+        <div class="wm-stats">
+          <div class="wm-stat"><div class="num">21</div><div class="lbl">Source PDFs (1,302 Slides)</div></div>
+          <div class="wm-stat"><div class="num">20</div><div class="lbl">Validated Why-Ladder Briefs</div></div>
+          <div class="wm-stat"><div class="num">5 × 18</div><div class="lbl">Themes &amp; Subthemes</div></div>
+          <div class="wm-stat"><div class="num">35</div><div class="lbl">Syllabus Resources Audited</div></div>
+        </div>
+       </div>
+       <figure class="art-fig "><figcaption class="art-fig__head"><span>React, rehearse, track the hidden</span><span class="art-chip art-chip--illustrative">Illustrative</span></figcaption><div class="art-fig__pad art "><svg class="sd-cu__hero-svg sd-cu__hero-wide sd-cu__u1" viewBox="0 0 980 372" role="img" aria-label="An isometric drawing of three small machines on three plates. React: a hand pushes at a tower of blocks hiding a cup, and the feedback comes after the tower has fallen. Rehearse: a rust inner model tries the push first and draws the fall as a dashed ghost, before the hand moves. Track the hidden: noisy dots scatter around a true track, and a rust ring marks the estimate and its spread." focusable="false"><defs><pattern id="u1hw" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch" x1="0" y1="0" x2="0" y2="6" /></pattern></defs><g transform="translate(0 0)"><polygon class="shadow" fill="url(#u1hw)" points="152,126 306,203 152,280 -2,203" /><polygon class="slab fb" points="-2,199 152,276 152,269 -2,192" /><polygon class="slab fa" points="306,199 152,276 152,269 306,192" /><polygon class="slab ft" points="152,115 306,192 152,269 -2,192" /><path class="f fa" d="M138.4 125.4V141.4A9.2 4.6 0 0 0 156.8 141.4V125.4z" /><ellipse class="f ft" cx="147.6" cy="125.4" rx="9.2" ry="4.6" /><polygon class="f fb" points="125.6,170 147.6,181 147.6,168 125.6,157" /><polygon class="f fa" points="169.6,170 147.6,181 147.6,168 169.6,157" /><polygon class="f ft" points="147.6,146 169.6,157 147.6,168 125.6,157" /><polygon class="f fb" points="125.6,157 147.6,168 147.6,155 125.6,144" /><polygon class="f fa" points="169.6,157 147.6,168 147.6,155 169.6,144" /><polygon class="f ft" points="147.6,133 169.6,144 147.6,155 125.6,144" /><polygon class="f fb" points="125.6,144 147.6,155 147.6,142 125.6,131" /><polygon class="f fa" points="169.6,144 147.6,155 147.6,142 169.6,131" /><polygon class="f ft" points="147.6,120 169.6,131 147.6,142 125.6,131" /><polygon class="f fb" points="125.6,131 147.6,142 147.6,129 125.6,118" /><polygon class="f fa" points="169.6,131 147.6,142 147.6,129 169.6,118" /><polygon class="f ft" points="147.6,107 169.6,118 147.6,129 125.6,118" /><polygon class="f fb" points="169.6,219.5 189.4,229.4 189.4,219.4 169.6,209.5" /><polygon class="f fa" points="209.2,219.5 189.4,229.4 189.4,219.4 209.2,209.5" /><polygon class="f ft" points="189.4,199.6 209.2,209.5 189.4,219.4 169.6,209.5" /><polygon class="road" points="183.4,213.2 163.6,183.5 153.6,185.1 173.4,214.8" /><polygon class="ah" points="159.3,185.1 177.1,192.2 153.4,196.1" /><polygon class="f fb" points="116.8,218.4 136.6,228.3 136.6,221.3 116.8,211.4" /><polygon class="f fa" points="154.2,219.5 136.6,228.3 136.6,221.3 154.2,212.5" /><polygon class="f ft" points="134.4,202.6 154.2,212.5 136.6,221.3 116.8,211.4" /><polygon class="f fb" points="134.4,233.8 152,242.6 152,235.6 134.4,226.8" /><polygon class="f fa" points="167.4,234.9 152,242.6 152,235.6 167.4,227.9" /><polygon class="f ft" points="149.8,219.1 167.4,227.9 152,235.6 134.4,226.8" /><polygon class="f fb" points="77.2,209.6 92.6,217.3 92.6,210.3 77.2,202.6" /><polygon class="f fa" points="105.8,210.7 92.6,217.3 92.6,210.3 105.8,203.7" /><polygon class="f ft" points="90.4,196 105.8,203.7 92.6,210.3 77.2,202.6" /><path class="cl" d="M145.4 208.5L121.2 233.8" /><text class="call2" x="160" y="62" text-anchor="middle">Feedback comes after</text><text class="call2" x="160" y="82" text-anchor="middle">the crash</text><g class="lab-g"><text class="nm" x="152" y="312">React</text><text class="sy" x="152" y="336">Act on what you see now</text><g class="ic" transform="translate(82 348) scale(1)"><path class="a" d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0" /><path class="r" d="M9 9l6 6M15 9l-6 6" /></g><text class="vd" x="112" y="366">Too late to undo</text></g></g><g transform="translate(338 0)"><polygon class="shadow" fill="url(#u1hw)" points="152,126 306,203 152,280 -2,203" /><polygon class="slab fb" points="-2,199 152,276 152,269 -2,192" /><polygon class="slab fa" points="306,199 152,276 152,269 306,192" /><polygon class="slab ft" points="152,115 306,192 152,269 -2,192" /><path class="f fa" d="M138.4 125.4V141.4A9.2 4.6 0 0 0 156.8 141.4V125.4z" /><ellipse class="f ft" cx="147.6" cy="125.4" rx="9.2" ry="4.6" /><polygon class="f fb" points="125.6,170 147.6,181 147.6,168 125.6,157" /><polygon class="f fa" points="169.6,170 147.6,181 147.6,168 169.6,157" /><polygon class="f ft" points="147.6,146 169.6,157 147.6,168 125.6,157" /><polygon class="f fb" points="125.6,157 147.6,168 147.6,155 125.6,144" /><polygon class="f fa" points="169.6,157 147.6,168 147.6,155 169.6,144" /><polygon class="f ft" points="147.6,133 169.6,144 147.6,155 125.6,144" /><polygon class="f fb" points="125.6,144 147.6,155 147.6,142 125.6,131" /><polygon class="f fa" points="169.6,144 147.6,155 147.6,142 169.6,131" /><polygon class="f ft" points="147.6,120 169.6,131 147.6,142 125.6,131" /><polygon class="f fb" points="125.6,131 147.6,142 147.6,129 125.6,118" /><polygon class="f fa" points="169.6,131 147.6,142 147.6,129 169.6,118" /><polygon class="f ft" points="147.6,107 169.6,118 147.6,129 125.6,118" /><polygon class="dd" points="147.6,181 191.6,225 174,233.8 130,189.8" /><polygon class="dd" points="158.6,193.1 141,201.9 141,187.9 158.6,179.1" /><polygon class="f fb" points="207,209.6 226.8,219.5 226.8,209.5 207,199.6" /><polygon class="f fa" points="246.6,209.6 226.8,219.5 226.8,209.5 246.6,199.6" /><polygon class="f ft" points="226.8,189.7 246.6,199.6 226.8,209.5 207,199.6" /><polygon class="road" points="218.6,201.9 172.4,187.6 166.8,192 213,206.3" /><polygon class="ah" points="167,188.9 189.7,188.6 176.6,199.2" /><polygon class="gp fb" points="211.4,148.1 237.8,161.3 237.8,141.3 211.4,128.1" /><polygon class="gp fa" points="264.2,148.1 237.8,161.3 237.8,141.3 264.2,128.1" /><polygon class="gp ft" points="237.8,114.9 264.2,128.1 237.8,141.3 211.4,128.1" /><path class="lead" d="M224.6 135.5L154.2 113.1" /><text class="call" x="192" y="73" text-anchor="middle">Inner model</text><text class="call2" x="192" y="97" text-anchor="middle">tries the move first</text><g class="lab-g"><text class="nm rust" x="152" y="312">Rehearse</text><text class="sy" x="152" y="336">Predict what each move does</text><g class="ic" transform="translate(82 348) scale(1)"><path class="a" d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0" /><path class="a" d="M8 12.5l2.8 2.8 5.2-6" /></g><text class="vd rust" x="112" y="366">See the crash first</text></g></g><g transform="translate(676 0)"><polygon class="shadow" fill="url(#u1hw)" points="152,126 306,203 152,280 -2,203" /><polygon class="slab fb" points="-2,199 152,276 152,269 -2,192" /><polygon class="slab fa" points="306,199 152,276 152,269 306,192" /><polygon class="slab ft" points="152,115 306,192 152,269 -2,192" /><polygon class="road" points="55.2,182.7 108,182.7 108,174.9 55.2,174.9" /><polygon class="road" points="105,182.4 142.4,190.1 148.4,182.9 111,175.2" /><polygon class="road" points="143.6,190.3 189.8,195.8 193.4,188.2 147.2,182.7" /><polygon class="road" points="187,195.1 220,207.2 229.2,201 196.2,188.9" /><polygon class="road" points="226.3,207.9 265.9,203.5 262.5,195.9 222.9,200.3" /><path class="cl" d="M55.2 178.6L108 178.6L145.4 186.3L191.6 191.8L224.6 203.9L264.2 199.5" /><circle class="dot" cx="46.4" cy="189.4" r="3.3" /><circle class="dot" cx="108" cy="171.8" r="3.3" /><circle class="dot" cx="103.6" cy="189.4" r="3.3" /><circle class="dot" cx="154.2" cy="175.1" r="3.3" /><circle class="dot" cx="165.2" cy="191.6" r="3.3" /><circle class="dot" cx="200.4" cy="180.6" r="3.3" /><circle class="dot" cx="198.2" cy="205.9" r="3.3" /><circle class="dot" cx="237.8" cy="192.7" r="3.3" /><circle class="dot" cx="242.2" cy="203.7" r="3.3" /><circle class="dot" cx="275.2" cy="196" r="3.3" /><ellipse class="ddr" cx="245.5" cy="201.2" rx="22" ry="11" /><circle class="dot kept" cx="245.5" cy="200.9" r="4.2" /><polygon class="f fb" points="132.2,133.7 149.8,142.5 149.8,116.5 132.2,107.7" /><polygon class="f fa" points="167.4,133.7 149.8,142.5 149.8,116.5 167.4,107.7" /><polygon class="f ft" points="149.8,98.9 167.4,107.7 149.8,116.5 132.2,107.7" /><path class="lead" d="M152 108.8L143.2 151.2" /><text class="call" x="152" y="62" text-anchor="middle">Estimate and spread</text><text class="call2" x="152" y="86" text-anchor="middle">a ring, not a point</text><g class="lab-g"><text class="nm" x="152" y="312">Track the hidden</text><text class="sy" x="152" y="336">One clue cannot give speed</text><g class="ic" transform="translate(82 348) scale(1)"><path class="a" d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0" /><path class="a" d="M8 12.5l2.8 2.8 5.2-6" /></g><text class="vd" x="112" y="366">Correct with each clue</text></g></g><path class="wire" d="M306 192H336" /><path class="wirehead" d="M327 187L336 192L327 197" /><path class="wire" d="M644 192H674" /><path class="wirehead" d="M665 187L674 192L665 197" /></svg><svg class="sd-cu__hero-svg sd-cu__hero-tall sd-cu__u1" viewBox="0 0 320 1066" role="img" aria-label="An isometric drawing of three small machines on three plates. React: a hand pushes at a tower of blocks hiding a cup, and the feedback comes after the tower has fallen. Rehearse: a rust inner model tries the push first and draws the fall as a dashed ghost, before the hand moves. Track the hidden: noisy dots scatter around a true track, and a rust ring marks the estimate and its spread." focusable="false"><defs><pattern id="u1ht" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch" x1="0" y1="0" x2="0" y2="6" /></pattern></defs><g transform="translate(0 -48)"><polygon class="shadow" fill="url(#u1ht)" points="160,126 314,203 160,280 6,203" /><polygon class="slab fb" points="6,199 160,276 160,269 6,192" /><polygon class="slab fa" points="314,199 160,276 160,269 314,192" /><polygon class="slab ft" points="160,115 314,192 160,269 6,192" /><path class="f fa" d="M146.4 125.4V141.4A9.2 4.6 0 0 0 164.8 141.4V125.4z" /><ellipse class="f ft" cx="155.6" cy="125.4" rx="9.2" ry="4.6" /><polygon class="f fb" points="133.6,170 155.6,181 155.6,168 133.6,157" /><polygon class="f fa" points="177.6,170 155.6,181 155.6,168 177.6,157" /><polygon class="f ft" points="155.6,146 177.6,157 155.6,168 133.6,157" /><polygon class="f fb" points="133.6,157 155.6,168 155.6,155 133.6,144" /><polygon class="f fa" points="177.6,157 155.6,168 155.6,155 177.6,144" /><polygon class="f ft" points="155.6,133 177.6,144 155.6,155 133.6,144" /><polygon class="f fb" points="133.6,144 155.6,155 155.6,142 133.6,131" /><polygon class="f fa" points="177.6,144 155.6,155 155.6,142 177.6,131" /><polygon class="f ft" points="155.6,120 177.6,131 155.6,142 133.6,131" /><polygon class="f fb" points="133.6,131 155.6,142 155.6,129 133.6,118" /><polygon class="f fa" points="177.6,131 155.6,142 155.6,129 177.6,118" /><polygon class="f ft" points="155.6,107 177.6,118 155.6,129 133.6,118" /><polygon class="f fb" points="177.6,219.5 197.4,229.4 197.4,219.4 177.6,209.5" /><polygon class="f fa" points="217.2,219.5 197.4,229.4 197.4,219.4 217.2,209.5" /><polygon class="f ft" points="197.4,199.6 217.2,209.5 197.4,219.4 177.6,209.5" /><polygon class="road" points="191.4,213.2 171.6,183.5 161.6,185.1 181.4,214.8" /><polygon class="ah" points="167.3,185.1 185.1,192.2 161.4,196.1" /><polygon class="f fb" points="124.8,218.4 144.6,228.3 144.6,221.3 124.8,211.4" /><polygon class="f fa" points="162.2,219.5 144.6,228.3 144.6,221.3 162.2,212.5" /><polygon class="f ft" points="142.4,202.6 162.2,212.5 144.6,221.3 124.8,211.4" /><polygon class="f fb" points="142.4,233.8 160,242.6 160,235.6 142.4,226.8" /><polygon class="f fa" points="175.4,234.9 160,242.6 160,235.6 175.4,227.9" /><polygon class="f ft" points="157.8,219.1 175.4,227.9 160,235.6 142.4,226.8" /><polygon class="f fb" points="85.2,209.6 100.6,217.3 100.6,210.3 85.2,202.6" /><polygon class="f fa" points="113.8,210.7 100.6,217.3 100.6,210.3 113.8,203.7" /><polygon class="f ft" points="98.4,196 113.8,203.7 100.6,210.3 85.2,202.6" /><path class="cl" d="M153.4 208.5L129.2 233.8" /><text class="call2" x="168" y="62" text-anchor="middle">Feedback comes after</text><text class="call2" x="168" y="82" text-anchor="middle">the crash</text><g class="lab-g"><text class="nm" x="160" y="312">React</text><text class="sy" x="160" y="336">Act on what you see now</text><g class="ic" transform="translate(90 348) scale(1)"><path class="a" d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0" /><path class="r" d="M9 9l6 6M15 9l-6 6" /></g><text class="vd" x="120" y="366">Too late to undo</text></g></g><g transform="translate(0 316)"><polygon class="shadow" fill="url(#u1ht)" points="160,126 314,203 160,280 6,203" /><polygon class="slab fb" points="6,199 160,276 160,269 6,192" /><polygon class="slab fa" points="314,199 160,276 160,269 314,192" /><polygon class="slab ft" points="160,115 314,192 160,269 6,192" /><path class="f fa" d="M146.4 125.4V141.4A9.2 4.6 0 0 0 164.8 141.4V125.4z" /><ellipse class="f ft" cx="155.6" cy="125.4" rx="9.2" ry="4.6" /><polygon class="f fb" points="133.6,170 155.6,181 155.6,168 133.6,157" /><polygon class="f fa" points="177.6,170 155.6,181 155.6,168 177.6,157" /><polygon class="f ft" points="155.6,146 177.6,157 155.6,168 133.6,157" /><polygon class="f fb" points="133.6,157 155.6,168 155.6,155 133.6,144" /><polygon class="f fa" points="177.6,157 155.6,168 155.6,155 177.6,144" /><polygon class="f ft" points="155.6,133 177.6,144 155.6,155 133.6,144" /><polygon class="f fb" points="133.6,144 155.6,155 155.6,142 133.6,131" /><polygon class="f fa" points="177.6,144 155.6,155 155.6,142 177.6,131" /><polygon class="f ft" points="155.6,120 177.6,131 155.6,142 133.6,131" /><polygon class="f fb" points="133.6,131 155.6,142 155.6,129 133.6,118" /><polygon class="f fa" points="177.6,131 155.6,142 155.6,129 177.6,118" /><polygon class="f ft" points="155.6,107 177.6,118 155.6,129 133.6,118" /><polygon class="dd" points="155.6,181 199.6,225 182,233.8 138,189.8" /><polygon class="dd" points="166.6,193.1 149,201.9 149,187.9 166.6,179.1" /><polygon class="f fb" points="215,209.6 234.8,219.5 234.8,209.5 215,199.6" /><polygon class="f fa" points="254.6,209.6 234.8,219.5 234.8,209.5 254.6,199.6" /><polygon class="f ft" points="234.8,189.7 254.6,199.6 234.8,209.5 215,199.6" /><polygon class="road" points="226.6,201.9 180.4,187.6 174.8,192 221,206.3" /><polygon class="ah" points="175,188.9 197.7,188.6 184.6,199.2" /><polygon class="gp fb" points="219.4,148.1 245.8,161.3 245.8,141.3 219.4,128.1" /><polygon class="gp fa" points="272.2,148.1 245.8,161.3 245.8,141.3 272.2,128.1" /><polygon class="gp ft" points="245.8,114.9 272.2,128.1 245.8,141.3 219.4,128.1" /><path class="lead" d="M232.6 135.5L162.2 113.1" /><text class="call" x="200" y="73" text-anchor="middle">Inner model</text><text class="call2" x="200" y="97" text-anchor="middle">tries the move first</text><g class="lab-g"><text class="nm rust" x="160" y="312">Rehearse</text><text class="sy" x="160" y="336">Predict what each move does</text><g class="ic" transform="translate(90 348) scale(1)"><path class="a" d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0" /><path class="a" d="M8 12.5l2.8 2.8 5.2-6" /></g><text class="vd rust" x="120" y="366">See the crash first</text></g></g><g transform="translate(0 680)"><polygon class="shadow" fill="url(#u1ht)" points="160,126 314,203 160,280 6,203" /><polygon class="slab fb" points="6,199 160,276 160,269 6,192" /><polygon class="slab fa" points="314,199 160,276 160,269 314,192" /><polygon class="slab ft" points="160,115 314,192 160,269 6,192" /><polygon class="road" points="63.2,182.7 116,182.7 116,174.9 63.2,174.9" /><polygon class="road" points="113,182.4 150.4,190.1 156.4,182.9 119,175.2" /><polygon class="road" points="151.6,190.3 197.8,195.8 201.4,188.2 155.2,182.7" /><polygon class="road" points="195,195.1 228,207.2 237.2,201 204.2,188.9" /><polygon class="road" points="234.3,207.9 273.9,203.5 270.5,195.9 230.9,200.3" /><path class="cl" d="M63.2 178.6L116 178.6L153.4 186.3L199.6 191.8L232.6 203.9L272.2 199.5" /><circle class="dot" cx="54.4" cy="189.4" r="3.3" /><circle class="dot" cx="116" cy="171.8" r="3.3" /><circle class="dot" cx="111.6" cy="189.4" r="3.3" /><circle class="dot" cx="162.2" cy="175.1" r="3.3" /><circle class="dot" cx="173.2" cy="191.6" r="3.3" /><circle class="dot" cx="208.4" cy="180.6" r="3.3" /><circle class="dot" cx="206.2" cy="205.9" r="3.3" /><circle class="dot" cx="245.8" cy="192.7" r="3.3" /><circle class="dot" cx="250.2" cy="203.7" r="3.3" /><circle class="dot" cx="283.2" cy="196" r="3.3" /><ellipse class="ddr" cx="253.5" cy="201.2" rx="22" ry="11" /><circle class="dot kept" cx="253.5" cy="200.9" r="4.2" /><polygon class="f fb" points="140.2,133.7 157.8,142.5 157.8,116.5 140.2,107.7" /><polygon class="f fa" points="175.4,133.7 157.8,142.5 157.8,116.5 175.4,107.7" /><polygon class="f ft" points="157.8,98.9 175.4,107.7 157.8,116.5 140.2,107.7" /><path class="lead" d="M160 108.8L151.2 151.2" /><text class="call" x="160" y="62" text-anchor="middle">Estimate and spread</text><text class="call2" x="160" y="86" text-anchor="middle">a ring, not a point</text><g class="lab-g"><text class="nm" x="160" y="312">Track the hidden</text><text class="sy" x="160" y="336">One clue cannot give speed</text><g class="ic" transform="translate(90 348) scale(1)"><path class="a" d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0" /><path class="a" d="M8 12.5l2.8 2.8 5.2-6" /></g><text class="vd" x="120" y="366">Correct with each clue</text></g></g></svg></div><p class="art-fig__cap">Three ways to act. React: the hand pushes the tower and learns the result only after it falls. Rehearse: an inner model tries the push first and shows the fall before the hand moves. Track the hidden: noisy clues scatter around the true path, and a ring marks the estimate and its spread.</p></figure>
       </div>
-      <div class="wm-stats">
-        <div class="wm-stat"><div class="num">21</div><div class="lbl">Source PDFs (1,342 Slides)</div></div>
-        <div class="wm-stat"><div class="num">20</div><div class="lbl">Validated Concept Briefs</div></div>
-        <div class="wm-stat"><div class="num">5 × 18</div><div class="lbl">Themes &amp; Subthemes</div></div>
-        <div class="wm-stat"><div class="num">8</div><div class="lbl">Zero-GPU Verification Labs</div></div>
-      </div>
-    </div>
-  </header>
-
-  <main class="wm-wrap">
-    <section class="wm-section" aria-labelledby="start-here-heading">
-      <div class="wm-kicker">Start Here · Zero Prior Background Required</div>
-      <h2 id="start-here-heading">How a World Model Works (In 5 Plain Steps)</h2>
-      <p class="wm-section-intro">Every system studied in CIS 6280—from classical state filters to modern 3D robotics controllers—repeats the same five physical operations in a tight feedback loop.</p>
-      <div class="wm-steps-grid">
-        <article class="wm-step-card">
-          <div class="wm-step-num">Step 01</div>
-          <h3>Read noisy sensors</h3>
-          <p>Cameras, joint sensors, and distance meters capture partial, blurred, or blocked measurements rather than the full physical scene.</p>
-        </article>
-        <article class="wm-step-card">
-          <div class="wm-step-num">Step 02</div>
-          <h3>Estimate hidden physical state</h3>
-          <p>Combine each new reading with the previous estimate to track hidden quantities a single snapshot misses, such as speed, blocked objects, and surface friction.</p>
-        </article>
-        <article class="wm-step-card">
-          <div class="wm-step-num">Step 03</div>
-          <h3>Predict next state given an action</h3>
-          <p>Feed a candidate motor command or steering input into the learned model to forecast how the physical state will change one or more steps ahead.</p>
-        </article>
-        <article class="wm-step-card">
-          <div class="wm-step-num">Step 04</div>
-          <h3>Check candidate action plans</h3>
-          <p>Compare multiple candidate action sequences against those predicted outcomes before moving real hardware, rejecting plans that collide or miss the goal.</p>
-        </article>
-        <article class="wm-step-card">
-          <div class="wm-step-num">Step 05</div>
-          <h3>Execute and correct with live measurements</h3>
-          <p>Run only the immediate action, read fresh sensor data, and correct the state estimate before planning the next step.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="wm-section" aria-labelledby="plates-heading">
-      <div class="wm-kicker">Visual Architecture</div>
-      <h2 id="plates-heading">Three Bespoke 2.5D Plates: From Sensor Loop to Physical Control</h2>
-      <p class="wm-section-intro">Each plate isolates one core engineering problem from the course—how sensors update hidden state, why 2D video frames drift without 3D anchors, and why control delay breaks physical robots.</p>
-      <div class="wm-plates-grid">
-        <figure class="wm-plate-card">
-          <img src="assets/world_models_overview_25d.jpg" alt="2.5D diagram of a wall-mounted camera wired to a state-estimator unit controlling a robot arm inside a gridded 3D room">
-          <figcaption>
-            <strong>Plate 1 · Closed-Loop World Model Pipeline</strong>
-            A wall-mounted camera sends live measurements into a state-estimator unit, which tracks hidden physical variables and sends checked motor commands to the robot arm inside the gridded 3D workspace.
-          </figcaption>
-        </figure>
-        <figure class="wm-plate-card">
-          <img src="assets/world_models_self_forcing_3d_25d.jpg" alt="2.5D comparison showing flat 2D video frames fracturing on the left and a 360-degree camera ring anchored in a persistent 3D room on the right">
-          <figcaption>
-            <strong>Plate 2 · 2D Rollout Drift vs. Persistent 3D Geometry</strong>
-            Left: predicting flat 2D frames one after another lets small errors compound until later frames fracture. Right: anchoring viewpoints in a persistent 3D room box keeps geometry aligned across a full 360-degree turn.
-          </figcaption>
-        </figure>
-        <figure class="wm-plate-card">
-          <img src="assets/world_models_wam_sim2real_25d.jpg" alt="2.5D diagram of a simulation workstation sending plans to a robot arm on a rail with a green closed-loop sensor feedback line">
-          <figcaption>
-            <strong>Plate 3 · Fast Direct Decoding &amp; Real-World Friction Correction</strong>
-            The workstation simulates arm motion and sends planned paths along the test rail, while the green feedback line returns live sensor readings so fast direct action decoding corrects real-world friction shifts.
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="wm-section" aria-labelledby="arc-heading">
-      <div class="wm-kicker">Course Arc</div>
-      <h2 id="arc-heading">From Hidden State Estimation to Interactive 3D &amp; Robot Control</h2>
-      <div class="wm-svg-frame">
-        <svg viewBox="0 0 1120 220" width="1120" height="220" role="img" aria-label="CIS 6280 World Models 5-Theme Pipeline">
-          <rect x="20" y="38" width="195" height="140" rx="10" fill="#f7f2ea" stroke="#26201c" stroke-width="1.5"/>
-          <text x="36" y="68" font-family="IBM Plex Sans Condensed,sans-serif" font-size="13" font-weight="700" fill="#c8522a">01 · FOUNDATIONS</text>
-          <text x="36" y="95" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="700" fill="#1e1a17">State &amp; Rollouts</text>
-          <text x="36" y="122" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">L1–L4 · Sensor noise,</text>
-          <text x="36" y="140" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">Kalman filters, simulators</text>
-
-          <line x1="215" y1="108" x2="242" y2="108" stroke="#c8522a" stroke-width="2.5"/>
-          <rect x="242" y="38" width="195" height="140" rx="10" fill="#f7f2ea" stroke="#26201c" stroke-width="1.5"/>
-          <text x="258" y="68" font-family="IBM Plex Sans Condensed,sans-serif" font-size="13" font-weight="700" fill="#c8522a">02 · COMPACT STATE</text>
-          <text x="258" y="95" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="700" fill="#1e1a17">Hidden Features</text>
-          <text x="258" y="122" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">L5–L10 · Controllable</text>
-          <text x="258" y="140" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">features &amp; fast planning</text>
-
-          <line x1="437" y1="108" x2="464" y2="108" stroke="#c8522a" stroke-width="2.5"/>
-          <rect x="464" y="38" width="195" height="140" rx="10" fill="#fff4ee" stroke="#c8522a" stroke-width="2.5"/>
-          <text x="480" y="68" font-family="IBM Plex Sans Condensed,sans-serif" font-size="13" font-weight="700" fill="#c8522a">03 · VIDEO &amp; FLOWS</text>
-          <text x="480" y="95" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="700" fill="#1e1a17">Forcing &amp; Speed</text>
-          <text x="480" y="122" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">L11–L14 + ST · Self Forcing,</text>
-          <text x="480" y="140" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">Flow Maps, exact density</text>
-
-          <line x1="659" y1="108" x2="686" y2="108" stroke="#c8522a" stroke-width="2.5"/>
-          <rect x="686" y="38" width="195" height="140" rx="10" fill="#f7f2ea" stroke="#26201c" stroke-width="1.5"/>
-          <text x="702" y="68" font-family="IBM Plex Sans Condensed,sans-serif" font-size="13" font-weight="700" fill="#c8522a">04 · 3D &amp; 4D WORLDS</text>
-          <text x="702" y="95" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="700" fill="#1e1a17">Spatial Physics</text>
-          <text x="702" y="122" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">L15–L16 · Persistent 3D</text>
-          <text x="702" y="140" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">points &amp; physical laws</text>
-
-          <line x1="881" y1="108" x2="908" y2="108" stroke="#c8522a" stroke-width="2.5"/>
-          <rect x="908" y="38" width="192" height="140" rx="10" fill="#f7f2ea" stroke="#26201c" stroke-width="1.5"/>
-          <text x="924" y="68" font-family="IBM Plex Sans Condensed,sans-serif" font-size="13" font-weight="700" fill="#c8522a">05 · ROBOTS &amp; AGENTS</text>
-          <text x="924" y="95" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="700" fill="#1e1a17">Action &amp; Testing</text>
-          <text x="924" y="122" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">L17–L19 · Fast robot</text>
-          <text x="924" y="140" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">control &amp; closed-loop tests</text>
-        </svg>
-      </div>
-    </section>
-
-    <section class="wm-section" aria-labelledby="themes-heading">
-      <div class="wm-kicker">Thematic Map</div>
-      <h2 id="themes-heading">Five Themes, Eighteen Subthemes</h2>
-      <div class="wm-grid">
+    </header>
+    <main class="wm-wrap">
+      <section class="wm-section">
+        <div class="wm-kicker">Course Arc</div>
+        <h2>From Hidden Belief States to Interactive 4D &amp; World-Action Models</h2>
+        <ol class="wm-steps"><li><svg class="art-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3" stroke-dasharray="2 2"/></svg><b>01 · Foundations</b><strong>Belief &amp; Rollouts</strong><span>L1–L4 · SSMs, Kalman, POMDPs, Simulators</span></li><li><svg class="art-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="11" height="11"/><path d="M14 14l3 3"/><rect x="17" y="17" width="4" height="4"/></svg><b>02 · Latent WMs</b><strong>JEPA &amp; Dreamer</strong><span>L5–L10 · V-JEPA, VAE, RSSM, MPC/CEM/MPPI</span></li><li><svg class="art-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M9 5v14M15 5v14M3 9h2M3 15h2M19 9h2M19 15h2"/></svg><b>03 · Video &amp; Flows</b><strong>Forcing &amp; Speed</strong><span>L11–L14 + ST · Self Forcing, MeanFlow, Norm. Flows</span></li><li><svg class="art-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12 4 7.5M12 12v9"/></svg><b>04 · 3D &amp; 4D Worlds</b><strong>Spatial Physics</strong><span>L15–L16 · NeRF, 3DGS, PointWorld, Marble</span></li><li><svg class="art-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 21h10"/><path d="M8 21v-6l5-6 5 2"/><circle cx="8" cy="15" r="1.5"/><circle cx="13" cy="9" r="1.5"/><path d="M18 11l2.5-2.5M18 11l2.5 2.5"/></svg><b>05 · Agents &amp; Robots</b><strong>WAMs &amp; LLMs</strong><span>L17–L19 · OpenVLA, DreamZero, Code WMs</span></li></ol>
+      </section>
+      <section class="wm-section">
+        <div class="wm-kicker">Thematic Map</div>
+        <h2>Five Themes, Eighteen Subthemes</h2>
+        <div class="wm-grid">
         <div class="wm-card">
-          <div class="wm-kicker">Theme 01</div>
-          <h3>Foundations, Probability Rules &amp; Hidden-State Tracking</h3>
-          <p><em>How does a controller infer what is physically happening when sensors only return noisy, partial snapshots?</em></p>
+          <div class="wm-card__top"><div class="wm-kicker">Theme 01</div><svg class="art-ic art-ic--lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3" stroke-dasharray="2 2"/></svg></div>
+          <h3>Foundations, Probabilistic Formulations &amp; State-Space Inference</h3>
+          <p><em>How does an agent infer what is really happening in the world when it only sees noisy, partial snapshots?</em></p>
           <div><span class="wm-tag">information</span><span class="wm-tag">feedback_or_delay</span></div>
-          <ul>
-            <li><strong>Partial-Observation Loop &amp; Role Split</strong> — separating visual renderers, physical simulators, and action planners (information)</li>
-            <li><strong>Multi-Step Rollout Error</strong> — why one-step prediction accuracy still fails when small mistakes compound across many steps (feedback_or_delay)</li>
-            <li><strong>Simulator Interfaces</strong> — reset contracts, step timing, and closed-loop evaluation harnesses (boundary_constraint)</li>
-            <li><strong>Linear-Gaussian State Tracking</strong> — Kalman filtering, smoothing, and which hidden variables sensors can recover (information)</li>
-          </ul>
+          <ul style="padding-left:1.15rem;margin-top:0.65rem;"><li><strong>POMDP Loop &amp; Functional Taxonomy (Renderers, Simulators, Planners)</strong> (information)</li><li><strong>Trajectory Distributions, One-Step vs. Rollout Objectives &amp; Compounding Error</strong> (feedback_or_delay)</li><li><strong>Environment Interfaces, Reset/Step Contracts &amp; Closed-Loop Rollout Harnesses</strong> (boundary_constraint)</li><li><strong>Linear-Gaussian State-Space Models, Filtering, Smoothing &amp; Observability</strong> (information)</li></ul>
         </div>
         <div class="wm-card">
-          <div class="wm-kicker">Theme 02</div>
-          <h3>Compact Hidden Features &amp; Model-Based Control</h3>
-          <p><em>What should a world model keep and what should it discard so it plans accurately without wasting capacity on random background clutter?</em></p>
+          <div class="wm-card__top"><div class="wm-kicker">Theme 02</div><svg class="art-ic art-ic--lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="11" height="11"/><path d="M14 14l3 3"/><rect x="17" y="17" width="4" height="4"/></svg></div>
+          <h3>Self-Supervised Representations, Latent Dynamics &amp; Model-Based Control</h3>
+          <p><em>What should a world model keep and what should it discard so it can plan in imagination without wasting capacity on unpredictable pixel noise?</em></p>
           <div><span class="wm-tag">information</span><span class="wm-tag">sample_support</span><span class="wm-tag">incentive_or_proxy_gap</span></div>
-          <ul>
-            <li><strong>Self-Supervised Feature Learning</strong> — learning compact state summaries from raw video and testing them with linear probes (information)</li>
-            <li><strong>Action-Predictive Hidden-Feature Models</strong> — predicting future compressed features instead of reconstructing every background pixel (information)</li>
-            <li><strong>Recurrent State-Space Models</strong> — combining deterministic memory with random state updates while avoiding collapsed features (information)</li>
-            <li><strong>Online Planning vs. Pre-Trained Policy Reuse</strong> — comparing step-by-step trajectory search against policies trained inside the model (sample_support)</li>
-          </ul>
+          <ul style="padding-left:1.15rem;margin-top:0.65rem;"><li><strong>Contrastive, Masked &amp; Autoregressive Feature Learning and Linear Probing</strong> (information)</li><li><strong>Joint-Embedding Predictive Architectures (I-JEPA, V-JEPA 2, DINO-WM, LeWM)</strong> (information)</li><li><strong>VAEs, ELBO, Posterior Collapse, World Models (2018) &amp; RSSM</strong> (information)</li><li><strong>MPC, CEM, MPPI, Dreamer / DreamerV3 &amp; Imagination-Augmented Planning</strong> (sample_support)</li></ul>
         </div>
         <div class="wm-card">
-          <div class="wm-kicker">Theme 03</div>
-          <h3>Generative Video World Models &amp; Fast Interactive Rollouts</h3>
-          <p><em>How can a slow video generator become a real-time, action-responsive simulator that stays physically coherent beyond a few seconds?</em></p>
+          <div class="wm-card__top"><div class="wm-kicker">Theme 03</div><svg class="art-ic art-ic--lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M9 5v14M15 5v14M3 9h2M3 15h2M19 9h2M19 15h2"/></svg></div>
+          <h3>Generative Video World Models, Fast Sampling &amp; Interactive Rollouts</h3>
+          <p><em>How can a slow video generator become a real-time, action-responsive simulator that stays coherent beyond a few seconds?</em></p>
           <div><span class="wm-tag">waiting_or_movement</span><span class="wm-tag">feedback_or_delay</span></div>
-          <ul>
-            <li><strong>Iterative Denoising &amp; Normalizing Flows</strong> — turning random noise into sharp video frames or exact probability scores (waiting_or_movement)</li>
-            <li><strong>Space-Time Video Backbones</strong> — balancing compute across space and time inside compressed video token grids (waiting_or_movement)</li>
-            <li><strong>Teacher Forcing vs. Self Forcing</strong> — training models on their own generated past frames so long rollouts stop drifting (feedback_or_delay)</li>
-            <li><strong>Few-Step Flow Maps</strong> — compressing 50 solver steps into 1 to 4 steps for real-time interactive simulation (waiting_or_movement)</li>
-          </ul>
+          <ul style="padding-left:1.15rem;margin-top:0.65rem;"><li><strong>Diffusion, DDIM, Flow Matching &amp; Normalizing Flows as World Backbones</strong> (waiting_or_movement)</li><li><strong>U-Net vs. DiT, Spatial-Temporal Attention &amp; Latent Video Generation</strong> (waiting_or_movement)</li><li><strong>Teacher Forcing, Diffusion Forcing, Self Forcing &amp; Causal Rollout Stability</strong> (feedback_or_delay)</li><li><strong>Flow Maps, Consistency, MeanFlow, Distribution Matching &amp; Interactive Simulators</strong> (waiting_or_movement)</li></ul>
         </div>
         <div class="wm-card">
-          <div class="wm-kicker">Theme 04</div>
+          <div class="wm-card__top"><div class="wm-kicker">Theme 04</div><svg class="art-ic art-ic--lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12 4 7.5M12 12v9"/></svg></div>
           <h3>Spatial, 3D/4D &amp; Multi-Scale Physical World Models</h3>
-          <p><em>Why do flat 2D video frames break down when a camera turns around a corner, and what 3D/4D structures keep geometry and physics consistent?</em></p>
+          <p><em>Why do 2D video frames break down when you move around a corner, and what 3D/4D structures keep geometry and physics consistent over time?</em></p>
           <div><span class="wm-tag">boundary_constraint</span><span class="wm-tag">sample_support</span></div>
-          <ul>
-            <li><strong>Persistent 3D &amp; 4D Geometry</strong> — point clouds, meshes, voxel grids, Gaussian splats, and tracked 4D point motion (boundary_constraint)</li>
-            <li><strong>Native 3D Generation &amp; Point Worlds</strong> — building explicit 3D scene structure rather than stitching flat 2D views together (sample_support)</li>
-            <li><strong>Multi-Scale Scientific Simulators</strong> — closed-loop physical modeling from cellular biology to autonomous driving (boundary_constraint)</li>
-          </ul>
+          <ul style="padding-left:1.15rem;margin-top:0.65rem;"><li><strong>Points, Meshes, Voxels, NeRF, Gaussian Splats &amp; Persistent 4D Point Trajectories</strong> (boundary_constraint)</li><li><strong>Pointmaps, Native vs. Video-Based 3D Generation, Marble &amp; PointWorld</strong> (sample_support)</li><li><strong>Multi-Scale Scientific &amp; Closed-Loop Physical Simulators (Cell Biology &amp; Driving)</strong> (boundary_constraint)</li></ul>
         </div>
         <div class="wm-card">
-          <div class="wm-kicker">Theme 05</div>
-          <h3>Robotics, World-Action Models, Code Simulators &amp; Evaluation</h3>
-          <p><em>How do we turn predicted futures into reliable physical robot actions—and how do we measure whether a world model actually improves control?</em></p>
+          <div class="wm-card__top"><div class="wm-kicker">Theme 05</div><svg class="art-ic art-ic--lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 21h10"/><path d="M8 21v-6l5-6 5 2"/><circle cx="8" cy="15" r="1.5"/><circle cx="13" cy="9" r="1.5"/><path d="M18 11l2.5-2.5M18 11l2.5 2.5"/></svg></div>
+          <h3>Robotics, World-Action Models, LLM Agents &amp; Evaluation</h3>
+          <p><em>How do we turn imagined futures into reliable physical actions and symbolic reasoning—and how do we test whether a world model actually helps?</em></p>
           <div><span class="wm-tag">incentive_or_proxy_gap</span><span class="wm-tag">sample_support</span><span class="wm-tag">feedback_or_delay</span></div>
-          <ul>
-            <li><strong>Touch, Joint Sensing &amp; Real-World Transfer</strong> — keeping controllers accurate when physical friction shifts from simulation (sample_support)</li>
-            <li><strong>Direct Action Policies vs. World-Action Models</strong> — comparing direct sensor-to-motor policies against fast action decoding backed by learned dynamics (feedback_or_delay)</li>
-            <li><strong>Executable Code Simulators &amp; Control Benchmarks</strong> — testing models by closed-loop task success rather than visual polish alone (incentive_or_proxy_gap)</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section class="wm-section" aria-labelledby="labs-heading">
-      <div class="wm-kicker">Deterministic Evidence · Zero GPU Required</div>
-      <h2 id="labs-heading">8 Verified Zero-GPU Lab Results</h2>
-      <p class="wm-section-intro">Every number below comes directly from running our reproducible Python verification suite (<code>data/exports/lab-verification-results.json</code>). Open the <a href="labs.html">Zero-GPU Labs page</a> for full code and derivations.</p>
-      <div class="wm-table-wrap">
-        <table class="wm-table">
-          <thead>
-            <tr>
-              <th>Lab</th>
-              <th>Mechanism Tested</th>
-              <th>Fundamental Limit</th>
-              <th>Verified Outcome</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Lab 01</strong></td>
-              <td>Action-predictive hidden features vs. pixel reconstruction under 18.61× background clutter</td>
-              <td><code>incentive_or_proxy_gap</code></td>
-              <td>Pixel reconstruction captures <strong>0/2</strong> controllable dimensions (squared error <strong>1.0</strong>); hidden-feature prediction captures <strong>2/2</strong> (squared error <strong>0.0001</strong>).</td>
-            </tr>
-            <tr>
-              <td><strong>Lab 02</strong></td>
-              <td>Self Forcing 50-step rollout stability &amp; 2-step Flow Map speed</td>
-              <td><code>feedback_or_delay</code></td>
-              <td>Self Forcing cuts 50-step drift from <strong>4.2374</strong> to <strong>0.3806</strong>; a 2-step Flow Map reaches <strong>0.0064</strong> error vs. <strong>0.5183</strong> (2-step Euler) and <strong>0.02</strong> (50-step Euler).</td>
-            </tr>
-            <tr>
-              <td><strong>Lab 03</strong></td>
-              <td>Persistent 3D point anchors vs. unanchored 2D frame rollout over a 360-degree turn</td>
-              <td><code>boundary_constraint</code></td>
-              <td>Persistent 3D anchors cut loop-closure reprojection error from <strong>11.21 px</strong> to <strong>1.02 px</strong> (<strong>10.96×</strong> reduction).</td>
-            </tr>
-            <tr>
-              <td><strong>Lab 04</strong></td>
-              <td>Fast direct action decoding vs. slow rollout-before-acting under 0.45× surface friction</td>
-              <td><code>waiting_or_movement</code></td>
-              <td>Slow <strong>810 ms</strong> rollout delay degrades tracking cost to <strong>2.062</strong> (nominal policy <strong>0.1452</strong>); fast <strong>190 ms</strong> direct decoding cuts cost to <strong>0.0162</strong>.</td>
-            </tr>
-            <tr>
-              <td><strong>Lab 05</strong></td>
-              <td>Closed-loop Kalman state filtering vs. raw noisy sensors and blind open-loop rollout</td>
-              <td><code>information</code></td>
-              <td>Closed-loop filtering cuts position error to <strong>0.2208</strong> vs. <strong>0.4507</strong> raw sensing and <strong>3.3985</strong> blind open-loop rollout.</td>
-            </tr>
-            <tr>
-              <td><strong>Lab 06</strong></td>
-              <td>2-step planning with future value estimation &amp; pre-trained policy reuse</td>
-              <td><code>boundary_constraint</code></td>
-              <td>Adding a future value estimate flips the choice from Plan A (<strong>5.0</strong> vs. <strong>0.0</strong>) to Plan B (<strong>8.1</strong> vs. <strong>5.0</strong>) and cuts test-time search from <strong>45,000</strong> rollout steps per tick to <strong>1</strong>.</td>
-            </tr>
-            <tr>
-              <td><strong>Lab 07</strong></td>
-              <td>Exact probability density scoring via Normalizing Flows</td>
-              <td><code>information</code></td>
-              <td>Log-likelihood separates valid branches (<strong>-0.562</strong>) from blurred invalid averages (<strong>-16.196</strong>, margin <strong>15.633</strong>) and impossible teleport jumps (<strong>-65.868</strong>).</td>
-            </tr>
-            <tr>
-              <td><strong>Lab 08</strong></td>
-              <td>Visual polish ranking vs. closed-loop physical control evaluation</td>
-              <td><code>incentive_or_proxy_gap</code></td>
-              <td>Picking by visual polish selects a 2D renderer with <strong>31.0%</strong> closed-loop success instead of a physically grounded 3D model at <strong>92.0%</strong> (<strong>61.0</strong> percentage-point loss).</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-
+          <ul style="padding-left:1.15rem;margin-top:0.65rem;"><li><strong>Proprioception, Touch, Classical MPC, DayDreamer &amp; Sim-to-Real Transfer</strong> (sample_support)</li><li><strong>Vision-Language-Action Policies (OpenVLA) vs. World-Action Models (DreamZero)</strong> (feedback_or_delay)</li><li><strong>LLMs &amp; Code as Executable World Models, Agentic RL &amp; World Model Evaluation</strong> (incentive_or_proxy_gap)</li></ul>
+        </div></div>
+      </section>
+    </main>
+    
+  
   <footer>
     <div class="wm-wrap">
-      <div>
-        <strong>UPenn CIS 6280 · World Models (Fall 2026, Jiatao Gu)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + 3-Layer Plain Language + SHA-256 Evidence Pinning).
-        All draft packets remain <code>review_status: "draft_awaiting_meaning_review"</code> with <code>claims_allowed: false</code> until human Meaning Review.
-      </div>
-      <div class="wm-footer-links">
-        <a href="whitepaper.html">Big-Picture Whitepaper</a>
-        <a href="deck.html">16-Slide Keynote Deck</a>
-        <a href="themes.html">Themes &amp; Subthemes</a>
-        <a href="lectures.html">20 Lecture Briefs</a>
-        <a href="survey.html">35-Resource Survey</a>
-        <a href="labs.html">Zero-GPU Labs</a>
-        <a href="learn.html">Active Learning</a>
-      </div>
+      <strong>UPenn CIS 6280 · World Models (Fall 2026)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
+      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
     </div>
   </footer>
+
 </body>
 </html>
