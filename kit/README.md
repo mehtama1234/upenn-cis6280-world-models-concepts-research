@@ -1,6 +1,6 @@
 # Course kit
 
-One look for every course page, taken from the owner's design boards (Sense to Silicon, Atom to Answer, the L&T AI Centre canvas, Murmur to Market and the Robot Buyer's Guide). A course generator writes content; the kit lays it out.
+One look for every course page, taken from the owner's own design boards (five board sets, called house boards A to E in the tools). A course generator writes content; the kit lays it out.
 
 Open `gallery.html` to see every piece working. Open `demo/index.html` for a small site built with it from four real lectures.
 
@@ -8,7 +8,7 @@ Open `gallery.html` to see every piece working. Open `demo/index.html` for a sma
 
 | File | What it is |
 |---|---|
-| `tokens.json` | The Signal Desk UX Kit tokens, copied unchanged from the board canvas. |
+| `tokens.json` | The house kit tokens tokens, copied unchanged from the board canvas. |
 | `tokens.css` | Generated from `tokens.json` by `tools/build_tokens.py`: colours for light and dark, type, spacing, and the font faces. |
 | `boards/as.css` | The board canvas's own stylesheet, copied unchanged. |
 | `boards.css` | Generated from `boards/as.css` by `tools/port_board_css.py`. Same rules; every hex colour replaced by its token so the dark theme works. |
@@ -102,7 +102,7 @@ Rules the layout relies on:
 - `drawing` may be one object or a list. Use exactly one of `chart`, `glyph` (`"filled/battery"`), `svg`, or `tiles` (`[{glyph, k, title, text}]`).
 - A lecture may have one `scene` (shown after the opening) and each idea may have a `scene` (shown full width under the idea): `{"scene": builder name, "args": {...}}` or `{"board": scene name, "labels": {...}}`, with `panel`, `chip`, `caption` and an optional `meaning` list of pairs. In a visuals file: `"scene": {...}` and `"scenes": {"2": {...}}`.
 - An `eq` block's `text` is the plain formula (`∫ from t₀ to t_f of g dt`, `xᵏ⁺¹`, `∂f/∂x`, `[[1, 2], [3, 4]]`); it is typeset by `kitmath`. Give `tex` to set it yourself. Inline maths in any text: `\( ... \)`.
-- `chip` is one of: from the lecture, worked out, our check, assumed, illustration, missing.
+- `chip` is one of the house evidence labels: Measured, Simulated, Planning estimate, Assumed, Not known, or Illustrative (for a drawing without numbers). The earlier words `illustration` and `missing` are shown as Illustrative and Not known. The other earlier words (from the lecture, worked out, our check, our reading, verified) still render, and the build prints a note so they can be moved to a house label.
 - `worked.kind`: `lecture` (the lecture's own example), `illustration` (made-up numbers, dashed top edge), `filled` (algebra the write-up filled in).
 
 A visuals file holds the design choices apart from the words: `{"cards": [...], "context": [...], "ideas": {"1": drawing, "2": [drawing, drawing]}}`.
@@ -110,6 +110,20 @@ A visuals file holds the design choices apart from the words: `{"cards": [...], 
 ### The Markdown write-up format
 
 `render_lecture.py` also reads `analysis/lectures/NN.md`: front matter (`lecture`, `question`, `answer`), then sections `# why:`, `# start:`, `# idea:` (with `point:` and `moment: time | text` lines), `# open:`, `# connects:`, `# check:` (`Q:` / `A:`), `# sources`. Inside a section, `:::steps`, `:::eq`, `:::worked`, `:::illustration`, `:::filled`, `:::careful`, `:::table` and `:::figure` map to the block types above. A `# checks` section is skipped; it belongs to the course's validator.
+
+## House style
+
+The kit follows the house style. `tools/house_pass.py` applies it to `course.css`, and the two port scripts apply it to `boards.css` and `slides.css` each time they are rebuilt.
+
+- Warm paper and ink. Colours come only from `tokens.css`; no green anywhere (the olive drawing colour is a warm brown).
+- One rust mark per page. Rust is kept only for the one thing in focus: the primary button (`.pri`), a picked column (`.pick`), the step reached (`li.at`) and a bar marked `.rust`. Use one of these once per page. Kickers, labels, links, numerals and card edges are ink.
+- Links are ink with an underline, never blue or rust.
+- Dark mode follows the reader's system setting; the theme button can pin light or dark.
+- Text is 14 px or more. Controls and stand-alone links are at least 44 px tall.
+- No sideways scroll at 390 px. Wide drawings scroll inside their own frame.
+- Fonts are self-hosted in `fonts/`. No page loads Google Fonts or any other outside file.
+
+Board scenes keep their own label sizes and colours inside the drawing (see Limits).
 
 ## Charts
 
@@ -135,16 +149,16 @@ or `KitCharts.mount(element, spec)`. Every spec has `type`, `title` (read by scr
 | `plane` | Geometry in data coordinates | `shapes` (circle, ellipse, line, path, poly, arrow, pt, text), `frames` per slider step, `lens.options[].shapes` |
 | `flow` | Boxes on a grid joined by arrows | `cols`, `rows`, `nodes`, `edges: [{from, to, route}]`, `lens.options[].subs` |
 
-Charts are drawn at the real pixel width of their box and redrawn when it changes, so text never drops below 13 px. Series differ by line style as well as colour (solid ink, dashed rust, dotted taupe). Sliders are native range inputs; readouts are announced politely to screen readers.
+Charts are drawn at the real pixel width of their box and redrawn when it changes, so text never drops below 14 px. Series differ by line style as well as colour (solid ink, dashed rust, dotted taupe). Sliders are native range inputs; readouts are announced politely to screen readers.
 
 ## Rebuilding
 
 ```
 python3 kit/tools/build_tokens.py          # tokens.json -> tokens.css
 python3 kit/tools/port_board_css.py        # boards/as.css -> boards.css
-python3 kit/tools/extract_glyphs.py <sense-to-silicon/project> <atom-to-answer/project>   # boards -> glyphs/
-python3 kit/tools/extract_scenes.py s2s=<dir> a2a=<dir> lt=<dir> bg=<dir> mm=<dir>     # boards -> scenes/board/
-python3 kit/tools/extract_glyphs2.py s2s=<dir> ...   # boards -> glyphs/more/ (names in tools/glyph_names2.json)
+python3 kit/tools/extract_glyphs.py <boards-a/project> <boards-b/project>   # boards -> glyphs/
+python3 kit/tools/extract_scenes.py a=<dir> b=<dir> c=<dir> d=<dir> e=<dir>     # boards -> scenes/board/
+python3 kit/tools/extract_glyphs2.py a=<dir> ...   # boards -> glyphs/more/ (names in tools/glyph_names2.json)
 python3 kit/tools/port_slide_css.py        # boards/slides.css -> slides.css
 python3 kit/tools/build_gallery.py         # gallery.html
 python3 kit/tools/check_contrast.py        # every text pair at least 4.5:1, both themes

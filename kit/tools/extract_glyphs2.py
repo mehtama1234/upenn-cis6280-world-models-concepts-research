@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Second harvest: small drawings and icons from every board that was read, taken as they are, added to kit/glyphs/more/.
 
-Usage: python3 extract_glyphs2.py s2s=<project dir> a2a=<dir> lt=<dir> bg=<dir> mm=<dir>
+Usage: python3 extract_glyphs2.py a=<project dir> b=<dir> c=<dir> d=<dir> e=<dir>
 
 A drawing is taken when it is small (under 4 kB), is not already in kit/glyphs (compared shape for shape, ignoring size
 attributes) and is not one of the large scenes. Names come from tools/glyph_names2.json (written by hand after looking at
@@ -12,7 +12,7 @@ import hashlib, html, json, re, sys
 from pathlib import Path
 KIT = Path(__file__).resolve().parent.parent
 NAMES = json.loads((Path(__file__).parent / "glyph_names2.json").read_text()) if (Path(__file__).parent / "glyph_names2.json").exists() else {}
-SRC = {"s2s": "Sense to Silicon", "a2a": "Atom to Answer", "lt": "L&T AI Centre Home Designs", "bg": "Robot Buyer's Guide", "mm": "Murmur to Market"}
+SRC = {"a": "house boards A", "b": "house boards B", "c": "house boards C", "d": "house boards D", "e": "house boards E"}
 
 def norm(svg):
     body = svg.split(">", 1)[1].rsplit("</svg>", 1)[0]

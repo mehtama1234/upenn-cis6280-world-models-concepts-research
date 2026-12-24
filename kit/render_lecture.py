@@ -195,12 +195,26 @@ def glyph(name):
     return p.read_text().strip() if p.exists() else f"<!-- missing glyph {esc(name)} -->"
 
 
-CHIPS = {"from the lecture": "t-le", "worked out": "t-wo", "our check": "t-oc", "assumed": "t-as", "missing": "t-mi",
-         "illustration": "t-il", "verified": "t-ve", "our reading": "t-oc"}
+# House evidence labels: the only labels a figure may carry. Illustrative is for drawings without numbers.
+EVIDENCE = {"measured": ("Measured", "t-me"), "simulated": ("Simulated", "t-si"), "planning estimate": ("Planning estimate", "t-es"),
+            "assumed": ("Assumed", "t-as"), "not known": ("Not known", "t-mi"), "illustrative": ("Illustrative", "t-il")}
+# Earlier chip words with one clear house label. The others (from the lecture, worked out, our check, our reading,
+# verified) have no agreed house label yet: they still render, and the build prints a note once per word.
+LEGACY = {"illustration": "illustrative", "missing": "not known"}
+CHIPS = {"from the lecture": "t-le", "worked out": "t-wo", "our check": "t-oc", "verified": "t-ve", "our reading": "t-oc"}
+_warned = set()
 
 
 def chip(label):
-    return f'<span class="t {CHIPS.get(label.lower(), "")}">{esc(label)}</span>' if label else ""
+    if not label: return ""
+    key = LEGACY.get(label.lower(), label.lower())
+    if key in EVIDENCE:
+        text, cls = EVIDENCE[key]
+        return f'<span class="t {cls}" data-evidence="{esc(text)}">{esc(text)}</span>'
+    if key not in _warned:
+        _warned.add(key)
+        print(f"note: chip {label!r} is not a house evidence label (Measured, Simulated, Planning estimate, Assumed, Not known, Illustrative)", file=sys.stderr)
+    return f'<span class="t {CHIPS.get(key, "")}">{esc(label)}</span>'
 
 # ----------------------------------------------------------------------------- components
 

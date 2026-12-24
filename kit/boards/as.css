@@ -1,4 +1,4 @@
-/* Atom to Answer · As boards · style copied from the Sense to Silicon chip boards */
+/* House kit · design boards stylesheet */
 body{margin:0;background:#f3ede2}
 a{color:#9a4a22}a:hover{color:#6e3214}
 .root{box-sizing:border-box;width:1440px;background:#f3ede2;color:#2b2622;font-family:'Source Serif 4',Georgia,serif;padding:48px 56px 56px;display:flex;flex-direction:column;gap:24px}
@@ -279,7 +279,7 @@ table.at tr.sel td{background:#f5e6d3}
 .gl{margin:0;padding-left:20px;line-height:1.5}
 .gl li{margin:3px 0}
 code{font:500 14px "IBM Plex Sans Condensed",sans-serif;background:#ece4d5;padding:1px 5px}
-/* Atom to Answer additions: icons, spot illustrations, flows */
+/* house boards B additions: icons, spot illustrations, flows */
 .ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 .ico.l{width:30px;height:30px}
 .spot{flex:none;display:block}
