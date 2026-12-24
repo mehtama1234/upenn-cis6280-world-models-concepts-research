@@ -603,7 +603,7 @@
   "name": "stopwatch",
   "kind": "more",
   "file": "more/stopwatch.svg",
-  "viewBox": "0 0 380 190",
+  "viewBox": "0 0 24 24",
   "label": "stopwatch",
   "source": "house boards A · Sc2Timeline"
  },

@@ -39,6 +39,8 @@ python3 kit/render_lecture.py analysis/lectures/02.md --visuals visuals/02.json 
 python3 kit/render_lecture.py analysis/lectures/02.md --json     # print the contract
 ```
 
+A course whose pages are not lectures names them: `--unit Session` (or `course={"unit": "Session", "units": "Sessions"}`) changes "Lecture 3", "Why this lecture" and "All lectures". The Markdown reader takes `# Title` (the page title, before the first section), `#` to `######` headings, nested lists, `![alt](src "caption")` images, and maths in `$ $`, `\( \)` or `$$ $$` blocks. Run its tests with `python3 -m unittest discover -s kit/tests`.
+
 From Python, `render_lecture.render_lecture(doc, kit, course, links, nav)` returns the page; `hero_html`, `strip_html`, `section_head`, `panel_html`, `ledger_html`, `block_html`, `glyph` and `page_shell` build the parts for landing, index and concept pages (see `demo/build.py`).
 
 A page needs this in its head, in this order, and the two scripts at the end of the body:

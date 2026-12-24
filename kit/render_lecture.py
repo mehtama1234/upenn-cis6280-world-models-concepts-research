@@ -33,8 +33,9 @@ def _front(text):
     return meta, text
 
 
-BULLET = re.compile(r"^[-*+]\s+(.*)")
-NUMBERED = re.compile(r"^\d{1,3}[.)]\s+(.*)")
+LIST_ITEM = re.compile(r"^(\s*)([-*+]|\d{1,3}[.)])\s+(.*)$")
+IMAGE_LINE = re.compile(r'^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$')
+SECTION_KINDS = ("why", "start", "open", "idea", "connects", "check", "checks", "sources")
 TABLE_RULE = re.compile(r"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$")
 
 
@@ -45,20 +46,56 @@ def _cells(row):
     return [c.strip() for c in row.split("|")]
 
 
+def item_text(it):
+    """A list item is a string, or {'text', 'children'} when a list is nested under it."""
+    return it["text"] if isinstance(it, dict) else it
+
+
+def _list_run(lines, i):
+    """Read one list from lines[i]: items at any depth, by indent. Returns (block, next index).
+    An item with a deeper list under it becomes {'text': ..., 'children': <list block>}."""
+    root, stack = None, []                              # stack: (indent, block)
+    while i < len(lines):
+        ln = lines[i].expandtabs(4)
+        m = LIST_ITEM.match(ln)
+        if m and not ln.strip().startswith("**"):
+            ind, kind, text = len(m.group(1)), ("olist" if m.group(2)[0].isdigit() else "list"), m.group(3)
+            while len(stack) > 1 and ind < stack[-1][0]:
+                stack.pop()
+            if root is None:
+                root = {"type": kind, "items": []}; stack.append((ind, root))
+            elif ind > stack[-1][0] and stack[-1][1]["items"]:
+                items = stack[-1][1]["items"]
+                if isinstance(items[-1], str): items[-1] = {"text": items[-1]}
+                child = items[-1].setdefault("children", {"type": kind, "items": []})
+                stack.append((ind, child))
+            elif len(stack) == 1 and kind != root["type"]:
+                break                                   # a bulleted list then a numbered one: two lists
+            stack[-1][1]["items"].append(text)
+            i += 1
+        elif stack and ln.strip() and ln[:1] == " ":
+            items = stack[-1][1]["items"]               # an indented line carries on the item above
+            if isinstance(items[-1], dict): items[-1]["text"] += " " + ln.strip()
+            else: items[-1] += " " + ln.strip()
+            i += 1
+        elif stack and not ln.strip() and i + 1 < len(lines) and lines[i + 1][:1] in (" ", "\t") and lines[i + 1].strip():
+            i += 1                                      # a blank line inside a loose list
+        else:
+            break
+    return root, i
+
+
 def _blocks(lines):
     """Body lines of one section -> list of block dicts, plus point and moments.
-    Reads the kit's ::: blocks and ordinary Markdown: ## and ### headings, - * + bullets, 1. numbered lists,
-    ``` code fences, | pipe | tables |, > quotes and --- rules. Nothing is left on the page as raw Markdown."""
-    out, point, moments, i, para, bullets, numbered = [], None, [], 0, [], [], []
+    Reads the kit's ::: blocks and ordinary Markdown: # to ###### headings, - * + bullets, 1. numbered lists (nested
+    by indent), ``` code fences, $$ display maths $$, ![images](src), | pipe | tables |, > quotes and --- rules.
+    Nothing is left on the page as raw Markdown."""
+    out, point, moments, i, para = [], None, [], 0, []
 
     def flush():
-        nonlocal para, bullets, numbered
+        nonlocal para
         if para:
             out.append({"type": "p", "text": " ".join(para)}); para = []
-        if bullets:
-            out.append({"type": "list", "items": bullets}); bullets = []
-        if numbered:
-            out.append({"type": "olist", "items": numbered}); numbered = []
 
     while i < len(lines):
         ln = lines[i]
@@ -70,10 +107,27 @@ def _blocks(lines):
             while i < len(lines) and not lines[i].strip().startswith("```"):
                 body.append(lines[i].rstrip()); i += 1
             out.append({"type": "code", "lang": lang, "text": "\n".join(body)})
-        elif re.match(r"^#{2,6}\s+\S", s):
+        elif s.startswith("$$"):
+            flush()
+            tex = s[2:]
+            if tex.rstrip().endswith("$$") and len(tex.strip()) > 2:
+                tex = tex.rstrip()[:-2]
+            else:
+                body = [tex]
+                i += 1
+                while i < len(lines) and "$$" not in lines[i]:
+                    body.append(lines[i].strip()); i += 1
+                if i < len(lines): body.append(lines[i].strip().partition("$$")[0])
+                tex = " ".join(b for b in body if b)
+            out.append({"type": "eq", "tex": tex.strip()})
+        elif IMAGE_LINE.match(s):
+            flush()
+            m = IMAGE_LINE.match(s)
+            out.append({"type": "img", "alt": m.group(1), "src": m.group(2), "caption": m.group(3) or ""})
+        elif re.match(r"^#{1,6}\s+\S", s):
             flush()
             hashes, _, text = s.partition(" ")
-            out.append({"type": "h", "level": len(hashes), "text": text.strip().rstrip("#").strip()})
+            out.append({"type": "h", "level": max(2, len(hashes)), "text": text.strip().rstrip("#").strip()})
         elif s.startswith("|") and i + 1 < len(lines) and TABLE_RULE.match(lines[i + 1].strip()):
             flush()
             head, rows = _cells(s), []
@@ -118,19 +172,14 @@ def _blocks(lines):
             flush(); point = s[6:].strip()
         elif s.startswith("moment:"):
             flush(); t, _, txt = s[7:].partition("|"); moments.append({"time": t.strip(), "text": txt.strip()})
-        elif BULLET.match(s) and not s.startswith("**"):
-            if para or numbered: flush()
-            bullets.append(BULLET.match(s).group(1))
-        elif NUMBERED.match(s):
-            if para or bullets: flush()
-            numbered.append(NUMBERED.match(s).group(1))
+        elif LIST_ITEM.match(ln.expandtabs(4)) and not s.startswith("**"):
+            flush()
+            block, i = _list_run(lines, i)
+            out.append(block)
+            continue
         elif not s:
             flush()
-        elif (bullets or numbered) and ln[:1] in (" ", "\t"):
-            target = bullets if bullets else numbered       # an indented line carries on the item above
-            target[-1] += " " + s
         else:
-            if bullets or numbered: flush()
             para.append(s)
         i += 1
     flush()
@@ -146,10 +195,13 @@ def parse_markdown(text):
     sections, cur = [], None
     for ln in body.splitlines():
         m = re.match(r"^# (\w+)(?::\s*(.*))?$", ln)
-        if m:
+        if m and m.group(1) in SECTION_KINDS:
             cur = {"kind": m.group(1), "heading": (m.group(2) or "").strip(), "lines": []}; sections.append(cur)
-        elif cur is not None:
-            cur["lines"].append(ln)
+        elif cur is None:
+            t = re.match(r"^#\s+(\S.*?)\s*#*$", ln)     # a "# Title" line before the first section is the page title
+            if t and "title" not in doc: doc["title"] = t.group(1)
+        else:
+            cur["lines"].append(ln)                       # any other "# Heading" stays in its section as a heading
     for sec in sections:
         kind = sec["kind"]
         if kind == "checks":
@@ -162,7 +214,7 @@ def parse_markdown(text):
         elif kind == "connects":
             items = []
             for b in blocks:
-                for it in b.get("items", []):
+                for it in map(item_text, b.get("items", [])):
                     m = re.match(r"\[(.+?)\]\((.+?)\)\s*\|\s*(.*)", it)
                     items.append({"title": m.group(1), "href": m.group(2), "text": m.group(3)} if m else {"title": it, "href": None, "text": ""})
             doc["connections"] = {"heading": sec["heading"], "items": items}
@@ -175,22 +227,24 @@ def parse_markdown(text):
             doc["check"] = {"heading": sec["heading"], "items": qa}
         elif kind == "sources":
             for b in blocks:
-                doc["sources"] += b.get("items", [])
+                doc["sources"] += [item_text(it) for it in b.get("items", [])]
     m = re.search(r"https://www\.youtube\.com/watch\?v=[\w-]+", "\n".join(doc["sources"]))
     if m: doc["source_url"] = m.group(0)
     m = re.search(r'"([^"]*Lecture \d+: ([^"]+))"', "\n".join(doc["sources"]))
-    if m: doc["title"] = m.group(2).strip()
+    if m and "title" not in doc: doc["title"] = m.group(2).strip()
     return doc
 
 # ----------------------------------------------------------------------------- small helpers
 
 def inline(text, links=None):
-    """Bold, italic, code and links. Everything else is escaped."""
+    """Bold, italic, code, links, images, and maths in \\( \\) or $ $. Everything else is escaped."""
     maths = []
     def keep(m):
         maths.append(kitmath.inline_html(m.group(1))); return f"\x00{len(maths) - 1}\x00"
     text = re.sub(r"\\\((.+?)\\\)", keep, text)
+    text = re.sub(r"(?<![\\$\w])\$(?=\S)([^$\n]+?)(?<=\S)\$(?![\w$])", keep, text)   # $x^2$; "$5 and $10" stays money
     t = esc(text, quote=False)
+    t = re.sub(r'!\[([^\]]*)\]\(([^)\s]+)\)', lambda m: '<img src="%s" alt="%s" loading="lazy">' % (m.group(2).replace('"', "&quot;"), m.group(1).replace('"', "&quot;")), t)
     t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
     t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(r"(?<!\w)__(.+?)__(?!\w)", r"<strong>\1</strong>", t)
@@ -350,8 +404,13 @@ def block_html(b, links=None):
     if t == "h":
         tag = "h3" if b.get("level", 3) <= 3 else "h4"
         return f'<{tag} class="ck-ph">{inline(b["text"], links)}</{tag}>'
-    if t == "list": return "<ul>" + "".join(f"<li>{inline(i, links)}</li>" for i in b["items"]) + "</ul>"
-    if t == "olist": return "<ol>" + "".join(f"<li>{inline(i, links)}</li>" for i in b["items"]) + "</ol>"
+    if t in ("list", "olist"):
+        tag = "ul" if t == "list" else "ol"
+        li = lambda i: f"<li>{inline(item_text(i), links)}{block_html(i['children'], links) if isinstance(i, dict) and i.get('children') else ''}</li>"
+        return f"<{tag}>" + "".join(li(i) for i in b["items"]) + f"</{tag}>"
+    if t == "img":
+        cap = f"<figcaption>{inline(b['caption'], links)}</figcaption>" if b.get("caption") else ""
+        return f'<figure class="ck-img"><img src="{esc(b["src"])}" alt="{esc(b.get("alt", ""))}" loading="lazy">{cap}</figure>'
     if t == "code":
         lang = f' data-lang="{esc(b["lang"])}"' if b.get("lang") else ""
         return f'<pre class="ck-code"{lang}><code>{esc(b["text"], quote=False)}</code></pre>'
@@ -467,11 +526,16 @@ def page_shell(title, description, body, kit="../kit", extra_head=""):
 # ----------------------------------------------------------------------------- the lecture page
 
 def render_lecture(doc, kit="../kit", course=None, links=None, nav=None):
-    """doc: the lecture contract. course: {'title','mark','short'}. links: href -> href or None.
+    """doc: the lecture contract. course: {'title','mark','short', 'unit', 'units'}. links: href -> href or None.
+    course['unit'] names one page ('Session', 'Chapter', 'Talk'; default 'Lecture') and course['units'] the plural
+    (default: unit + 's'); doc['unit'] does the same for one page.
     nav: {'prev': {'href','title','text'}, 'next': {...}, 'index': href}."""
     course = course or {}
     nav = nav or {}
     n = doc.get("lecture", 0)
+    word = doc.get("unit") or course.get("unit") or "Lecture"
+    words = course.get("units") or (word + "s")
+    label = f"{word} {n}" if n else word                 # "Lecture 3", or "Talk" when the page has no number
     short, rest = (doc["answer_short"], doc.get("answer_rest", "")) if doc.get("answer_short") else short_answer(doc["answer"])
     h1 = f'{esc(doc["question"])} <i>{esc(short)}</i>'
     lede = ("… " + esc(rest)) if rest else ""
@@ -482,19 +546,19 @@ def render_lecture(doc, kit="../kit", course=None, links=None, nav=None):
         if not 2 <= count <= 3:
             print(f"note: lecture {n} opening has {count} sentences; the first screen is built for two or three", file=sys.stderr)
     ideas = doc.get("ideas", [])
-    title = doc.get("title") or f"Lecture {n}"
+    title = doc.get("title") or label
     figure = doc.get("figure")
-    parts = [hero_html(course.get("title", "Course"), course.get("mark", "c."), f"Lecture {n} · {title}",
-                       f"Lecture {n} · one question, {len(ideas)} ideas", h1, lede, None if figure else doc.get("cards"),
+    parts = [hero_html(course.get("title", "Course"), course.get("mark", "c."), f"{label} · {title}",
+                       f"{label} · one question, {len(ideas)} ideas", h1, lede, None if figure else doc.get("cards"),
                        home=nav.get("home", "index.html"), long=len(doc["question"]) + len(short) > 120, figure=figure)]
     parts.append('<main id="main" style="display:contents">')
     if figure and doc.get("cards"):
         # the figure took the side slot: the number cards move into a strip just under the first screen
         parts.append(strip_html([{"label": c["label"], "value": c["value"] + (f" · {c['note']}" if c.get("note") else "")} for c in doc["cards"]]))
-    parts.append(strip_html(doc.get("context"), f"Lecture {n}" + (f" of {course['count']}" if course.get("count") else "")))
+    parts.append(strip_html(doc.get("context"), label + (f" of {course['count']}" if course.get("count") else "")))
     why, start = doc.get("why"), doc.get("start")
     if why or start:
-        left = (section_head("Why this lecture", why["heading"]) + '<div class="ck-prose" style="margin-top:16px">' + "".join(block_html(b, links) for b in why["blocks"]) + "</div>") if why else ""
+        left = (section_head(f"Why this {word.lower()}", why["heading"]) + '<div class="ck-prose" style="margin-top:16px">' + "".join(block_html(b, links) for b in why["blocks"]) + "</div>") if why else ""
         right = (f'<aside class="card" aria-label="Where we start"><p class="rs-k">Where we start</p><h3>{esc(start["heading"])}</h3>'
                  + "".join(block_html(b, links) for b in start["blocks"]) + "</aside>") if start else ""
         parts.append(f'<section class="ck-concept ck-intro"><div>{left}</div><div>{right}</div></section>')
@@ -528,10 +592,10 @@ def render_lecture(doc, kit="../kit", course=None, links=None, nav=None):
     nx = ""
     if nav.get("prev"): nx += f'<a href="{esc(nav["prev"]["href"])}"><span class="rs-k" style="color:var(--peach)">Previous</span><b>{esc(nav["prev"]["title"])}</b><span>{esc(nav["prev"].get("text", ""))}</span></a>'
     if nav.get("next"): nx += f'<a class="r" href="{esc(nav["next"]["href"])}"><span class="rs-k" style="color:var(--peach)">Next</span><b>{esc(nav["next"]["title"])}</b><span>{esc(nav["next"].get("text", ""))}</span></a>'
-    idx = f'<div class="rs-btns"><a class="ck-btn" href="{esc(nav["index"])}">All lectures</a></div>' if nav.get("index") else ""
-    parts.append(f'<footer class="rs-close"><p class="eb">Lecture {n}, in one line</p><p class="rs-h2" style="max-width:26em">{esc(doc["answer"])}</p>'
+    idx = f'<div class="rs-btns"><a class="ck-btn" href="{esc(nav["index"])}">All {words.lower()}</a></div>' if nav.get("index") else ""
+    parts.append(f'<footer class="rs-close"><p class="eb">{label}, in one line</p><p class="rs-h2" style="max-width:26em">{esc(doc["answer"])}</p>'
                  + (f'<div class="ck-next">{nx}</div>' if nx else "") + idx + "</footer>")
-    return page_shell(f"Lecture {n}: {title}", doc["question"], "\n".join(parts), kit)
+    return page_shell(f"{label}: {title}", doc["question"], "\n".join(parts), kit)
 
 
 def apply_visuals(doc, vis):
@@ -554,6 +618,7 @@ def main(argv=None):
     ap.add_argument("--kit", default="../kit", help="relative path from the page to the kit folder")
     ap.add_argument("--course", default="Course", help="course name for the top line")
     ap.add_argument("--mark", default="c.", help="one letter and a full stop for the brand square")
+    ap.add_argument("--unit", default="Lecture", help="the word for one page: Lecture, Session, Chapter, Talk ...")
     ap.add_argument("--visuals", help="JSON with cards, context and one drawing per idea")
     ap.add_argument("--json", action="store_true", help="print the contract as JSON and stop")
     a = ap.parse_args(argv)
@@ -562,7 +627,7 @@ def main(argv=None):
     if a.visuals: apply_visuals(doc, json.loads(Path(a.visuals).read_text()))
     if a.json:
         print(json.dumps(doc, ensure_ascii=False, indent=1)); return
-    page = render_lecture(doc, a.kit, {"title": a.course, "mark": a.mark})
+    page = render_lecture(doc, a.kit, {"title": a.course, "mark": a.mark, "unit": a.unit})
     if a.out: Path(a.out).write_text(page)
     else: sys.stdout.write(page)
 
