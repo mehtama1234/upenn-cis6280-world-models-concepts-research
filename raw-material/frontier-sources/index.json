@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.1",
+  "repository": "upenn-cis6280-world-models-concepts-research",
+  "generated_utc": "2026-12-24T22:54:04Z",
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false,
+  "counts": {
+    "frontier_source_excerpts": 1
+  },
+  "frontier_sources": [
+    {
+      "path": "raw-material\\frontier-sources\\world-models-10-arxiv-sota-digest-2026.md",
+      "filename": "world-models-10-arxiv-sota-digest-2026.md",
+      "bytes": 2500,
+      "sha256": "f3b64ad578e6c9ad29c69a852bd8bae3c33ca410ed315285a9f1cfff17dadfc0"
+    }
+  ]
+}

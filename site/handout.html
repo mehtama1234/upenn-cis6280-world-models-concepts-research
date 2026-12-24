@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UPenn CIS 6280 World Models · 2-Page Executive Handout</title>
+  <style>
+    :root { --cream:#f4ede1; --sheet:#fbf8f2; --espresso:#3a2e26; --ink:#241c17; --muted:#5e5045; --rust:#9b4019; --border:#dccfba; }
+    * { box-sizing:border-box; }
+    html, body { margin:0; padding:0; background:var(--cream); color:var(--ink); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; line-height:1.45; overflow-x:hidden; }
+    .topbar { background:var(--espresso); color:var(--cream); padding:10px 20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; }
+    .topbar a, .topbar button { color:#e3b98f; background:transparent; border:1px solid #6b5748; border-radius:6px; padding:5px 10px; font-size:0.84rem; font-weight:600; text-decoration:none; cursor:pointer; }
+    .sheet { max-width:920px; margin:20px auto; background:var(--sheet); border:1px solid var(--border); border-top:5px solid var(--rust); border-radius:10px; padding:24px 28px; }
+    h1 { margin:0 0 6px; font-size:1.52rem; color:var(--espresso); }
+    h2 { margin:16px 0 8px; font-size:1.08rem; color:var(--espresso); border-bottom:1.5px solid var(--border); padding-bottom:4px; }
+    table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+    th, td { border-bottom:1px solid var(--border); padding:6px; text-align:left; vertical-align:top; }
+    th { background:var(--cream); color:var(--espresso); }
+    @media print { body { background:#fff; } .topbar { display:none; } .sheet { margin:0; max-width:none; border:none; padding:10px 14px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar"><div><strong>UPenn CIS 6280 World Models · 2-Page Handout</strong></div><div style="display:flex;gap:8px;"><a href="index.html">Portal</a><a href="atlas.html">Trends Atlas</a><a href="deck.html">Stage Deck</a><button type="button" onclick="window.print()">Print PDF</button></div></header>
+  <main class="sheet">
+    <h1>UPenn CIS 6280: World Models &amp; Physical Simulators</h1>
+    <p style="margin:0 0 10px;font-size:0.86rem;color:var(--muted);">10 Verified arXiv Papers · V-JEPA 2 · Cosmos · Genie · DreamerV3 · DIAMOND · GameNGen · GAIA-1 · review_status: "draft_awaiting_meaning_review"</p>
+    <h2>Start Here (In 5 Plain Steps)</h2>
+    <ol style="font-size:0.86rem;"><li><strong>Compress raw pixels into compact state:</strong> An encoder strips away leaf-flutter and lighting noise, keeping only object positions, velocities, and contacts.</li><li><strong>Predict the next state given an action:</strong> A forward dynamics model predicts how the compact state changes when the agent applies a force, key press, or camera move.</li><li><strong>Choose latent prediction or pixel generation:</strong> Joint-Embedding Predictive Architectures (JEPA) predict abstract state features fast; video diffusion simulators render playable frames.</li><li><strong>Rehearse actions inside imagination:</strong> Planners and RL agents test hundreds of candidate move sequences inside the learned model before acting in the real world.</li><li><strong>Ground against real physical drift:</strong> Because small step errors compound over long horizons, real sensor measurements and physics verifiers recalibrate the model.</li></ol>
+    <svg viewBox="0 0 680 265" width="100%" role="img" aria-label="World Models Evidence Strength vs Horizon Matrix" style="max-width:680px;height:auto;display:block;margin:12px auto;background:#fbf8f2;border:1px solid #dccfba;border-radius:8px;">
+  <text x="18" y="24" fill="#3a2e26" font-family="Segoe UI,sans-serif" font-size="13" font-weight="700">UPenn CIS 6280 World Models: Evidence Strength vs. Adoption Horizon</text>
+  <rect x="135" y="40" width="170" height="64" fill="#e6f2ea" stroke="#b5d5c1"/>
+  <rect x="305" y="40" width="175" height="64" fill="#f4ede1" stroke="#dccfba"/>
+  <rect x="480" y="40" width="180" height="64" fill="#fbf8f2" stroke="#dccfba"/>
+  <rect x="135" y="104" width="170" height="64" fill="#e6f2ea" stroke="#b5d5c1"/>
+  <rect x="305" y="104" width="175" height="64" fill="#efe6d7" stroke="#dccfba"/>
+  <rect x="480" y="104" width="180" height="64" fill="#f4ede1" stroke="#dccfba"/>
+  <rect x="135" y="168" width="170" height="64" fill="#f4ede1" stroke="#dccfba"/>
+  <rect x="305" y="168" width="175" height="64" fill="#f6e7df" stroke="#dccfba"/>
+  <rect x="480" y="168" width="180" height="64" fill="#f6e7df" stroke="#dccfba"/>
+  <text x="125" y="76" text-anchor="end" fill="#266541" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">[Lab Check]</text>
+  <text x="125" y="140" text-anchor="end" fill="#3a2e26" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">[Published Paper]</text>
+  <text x="125" y="204" text-anchor="end" fill="#9b4019" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">[3-5 Yr Outlook]</text>
+  <text x="220" y="250" text-anchor="middle" fill="#3a2e26" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">Active (2025-2026)</text>
+  <text x="392" y="250" text-anchor="middle" fill="#3a2e26" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">Emerging (2027-2029)</text>
+  <text x="570" y="250" text-anchor="middle" fill="#3a2e26" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">Structural (2029-2031)</text>
+  <text x="145" y="76" fill="#241c17" font-family="Segoe UI,sans-serif" font-size="10">Latent vs. Pixel Drift Checks</text>
+  <text x="315" y="76" fill="#241c17" font-family="Segoe UI,sans-serif" font-size="10">Uncertainty Rollout Cutoff</text>
+  <text x="490" y="76" fill="#5e5045" font-family="Segoe UI,sans-serif" font-size="10">Physics-Verified Sim2Real</text>
+  <text x="145" y="140" fill="#241c17" font-family="Segoe UI,sans-serif" font-size="10">V-JEPA 2, Cosmos, Genie</text>
+  <text x="315" y="140" fill="#241c17" font-family="Segoe UI,sans-serif" font-size="10">DreamerV3, DIAMOND, GAIA-1</text>
+  <text x="490" y="140" fill="#241c17" font-family="Segoe UI,sans-serif" font-size="10">3D Persistent Scene Memory</text>
+  <text x="145" y="204" fill="#5e5045" font-family="Segoe UI,sans-serif" font-size="10">Hybrid Neural-Physics Sims</text>
+  <text x="315" y="204" fill="#9b4019" font-family="Segoe UI,sans-serif" font-size="10">Autonomous Driving Twins</text>
+  <text x="490" y="204" fill="#9b4019" font-family="Segoe UI,sans-serif" font-size="10">General Physical AI Planners</text>
+</svg>
+    <h2>4 Core Themes &times; 16 Subtrends</h2>
+    <table><thead><tr><th>Theme</th><th>4 Subtrends</th></tr></thead><tbody><tr><td><strong>Theme 1: Latent Predictive World Models (JEPA &amp; V-JEPA 2)</strong></td><td>V-JEPA &amp; V-JEPA 2 Self-Supervised Video Prediction; Energy-Based Latent Planning (MPC); Representational Collapse &amp; Target EMA Stabilization; Hierarchical Multi-Timescale World Abstraction</td></tr><tr><td><strong>Theme 2: Interactive Action-Conditioned Video Simulators (Genie &amp; Cosmos)</strong></td><td>Genie: Unsupervised Latent Action Discovery; NVIDIA Cosmos World Foundation Models; DIAMOND &amp; GameNGen Real-Time Diffusion Engines; 3D Spatial Memory &amp; Persistent Scene Graphs</td></tr><tr><td><strong>Theme 3: Model-Based RL, DreamerV3 &amp; Imagination Rollouts</strong></td><td>DreamerV3 Recurrent State-Space Models (RSSM); UniSim: Unified Real-World Interactive Simulation; GAIA-1 &amp; Autonomous Driving World Models; Compounding Rollout Error &amp; Uncertainty-Aware Horizon Truncation</td></tr><tr><td><strong>Theme 4: Physical Consistency, Sim-to-Real Verification &amp; Governance</strong></td><td>Physics Violation Auditing (Gravity, Contact &amp; Conservation); Hybrid Neural-Physics Simulators (MuJoCo + Neural Rendering); Real-Time Inference Latency &amp; Distilled World Models; Synthetic Data Loops &amp; Real-World Calibration Anchors</td></tr></tbody></table>
+  </main>
+</body>
+</html>

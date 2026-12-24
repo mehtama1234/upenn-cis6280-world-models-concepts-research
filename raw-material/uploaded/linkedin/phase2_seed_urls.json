@@ -1,0 +1,141 @@
+{
+  "generated_utc": "2026-12-24T22:54:00Z",
+  "total_urls": 19,
+  "primary_anchor_urls": 5,
+  "urls": [
+    {
+      "url": "https://arxiv.org/abs/2602.20532",
+      "category": "arxiv",
+      "cited_in": [
+        "2026-02-28-raul-astudillo-618166296576.md"
+      ]
+    },
+    {
+      "url": "https://arxiv.org/pdf/2610.00972",
+      "category": "arxiv",
+      "cited_in": [
+        "2026-10-04-raghvender-arni-631459467264.md"
+      ]
+    },
+    {
+      "url": "https://github.com/NVIDIA-AI-Blueprints/Multi-Agent-Intelligent-Warehouse",
+      "category": "github",
+      "cited_in": [
+        "2026-12-05-tarik-h-263591849984.md"
+      ]
+    },
+    {
+      "url": "https://github.com/RajatDandekar/sim-engine",
+      "category": "github",
+      "cited_in": [
+        "2026-03-28-rajat-dandekar-727966482432.md"
+      ]
+    },
+    {
+      "url": "https://nvidianews.nvidia.com/news/nvidia-open-models-advance-frontier-for-enterprises-and-industries",
+      "category": "industrial_lab",
+      "cited_in": [
+        "2026-12-01-tarik-h-256814764032.md"
+      ]
+    },
+    {
+      "url": "https://www.linkedin.com/posts/jh91_robots-can-learn-many-tasks-directly-from-activity-7393944868353441792-98Nn",
+      "category": "linkedin_or_shortlink",
+      "cited_in": [
+        "2025-11-15-julius-haas-225669484544.md"
+      ]
+    },
+    {
+      "url": "https://bit.ly/4p7BoFu",
+      "category": "web",
+      "cited_in": [
+        "2025-09-01-raghvender-arni-164707639296.md"
+      ]
+    },
+    {
+      "url": "https://blog.siliconroundabout.ventures",
+      "category": "web",
+      "cited_in": [
+        "2025-11-20-francesco-perticarari-310363348992.md"
+      ]
+    },
+    {
+      "url": "https://frameboy.worldlabs.ai/",
+      "category": "web",
+      "cited_in": [
+        "2026-11-09-foundersx-ventures-066689556480.md"
+      ]
+    },
+    {
+      "url": "https://gopluto.ai/user-query/announcing-echo-frontier-9414?utm_source=linkedin&utm_medium=comment",
+      "category": "web",
+      "cited_in": [
+        "2025-12-15-spaitial-ai-763053006848.md"
+      ]
+    },
+    {
+      "url": "https://magazine.sebastianraschka.com/p/understanding-multimodal-llms",
+      "category": "web",
+      "cited_in": [
+        "2025-11-15-julius-haas-225669484544.md"
+      ]
+    },
+    {
+      "url": "https://pi05-attention-visualizer.vercel.app/",
+      "category": "web",
+      "cited_in": [
+        "2026-03-13-rajat-dandekar-949072859136.md"
+      ]
+    },
+    {
+      "url": "https://robotlearningmastery.vizuara.ai/",
+      "category": "web",
+      "cited_in": [
+        "2026-03-13-rajat-dandekar-949072859136.md",
+        "2026-03-28-rajat-dandekar-727966482432.md"
+      ]
+    },
+    {
+      "url": "https://veriharness.com/",
+      "category": "web",
+      "cited_in": [
+        "2026-10-04-raghvender-arni-631459467264.md"
+      ]
+    },
+    {
+      "url": "https://www.amazon.com/dp/0753553899",
+      "category": "web",
+      "cited_in": [
+        "2026-10-04-raghvender-arni-631459467264.md"
+      ]
+    },
+    {
+      "url": "https://www.spaitial.ai/",
+      "category": "web",
+      "cited_in": [
+        "2025-12-15-spaitial-ai-763053006848.md"
+      ]
+    },
+    {
+      "url": "https://www.worldlabs.ai/blog/atlas-realtime",
+      "category": "web",
+      "cited_in": [
+        "2026-11-09-foundersx-ventures-066689556480.md"
+      ]
+    },
+    {
+      "url": "https://x.com/noahatwhere/status/2129405864062996529",
+      "category": "web",
+      "cited_in": [
+        "2026-12-12-murat-aktihanoglu-627156918272.md"
+      ]
+    },
+    {
+      "url": "https://youtu.be/5t1vTLU7s40?si=SuufSsGW54DDyYv_",
+      "category": "web",
+      "cited_in": [
+        "2025-11-15-julius-haas-225669484544.md"
+      ]
+    }
+  ]
+}

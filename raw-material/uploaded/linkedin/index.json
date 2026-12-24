@@ -1,0 +1,399 @@
+{
+  "schema_version": "1.1",
+  "generated_utc": "2026-12-24T22:54:00Z",
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false,
+  "post_count": 19,
+  "days_detected": [],
+  "signal_triage": {
+    "unique_posts": 19,
+    "primary_anchor_urls": 5,
+    "total_seed_urls": 19,
+    "shortlinks_resolved": 13,
+    "ready_for_course_factory": true
+  },
+  "posts": [
+    {
+      "path": "raw-material/uploaded/linkedin/2025-08-27-rohit-mittal-395139952640.md",
+      "filename": "2025-08-27-rohit-mittal-395139952640.md",
+      "activity_urn": "urn:li:activity:7366522395139952640",
+      "post_url": "https://www.linkedin.com/posts/iamrohitmittal_a-breakdown-of-the-leading-ai-labs-and-institutions-activity-7366522395139952640-oYG2",
+      "date_published": "2025-08-27T17:30:02.350Z",
+      "author_name": "Rohit Mittal",
+      "author_url": "https://in.linkedin.com/in/iamrohitmittal",
+      "series_day": null,
+      "hashtags": [],
+      "extracted_urls": [],
+      "resolved_urls": [],
+      "bytes": 3826,
+      "sha256": "95406d4d4ef9b783a2cabe64ae9e7711c0f09929b93dd04c6f93481784d60e70"
+    },
+    {
+      "path": "raw-material/uploaded/linkedin/2025-09-01-raghvender-arni-164707639296.md",
+      "filename": "2025-09-01-raghvender-arni-164707639296.md",
+      "activity_urn": "urn:li:activity:7368372164707639296",
+      "post_url": "https://www.linkedin.com/posts/rarni_%F0%9D%97%A7%F0%9D%97%9F%F0%9D%97%97%F0%9D%97%A5-to-fully-grasp-ais-origins-and-activity-7368372164707639296-L3jI",
+      "date_published": "2025-09-01T20:00:21.774Z",
+      "author_name": "Raghvender Arni",
+      "author_url": "https://www.linkedin.com/in/rarni",
+      "series_day": null,
+      "hashtags": [],
+      "extracted_urls": [
+        "https://bit.ly/4p7BoFu"
+      ],
+      "resolved_urls": [
+        "https://bit.ly/4p7BoFu"
+      ],
+      "bytes": 5243,
+      "sha256": "02fd04d14a50cbf56e8a314ac80c235cd643841ef1404d0083fbb505b9dbdf3e"
+    },
+    {
+      "path": "raw-material/uploaded/linkedin/2025-09-30-liam-fedus-113667227649.md",
+      "filename": "2025-09-30-liam-fedus-113667227649.md",
+      "activity_urn": "urn:li:activity:7378821113667227649",
+      "post_url": "https://www.linkedin.com/posts/liam-fedus-26547811_today-ekin-dogus-cubuk-and-i-are-excited-activity-7378821113667227649-b5M3",
+      "date_published": "2025-09-30T16:00:45.334Z",
+      "author_name": "Liam Fedus",
+      "author_url": "https://www.linkedin.com/in/liam-fedus-26547811",
+      "series_day": null,
+      "hashtags": [],
+      "extracted_urls": [],
+      "resolved_urls": [],
+      "bytes": 4881,
+      "sha256": "c37a31ab5e336dfdbb19380abbd32fe18d5494c4f608b8a30718f78b5c7e2f29"
+    },
+    {
+      "path": "raw-material/uploaded/linkedin/2025-10-02-tony-skurr-771247632384.md",
+      "filename": "2025-10-02-tony-skurr-771247632384.md",
+      "activity_urn": "urn:li:activity:7379416771247632384",
+      "post_url": "https://www.linkedin.com/posts/tony-skurr-4a3822a_dst-activity-7379416771247632384-Sb5p",
+      "date_published": "2025-10-02T07:27:41.166Z",
+      "author_name": "Tony Skurr",
+      "author_url": "https://uk.linkedin.com/in/tony-skurr-4a3822a",
+      "series_day": null,
+      "hashtags": [
+        "#DST"
+      ],
+      "extracted_urls": [],
+      "resolved_urls": [],
+      "bytes": 2179,
+      "sha256": "6f939b58a5754d9d89080be0e6fc3057090f6ebe2b3d0dafe25f378bd571e5de"
+    },
+    {
+      "path": "raw-material/uploaded/linkedin/2025-11-15-julius-haas-225669484544.md",
+      "filename": "2025-11-15-julius-haas-225669484544.md",
+      "activity_urn": "urn:li:activity:7395332225669484544",
+      "post_url": "https://www.linkedin.com/posts/jh91_yesterday-i-talked-about-the-limitation-activity-7395332225669484544-L81f",
+      "date_published": "2025-11-15T05:30:01.200Z",
+      "author_name": "Julius Haas",
+      "author_url": "https://de.linkedin.com/in/jh91",
+      "series_day": null,
+      "hashtags": [],
+      "extracted_urls": [
+        "https://lnkd.in/eVfVqGtA",
+        "https://lnkd.in/eD8uxtCz",
+        "https://lnkd.in/ePqh3xwf"
+      ],
+      "resolved_urls": [
+        "https://www.linkedin.com/posts/jh91_robots-can-learn-many-tasks-directly-from-activity-7393944868353441792-98Nn",
+        "https://youtu.be/5t1vTLU7s40?si=SuufSsGW54DDyYv_",
+        "https://magazine.sebastianraschka.com/p/understanding-multimodal-llms"
+      ],
+      "bytes": 3699,
+      "sha256": "95339b7301769534493b6d94f8fadef776e6c380bb4f82c3c7b9fff593d32a6b"
+    },
+    {
+      "path": "raw-material/uploaded/linkedin/2025-11-20-francesco-perticarari-310363348992.md",
+      "filename": "2025-11-20-francesco-perticarari-310363348992.md",
+      "activity_urn": "urn:li:activity:7397227310363348992",
+      "post_url": "https://www.linkedin.com/posts/fperticarari_gemini-3-and-its-tpu-training-isnt-the-nvidia-activity-7397227310363348992-JUD-",
+      "date_published": "2025-11-20T11:00:24.598Z",
+      "author_name": "Francesco Perticarari",
+      "author_url": "https://uk.linkedin.com/in/fperticarari",
+      "series_day": null,
+      "hashtags": [],
+      "extracted_urls": [
+        "https://lnkd.in/d5iuhivw"
+      ],
+      "resolved_urls": [
+        "https://blog.siliconroundabout.ventures"
+      ],
+      "bytes": 5265,
+      "sha256": "dbf7a5d4ac9dcd662e97d3c8ba98339b6eda8d2425b892411be3b85f727220d4"
+    },
+    {
+      "path": "raw-material/uploaded/linkedin/2025-11-20-jaime-lien-534253465600.md",
+      "filename": "2025-11-20-jaime-lien-534253465600.md",
+      "activity_urn": "urn:li:activity:7397347534253465600",
+      "post_url": "https://www.linkedin.com/posts/jaime-lien_im-excited-to-share-that-we-have-raised-activity-7397347534253465600-TKPQ",
+      "date_published": "2025-11-20T18:58:08.211Z",
+      "author_name": "Jaime Lien",
+      "author_url": "https://www.linkedin.com/in/jaime-lien",
+      "series_day": null,
+      "hashtags": [],
+      "extracted_urls": [],
+      "resolved_urls": [],
+      "bytes": 3336,
+      "sha256": "3c78c7fbc6a6bbb3fafb56252d406f01a20f48fdb2c91525a5e999bfb372534c"
+    },
+    {
+      "path": "raw-material/uploaded/linkedin/2025-11-22-aim-589257412608.md",
+      "filename": "2025-11-22-aim-589257412608.md",
+      "activity_urn": "urn:li:activity:7397891589257412608",
+      "post_url": "https://www.linkedin.com/posts/yann-lecuns-exit-from-meta-marks-a-defining-activity-7397891589257412608-VPjG",
+      "date_published": "2025-11-22T07:00:01.032Z",
+      "author_name": "AIM",
+      "author_url": "https://www.linkedin.com/company/analytics-india-magazine",
+      "series_day": null,
+      "hashtags": [],
+      "extracted_urls": [],
+      "resolved_urls": [],
+      "bytes": 1957,
+      "sha256": "1d4388373cc326ff7dd35faad07a0accd1dff0708abffb953332bc0a4b24acfb"
+    },
+    {
+      "path": "raw-material/uploaded/linkedin/2025-12-15-spaitial-ai-763053006848.md",
+      "filename": "2025-12-15-spaitial-ai-763053006848.md",
+      "activity_urn": "urn:li:activity:7406366763053006848",
+      "post_url": "https://www.linkedin.com/posts/spaitial-ai_echo-worldmodels-spatialai-activity-7406366763053006848-d0D6",
+      "date_published": "2025-12-15T16:17:19.927Z",
+      "author_name": "SpAItial AI",
+      "author_url": "https://uk.linkedin.com/company/spaitial-ai",
+      "series_day": null,
+      "hashtags": [
+        "#3DFoundationModels",
+        "#Echo",
+        "#SpatialAI",
+        "#WorldModels"
+      ],
+      "extracted_urls": [
+        "https://www.spaitial.ai/",
+        "https://gopluto.ai/user-query/announcing-echo-frontier-9414?utm_source=linkedin&utm_medium=comment"
+      ],
+      "resolved_urls": [
+        "https://www.spaitial.ai/",
+        "https://gopluto.ai/user-query/announcing-echo-frontier-9414?utm_source=linkedin&utm_medium=comment"
+      ],
+      "bytes": 3984,
+      "sha256": "cb58e8c352ff62cd0749ae0d87eed766f965a7c422e9b12a2a9f90fc4333a673"
+    },
+    {
+      "path": "raw-material/uploaded/linkedin/2026-02-28-raul-astudillo-618166296576.md",
+      "filename": "2026-02-28-raul-astudillo-618166296576.md",
+      "activity_urn": "urn:li:activity:7433561618166296576",
+      "post_url": "https://www.linkedin.com/posts/raul-astudillo-marban-060693_actor-curator-co-adaptive-curriculum-learning-activity-7433561618166296576-FMst",
+      "date_published": "2026-02-28T17:19:58.652Z",
+      "author_name": "Raul Astudillo",
+      "author_url": "https://ae.linkedin.com/in/raul-astudillo-marban-060693",
+      "series_day": null,
+      "hashtags": [],
+      "extracted_urls": [
+        "https://lnkd.in/gMcWPc3c"
+      ],
+      "resolved_urls": [
+        "https://arxiv.org/abs/2602.20532"
+      ],
+      "bytes": 1559,
+      "sha256": "5b9f7573e76a14aa4700e24de2008774baf2f057a6b1d11b42905f549fafa632"
+    },
+    {
+      "path": "raw-material/uploaded/linkedin/2026-03-13-rajat-dandekar-949072859136.md",
+      "filename": "2026-03-13-rajat-dandekar-949072859136.md",
+      "activity_urn": "urn:li:activity:7438185949072859136",
+      "post_url": "https://www.linkedin.com/posts/rajat-dandekar-901324b1_ever-wondered-what-a-vision-language-action-activity-7438185949072859136-MfX_",
+      "date_published": "2026-03-13T11:35:25.046Z",
+      "author_name": "Rajat Dandekar",
+      "author_url": "https://in.linkedin.com/in/rajat-dandekar-901324b1",
+      "series_day": null,
+      "hashtags": [],
+      "extracted_urls": [
+        "https://lnkd.in/dvi7dv4t",
+        "https://lnkd.in/dhH4wxzj"
+      ],
+      "resolved_urls": [
+        "https://pi05-attention-visualizer.vercel.app/",
+        "https://robotlearningmastery.vizuara.ai/"
+      ],
+      "bytes": 2859,
+      "sha256": "488fb392bde27675bb812beee7951462995b3c4fd2ae935eea32e55a26e06748"
+    },
+    {
+      "path": "raw-material/uploaded/linkedin/2026-03-28-rajat-dandekar-727966482432.md",
+      "filename": "2026-03-28-rajat-dandekar-727966482432.md",
+      "activity_urn": "urn:li:activity:7443600727966482432",
+      "post_url": "https://www.linkedin.com/posts/rajat-dandekar-901324b1_just-wrapped-up-a-5-hour-deep-dive-into-vision-language-action-activity-7443600727966482432-a9H-",
+      "date_published": "2026-03-28T10:11:48.930Z",
+      "author_name": "Rajat Dandekar",
+      "author_url": "https://in.linkedin.com/in/rajat-dandekar-901324b1",
+      "series_day": null,
+      "hashtags": [],
+      "extracted_urls": [
+        "https://lnkd.in/dvz5i6Kx",
+        "https://lnkd.in/dhH4wxzj"
+      ],
+      "resolved_urls": [
+        "https://github.com/RajatDandekar/sim-engine",
+        "https://robotlearningmastery.vizuara.ai/"
+      ],
+      "bytes": 3386,
+      "sha256": "04f5cafa51a8676c5278902ceab11769bac0ae00f37f550e22cde752d6f97ad0"
+    },
+    {
+      "path": "raw-material/uploaded/linkedin/2026-05-04-baris-aksoy-990018895872.md",
+      "filename": "2026-05-04-baris-aksoy-990018895872.md",
+      "activity_urn": "urn:li:activity:7457093990018895872",
+      "post_url": "https://www.linkedin.com/posts/barisaksoy_world-modelsmightneed-more-compute-than-activity-7457093990018895872-OHBp",
+      "date_published": "2026-05-04T15:49:13.305Z",
+      "author_name": "Baris Aksoy",
+      "author_url": "https://www.linkedin.com/in/barisaksoy",
+      "series_day": null,
+      "hashtags": [],
+      "extracted_urls": [],
+      "resolved_urls": [],
+      "bytes": 4636,
+      "sha256": "fee67acdba727fce1f0addead186549439a53743fae3e388b25c48152272bff2"
+    },
+    {
+      "path": "raw-material/uploaded/linkedin/2026-10-04-raghvender-arni-631459467264.md",
+      "filename": "2026-10-04-raghvender-arni-631459467264.md",
+      "activity_urn": "urn:li:activity:7512595631459467264",
+      "post_url": "https://www.linkedin.com/posts/rarni_%F0%9D%97%A7%F0%9D%97%9F%F0%9D%97%97%F0%9D%97%A5-groupthink-breaks-ai-agents-just-activity-7512595631459467264-jB-G",
+      "date_published": "2026-10-04T19:32:55.815Z",
+      "author_name": "Raghvender Arni",
+      "author_url": "https://www.linkedin.com/in/rarni",
+      "series_day": null,
+      "hashtags": [],
+      "extracted_urls": [
+        "https://lnkd.in/g9qrTmig",
+        "https://lnkd.in/gGtPYPhc",
+        "https://veriharness.com/"
+      ],
+      "resolved_urls": [
+        "https://www.amazon.com/dp/0753553899",
+        "https://arxiv.org/pdf/2610.00972",
+        "https://veriharness.com/"
+      ],
+      "bytes": 4454,
+      "sha256": "10f00d5c9d4b1e7658efc9da0b9027aaaa5190eab68d6bf0e391e52df3fd29ce"
+    },
+    {
+      "path": "raw-material/uploaded/linkedin/2026-10-14-kevin-o-donovan-554990354432.md",
+      "filename": "2026-10-14-kevin-o-donovan-554990354432.md",
+      "activity_urn": "urn:li:activity:7516193554990354432",
+      "post_url": "https://www.linkedin.com/posts/kevinodonovan_industrialai-physicalai-nvidiagtc-activity-7516193554990354432-5sQ8",
+      "date_published": "2026-10-14T17:49:47.632Z",
+      "author_name": "Kevin O'Donovan",
+      "author_url": "https://fr.linkedin.com/in/kevinodonovan",
+      "series_day": null,
+      "hashtags": [
+        "#NVIDIA",
+        "#NVIDIAGTC"
+      ],
+      "extracted_urls": [],
+      "resolved_urls": [],
+      "bytes": 6230,
+      "sha256": "65e67139fad52fef555bb4345d3cb7243144c26dabea93804fa63e8be3b26612"
+    },
+    {
+      "path": "raw-material/uploaded/linkedin/2026-11-09-foundersx-ventures-066689556480.md",
+      "filename": "2026-11-09-foundersx-ventures-066689556480.md",
+      "activity_urn": "urn:li:activity:7525573066689556480",
+      "post_url": "https://www.linkedin.com/posts/foundersx-ventures_frameboy-atlas-in-real-time-activity-7525573066689556480-uXhO",
+      "date_published": "2026-11-09T15:00:37.483Z",
+      "author_name": "FoundersX Ventures",
+      "author_url": "https://www.linkedin.com/company/foundersx-ventures",
+      "series_day": null,
+      "hashtags": [
+        "#FoundersXPortfolioSpotlight",
+        "#FoundersXVentures",
+        "#PhysicalAI",
+        "#SpatialIntelligence",
+        "#WorldLabs",
+        "#WorldModels"
+      ],
+      "extracted_urls": [
+        "https://frameboy.worldlabs.ai/",
+        "https://www.worldlabs.ai/blog/atlas-realtime"
+      ],
+      "resolved_urls": [
+        "https://frameboy.worldlabs.ai/",
+        "https://www.worldlabs.ai/blog/atlas-realtime"
+      ],
+      "bytes": 2996,
+      "sha256": "ff8719c7c06384c147de72a0fa2ba8184c513229eed171edda539cafeb2d15a4"
+    },
+    {
+      "path": "raw-material/uploaded/linkedin/2026-12-01-tarik-h-256814764032.md",
+      "filename": "2026-12-01-tarik-h-256814764032.md",
+      "activity_urn": "urn:li:activity:7533571256814764032",
+      "post_url": "https://www.linkedin.com/posts/tarikhammadou_nvidia-open-models-advance-frontier-for-enterprises-activity-7533571256814764032-qjBN",
+      "date_published": "2026-12-01T16:42:34.609Z",
+      "author_name": "Tarik H.",
+      "author_url": "https://www.linkedin.com/in/tarikhammadou",
+      "series_day": null,
+      "hashtags": [
+        "#AgenticAI",
+        "#EnterpriseAI",
+        "#GTC",
+        "#HealthcareAI",
+        "#NVIDIA",
+        "#Nemotron",
+        "#OpenAI",
+        "#Robotics"
+      ],
+      "extracted_urls": [
+        "https://lnkd.in/gJxCDjBD"
+      ],
+      "resolved_urls": [
+        "https://nvidianews.nvidia.com/news/nvidia-open-models-advance-frontier-for-enterprises-and-industries"
+      ],
+      "bytes": 2963,
+      "sha256": "24515ef5540424c4760877072a6e6d35782ed525b496c728195c28a24d7bbe13"
+    },
+    {
+      "path": "raw-material/uploaded/linkedin/2026-12-05-tarik-h-263591849984.md",
+      "filename": "2026-12-05-tarik-h-263591849984.md",
+      "activity_urn": "urn:li:activity:7535053263591849984",
+      "post_url": "https://www.linkedin.com/posts/tarikhammadou_nrf2027-yardmanagement-supplychain-activity-7535053263591849984-LscC",
+      "date_published": "2026-12-05T18:51:32.559Z",
+      "author_name": "Tarik H.",
+      "author_url": "https://www.linkedin.com/in/tarikhammadou",
+      "series_day": null,
+      "hashtags": [
+        "#DigitalTwin",
+        "#NRF2027",
+        "#OpenUSD",
+        "#PhysicalAI",
+        "#SupplyChain",
+        "#YardManagement"
+      ],
+      "extracted_urls": [
+        "https://lnkd.in/eUcXZHaY"
+      ],
+      "resolved_urls": [
+        "https://github.com/NVIDIA-AI-Blueprints/Multi-Agent-Intelligent-Warehouse"
+      ],
+      "bytes": 3753,
+      "sha256": "84d7793f2eef796420ed6fcf242acff3d25fc07f7d2e8105951da97f988647c9"
+    },
+    {
+      "path": "raw-material/uploaded/linkedin/2026-12-12-murat-aktihanoglu-627156918272.md",
+      "filename": "2026-12-12-murat-aktihanoglu-627156918272.md",
+      "activity_urn": "urn:li:activity:7537345627156918272",
+      "post_url": "https://www.linkedin.com/posts/murat_the-best-piece-ive-read-this-month-on-world-activity-7537345627156918272-oP60",
+      "date_published": "2026-12-12T02:40:34.608Z",
+      "author_name": "Murat Aktihanoglu",
+      "author_url": "https://www.linkedin.com/in/murat",
+      "series_day": null,
+      "hashtags": [],
+      "extracted_urls": [
+        "https://lnkd.in/gPHd9Khm"
+      ],
+      "resolved_urls": [
+        "https://x.com/noahatwhere/status/2129405864062996529"
+      ],
+      "bytes": 2816,
+      "sha256": "05b55be4ceca1a45713e4f356a8c25a5a9d8164ce25bb9fc21e26c28c78ae8f7"
+    }
+  ]
+}
