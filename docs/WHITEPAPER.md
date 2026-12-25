@@ -54,4 +54,4 @@ Standard video scores (FID, aesthetic preference) reward sharp textures even whe
 | `lab08_visual_proxy_vs_physics_eval` | Closed-loop utility vs. visual score | `31.0%` visual top model | `92.0%` utility top model (`+61 pts`) |
 
 ## 4. What Evidence Does Not Establish
-All 8 labs are deterministic Zero-GPU simulations grounded in the CIS 6280 lectures and fetched papers. Local evidence does not establish that any single existing architecture unifies photorealistic rendering, persistent 3D/4D contact physics, and sub-200ms physical robot control across unstructured real-world environments without human-verified benchmarks.
+Each simulation check is a reproducible pure-Python experiment grounded in the CIS 6280 lectures and fetched papers. Local evidence does not establish that any single existing architecture unifies photorealistic rendering, persistent 3D/4D contact physics, and sub-200ms physical robot control across unstructured real-world environments without human-verified benchmarks.

@@ -65,5 +65,5 @@
 ---
 
 ## Slide 9 — Evidence Boundaries
-- All 8 labs are deterministic Zero-GPU simulations grounded in verified CIS 6280 lectures and fetched papers.
+- Each simulation check is a reproducible pure-Python experiment grounded in verified CIS 6280 lectures and fetched papers.
 - Unifying photorealistic rendering, persistent 3D/4D contact physics, and sub-200ms physical control in unstructured environments remains an open research problem.
