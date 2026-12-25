@@ -2,38 +2,41 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>UPenn CIS 6280 World Models · 15-Slide Stage Deck</title>
+  <title>UPenn CIS 6280 · World Models Keynote Deck</title>
   <style>
-    :root { --cream:#f4ede1; --sheet:#fbf8f2; --espresso:#3a2e26; --ink:#241c17; --muted:#5e5045; --rust:#9b4019; --crema:#e3b98f; --forest:#266541; --border:#dccfba; }
+    :root { --cream:#F4EDE1; --sheet:#FBF8F2; --sand:#EBE2D2; --espresso:#3A2E26; --ink:#241C17; --muted:#5E5045; --rust:#9A4A22; --crema:#E3B98F; --border:#DCCFBA; }
     * { box-sizing:border-box; }
     html, body { margin:0; padding:0; background:var(--cream); color:var(--ink); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; overflow-x:hidden; }
-    body.projector-mode { --cream:#ffffff; --sheet:#ffffff; --ink:#000000; --espresso:#111111; }
+    body.projector-mode { --cream:#FFFFFF; --sheet:#FFFFFF; --ink:#000000; --espresso:#111111; }
     .topbar { background:var(--espresso); color:var(--cream); padding:12px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
-    .topbar a, .topbar button { color:var(--crema); background:transparent; border:1px solid #6b5748; border-radius:6px; padding:5px 10px; font-size:0.84rem; font-weight:600; text-decoration:none; cursor:pointer; }
+    .topbar a, .topbar button { color:var(--crema); background:transparent; border:1px solid #6B5748; border-radius:6px; padding:5px 10px; font-size:0.84rem; font-weight:600; text-decoration:none; cursor:pointer; }
     .ctrls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    .jump-sel { background:#29201a; color:#f4ede1; border:1px solid #6b5748; border-radius:6px; padding:4px 8px; font-size:0.8rem; max-width:200px; }
+    .jump-sel { background:#29201A; color:#F4EDE1; border:1px solid #6B5748; border-radius:6px; padding:4px 8px; font-size:0.8rem; max-width:220px; }
     .prog-track { height:4px; background:#524236; width:100%; }
-    .prog-fill { height:4px; background:#e3b98f; width:6%; transition:width 0.2s ease; }
-    .stage { max-width:1040px; margin:24px auto; padding:0 16px 40px; }
+    .prog-fill { height:4px; background:#E3B98F; width:6%; transition:width 0.2s ease; }
+    .stage { max-width:1040px; margin:24px auto 12px; padding:0 16px 24px; }
     .slide { display:none; background:var(--sheet); border:1px solid var(--border); border-top:6px solid var(--rust); border-radius:12px; padding:28px; min-height:520px; }
     .slide.active { display:block; }
     .stage.grid-mode { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; max-width:1280px; }
     .stage.grid-mode .slide { display:block; min-height:auto; cursor:pointer; }
-    .s-meta { display:flex; justify-content:space-between; font-size:0.8rem; color:var(--muted); margin-bottom:10px; }
-    .s-tag { background:#efe6d7; color:var(--espresso); padding:3px 10px; border-radius:999px; font-weight:700; }
-    h1 { margin:0 0 14px; font-size:clamp(1.38rem,2.6vw,2.05rem); color:var(--espresso); }
-    .s-body { font-size:0.98rem; line-height:1.6; }
+    .s-meta { display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; color:var(--muted); margin-bottom:12px; }
+    .s-tag { background:#EFE6D7; color:var(--espresso); padding:3px 10px; border-radius:999px; font-weight:700; letter-spacing:0.02em; }
+    h1 { margin:0 0 14px; font-size:clamp(1.38rem,2.5vw,2rem); line-height:1.22; color:var(--espresso); }
+    .s-body { font-size:0.98rem; line-height:1.62; }
+    .s-body li { margin-bottom:8px; }
     .notes { display:none; margin-top:16px; padding:12px; background:var(--cream); border:1px dashed var(--border); border-radius:8px; font-size:0.88rem; color:var(--muted); }
     body.show-notes .notes { display:block; }
     img { max-width:100%; height:auto; }
+    .colophon { max-width:1040px; margin:0 auto 28px; padding:12px 16px 0; border-top:1px solid var(--border); font-size:0.78rem; color:var(--muted); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
+    .colophon code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:var(--sand); color:var(--espresso); padding:1px 5px; border-radius:3px; }
     @media print { .topbar, .prog-track { display:none; } .slide { display:block !important; page-break-after:always; min-height:auto; } }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div><strong>UPenn CIS 6280 World Models · 15-Slide Stage Deck</strong></div>
+    <div><strong>UPenn CIS 6280 · World Models Keynote Deck</strong></div>
     <div class="ctrls">
-      <a href="index.html">Portal</a><a href="atlas.html">Trends Atlas</a><a href="handout.html">2-Page Handout</a>
+      <a href="index.html">Portal</a><a href="whitepaper.html">Whitepaper</a><a href="atlas.html">Trends Atlas</a><a href="handout.html">Handout</a>
       <select id="jumpSel" class="jump-sel" aria-label="Jump to slide"></select>
       <button id="prevBtn" type="button">&larr; Prev</button><button id="nextBtn" type="button">Next &rarr;</button>
       <button id="notesBtn" type="button">Notes (N)</button><button id="gridBtn" type="button">Grid (G)</button>
@@ -42,38 +45,211 @@
     </div>
   </header>
   <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
-  <main class="stage" id="stage"><section class="slide active" data-idx="0"><div class="s-meta"><span>Slide 01 / 15</span><span class="s-tag">Title</span></div><h1>UPenn CIS 6280: World Models &amp; Physical Simulators</h1><div class="s-body"><p>V-JEPA 2, NVIDIA Cosmos, Genie, DreamerV3, DIAMOND, GameNGen, UniSim, and GAIA-1 · 10 Verified <code>arXiv</code> Papers.</p><p><code>review_status: draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code></p></div><aside class="notes"><strong>Speaker Notes:</strong> Introduce World Models from latent predictors to interactive video simulators.</aside></section><section class="slide" data-idx="1"><div class="s-meta"><span>Slide 02 / 15</span><span class="s-tag">Start Here (5 Plain Steps)</span></div><h1>How World Models Work in Plain English</h1><div class="s-body"><ol><li><strong>Compress raw pixels into compact state:</strong> An encoder strips away leaf-flutter and lighting noise, keeping only object positions, velocities, and contacts.</li><li><strong>Predict the next state given an action:</strong> A forward dynamics model predicts how the compact state changes when the agent applies a force, key press, or camera move.</li><li><strong>Choose latent prediction or pixel generation:</strong> Joint-Embedding Predictive Architectures (JEPA) predict abstract state features fast; video diffusion simulators render playable frames.</li><li><strong>Rehearse actions inside imagination:</strong> Planners and RL agents test hundreds of candidate move sequences inside the learned model before acting in the real world.</li><li><strong>Ground against real physical drift:</strong> Because small step errors compound over long horizons, real sensor measurements and physics verifiers recalibrate the model.</li></ol></div><aside class="notes"><strong>Speaker Notes:</strong> Walk through all 5 steps assuming zero prior background.</aside></section><section class="slide" data-idx="2"><div class="s-meta"><span>Slide 03 / 15</span><span class="s-tag">Plate 1 · Latent Prediction</span></div><h1>V-JEPA 2: Predicting Abstract State Without Pixel Clutter</h1><div class="s-body"><img src="assets/wm_jepa_latent_25d.jpg" alt="JEPA plate" style="max-height:360px;width:auto;margin:8px auto;border-radius:8px;display:block;"></div><aside class="notes"><strong>Speaker Notes:</strong> Explain why pixel MSE wastes capacity on unpredictable background noise.</aside></section><section class="slide" data-idx="3"><div class="s-meta"><span>Slide 04 / 15</span><span class="s-tag">Plate 2 · Interactive Video</span></div><h1>Genie &amp; Cosmos: Action-Conditioned Video Worlds</h1><div class="s-body"><img src="assets/wm_interactive_sim_25d.jpg" alt="Video sim plate" style="max-height:360px;width:auto;margin:8px auto;border-radius:8px;display:block;"></div><aside class="notes"><strong>Speaker Notes:</strong> Highlight physically consistent trajectories vs hallucinated drift.</aside></section><section class="slide" data-idx="4"><div class="s-meta"><span>Slide 05 / 15</span><span class="s-tag">Plate 3 · Sim-to-Real</span></div><h1>From Imagined Rollouts to Physical Robot Workcells</h1><div class="s-body"><img src="assets/wm_sim2real_planning_25d.jpg" alt="Sim2Real plate" style="max-height:360px;width:auto;margin:8px auto;border-radius:8px;display:block;"></div><aside class="notes"><strong>Speaker Notes:</strong> Connect imagination planning to real physical calibration.</aside></section><section class="slide" data-idx="5"><div class="s-meta"><span>Slide 06 / 15</span><span class="s-tag">Theme 1</span></div><h1>Theme 1: Latent Predictive World Models (JEPA &amp; V-JEPA 2)</h1><div class="s-body"><p>Predicting abstract state features instead of every pixel eliminates wasted texture compute.</p><ul><li><strong>V-JEPA &amp; V-JEPA 2 Self-Supervised Video Prediction</strong> (<code>information</code>): Masking video blocks in latent space learns physical motion without reconstructing background noise.</li><li><strong>Energy-Based Latent Planning (MPC)</strong> (<code>feedback_or_delay</code>): Optimizing action sequences by minimizing latent distance to a goal image enables zero-shot control.</li><li><strong>Representational Collapse &amp; Target EMA Stabilization</strong> (<code>incentive_or_proxy_gap</code>): Exponential Moving Average (EMA) target encoders stop joint-embedding networks from collapsing to trivial constants.</li><li><strong>Hierarchical Multi-Timescale World Abstraction</strong> (<code>waiting_or_movement</code>): Fast low-level dynamics handle millisecond contacts while slow high-level states plan multi-minute goals.</li></ul></div><aside class="notes"><strong>Speaker Notes:</strong> Cover all 4 subtrends in Theme 1: Latent Predictive World Models (JEPA &amp; V-JEPA 2).</aside></section><section class="slide" data-idx="6"><div class="s-meta"><span>Slide 07 / 15</span><span class="s-tag">Theme 2</span></div><h1>Theme 2: Interactive Action-Conditioned Video Simulators (Genie &amp; Cosmos)</h1><div class="s-body"><p>Diffusion and autoregressive video transformers turn prompts and key presses into playable 3D worlds.</p><ul><li><strong>Genie: Unsupervised Latent Action Discovery</strong> (<code>information</code>): Learning discrete latent actions directly from unlabeled internet videos creates playable worlds without action labels.</li><li><strong>NVIDIA Cosmos World Foundation Models</strong> (<code>boundary_constraint</code>): Pre-trained physical-AI video tokenizers and diffusion models generate synthetic driving and robot training rollouts.</li><li><strong>DIAMOND &amp; GameNGen Real-Time Diffusion Engines</strong> (<code>feedback_or_delay</code>): Few-step diffusion models simulate interactive Atari and 3D shooter frames at 20+ frames per second.</li><li><strong>3D Spatial Memory &amp; Persistent Scene Graphs</strong> (<code>waiting_or_movement</code>): Coupling video generators with explicit 3D Gaussian or voxel memory fixes off-screen forgetting.</li></ul></div><aside class="notes"><strong>Speaker Notes:</strong> Cover all 4 subtrends in Theme 2: Interactive Action-Conditioned Video Simulators (Genie &amp; Cosmos).</aside></section><section class="slide" data-idx="7"><div class="s-meta"><span>Slide 08 / 15</span><span class="s-tag">Theme 3</span></div><h1>Theme 3: Model-Based RL, DreamerV3 &amp; Imagination Rollouts</h1><div class="s-body"><p>Training policies inside learned latent dynamics cuts real-world environment interactions by orders of magnitude.</p><ul><li><strong>DreamerV3 Recurrent State-Space Models (RSSM)</strong> (<code>sample_support</code>): Combining deterministic memory with stochastic latent jumps masters diverse domains with one fixed hyperparameter set.</li><li><strong>UniSim: Unified Real-World Interactive Simulation</strong> (<code>sample_support</code>): Fusing navigation, manipulation, and human video datasets builds one general action-conditioned simulator.</li><li><strong>GAIA-1 &amp; Autonomous Driving World Models</strong> (<code>boundary_constraint</code>): Multimodal driving world models forecast multi-agent traffic scenes conditioned on steering and text.</li><li><strong>Compounding Rollout Error &amp; Uncertainty-Aware Horizon Truncation</strong> (<code>feedback_or_delay</code>): Stopping imagined rollouts as soon as ensemble disagreement spikes prevents policies from exploiting model hallucinations.</li></ul></div><aside class="notes"><strong>Speaker Notes:</strong> Cover all 4 subtrends in Theme 3: Model-Based RL, DreamerV3 &amp; Imagination Rollouts.</aside></section><section class="slide" data-idx="8"><div class="s-meta"><span>Slide 09 / 15</span><span class="s-tag">Theme 4</span></div><h1>Theme 4: Physical Consistency, Sim-to-Real Verification &amp; Governance</h1><div class="s-body"><p>Turning impressive video demos into trustworthy engineering simulators requires hard physics checks.</p><ul><li><strong>Physics Violation Auditing (Gravity, Contact &amp; Conservation)</strong> (<code>incentive_or_proxy_gap</code>): Visual realism scores (FVD) miss impossible physics; explicit mechanical verifiers must score world models.</li><li><strong>Hybrid Neural-Physics Simulators (MuJoCo + Neural Rendering)</strong> (<code>boundary_constraint</code>): Using exact rigid-body physics engines for contacts and neural models for lighting combines speed and truth.</li><li><strong>Real-Time Inference Latency &amp; Distilled World Models</strong> (<code>waiting_or_movement</code>): Closing a 30-Hz control loop requires 1-step to 4-step distilled world models rather than 50-step diffusion.</li><li><strong>Synthetic Data Loops &amp; Real-World Calibration Anchors</strong> (<code>sample_support</code>): Pure synthetic self-training amplifies physics bias unless anchored continuously by real sensor logs.</li></ul></div><aside class="notes"><strong>Speaker Notes:</strong> Cover all 4 subtrends in Theme 4: Physical Consistency, Sim-to-Real Verification &amp; Governance.</aside></section><section class="slide" data-idx="9"><div class="s-meta"><span>Slide 10 / 15</span><span class="s-tag">Trend Scorecard</span></div><h1>Evidence Strength vs. Adoption Horizon</h1><div class="s-body"><svg viewBox="0 0 680 265" width="100%" role="img" aria-label="World Models Evidence Strength vs Horizon Matrix" style="max-width:680px;height:auto;display:block;margin:12px auto;background:#fbf8f2;border:1px solid #dccfba;border-radius:8px;">
-  <text x="18" y="24" fill="#3a2e26" font-family="Segoe UI,sans-serif" font-size="13" font-weight="700">UPenn CIS 6280 World Models: Evidence Strength vs. Adoption Horizon</text>
-  <rect x="135" y="40" width="170" height="64" fill="#e6f2ea" stroke="#b5d5c1"/>
-  <rect x="305" y="40" width="175" height="64" fill="#f4ede1" stroke="#dccfba"/>
-  <rect x="480" y="40" width="180" height="64" fill="#fbf8f2" stroke="#dccfba"/>
-  <rect x="135" y="104" width="170" height="64" fill="#e6f2ea" stroke="#b5d5c1"/>
-  <rect x="305" y="104" width="175" height="64" fill="#efe6d7" stroke="#dccfba"/>
-  <rect x="480" y="104" width="180" height="64" fill="#f4ede1" stroke="#dccfba"/>
-  <rect x="135" y="168" width="170" height="64" fill="#f4ede1" stroke="#dccfba"/>
-  <rect x="305" y="168" width="175" height="64" fill="#f6e7df" stroke="#dccfba"/>
-  <rect x="480" y="168" width="180" height="64" fill="#f6e7df" stroke="#dccfba"/>
-  <text x="125" y="76" text-anchor="end" fill="#266541" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">[Lab Check]</text>
-  <text x="125" y="140" text-anchor="end" fill="#3a2e26" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">[Published Paper]</text>
-  <text x="125" y="204" text-anchor="end" fill="#9b4019" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">[3-5 Yr Outlook]</text>
-  <text x="220" y="250" text-anchor="middle" fill="#3a2e26" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">Active (2025-2026)</text>
-  <text x="392" y="250" text-anchor="middle" fill="#3a2e26" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">Emerging (2027-2029)</text>
-  <text x="570" y="250" text-anchor="middle" fill="#3a2e26" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">Structural (2029-2031)</text>
-  <text x="145" y="76" fill="#241c17" font-family="Segoe UI,sans-serif" font-size="10">Latent vs. Pixel Drift Checks</text>
-  <text x="315" y="76" fill="#241c17" font-family="Segoe UI,sans-serif" font-size="10">Uncertainty Rollout Cutoff</text>
-  <text x="490" y="76" fill="#5e5045" font-family="Segoe UI,sans-serif" font-size="10">Physics-Verified Sim2Real</text>
-  <text x="145" y="140" fill="#241c17" font-family="Segoe UI,sans-serif" font-size="10">V-JEPA 2, Cosmos, Genie</text>
-  <text x="315" y="140" fill="#241c17" font-family="Segoe UI,sans-serif" font-size="10">DreamerV3, DIAMOND, GAIA-1</text>
-  <text x="490" y="140" fill="#241c17" font-family="Segoe UI,sans-serif" font-size="10">3D Persistent Scene Memory</text>
-  <text x="145" y="204" fill="#5e5045" font-family="Segoe UI,sans-serif" font-size="10">Hybrid Neural-Physics Sims</text>
-  <text x="315" y="204" fill="#9b4019" font-family="Segoe UI,sans-serif" font-size="10">Autonomous Driving Twins</text>
-  <text x="490" y="204" fill="#9b4019" font-family="Segoe UI,sans-serif" font-size="10">General Physical AI Planners</text>
-</svg></div><aside class="notes"><strong>Speaker Notes:</strong> Separate verified physics checks from 2027-2031 physical AI bets.</aside></section><section class="slide" data-idx="10"><div class="s-meta"><span>Slide 11 / 15</span><span class="s-tag">Q&amp;A Defense (1 / 5)</span></div><h1>Q: Why does V-JEPA 2 predict latent features instead of raw video pixels?</h1><div class="s-body"><p>Raw pixels spend most model capacity predicting random texture like grass or lighting; latent prediction focuses on object motion and contact.</p></div><aside class="notes"><strong>Speaker Notes:</strong> Q&amp;A defense slide 1.</aside></section><section class="slide" data-idx="11"><div class="s-meta"><span>Slide 12 / 15</span><span class="s-tag">Q&amp;A Defense (2 / 5)</span></div><h1>Q: Why do interactive video world models forget rooms when you turn around?</h1><div class="s-body"><p>Pure video transformers have short temporal context windows; persistent 3D spatial memory caches are needed for long-term scene permanence.</p></div><aside class="notes"><strong>Speaker Notes:</strong> Q&amp;A defense slide 2.</aside></section><section class="slide" data-idx="12"><div class="s-meta"><span>Slide 13 / 15</span><span class="s-tag">Q&amp;A Defense (3 / 5)</span></div><h1>Q: Can video world models replace MuJoCo or rigid-body physics engines?</h1><div class="s-body"><p>Not yet for contact-rich robotics; hybrid systems use exact physics engines for collisions and neural models for realistic visual diversity.</p></div><aside class="notes"><strong>Speaker Notes:</strong> Q&amp;A defense slide 3.</aside></section><section class="slide" data-idx="13"><div class="s-meta"><span>Slide 14 / 15</span><span class="s-tag">Q&amp;A Defense (4 / 5)</span></div><h1>Q: How do DreamerV3 planners avoid exploiting world-model hallucinations?</h1><div class="s-body"><p>Short imagination horizons and ensemble uncertainty truncation stop policies before compounding model errors mislead gradients.</p></div><aside class="notes"><strong>Speaker Notes:</strong> Q&amp;A defense slide 4.</aside></section><section class="slide" data-idx="14"><div class="s-meta"><span>Slide 15 / 15</span><span class="s-tag">Q&amp;A Defense (5 / 5)</span></div><h1>Q: Where are the strongest 3-5 year commercial opportunities in World Models?</h1><div class="s-body"><p>Autonomous driving edge-case simulation, hybrid neural-physics robotics training, and real-time 30-Hz distilled industrial digital twins.</p></div><aside class="notes"><strong>Speaker Notes:</strong> Q&amp;A defense slide 5.</aside></section></main>
+  <main class="stage" id="stage">
+    <section class="slide active" data-idx="0">
+      <div class="s-meta"><span>01 / 15</span><span class="s-tag">Keynote Thesis</span></div>
+      <h1>World Models Predict How Physical Environments Respond to Action Without Relying on Raw Pixel Memory</h1>
+      <div class="s-body">
+        <p>A first-principles synthesis of compact state predictors and interactive video simulators across V-JEPA 2, NVIDIA Cosmos, Genie, DreamerV3, DIAMOND, GameNGen, UniSim, and GAIA-1, grounded in ten verified research papers and eight deterministic lab checks.</p>
+        <p>Every architecture faces the same physical tests: noisy sensors, uncontrollable background motion, compounding multi-step drift, three-dimensional camera revisits, and strict real-time control deadlines.</p>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Introduce world models as physical forward predictors spanning compact state estimators and action-conditioned video simulators.</aside>
+    </section>
+
+    <section class="slide" data-idx="1">
+      <div class="s-meta"><span>02 / 15</span><span class="s-tag">Core Physical Loop</span></div>
+      <h1>Every Physical World Model Runs One Closed Loop From Noisy Sensors to Corrected Action</h1>
+      <div class="s-body">
+        <ul>
+          <li><strong>Compress raw pixels into compact state:</strong> An encoder discards uncontrollable lighting flicker and background clutter, keeping object positions, speeds, and contacts.</li>
+          <li><strong>Predict the next state given an action:</strong> A forward dynamics predictor computes how that compact state shifts when an agent applies a force, key press, or camera move.</li>
+          <li><strong>Choose compact state prediction or video rendering:</strong> Joint-embedding predictors forecast encoded physical features quickly; diffusion video models render playable visual frames.</li>
+          <li><strong>Score candidate actions inside internal rollouts:</strong> Planners and reinforcement-learning policies evaluate candidate move sequences inside the learned predictor before moving hardware.</li>
+          <li><strong>Recalibrate against live physical measurements:</strong> Because small per-step errors compound over long rollouts, real sensors and mechanical checks correct drift continuously.</li>
+        </ul>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Walk through the five physical operations assuming zero prior background in machine learning or robotics.</aside>
+    </section>
+
+    <section class="slide" data-idx="2">
+      <div class="s-meta"><span>03 / 15</span><span class="s-tag">Compact State Prediction</span></div>
+      <h1>Forecasting Encoded State Features Eliminates Wasted Capacity on Uncontrollable Background Pixels</h1>
+      <div class="s-body">
+        <p>In V-JEPA 2, removing the pixel decoder prevents high-variance background textures from overwriting controllable object motion.</p>
+        <img src="assets/wm_jepa_latent_25d.jpg" alt="Diagram showing compact state prediction bypassing background pixel noise" style="max-height:360px;width:auto;margin:8px auto;border-radius:8px;display:block;">
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Explain why pixel-level squared error spends model capacity on unpredictable background noise instead of controllable state.</aside>
+    </section>
+
+    <section class="slide" data-idx="3">
+      <div class="s-meta"><span>04 / 15</span><span class="s-tag">Interactive Video Worlds</span></div>
+      <h1>Action-Conditioned Video Generators Turn Controls Into Playable Scenes When Spatial Drift Is Bounded</h1>
+      <div class="s-body">
+        <p>Interactive simulators such as Genie and NVIDIA Cosmos render frame sequences conditioned on agent controls, requiring geometric consistency to avoid drifting trajectories.</p>
+        <img src="assets/wm_interactive_sim_25d.jpg" alt="Diagram comparing physically consistent trajectories against drifting video rollouts" style="max-height:360px;width:auto;margin:8px auto;border-radius:8px;display:block;">
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Contrast physically consistent trajectories with drifting visual rollouts that violate object permanence.</aside>
+    </section>
+
+    <section class="slide" data-idx="4">
+      <div class="s-meta"><span>05 / 15</span><span class="s-tag">Physical Calibration</span></div>
+      <h1>Closing the Sim-to-Real Gap Requires Fast Action Decoding Anchored by Live Sensor Feedback</h1>
+      <div class="s-body">
+        <p>Simulated rollouts train policies offline, while live hardware demands low-latency action decoding and continuous sensor updates when surface friction shifts.</p>
+        <img src="assets/wm_sim2real_planning_25d.jpg" alt="Diagram connecting internal rollout planning to live physical robot calibration" style="max-height:360px;width:auto;margin:8px auto;border-radius:8px;display:block;">
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Connect offline rollout planning to real-time physical calibration on live robotic workcells.</aside>
+    </section>
+
+    <section class="slide" data-idx="5">
+      <div class="s-meta"><span>06 / 15</span><span class="s-tag">Latent World Models</span></div>
+      <h1>Joint-Embedding Predictors Learn Controllable Dynamics Faster by Dropping Pixel Reconstruction</h1>
+      <div class="s-body">
+        <p>Predicting encoded state features instead of raw pixels directs parameter updates toward motion that responds to actions.</p>
+        <ul>
+          <li><strong>Self-supervised video prediction (V-JEPA &amp; V-JEPA 2):</strong> Masking video blocks in encoded state space captures physical motion without reconstructing background noise.</li>
+          <li><strong>Energy-based trajectory planning (model predictive control):</strong> Choosing action sequences that minimize encoded distance to a goal state enables control without task-specific retraining.</li>
+          <li><strong>Target-encoder stabilization (exponential moving average):</strong> Updating the target encoder as a slow average of the online encoder prevents joint-embedding networks from collapsing to constant outputs.</li>
+          <li><strong>Multi-timescale state abstraction:</strong> Fast low-level dynamics resolve millisecond contacts while slower high-level states coordinate multi-minute plans.</li>
+        </ul>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Walk through the four mechanisms that stabilize compact state prediction without pixel decoders.</aside>
+    </section>
+
+    <section class="slide" data-idx="6">
+      <div class="s-meta"><span>07 / 15</span><span class="s-tag">Action-Conditioned Video</span></div>
+      <h1>Interactive Video Simulators Require Action Discovery, Fast Sampling, and Persistent Spatial Memory</h1>
+      <div class="s-body">
+        <p>Diffusion and autoregressive video transformers convert controls into playable scenes, but real-time fidelity requires solving three structural bottlenecks.</p>
+        <ul>
+          <li><strong>Unsupervised action discovery (Genie):</strong> Extracting discrete latent actions directly from unlabeled video builds controllable worlds without manual action annotations.</li>
+          <li><strong>Pre-trained physical video models (NVIDIA Cosmos):</strong> Dedicated video tokenizers and diffusion backbones generate synthetic driving and manipulation rollouts for downstream training.</li>
+          <li><strong>Few-step real-time diffusion engines (DIAMOND &amp; GameNGen):</strong> Compressing sampling to a few steps sustains interactive rendering above twenty frames per second.</li>
+          <li><strong>Persistent three-dimensional spatial memory:</strong> Coupling video generators with explicit three-dimensional point or voxel caches prevents objects from vanishing once off screen.</li>
+        </ul>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Connect action discovery, fast few-step sampling, and persistent three-dimensional memory in interactive video simulators.</aside>
+    </section>
+
+    <section class="slide" data-idx="7">
+      <div class="s-meta"><span>08 / 15</span><span class="s-tag">Model-Based Control</span></div>
+      <h1>Training Policies Inside Learned Dynamics Cuts Real-World Trials While Bounding Rollout Error</h1>
+      <div class="s-body">
+        <p>Optimizing control policies inside a learned compact predictor replaces expensive physical trials with fast internal rollouts.</p>
+        <ul>
+          <li><strong>Recurrent state-space models (DreamerV3):</strong> Combining deterministic state memory with probabilistic transitions solves diverse control domains using one fixed hyperparameter set.</li>
+          <li><strong>Unified action-conditioned simulation (UniSim):</strong> Pooling navigation, manipulation, and human video trajectories trains a single interactive simulator across tasks.</li>
+          <li><strong>Multimodal driving world models (GAIA-1):</strong> Jointly conditioning on steering commands and scene context forecasts multi-agent traffic interactions.</li>
+          <li><strong>Uncertainty-triggered horizon cutoff:</strong> Stopping internal rollouts as soon as an ensemble of predictors disagrees prevents policies from exploiting ungrounded model errors.</li>
+        </ul>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Highlight how DreamerV3, UniSim, and GAIA-1 use learned dynamics while guarding against compounding rollout drift.</aside>
+    </section>
+
+    <section class="slide" data-idx="8">
+      <div class="s-meta"><span>09 / 15</span><span class="s-tag">Verification &amp; Safety</span></div>
+      <h1>Turning Video Demos Into Trustworthy Simulators Requires Mechanical Checks and Sub-200 ms Control</h1>
+      <div class="s-body">
+        <p>Visual realism alone cannot certify a world model for physical hardware; engineering deployment demands strict mechanical and timing gates.</p>
+        <ul>
+          <li><strong>Mechanical violation auditing:</strong> Video sharpness metrics such as Frechet Video Distance miss impossible contacts; explicit gravity, collision, and conservation checks are mandatory.</li>
+          <li><strong>Hybrid physics and neural rendering:</strong> Running exact rigid-body solvers such as MuJoCo for contact mechanics alongside neural renderers pairs physical truth with visual diversity.</li>
+          <li><strong>Distilled low-latency inference:</strong> Closing a thirty-hertz physical control loop requires one-step to four-step distilled predictors rather than fifty-step diffusion.</li>
+          <li><strong>Real-world calibration anchors:</strong> Purely synthetic self-training amplifies physical bias unless anchored continuously by fresh hardware sensor logs.</li>
+        </ul>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Emphasize why mechanical auditing, hybrid solvers, low latency, and real sensor calibration are mandatory for deployment.</aside>
+    </section>
+
+    <section class="slide" data-idx="9">
+      <div class="s-meta"><span>10 / 15</span><span class="s-tag">Evidence &amp; Horizon</span></div>
+      <h1>Verified Physical Checks Anchor Today While Hybrid Simulators and Persistent Memory Mature Through 2031</h1>
+      <div class="s-body">
+        <svg viewBox="0 0 680 265" width="100%" role="img" aria-label="World Models Evidence Strength and Adoption Horizon Matrix" style="max-width:680px;height:auto;display:block;margin:12px auto;background:#FBF8F2;border:1px solid #DCCFBA;border-radius:8px;">
+          <text x="18" y="24" fill="#3A2E26" font-family="Segoe UI,sans-serif" font-size="13" font-weight="700">World Models: Evidence Basis Across Near-Term and Structural Horizons</text>
+          <rect x="135" y="40" width="170" height="64" fill="#EBE2D2" stroke="#C9B9A3"/>
+          <rect x="305" y="40" width="175" height="64" fill="#F4EDE1" stroke="#DCCFBA"/>
+          <rect x="480" y="40" width="180" height="64" fill="#FBF8F2" stroke="#DCCFBA"/>
+          <rect x="135" y="104" width="170" height="64" fill="#F4EDE1" stroke="#DCCFBA"/>
+          <rect x="305" y="104" width="175" height="64" fill="#EFE6D7" stroke="#DCCFBA"/>
+          <rect x="480" y="104" width="180" height="64" fill="#F4EDE1" stroke="#DCCFBA"/>
+          <rect x="135" y="168" width="170" height="64" fill="#F4EDE1" stroke="#DCCFBA"/>
+          <rect x="305" y="168" width="175" height="64" fill="#F5E8DF" stroke="#DCCFBA"/>
+          <rect x="480" y="168" width="180" height="64" fill="#F5E8DF" stroke="#DCCFBA"/>
+          <text x="125" y="76" text-anchor="end" fill="#3A2E26" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">Verified Labs</text>
+          <text x="125" y="140" text-anchor="end" fill="#5E5045" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">Published Papers</text>
+          <text x="125" y="204" text-anchor="end" fill="#9A4A22" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">2027-2031 Outlook</text>
+          <text x="220" y="250" text-anchor="middle" fill="#3A2E26" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">Active (2025-2026)</text>
+          <text x="392" y="250" text-anchor="middle" fill="#3A2E26" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">Emerging (2027-2029)</text>
+          <text x="570" y="250" text-anchor="middle" fill="#3A2E26" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">Structural (2029-2031)</text>
+          <text x="145" y="76" fill="#241C17" font-family="Segoe UI,sans-serif" font-size="10">Compact State vs. Pixel Drift</text>
+          <text x="315" y="76" fill="#241C17" font-family="Segoe UI,sans-serif" font-size="10">Uncertainty Rollout Cutoff</text>
+          <text x="490" y="76" fill="#5E5045" font-family="Segoe UI,sans-serif" font-size="10">Physics-Verified Sim-to-Real</text>
+          <text x="145" y="140" fill="#241C17" font-family="Segoe UI,sans-serif" font-size="10">V-JEPA 2, Cosmos, Genie</text>
+          <text x="315" y="140" fill="#241C17" font-family="Segoe UI,sans-serif" font-size="10">DreamerV3, DIAMOND, GAIA-1</text>
+          <text x="490" y="140" fill="#241C17" font-family="Segoe UI,sans-serif" font-size="10">Persistent 3D Scene Memory</text>
+          <text x="145" y="204" fill="#5E5045" font-family="Segoe UI,sans-serif" font-size="10">Hybrid Neural-Physics Sims</text>
+          <text x="315" y="204" fill="#9A4A22" font-family="Segoe UI,sans-serif" font-size="10">Autonomous Driving Twins</text>
+          <text x="490" y="204" fill="#9A4A22" font-family="Segoe UI,sans-serif" font-size="10">General Physical AI Planners</text>
+        </svg>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Separate deterministic lab checks and published papers from forward-looking 2027-2031 deployment bets.</aside>
+    </section>
+
+    <section class="slide" data-idx="10">
+      <div class="s-meta"><span>11 / 15</span><span class="s-tag">Pixel vs. State Capacity</span></div>
+      <h1>Predicting Encoded Features Avoids Spending Model Capacity on Uncontrollable Textures</h1>
+      <div class="s-body">
+        <p>Raw video pixels are dominated by unpredictable background variance such as moving foliage, glare, and camera grain. In V-JEPA 2, predicting compact encoded features instead of raw pixels directs capacity strictly toward object motion and physical contact.</p>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Direct defense for why compact state prediction outperforms full-frame pixel reconstruction under background clutter.</aside>
+    </section>
+
+    <section class="slide" data-idx="11">
+      <div class="s-meta"><span>12 / 15</span><span class="s-tag">Spatial Permanence</span></div>
+      <h1>Flat Video Generators Forget Rooms During Rotation Until Anchored to Three-Dimensional Memory</h1>
+      <div class="s-body">
+        <p>Pure video transformers rely on short frame-history windows with no shared three-dimensional coordinate system. Once an object leaves the camera frame, its geometry fades unless stored in a persistent three-dimensional point or scene cache.</p>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Direct defense for why persistent three-dimensional memory is required for 360-degree camera loop closure.</aside>
+    </section>
+
+    <section class="slide" data-idx="12">
+      <div class="s-meta"><span>13 / 15</span><span class="s-tag">Hybrid Physics Engines</span></div>
+      <h1>Video World Models Complement Rigid-Body Solvers Rather Than Replacing Exact Contact Mechanics</h1>
+      <div class="s-body">
+        <p>For contact-rich manipulation, neural video predictors still violate hard collision constraints. Hybrid simulators solve rigid-body contacts with exact physics engines such as MuJoCo while using neural models to synthesize realistic lighting and visual variation.</p>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Direct defense explaining why hybrid neural-physics simulators remain superior for contact-rich robotics.</aside>
+    </section>
+
+    <section class="slide" data-idx="13">
+      <div class="s-meta"><span>14 / 15</span><span class="s-tag">Rollout Uncertainty</span></div>
+      <h1>Short Horizons and Ensemble Disagreement Stop Policies From Exploiting Predictor Errors</h1>
+      <div class="s-body">
+        <p>When a policy searches too far inside a learned dynamics model, it discovers flaws in the model rather than true physical solutions. DreamerV3 and related planners bound rollout length and halt search whenever ensemble predictors diverge.</p>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Direct defense explaining how horizon truncation and ensemble uncertainty prevent policies from exploiting model errors.</aside>
+    </section>
+
+    <section class="slide" data-idx="14">
+      <div class="s-meta"><span>15 / 15</span><span class="s-tag">Commercial Priorities</span></div>
+      <h1>Near-Term Commercial Value Centers on Verification, Hybrid Training, and Low-Latency Control</h1>
+      <div class="s-body">
+        <p>Over the next three to five years, the strongest commercial demand lies in autonomous driving edge-case replay, hybrid neural-physics robotics training, persistent edge spatial memory, and real-time thirty-hertz distilled industrial digital twins.</p>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Summarize the highest-conviction 2027-2031 commercial deployments grounded in verified physical constraints.</aside>
+    </section>
+  </main>
+  <footer class="colophon">
+    <span>UPenn CIS 6280 · World Models Research Portal</span>
+    <span><code>review_status: "draft_awaiting_meaning_review"</code> · <code>claims_allowed: false</code></span>
+  </footer>
   <script>
     (function () {
       const slides=Array.from(document.querySelectorAll('.slide')), stage=document.getElementById('stage'), jump=document.getElementById('jumpSel'), prog=document.getElementById('progFill');
       let cur=0;
-      slides.forEach((s,i)=>{ const o=document.createElement('option'); o.value=i; const h=s.querySelector('h1'); o.textContent=(i+1)+' · '+(h?h.textContent.slice(0,30):'Slide'); jump.appendChild(o); });
+      slides.forEach((s,i)=>{ const o=document.createElement('option'); o.value=i; const h=s.querySelector('h1'); o.textContent=String(i+1).padStart(2,'0')+' · '+(h?h.textContent.slice(0,38):''); jump.appendChild(o); });
       function show(i){ cur=(i+slides.length)%slides.length; slides.forEach((s,idx)=>s.classList.toggle('active',idx===cur)); jump.value=String(cur); prog.style.width=(((cur+1)/slides.length)*100).toFixed(1)+'%'; }
       document.getElementById('prevBtn').addEventListener('click',()=>show(cur-1));
       document.getElementById('nextBtn').addEventListener('click',()=>show(cur+1));
