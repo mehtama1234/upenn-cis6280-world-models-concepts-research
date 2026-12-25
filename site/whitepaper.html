@@ -3,27 +3,26 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>How World Models Predict Physical Action Without Fooling Themselves — Big-Picture Whitepaper</title>
+  <title>How World Models Predict Physical Action Without Fooling Themselves — Whitepaper</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --paper: #f4ede1;
-      --surface: #fbf8f2;
-      --sand: #ebe2d2;
-      --espresso: #3a2e26;
-      --espresso-deep: #261d18;
-      --ink: #231c17;
-      --muted: #5c5046;
-      --rust: #9b4019;
-      --rust-dark: #783010;
-      --rust-soft: #f6e7df;
-      --green: #266541;
-      --green-soft: #e5f1ea;
-      --rule: #dccfba;
-      --rule-strong: #b9a88e;
-      --crema: #e3b98f;
+      --paper: #F4EDE1;
+      --surface: #FBF8F2;
+      --sand: #EBE2D2;
+      --espresso: #3A2E26;
+      --espresso-deep: #261D18;
+      --ink: #231C17;
+      --muted: #5C5046;
+      --coffee: #8C735B;
+      --rust: #9A4A22;
+      --rust-dark: #7A391A;
+      --rust-soft: #F5E8DF;
+      --rule: #DCCFBA;
+      --rule-strong: #B9A88E;
+      --crema: #E3B98F;
       --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
       --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
       --font-cond: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
@@ -63,7 +62,7 @@
       color: var(--espresso-deep);
     }
 
-    /* ─── Top Navigation ─── */
+    /* Top Navigation */
     .topbar {
       position: sticky;
       top: 0;
@@ -108,7 +107,7 @@
       gap: 8px;
     }
     .nav-link {
-      color: #f3e8da;
+      color: #F3E8DA;
       text-decoration: none;
       font-family: var(--font-cond);
       font-size: 14px;
@@ -122,12 +121,12 @@
     .nav-link:hover {
       background: rgba(251, 248, 242, 0.12);
       border-color: var(--crema);
-      color: #ffffff;
+      color: #FFFFFF;
     }
     .btn-print {
       background: var(--rust);
-      color: #ffffff;
-      border: 1px solid #c9683d;
+      color: #FFFFFF;
+      border: 1px solid #C97A4E;
       font-family: var(--font-cond);
       font-size: 14px;
       font-weight: 600;
@@ -139,7 +138,7 @@
     }
     .btn-print:hover { background: var(--rust-dark); }
 
-    /* ─── Hero Header ─── */
+    /* Hero Header */
     .hero {
       background: linear-gradient(160deg, var(--espresso) 0%, var(--espresso-deep) 100%);
       color: var(--surface);
@@ -170,30 +169,16 @@
     .hero-sub {
       font-size: 1.12rem;
       line-height: 1.55;
-      color: #ede2d3;
+      color: #EDE2D3;
       max-width: 68ch;
-      margin: 0 0 22px;
-    }
-    .draft-banner {
-      background: rgba(155, 64, 25, 0.24);
-      border: 1px solid var(--crema);
-      border-left: 4px solid var(--crema);
-      border-radius: var(--radius);
-      padding: 12px 16px;
-      font-size: 0.92rem;
-      color: #fbf8f2;
-      max-width: 78ch;
-    }
-    .draft-banner code {
-      background: rgba(251, 248, 242, 0.14);
-      color: var(--crema);
+      margin: 0;
     }
 
-    /* ─── Layout Grid with Sticky TOC ─── */
+    /* Layout Grid with Sticky TOC */
     .shell {
       max-width: var(--max-w);
       margin: 0 auto;
-      padding: 32px 24px 72px;
+      padding: 32px 24px 56px;
       display: grid;
       grid-template-columns: 260px minmax(0, 1fr);
       gap: 36px;
@@ -220,7 +205,7 @@
       padding-bottom: 8px;
       border-bottom: 1px solid var(--rule);
     }
-    .toc ol {
+    .toc ul {
       list-style: none;
       margin: 0;
       padding: 0;
@@ -246,7 +231,7 @@
       font-weight: 600;
     }
 
-    /* ─── Main Editorial Article ─── */
+    /* Main Editorial Article */
     .article {
       background: var(--surface);
       border: 1px solid var(--rule);
@@ -274,41 +259,29 @@
       letter-spacing: 0.11em;
       text-transform: uppercase;
       font-weight: 700;
-      color: var(--rust);
+      color: var(--muted);
       margin-bottom: 6px;
     }
 
     h2 {
       font-family: var(--font-serif);
-      font-size: clamp(1.55rem, 2.4vw, 2.05rem);
-      line-height: 1.2;
+      font-size: clamp(1.5rem, 2.35vw, 1.98rem);
+      line-height: 1.22;
       margin: 0 0 14px;
       color: var(--espresso-deep);
     }
 
     h3 {
       font-family: var(--font-serif);
-      font-size: 1.2rem;
-      line-height: 1.28;
+      font-size: 1.18rem;
+      line-height: 1.3;
       margin: 22px 0 10px;
       color: var(--espresso);
     }
 
     p { margin: 0 0 14px; max-width: 72ch; }
 
-    .tag {
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 3px;
-      vertical-align: middle;
-    }
-    .tag-lab { background: var(--green-soft); color: var(--green); border: 1px solid #b5d5c1; }
-    .tag-paper { background: var(--rust-soft); color: var(--rust-dark); border: 1px solid #e2b8a3; }
-
-    /* ─── Five Plain Steps Cards ─── */
+    /* Five Operations Grid */
     .steps-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -318,13 +291,13 @@
     .step-card {
       background: var(--paper);
       border: 1px solid var(--rule);
-      border-top: 3px solid var(--rust);
+      border-top: 3px solid var(--espresso);
       border-radius: var(--radius);
       padding: 14px 15px;
     }
-    .step-num {
+    .step-role {
       font-family: var(--font-cond);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -340,7 +313,7 @@
     }
     .step-card p { font-size: 14px; line-height: 1.46; margin: 0; }
 
-    /* ─── 6 Limits Grid ─── */
+    /* Limits Grid */
     .limits-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -355,14 +328,14 @@
     }
     .limit-card strong {
       display: block;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      color: var(--rust-dark);
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      color: var(--espresso-deep);
       margin-bottom: 5px;
     }
     .limit-card p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink); }
 
-    /* ─── Metric Strip ─── */
+    /* Metric Strip */
     .metric-strip {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -372,7 +345,7 @@
     .metric-card {
       background: var(--paper);
       border: 1px solid var(--rule);
-      border-left: 4px solid var(--green);
+      border-left: 4px solid var(--espresso);
       border-radius: 4px;
       padding: 12px 14px;
     }
@@ -387,7 +360,7 @@
     }
     .metric-label { font-size: 13px; line-height: 1.35; color: var(--muted); }
 
-    /* ─── Why-Ladder Box ─── */
+    /* Causal Box */
     .ladder-box {
       background: var(--paper);
       border: 1px solid var(--rule);
@@ -397,17 +370,16 @@
       margin: 18px 0;
     }
     .ladder-box h4 {
-      font-family: var(--font-cond);
-      font-size: 13.5px;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      color: var(--espresso);
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--espresso-deep);
       margin: 0 0 8px;
     }
     .ladder-box ul { margin: 0; padding-left: 18px; }
-    .ladder-box li { margin-bottom: 5px; font-size: 14.5px; }
+    .ladder-box li { margin-bottom: 6px; font-size: 14.5px; }
 
-    /* ─── Plates & SVG Figures ─── */
+    /* Plates & SVG Figures */
     figure {
       margin: 22px 0;
       background: var(--paper);
@@ -437,7 +409,7 @@
       color: var(--muted);
     }
 
-    /* ─── Tables ─── */
+    /* Tables */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -468,7 +440,22 @@
     }
     tr:nth-child(even) td { background: var(--paper); }
 
-    /* ─── Responsive Mobile 0px Overflow ─── */
+    /* Quiet Footer Colophon */
+    .colophon {
+      max-width: var(--max-w);
+      margin: 0 auto 36px;
+      padding: 16px 24px 0;
+      border-top: 1px solid var(--rule);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 20px;
+    }
+
+    /* Responsive Mobile 0px Overflow */
     @media (max-width: 920px) {
       html, body { overflow-x: hidden; max-width: 100%; }
       .topbar-inner { padding: 10px 14px; }
@@ -485,9 +472,9 @@
 
     @media print {
       .topbar, .toc { display: none !important; }
-      body, html { background: #ffffff; }
+      body, html { background: #FFFFFF; }
       .hero {
-        background: #3a2e26 !important;
+        background: #3A2E26 !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
@@ -503,9 +490,9 @@
       <a class="brand" href="index.html"><span class="brand-dot"></span>UPenn CIS 6280 · World Models</a>
       <nav class="nav-links" aria-label="Primary navigation">
         <a class="nav-link" href="index.html">Portal</a>
-        <a class="nav-link" href="deck.html">16-Slide Deck</a>
-        <a class="nav-link" href="lectures.html">20 Lectures</a>
-        <a class="nav-link" href="labs.html">8 Verified Labs</a>
+        <a class="nav-link" href="deck.html">Keynote Deck</a>
+        <a class="nav-link" href="lectures.html">Lectures</a>
+        <a class="nav-link" href="labs.html">Verification Labs</a>
         <button class="btn-print" type="button" onclick="window.print()">Print / PDF</button>
       </nav>
     </div>
@@ -513,537 +500,507 @@
 
   <section class="hero">
     <div class="hero-inner">
-      <div class="kicker">Big-Picture Whitepaper · Zero Assumed Background · Fall 2026</div>
+      <div class="kicker">UPenn CIS 6280 · First-Principles Whitepaper · Fall 2026</div>
       <h1>How World Models Predict Physical Action Without Fooling Themselves</h1>
-      <p class="hero-sub">A plain-English, first-principles synthesis of all 20 lectures (1,342 slides), 35 cataloged readings, and 8 deterministic verification labs in UPenn CIS 6280.</p>
-      <div class="draft-banner">
-        <strong>Draft Status Notice:</strong> <code>review_status: "draft_awaiting_meaning_review"</code> · <code>claims_allowed: false</code>.
-        Numbers marked <span class="tag tag-lab">[Lab Check]</span> come from <code>data/exports/lab-verification-results.json</code>.
-        Course-level literature findings are marked <span class="tag tag-paper">[Published Paper]</span>.
-      </div>
+      <p class="hero-sub">A plain-English synthesis of twenty lectures (1,342 slides), thirty-five syllabus readings, and eight deterministic verification scripts explaining where physical world models succeed and where they break.</p>
     </div>
   </section>
 
   <div class="shell">
     <aside class="toc" aria-label="Table of contents">
-      <div class="toc-title">Whitepaper Sections</div>
-      <ol>
-        <li><a href="#sec-start">1. Start Here: 5 Plain Steps</a></li>
-        <li><a href="#sec-limits">2. Six Fundamental Limits</a></li>
-        <li><a href="#sec-belief">3. Closed-Loop Belief Filtering</a></li>
-        <li><a href="#sec-compact">4. Compact State vs. Pixels</a></li>
-        <li><a href="#sec-planning">5. Planning &amp; Pre-Trained Policies</a></li>
-        <li><a href="#sec-video">6. Self-Fed Video &amp; Flow Shortcuts</a></li>
-        <li><a href="#sec-3d">7. Persistent 3D vs. 2D Drift</a></li>
-        <li><a href="#sec-robot">8. Fast Direct Robot Action</a></li>
-        <li><a href="#sec-eval">9. Probability Checks &amp; Proxy Trap</a></li>
-        <li><a href="#sec-outlook">10. Next 3–5 Years (2027–2031) &amp; Commercial Map</a></li>
-        <li><a href="#sec-table">11. Master Table &amp; Disproof Tests</a></li>
-      </ol>
+      <div class="toc-title">Reading Map</div>
+      <ul>
+        <li><a href="#sec-start">Closed Physical Loop</a></li>
+        <li><a href="#sec-limits">Six Fundamental Limits</a></li>
+        <li><a href="#sec-belief">Belief Filtering Under Noise</a></li>
+        <li><a href="#sec-compact">Compact State vs. Pixel Loss</a></li>
+        <li><a href="#sec-planning">Horizon Value &amp; Direct Policies</a></li>
+        <li><a href="#sec-video">Self-Fed Video &amp; Flow Shortcuts</a></li>
+        <li><a href="#sec-3d">Persistent 3D Coordinates</a></li>
+        <li><a href="#sec-robot">Direct Action Under Friction Shift</a></li>
+        <li><a href="#sec-eval">Probability Scoring &amp; Proxy Traps</a></li>
+        <li><a href="#sec-outlook">2027–2031 Outlook &amp; Commercial Map</a></li>
+        <li><a href="#sec-table">Verification Ledger &amp; Falsification</a></li>
+      </ul>
     </aside>
 
     <main class="article">
-      <!-- SECTION 1 -->
       <section class="section" id="sec-start">
-        <div class="sec-kicker">Section 01 · Zero Prerequisites</div>
-        <h2>Start Here: How a World Model Works (In 5 Plain Steps)</h2>
-        <p>You do not need prior machine learning, robotics, or probability background to follow this whitepaper. A world model is a computer program that predicts how a physical environment changes when a machine acts. Every system across all 20 lectures runs the same five-step loop.</p>
+        <div class="sec-kicker">Physical Control Architecture</div>
+        <h2>Every Physical World Model Runs One Closed Loop From Noisy Sensors to Corrected Action</h2>
+        <p>No prior training in machine learning, robotics, or probability is required to read this paper. A world model is a computer program that predicts how a physical environment changes when a machine acts. Every system studied across all twenty lectures executes the same five physical operations in sequence.</p>
 
         <div class="steps-grid">
           <div class="step-card">
-            <div class="step-num">Step 01</div>
+            <div class="step-role">Sensing</div>
             <div class="step-title">Read noisy sensors</div>
             <p>Cameras and joint encoders record partial, noisy snapshots of the physical scene.</p>
           </div>
           <div class="step-card">
-            <div class="step-num">Step 02</div>
+            <div class="step-role">Estimation</div>
             <div class="step-title">Estimate hidden state</div>
             <p>Combine new readings with prior estimates to track position, speed, and object mass.</p>
           </div>
           <div class="step-card">
-            <div class="step-num">Step 03</div>
+            <div class="step-role">Prediction</div>
             <div class="step-title">Predict next state</div>
             <p>Given a proposed motor command, compute the next physical state at the next tick.</p>
           </div>
           <div class="step-card">
-            <div class="step-num">Step 04</div>
-            <div class="step-title">Check candidate plans</div>
-            <p>Score multiple action sequences inside the predictor before moving physical hardware.</p>
+            <div class="step-role">Planning</div>
+            <div class="step-title">Score candidate plans</div>
+            <p>Evaluate multiple action sequences inside the predictor before moving physical hardware.</p>
           </div>
           <div class="step-card">
-            <div class="step-num">Step 05</div>
+            <div class="step-role">Correction</div>
             <div class="step-title">Execute and correct</div>
-            <p>Run the chosen action, measure fresh sensor data, and fix any prediction drift.</p>
+            <p>Run the chosen action, measure fresh sensor data, and cancel any prediction drift.</p>
           </div>
         </div>
 
         <figure>
-          <img src="assets/world_models_overview_25d.jpg" alt="End-to-end physical world model loop from camera sensors through state estimator cube and 3D wireframe room to robotic arm execution." />
-          <figcaption><strong>Plate 1:</strong> The five-step physical loop from camera sensors through compact state estimation and persistent 3D scene geometry to robotic arm control.</figcaption>
+          <img src="assets/world_models_overview_25d.jpg" alt="End-to-end physical world model loop from camera sensors through state estimator cube and three-dimensional wireframe room to robotic arm execution." />
+          <figcaption><strong>Plate 1:</strong> End-to-end physical loop from camera sensors through compact state estimation and persistent three-dimensional scene geometry to robotic arm control.</figcaption>
         </figure>
 
-        <p>Every major failure in modern world models occurs when one of these five steps breaks. Noisy sensing blurs state estimates. Pixel reconstruction wastes capacity on background clutter. Open-loop rollouts accumulate drift. Slow video generators stall live robot control.</p>
+        <p>Every major failure in modern world models occurs when one operation in this loop breaks. Noisy sensing blurs state estimates. Pixel reconstruction spends capacity on background clutter. Open-loop rollouts accumulate drift. Slow video generators stall live robot control.</p>
       </section>
 
-      <!-- SECTION 2 -->
       <section class="section" id="sec-limits">
-        <div class="sec-kicker">Section 02 · First-Principles Architecture</div>
-        <h2>The Six Fundamental Limits Across All 20 Lectures</h2>
-        <p>Rather than cataloging disconnected algorithms, this course maps all 20 lectures and 8 labs to six physical and mathematical limits. Every design choice either removes or tightens one of these six constraints.</p>
+        <div class="sec-kicker">Structural Constraints</div>
+        <h2>Six Physical and Mathematical Limits Govern Where Every World Model Succeeds or Breaks</h2>
+        <p>Rather than cataloging disconnected algorithms, this course organizes all twenty lectures and eight deterministic experiments around six physical and mathematical limits. Every engineering decision either tightens or loosens one of these constraints.</p>
 
         <div class="limits-grid">
           <div class="limit-card">
-            <strong>information</strong>
-            <p>Single frames hide velocity and future branches. Solved by closed-loop filtering (Lab 05) and exact probability scoring (Lab 07).</p>
+            <strong>Hidden information</strong>
+            <p>Single frames conceal velocity, mass, and split future branches. Resolved by closed-loop filtering (<code>lab05</code>) and exact probability scoring (<code>lab07</code>).</p>
           </div>
           <div class="limit-card">
-            <strong>incentive_or_proxy_gap</strong>
-            <p>Scoring pretty pixels rewards visual gloss instead of control. Solved by action-predictive states (Lab 01) and task utility tests (Lab 08).</p>
+            <strong>Proxy-objective gap</strong>
+            <p>Scoring sharp pixels rewards visual gloss instead of control. Resolved by action-predictive states (<code>lab01</code>) and task utility tests (<code>lab08</code>).</p>
           </div>
           <div class="limit-card">
-            <strong>boundary_constraint</strong>
-            <p>Short planning windows and flat 2D frames break physical continuity. Solved by terminal values (Lab 06) and persistent 3D points (Lab 03).</p>
+            <strong>Horizon and geometry boundaries</strong>
+            <p>Short planning windows and flat two-dimensional frames break physical continuity. Resolved by terminal values (<code>lab06</code>) and persistent three-dimensional points (<code>lab03</code>).</p>
           </div>
           <div class="limit-card">
-            <strong>feedback_or_delay</strong>
-            <p>Models trained on clean ground truth drift when fed their own outputs. Solved by self-fed video training (Lab 02).</p>
+            <strong>Self-fed feedback error</strong>
+            <p>Models trained on clean ground truth drift when fed their own outputs. Resolved by self-fed video training (<code>lab02</code>).</p>
           </div>
           <div class="limit-card">
-            <strong>waiting_or_movement</strong>
-            <p>Waiting for slow video rendering leaves hardware moving on stale commands. Solved by 2-step flow shortcuts (Lab 02) and 190 ms direct decoding (Lab 04).</p>
+            <strong>Control-loop waiting</strong>
+            <p>Waiting for slow video rendering leaves hardware moving on stale commands. Resolved by two-step flow shortcuts (<code>lab02</code>) and 190 ms direct decoding (<code>lab04</code>).</p>
           </div>
           <div class="limit-card">
-            <strong>sample_support</strong>
-            <p>Real surfaces shift friction outside recorded training data. Tested under a 0.45x friction drop (Lab 04).</p>
+            <strong>Out-of-sample friction and contact shifts</strong>
+            <p>Real surfaces shift friction outside recorded training trajectories. Tested directly under a 0.45x friction drop (<code>lab04</code>).</p>
           </div>
         </div>
       </section>
 
-      <!-- SECTION 3 -->
       <section class="section" id="sec-belief">
-        <div class="sec-kicker">Section 03 · Lectures 01–04 · Limit: information</div>
-        <h2>Closed-Loop Belief Filtering Beats Raw Sensors and Blind Rollouts</h2>
-        <p>A single sensor frame shows noisy position, not true velocity. Trusting raw readings passes measurement jitter straight into motor commands. Running a dynamics model blind without sensor updates lets small errors compound without bound.</p>
-        <p>A closed-loop Kalman belief filter blends both signals at every tick. It predicts the next state from prior motion, then pulls the estimate toward the live sensor reading in proportion to sensor precision.</p>
+        <div class="sec-kicker">Lectures 01–04 · State Estimation</div>
+        <h2>Blending Dynamics Forecasts With Live Sensor Readings Cuts Position Error Below Either Alone</h2>
+        <p>A single sensor frame shows noisy position, not true velocity. Trusting raw readings passes measurement jitter straight into motor commands. Running a dynamics model blind without sensor updates lets small integration errors compound without bound.</p>
+        <p>A closed-loop Kalman belief filter blends both signals at every control tick. It forecasts the next state from prior motion, then pulls the estimate toward the live sensor reading in proportion to measurement precision.</p>
 
         <div class="metric-strip">
           <div class="metric-card warn">
             <div class="metric-val">0.4507</div>
-            <div class="metric-label">Raw noisy sensor error <span class="tag tag-lab">[Lab Check]</span></div>
+            <div class="metric-label">Raw noisy sensor position error</div>
           </div>
           <div class="metric-card warn">
             <div class="metric-val">3.3985</div>
-            <div class="metric-label">Blind open-loop rollout error <span class="tag tag-lab">[Lab Check]</span></div>
+            <div class="metric-label">Blind open-loop rollout error</div>
           </div>
           <div class="metric-card">
             <div class="metric-val">0.2208</div>
-            <div class="metric-label">Closed-loop Kalman filter error <span class="tag tag-lab">[Lab Check]</span></div>
+            <div class="metric-label">Closed-loop Kalman filter error</div>
           </div>
         </div>
 
         <figure>
           <svg viewBox="0 0 760 260" role="img" aria-label="Bar chart comparing position error across open-loop rollout, raw sensor, and closed-loop Kalman filter.">
-            <rect x="0" y="0" width="760" height="260" fill="#fbf8f2" />
-            <text x="28" y="34" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3a2e26">LAB 05 · AVERAGE POSITION ERROR (LOWER IS BETTER)</text>
-            <line x1="230" y1="54" x2="230" y2="216" stroke="#b9a88e" stroke-width="1.5" />
-            <line x1="230" y1="216" x2="710" y2="216" stroke="#b9a88e" stroke-width="1.5" />
+            <rect x="0" y="0" width="760" height="260" fill="#FBF8F2" />
+            <text x="28" y="34" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3A2E26">AVERAGE POSITION ERROR ACROSS ESTIMATION STRATEGIES (LOWER IS BETTER)</text>
+            <line x1="230" y1="54" x2="230" y2="216" stroke="#B9A88E" stroke-width="1.5" />
+            <line x1="230" y1="216" x2="710" y2="216" stroke="#B9A88E" stroke-width="1.5" />
 
-            <text x="216" y="88" text-anchor="end" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="#231c17">Blind Open-Loop Rollout</text>
-            <rect x="230" y="68" width="420" height="30" rx="3" fill="#9b4019" />
-            <text x="660" y="88" font-family="IBM Plex Mono, monospace" font-size="13.5" font-weight="600" fill="#783010">3.3985</text>
+            <text x="216" y="88" text-anchor="end" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="#231C17">Blind Open-Loop Rollout</text>
+            <rect x="230" y="68" width="420" height="30" rx="3" fill="#9A4A22" />
+            <text x="660" y="88" font-family="IBM Plex Mono, monospace" font-size="13.5" font-weight="600" fill="#7A391A">3.3985</text>
 
-            <text x="216" y="142" text-anchor="end" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="#231c17">Raw Noisy Sensor Only</text>
-            <rect x="230" y="122" width="56" height="30" rx="3" fill="#c98a5b" />
-            <text x="296" y="142" font-family="IBM Plex Mono, monospace" font-size="13.5" font-weight="600" fill="#3a2e26">0.4507</text>
+            <text x="216" y="142" text-anchor="end" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="#231C17">Raw Noisy Sensor Only</text>
+            <rect x="230" y="122" width="56" height="30" rx="3" fill="#A68B6B" />
+            <text x="296" y="142" font-family="IBM Plex Mono, monospace" font-size="13.5" font-weight="600" fill="#5C5046">0.4507</text>
 
-            <text x="216" y="196" text-anchor="end" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#266541">Closed-Loop Kalman Filter</text>
-            <rect x="230" y="176" width="28" height="30" rx="3" fill="#266541" />
-            <text x="268" y="196" font-family="IBM Plex Mono, monospace" font-size="13.5" font-weight="700" fill="#266541">0.2208</text>
+            <text x="216" y="196" text-anchor="end" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#3A2E26">Closed-Loop Kalman Filter</text>
+            <rect x="230" y="176" width="28" height="30" rx="3" fill="#3A2E26" />
+            <text x="268" y="196" font-family="IBM Plex Mono, monospace" font-size="13.5" font-weight="700" fill="#3A2E26">0.2208</text>
 
-            <text x="230" y="242" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5c5046">Source: lab05_kalman_belief_filter · 15.39x lower error than open-loop rollout</text>
+            <text x="230" y="242" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5C5046">Source: lab05_kalman_belief_filter · 15.39x lower error than blind open-loop rollout</text>
           </svg>
-          <figcaption><strong>Figure 1 [Lab Check]:</strong> Fusing dynamics prediction with live sensor updates cuts error to 0.2208, beating both raw sensors (0.4507) and blind open-loop rollout (3.3985).</figcaption>
+          <figcaption><strong>Figure 1:</strong> Fusing dynamics forecasts with live sensor updates cuts error to 0.2208, outperforming both raw sensors (0.4507) and blind open-loop rollout (3.3985).</figcaption>
         </figure>
 
         <div class="ladder-box">
-          <h4>Causal Summary &amp; Disproof Test (Lab 05)</h4>
+          <h4>Why Recursive Measurement Updates Remove Single-Frame Noise Without Integration Drift</h4>
           <ul>
-            <li><strong>What changed:</strong> Added recursive measurement updates that weight model forecasts against live sensor readings.</li>
-            <li><strong>Why it helps:</strong> Live measurements cancel drift while the dynamics model smooths single-frame sensor noise.</li>
-            <li><strong>Disproof test:</strong> Set both sensor noise and dynamics noise to zero; the filter advantage over raw sensing disappears.</li>
+            <li><strong>Mechanism added:</strong> Recursive measurement updates weight forward dynamics forecasts against live sensor readings at every step.</li>
+            <li><strong>Causal effect:</strong> Live measurements cancel drift while the dynamics prior smooths single-frame sensor jitter.</li>
+            <li><strong>Falsification test:</strong> Set both sensor noise and dynamics noise to zero; the filter advantage over raw sensing disappears.</li>
           </ul>
         </div>
       </section>
 
-      <!-- SECTION 4 -->
       <section class="section" id="sec-compact">
-        <div class="sec-kicker">Section 04 · Lectures 05–08 · Limit: incentive_or_proxy_gap</div>
-        <h2>Compact State Prediction vs. Pixel Reconstruction</h2>
-        <p>Camera frames contain millions of pixels, mostly driven by uncontrollable background clutter. When a model is trained to reconstruct every pixel, background variance overwhelms the training signal and crowds out controllable robot variables.</p>
-        <p>Action-predictive compact state models <span class="tag tag-paper">[Published Paper]</span> remove the pixel decoder during state learning. They encode each observation into a small state vector and predict the next compact vector from the chosen action. Uncontrollable background signals are discarded automatically.</p>
+        <div class="sec-kicker">Lectures 05–08 · Visual State Encoding</div>
+        <h2>Dropping Pixel Reconstruction Stops Background Motion From Overwriting Controllable State</h2>
+        <p>Camera frames contain millions of pixels, mostly driven by uncontrollable background clutter. When a model is trained to reconstruct every pixel, background variance overwhelms parameter updates and crowds out controllable robot variables.</p>
+        <p>Action-predictive compact state models remove the pixel decoder during state learning. They encode each observation into a small state vector and predict the next compact vector from the chosen action, discarding uncontrollable background signals automatically.</p>
 
         <div class="metric-strip">
           <div class="metric-card warn">
             <div class="metric-val">18.61x</div>
-            <div class="metric-label">Background distractor variance ratio <span class="tag tag-lab">[Lab Check]</span></div>
+            <div class="metric-label">Background distractor variance ratio</div>
           </div>
           <div class="metric-card warn">
             <div class="metric-val">0 / 2 (1.0)</div>
-            <div class="metric-label">Pixel reconstruction dims &amp; error <span class="tag tag-lab">[Lab Check]</span></div>
+            <div class="metric-label">Pixel reconstruction dims and squared error</div>
           </div>
           <div class="metric-card">
             <div class="metric-val">2 / 2 (0.0001)</div>
-            <div class="metric-label">Action-predictive state dims &amp; error <span class="tag tag-lab">[Lab Check]</span></div>
+            <div class="metric-label">Action-predictive state dims and error</div>
           </div>
         </div>
 
         <figure>
           <svg viewBox="0 0 760 250" role="img" aria-label="Comparison of pixel reconstruction versus action-predictive compact state under 18.61x background noise.">
-            <rect x="0" y="0" width="760" height="250" fill="#fbf8f2" />
-            <text x="28" y="34" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3a2e26">LAB 01 · CONTROLLABLE STATE RECOVERY UNDER 18.61x BACKGROUND NOISE</text>
+            <rect x="0" y="0" width="760" height="250" fill="#FBF8F2" />
+            <text x="28" y="34" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3A2E26">CONTROLLABLE STATE RECOVERY UNDER 18.61x BACKGROUND VARIANCE</text>
 
-            <rect x="28" y="56" width="335" height="150" rx="6" fill="#f6e7df" stroke="#9b4019" stroke-width="1.5" />
-            <text x="48" y="84" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#783010">PIXEL RECONSTRUCTION</text>
-            <text x="48" y="116" font-family="IBM Plex Mono, monospace" font-size="24" font-weight="700" fill="#9b4019">0 / 2 dims</text>
-            <text x="48" y="144" font-family="Source Sans 3, sans-serif" font-size="14" fill="#231c17">Planning squared error: 1.0000</text>
-            <text x="48" y="170" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#5c5046">Capacity spent memorizing background noise</text>
-            <text x="48" y="190" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#5c5046">Controllable robot state is lost</text>
+            <rect x="28" y="56" width="335" height="150" rx="6" fill="#F5E8DF" stroke="#9A4A22" stroke-width="1.5" />
+            <text x="48" y="84" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#7A391A">PIXEL RECONSTRUCTION</text>
+            <text x="48" y="116" font-family="IBM Plex Mono, monospace" font-size="24" font-weight="700" fill="#9A4A22">0 / 2 dims</text>
+            <text x="48" y="144" font-family="Source Sans 3, sans-serif" font-size="14" fill="#231C17">Planning squared error: 1.0000</text>
+            <text x="48" y="170" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#5C5046">Capacity spent reproducing background noise</text>
+            <text x="48" y="190" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#5C5046">Controllable robot state is lost</text>
 
-            <rect x="395" y="56" width="335" height="150" rx="6" fill="#e5f1ea" stroke="#266541" stroke-width="1.5" />
-            <text x="415" y="84" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#266541">ACTION-PREDICTIVE COMPACT STATE</text>
-            <text x="415" y="116" font-family="IBM Plex Mono, monospace" font-size="24" font-weight="700" fill="#266541">2 / 2 dims</text>
-            <text x="415" y="144" font-family="Source Sans 3, sans-serif" font-size="14" fill="#231c17">Planning squared error: 0.0001</text>
-            <text x="415" y="170" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#5c5046">Skips pixel decoding during state learning</text>
-            <text x="415" y="190" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#5c5046">10,000x lower planning error</text>
+            <rect x="395" y="56" width="335" height="150" rx="6" fill="#EBE2D2" stroke="#3A2E26" stroke-width="1.5" />
+            <text x="415" y="84" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3A2E26">ACTION-PREDICTIVE COMPACT STATE</text>
+            <text x="415" y="116" font-family="IBM Plex Mono, monospace" font-size="24" font-weight="700" fill="#3A2E26">2 / 2 dims</text>
+            <text x="415" y="144" font-family="Source Sans 3, sans-serif" font-size="14" fill="#231C17">Planning squared error: 0.0001</text>
+            <text x="415" y="170" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#5C5046">Skips pixel decoding during state learning</text>
+            <text x="415" y="190" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#5C5046">10,000x lower planning error</text>
 
-            <text x="28" y="232" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5c5046">Source: lab01_latent_jepa · Disproof test: remove background noise and pixel decoding recovers 2/2 dims</text>
+            <text x="28" y="232" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5C5046">Source: lab01_latent_jepa · Falsification test: remove background noise and pixel decoding recovers 2/2 dims</text>
           </svg>
-          <figcaption><strong>Figure 2 [Lab Check]:</strong> When background variance is 18.61x larger than robot motion, pixel reconstruction captures 0/2 controllable dimensions while compact state prediction captures 2/2.</figcaption>
+          <figcaption><strong>Figure 2:</strong> When background variance is 18.61x larger than robot motion, pixel reconstruction captures 0/2 controllable dimensions while compact state prediction captures 2/2.</figcaption>
         </figure>
       </section>
 
-      <!-- SECTION 5 -->
       <section class="section" id="sec-planning">
-        <div class="sec-kicker">Section 05 · Lectures 09–10 · Limit: boundary_constraint</div>
-        <h2>Long-Horizon Planning and Pre-Trained Action Policies</h2>
-        <p>Checking only two steps ahead creates short-sighted planning. A 2-step planner grabs an immediate reward of 5.0 (Plan A) and misses a larger delayed reward waiting past the horizon (Plan B). Meanwhile, searching random action trajectories online burns 45,000 simulated steps at every control tick.</p>
-        <p>Attaching a learned terminal value estimate at step 2 summarizes rewards past the cutoff and flips the decision to Plan B (8.1 vs 5.0). Training a pre-trained action policy inside the world model compresses 45,000 online search steps down to 1 direct forward step per tick.</p>
+        <div class="sec-kicker">Lectures 09–10 · Planning &amp; Policy Compilation</div>
+        <h2>Terminal Value Estimates Fix Short-Horizon Myopia While Pre-Trained Policies Remove Online Search Lag</h2>
+        <p>Checking only two steps ahead creates short-horizon myopia. A two-step planner takes an immediate reward of 5.0 (Plan A) and misses a larger delayed reward waiting past the horizon (Plan B). Meanwhile, searching random action trajectories online burns 45,000 simulated steps at every control tick.</p>
+        <p>Attaching a learned terminal value estimate at step two summarizes rewards past the cutoff and flips the decision to Plan B (8.1 vs 5.0). Training a pre-trained action policy offline inside the world model compresses 45,000 online search steps down to 1 direct forward pass per tick.</p>
 
         <figure>
           <svg viewBox="0 0 760 270" role="img" aria-label="Chart showing Plan A versus Plan B scores with and without terminal value, plus online search versus pre-trained policy compute.">
-            <rect x="0" y="0" width="760" height="270" fill="#fbf8f2" />
-            <text x="28" y="32" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3a2e26">LAB 06 · HORIZON CUTOFF FIX &amp; SEARCH COMPUTE REDUCTION</text>
+            <rect x="0" y="0" width="760" height="270" fill="#FBF8F2" />
+            <text x="28" y="32" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3A2E26">HORIZON CUTOFF CORRECTION AND PER-TICK SEARCH COMPUTE REDUCTION</text>
 
-            <!-- Left panel: Horizon value -->
-            <rect x="28" y="48" width="350" height="190" rx="6" fill="#f4ede1" stroke="#dccfba" />
-            <text x="46" y="72" font-family="Barlow Condensed, sans-serif" font-size="14" font-weight="700" fill="#3a2e26">2-STEP SCORE: WITHOUT VS. WITH TERMINAL VALUE</text>
+            <rect x="28" y="48" width="350" height="190" rx="6" fill="#F4EDE1" stroke="#DCCFBA" />
+            <text x="46" y="72" font-family="Barlow Condensed, sans-serif" font-size="14" font-weight="700" fill="#3A2E26">2-STEP SCORE: WITHOUT VS. WITH TERMINAL VALUE</text>
 
-            <text x="46" y="106" font-family="Source Sans 3, sans-serif" font-size="13" fill="#5c5046">No Terminal Value (Picks A)</text>
-            <rect x="46" y="114" width="140" height="18" rx="3" fill="#9b4019" />
-            <text x="194" y="128" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#783010">Plan A: 5.0</text>
-            <rect x="46" y="138" width="6" height="18" rx="2" fill="#b9a88e" />
-            <text x="60" y="152" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="#5c5046">Plan B: 0.0</text>
+            <text x="46" y="106" font-family="Source Sans 3, sans-serif" font-size="13" fill="#5C5046">No Terminal Value (Picks A)</text>
+            <rect x="46" y="114" width="140" height="18" rx="3" fill="#9A4A22" />
+            <text x="194" y="128" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#7A391A">Plan A: 5.0</text>
+            <rect x="46" y="138" width="6" height="18" rx="2" fill="#B9A88E" />
+            <text x="60" y="152" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="#5C5046">Plan B: 0.0</text>
 
-            <text x="46" y="182" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="700" fill="#266541">With Terminal Value (Picks B)</text>
-            <rect x="46" y="190" width="140" height="18" rx="3" fill="#c98a5b" />
-            <text x="194" y="204" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="#3a2e26">Plan A: 5.0</text>
-            <rect x="46" y="212" width="227" height="18" rx="3" fill="#266541" />
-            <text x="281" y="226" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="700" fill="#266541">Plan B: 8.1</text>
+            <text x="46" y="182" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="700" fill="#3A2E26">With Terminal Value (Picks B)</text>
+            <rect x="46" y="190" width="140" height="18" rx="3" fill="#A68B6B" />
+            <text x="194" y="204" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="#5C5046">Plan A: 5.0</text>
+            <rect x="46" y="212" width="227" height="18" rx="3" fill="#3A2E26" />
+            <text x="281" y="226" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="700" fill="#3A2E26">Plan B: 8.1</text>
 
-            <!-- Right panel: Compute -->
-            <rect x="396" y="48" width="336" height="190" rx="6" fill="#f4ede1" stroke="#dccfba" />
-            <text x="414" y="72" font-family="Barlow Condensed, sans-serif" font-size="14" font-weight="700" fill="#3a2e26">SIMULATED STEPS PER CONTROL TICK</text>
+            <rect x="396" y="48" width="336" height="190" rx="6" fill="#F4EDE1" stroke="#DCCFBA" />
+            <text x="414" y="72" font-family="Barlow Condensed, sans-serif" font-size="14" font-weight="700" fill="#3A2E26">SIMULATED STEPS PER CONTROL TICK</text>
 
-            <text x="414" y="114" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="600" fill="#783010">Online Trajectory Search</text>
-            <rect x="414" y="124" width="290" height="26" rx="3" fill="#9b4019" />
-            <text x="426" y="142" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#fbf8f2">45,000 steps / tick</text>
+            <text x="414" y="114" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="600" fill="#7A391A">Online Trajectory Search</text>
+            <rect x="414" y="124" width="290" height="26" rx="3" fill="#9A4A22" />
+            <text x="426" y="142" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#FBF8F2">45,000 steps / tick</text>
 
-            <text x="414" y="182" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="700" fill="#266541">Pre-Trained Action Policy</text>
-            <rect x="414" y="192" width="16" height="26" rx="3" fill="#266541" />
-            <text x="440" y="210" font-family="IBM Plex Mono, monospace" font-size="13.5" font-weight="700" fill="#266541">1 step / tick (45,000x faster)</text>
+            <text x="414" y="182" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="700" fill="#3A2E26">Pre-Trained Action Policy</text>
+            <rect x="414" y="192" width="16" height="26" rx="3" fill="#3A2E26" />
+            <text x="440" y="210" font-family="IBM Plex Mono, monospace" font-size="13.5" font-weight="700" fill="#3A2E26">1 step / tick (45,000x faster)</text>
 
-            <text x="28" y="258" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5c5046">Source: lab06_horizon_myopia_dreamer · Terminal value fixes boundary cutoff; pre-trained policy removes online search lag</text>
+            <text x="28" y="258" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5C5046">Source: lab06_horizon_myopia_dreamer · Terminal value fixes cutoff; pre-trained policy removes search lag</text>
           </svg>
-          <figcaption><strong>Figure 3 [Lab Check]:</strong> Learned terminal values fix short-sighted 2-step planning (Plan B rises from 0.0 to 8.1), while a pre-trained action policy reduces test-time compute from 45,000 steps to 1.</figcaption>
+          <figcaption><strong>Figure 3:</strong> Learned terminal values fix short-horizon planning myopia (Plan B rises from 0.0 to 8.1), while a pre-trained action policy cuts test-time compute from 45,000 steps to 1.</figcaption>
         </figure>
       </section>
 
-      <!-- SECTION 6 -->
       <section class="section" id="sec-video">
-        <div class="sec-kicker">Section 06 · Lectures 11–14 · Limit: feedback_or_delay</div>
-        <h2>Self-Fed Video Training and Two-Step Flow Shortcuts</h2>
-        <p>Video world models generate future frames one step at a time. Standard training always feeds clean ground-truth frames as history. At test time, the model must feed its own slightly noisy outputs back in, causing prediction errors to grow rapidly over 50 frames.</p>
-        <p>Self-fed video training <span class="tag tag-paper">[Published Paper]</span> runs the predictor on its own generated frames during training so it learns to correct drift. Separately, a learned 2-step flow shortcut replaces 50 sequential Euler integration steps with two curved jumps, achieving even lower error at 25 times the speed.</p>
+        <div class="sec-kicker">Lectures 11–14 · Autoregressive Video &amp; Flow Distillation</div>
+        <h2>Training on Self-Generated Frames Halts Rollout Drift While Two-Step Flow Shortcuts Cut Generation Steps Twenty-Fivefold</h2>
+        <p>Video world models generate future frames one step at a time. Standard training always supplies clean ground-truth frames as history. At test time, the predictor must feed its own slightly noisy outputs back in, causing prediction errors to compound rapidly over fifty frames.</p>
+        <p>Self-fed video training unrolls the predictor on its own generated frames during training so it learns error-correcting contractions. Separately, a learned two-step flow shortcut replaces fifty sequential Euler integration steps with two curved jumps, achieving lower error at twenty-five times the speed.</p>
 
         <figure>
-          <svg viewBox="0 0 760 270" role="img" aria-label="Comparison of 50-step rollout drift and 2-step flow shortcut accuracy in Lab 02.">
-            <rect x="0" y="0" width="760" height="270" fill="#fbf8f2" />
-            <text x="28" y="32" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3a2e26">LAB 02 · 50-STEP ROLLOUT DRIFT &amp; 2-STEP FLOW SHORTCUT ERROR</text>
+          <svg viewBox="0 0 760 270" role="img" aria-label="Comparison of 50-step rollout drift and 2-step flow shortcut accuracy.">
+            <rect x="0" y="0" width="760" height="270" fill="#FBF8F2" />
+            <text x="28" y="32" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3A2E26">50-STEP AUTOREGRESSIVE ROLLOUT DRIFT AND 2-STEP FLOW SHORTCUT ERROR</text>
 
-            <!-- Left panel -->
-            <rect x="28" y="48" width="348" height="190" rx="6" fill="#f4ede1" stroke="#dccfba" />
-            <text x="46" y="72" font-family="Barlow Condensed, sans-serif" font-size="14" font-weight="700" fill="#3a2e26">50-STEP AUTOREGRESSIVE DRIFT</text>
+            <rect x="28" y="48" width="348" height="190" rx="6" fill="#F4EDE1" stroke="#DCCFBA" />
+            <text x="46" y="72" font-family="Barlow Condensed, sans-serif" font-size="14" font-weight="700" fill="#3A2E26">50-STEP AUTOREGRESSIVE DRIFT</text>
 
-            <text x="46" y="108" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#783010">Ground-Truth History Training</text>
-            <rect x="46" y="118" width="260" height="26" rx="3" fill="#9b4019" />
-            <text x="314" y="136" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#783010">4.2374</text>
+            <text x="46" y="108" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#7A391A">Ground-Truth History Training</text>
+            <rect x="46" y="118" width="260" height="26" rx="3" fill="#9A4A22" />
+            <text x="314" y="136" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#7A391A">4.2374</text>
 
-            <text x="46" y="176" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="700" fill="#266541">Self-Fed Video Training</text>
-            <rect x="46" y="186" width="24" height="26" rx="3" fill="#266541" />
-            <text x="78" y="204" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="700" fill="#266541">0.3806 (11.13x lower)</text>
+            <text x="46" y="176" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="700" fill="#3A2E26">Self-Fed Video Training</text>
+            <rect x="46" y="186" width="24" height="26" rx="3" fill="#3A2E26" />
+            <text x="78" y="204" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="700" fill="#3A2E26">0.3806 (11.13x lower)</text>
 
-            <!-- Right panel -->
-            <rect x="394" y="48" width="338" height="190" rx="6" fill="#f4ede1" stroke="#dccfba" />
-            <text x="412" y="72" font-family="Barlow Condensed, sans-serif" font-size="14" font-weight="700" fill="#3a2e26">GENERATION STEP COUNT VS. ERROR</text>
+            <rect x="394" y="48" width="338" height="190" rx="6" fill="#F4EDE1" stroke="#DCCFBA" />
+            <text x="412" y="72" font-family="Barlow Condensed, sans-serif" font-size="14" font-weight="700" fill="#3A2E26">GENERATION STEP COUNT VS. ERROR</text>
 
-            <text x="412" y="102" font-family="Source Sans 3, sans-serif" font-size="13" fill="#783010">2-Step Plain Euler</text>
-            <rect x="412" y="110" width="230" height="20" rx="3" fill="#9b4019" />
-            <text x="650" y="125" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#783010">0.5183</text>
+            <text x="412" y="102" font-family="Source Sans 3, sans-serif" font-size="13" fill="#7A391A">2-Step Plain Euler</text>
+            <rect x="412" y="110" width="230" height="20" rx="3" fill="#9A4A22" />
+            <text x="650" y="125" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#7A391A">0.5183</text>
 
-            <text x="412" y="152" font-family="Source Sans 3, sans-serif" font-size="13" fill="#3a2e26">50-Step Plain Euler (Slow)</text>
-            <rect x="412" y="160" width="18" height="20" rx="3" fill="#c98a5b" />
-            <text x="438" y="175" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="#3a2e26">0.0200</text>
+            <text x="412" y="152" font-family="Source Sans 3, sans-serif" font-size="13" fill="#5C5046">50-Step Plain Euler (Slow)</text>
+            <rect x="412" y="160" width="18" height="20" rx="3" fill="#A68B6B" />
+            <text x="438" y="175" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="#5C5046">0.0200</text>
 
-            <text x="412" y="202" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="700" fill="#266541">2-Step Flow Shortcut (25x Faster)</text>
-            <rect x="412" y="210" width="8" height="20" rx="3" fill="#266541" />
-            <text x="428" y="225" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="700" fill="#266541">0.0064</text>
+            <text x="412" y="202" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="700" fill="#3A2E26">2-Step Flow Shortcut (25x Faster)</text>
+            <rect x="412" y="210" width="8" height="20" rx="3" fill="#3A2E26" />
+            <text x="428" y="225" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="700" fill="#3A2E26">0.0064</text>
 
-            <text x="28" y="258" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5c5046">Source: lab02_video_self_forcing · Self-fed training stops drift; 2-step flow shortcut cuts sampling steps 25x</text>
+            <text x="28" y="258" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5C5046">Source: lab02_video_self_forcing · Self-fed training stops drift; 2-step flow shortcut cuts sampling steps 25x</text>
           </svg>
-          <figcaption><strong>Figure 4 [Lab Check]:</strong> Self-fed video training cuts 50-step error from 4.2374 to 0.3806. A 2-step flow shortcut reaches 0.0064 error using 25x fewer evaluations than 50-step Euler.</figcaption>
+          <figcaption><strong>Figure 4:</strong> Self-fed video training cuts fifty-step error from 4.2374 to 0.3806. A two-step flow shortcut reaches 0.0064 error using 25x fewer evaluations than fifty-step Euler integration.</figcaption>
         </figure>
       </section>
 
-      <!-- SECTION 7 -->
       <section class="section" id="sec-3d">
-        <div class="sec-kicker">Section 07 · Lectures 15–16 · Limit: boundary_constraint</div>
-        <h2>Persistent 3D Geometry vs. 2D Frame Drift</h2>
-        <p>Flat 2D video generators repaint every frame from fading pixel history without storing a shared 3D coordinate system. When a camera rotates 360 degrees around a room and returns to its starting angle, unanchored 2D frames drift by 11.21 pixels.</p>
-        <p>Persistent 3D point anchors <span class="tag tag-paper">[Published Paper]</span> store scene geometry in a shared 3D frame. Every camera angle projects from the same coordinates, holding 360-degree loop-closure error to 1.02 pixels — a 10.96x geometric improvement.</p>
+        <div class="sec-kicker">Lectures 15–16 · Spatial Memory</div>
+        <h2>Persistent Three-Dimensional Point Coordinates Close Full-Orbit Camera Drift Tenfold</h2>
+        <p>Flat two-dimensional video generators repaint every frame from fading pixel history without storing a shared three-dimensional coordinate system. When a camera rotates 360 degrees around a room and returns to its starting angle, unanchored two-dimensional frames drift by 11.21 pixels.</p>
+        <p>Persistent three-dimensional point anchors store scene geometry in a shared coordinate frame. Every camera angle projects from the same coordinates, holding 360-degree loop-closure error to 1.02 pixels — a 10.96x geometric improvement.</p>
 
         <div class="metric-strip">
           <div class="metric-card warn">
             <div class="metric-val">11.21 px</div>
-            <div class="metric-label">2D frame rollout 360-deg error <span class="tag tag-lab">[Lab Check]</span></div>
+            <div class="metric-label">2D frame rollout 360-degree error</div>
           </div>
           <div class="metric-card">
             <div class="metric-val">1.02 px</div>
-            <div class="metric-label">Persistent 3D point loop error <span class="tag tag-lab">[Lab Check]</span></div>
+            <div class="metric-label">Persistent 3D point loop error</div>
           </div>
           <div class="metric-card">
             <div class="metric-val">10.96x</div>
-            <div class="metric-label">Verified geometric error reduction <span class="tag tag-lab">[Lab Check]</span></div>
+            <div class="metric-label">Verified geometric error reduction</div>
           </div>
         </div>
 
         <figure>
-          <img src="assets/world_models_self_forcing_3d_25d.jpg" alt="Comparison showing 2D frame-by-frame drift accumulating to 11.21 pixels versus persistent 3D point anchors holding loop-closure error to 1.02 pixels." />
-          <figcaption><strong>Plate 2 [Lab Check · Lab 03]:</strong> Persistent 3D point anchors enforce rigid loop closure across a 360-degree camera rotation, cutting reprojection drift from 11.21 px to 1.02 px.</figcaption>
+          <img src="assets/world_models_self_forcing_3d_25d.jpg" alt="Comparison showing two-dimensional frame-by-frame drift accumulating to 11.21 pixels versus persistent three-dimensional point anchors holding loop-closure error to 1.02 pixels." />
+          <figcaption><strong>Plate 2:</strong> Persistent three-dimensional point anchors enforce rigid loop closure across a 360-degree camera rotation, reducing reprojection drift from 11.21 px to 1.02 px (<code>lab03_spatial_3d_loop_closure</code>).</figcaption>
         </figure>
       </section>
 
-      <!-- SECTION 8 -->
       <section class="section" id="sec-robot">
-        <div class="sec-kicker">Section 08 · Lectures 17–19 · Limits: waiting_or_movement &amp; sample_support</div>
-        <h2>Fast Direct Robot Action Under Friction Shift</h2>
-        <p>Physical robots must respond faster than moving objects slide. When surface friction drops to 0.45x of its training value, pausing for 810 milliseconds to generate a future video adds 3 control ticks of dead time and spikes tracking cost to 2.062.</p>
-        <p>Decoupling training from deployment fixes this bottleneck: keep video prediction during offline training to learn physical dynamics, then decode robot actions directly in 190 milliseconds during live control. Tracking cost drops to 0.0162 — even lower than the 0.1452 nominal baseline.</p>
+        <div class="sec-kicker">Lectures 17–19 · Real-Time Robotics</div>
+        <h2>Decoupling Video Training From Direct Action Decoding Keeps Robots Stable Under Sudden Friction Drops</h2>
+        <p>Physical robots must respond faster than moving objects slide. When surface friction drops to 0.45x of its training value, pausing for 810 milliseconds to generate a future video adds three control ticks of dead time and spikes tracking cost to 2.062.</p>
+        <p>Decoupling training from deployment resolves this delay: keep video prediction during offline training to learn physical dynamics, then decode robot actions directly in 190 milliseconds during live control. Tracking cost drops to 0.0162 — well below the 0.1452 nominal baseline.</p>
 
         <div class="metric-strip">
           <div class="metric-card warn">
             <div class="metric-val">2.0620</div>
-            <div class="metric-label">Slow 810 ms video-wait cost <span class="tag tag-lab">[Lab Check]</span></div>
+            <div class="metric-label">Slow 810 ms video-wait tracking cost</div>
           </div>
           <div class="metric-card warn">
             <div class="metric-val">0.1452</div>
-            <div class="metric-label">Nominal direct policy cost <span class="tag tag-lab">[Lab Check]</span></div>
+            <div class="metric-label">Nominal direct policy cost</div>
           </div>
           <div class="metric-card">
             <div class="metric-val">0.0162</div>
-            <div class="metric-label">Fast 190 ms direct action cost <span class="tag tag-lab">[Lab Check]</span></div>
+            <div class="metric-label">Fast 190 ms direct action cost</div>
           </div>
         </div>
 
         <figure>
           <img src="assets/world_models_wam_sim2real_25d.jpg" alt="Robotic workbench with live sensor feedback stabilizing a robotic arm under a 0.45x friction shift using fast 190 millisecond direct action decoding." />
-          <figcaption><strong>Plate 3 [Lab Check · Lab 04]:</strong> Under a 0.45x friction shift, fast 190 ms direct action decoding stabilizes physical tracking (0.0162 cost) where an 810 ms video wait breaks down (2.062 cost).</figcaption>
+          <figcaption><strong>Plate 3:</strong> Under a 0.45x friction shift, fast 190 ms direct action decoding stabilizes physical tracking (0.0162 cost) where an 810 ms video wait breaks down (2.062 cost, <code>lab04_wam_latency_sim2real</code>).</figcaption>
         </figure>
       </section>
 
-      <!-- SECTION 9 -->
       <section class="section" id="sec-eval">
-        <div class="sec-kicker">Section 09 · Special Topic &amp; Evaluation · Limits: information &amp; incentive_or_proxy_gap</div>
-        <h2>Exact Probability Checks and the Visual Proxy Trap</h2>
-        <p>Two final checks protect deployed systems from silent failure. First, when an obstacle splits valid paths left and right, squared-error predictors blur them into an impossible middle. Exact probability density scoring (Lab 07) rates a valid branch at <code>-0.562</code>, drops to <code>-16.196</code> on the blurred middle (margin <code>15.633</code>), and plunges to <code>-65.868</code> on an impossible teleport jump.</p>
-        <p>Second, ranking models by visual video beauty (Lab 08) selects a glossy 2D renderer with only <code>31.0%</code> closed-loop physical task success instead of a physically grounded 3D action model at <code>92.0%</code> — losing <code>61.0</code> percentage points to the visual proxy gap.</p>
+        <div class="sec-kicker">Special Topic &amp; Evaluation · Safety &amp; Utility</div>
+        <h2>Exact Probability Density Scoring Rejects Impossible Paths While Task Utility Exposes Visual Beauty Traps</h2>
+        <p>Two final checks protect deployed systems from silent failure. First, when an obstacle splits valid paths left and right, squared-error predictors blur them into an impossible middle. Exact probability density scoring using invertible coordinate mappings (<code>lab07_normalizing_flow_ood_likelihood</code>) rates a valid branch at <code>-0.562</code>, drops to <code>-16.196</code> on the blurred middle (margin <code>15.633</code>), and plunges to <code>-65.868</code> on an impossible teleport jump.</p>
+        <p>Second, ranking models by visual video sharpness (<code>lab08_visual_proxy_vs_physics_eval</code>) selects a sharp two-dimensional renderer with only <code>31.0%</code> closed-loop physical task success instead of a physically grounded three-dimensional action model at <code>92.0%</code> — throwing away <code>61.0</code> percentage points to the visual proxy gap.</p>
 
         <figure>
-          <svg viewBox="0 0 760 270" role="img" aria-label="Charts showing Lab 07 exact probability scores and Lab 08 closed-loop task success versus video beauty selection.">
-            <rect x="0" y="0" width="760" height="270" fill="#fbf8f2" />
-            <text x="28" y="32" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3a2e26">LABS 07 &amp; 08 · EXACT PROBABILITY SCORES &amp; THE VISUAL PROXY GAP</text>
+          <svg viewBox="0 0 760 270" role="img" aria-label="Charts showing exact probability scores and closed-loop task success versus video beauty selection.">
+            <rect x="0" y="0" width="760" height="270" fill="#FBF8F2" />
+            <text x="28" y="32" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3A2E26">EXACT PROBABILITY DENSITY SCORING AND CLOSED-LOOP PHYSICAL TASK UTILITY</text>
 
-            <!-- Left panel: Lab 07 -->
-            <rect x="28" y="48" width="350" height="190" rx="6" fill="#f4ede1" stroke="#dccfba" />
-            <text x="46" y="72" font-family="Barlow Condensed, sans-serif" font-size="14" font-weight="700" fill="#3a2e26">LAB 07 · LOG PROBABILITY SCORE (NEAR 0 = VALID)</text>
+            <rect x="28" y="48" width="350" height="190" rx="6" fill="#F4EDE1" stroke="#DCCFBA" />
+            <text x="46" y="72" font-family="Barlow Condensed, sans-serif" font-size="14" font-weight="700" fill="#3A2E26">LOG PROBABILITY SCORE (NEAR 0 = VALID)</text>
 
-            <text x="46" y="102" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="700" fill="#266541">Valid Left / Right Branch</text>
-            <rect x="46" y="110" width="8" height="18" rx="2" fill="#266541" />
-            <text x="64" y="124" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="700" fill="#266541">-0.562</text>
+            <text x="46" y="102" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="700" fill="#3A2E26">Valid Left / Right Branch</text>
+            <rect x="46" y="110" width="8" height="18" rx="2" fill="#3A2E26" />
+            <text x="64" y="124" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="700" fill="#3A2E26">-0.562</text>
 
-            <text x="46" y="152" font-family="Source Sans 3, sans-serif" font-size="13" fill="#783010">Blurred Impossible Middle (Margin 15.633)</text>
-            <rect x="46" y="160" width="76" height="18" rx="3" fill="#c98a5b" />
-            <text x="132" y="174" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#783010">-16.196</text>
+            <text x="46" y="152" font-family="Source Sans 3, sans-serif" font-size="13" fill="#5C5046">Blurred Impossible Middle (Margin 15.633)</text>
+            <rect x="46" y="160" width="76" height="18" rx="3" fill="#A68B6B" />
+            <text x="132" y="174" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#5C5046">-16.196</text>
 
-            <text x="46" y="202" font-family="Source Sans 3, sans-serif" font-size="13" fill="#9b4019">Impossible Teleport Jump</text>
-            <rect x="46" y="210" width="245" height="18" rx="3" fill="#9b4019" />
-            <text x="298" y="224" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#9b4019">-65.868</text>
+            <text x="46" y="202" font-family="Source Sans 3, sans-serif" font-size="13" fill="#7A391A">Impossible Teleport Jump</text>
+            <rect x="46" y="210" width="245" height="18" rx="3" fill="#9A4A22" />
+            <text x="298" y="224" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#7A391A">-65.868</text>
 
-            <!-- Right panel: Lab 08 -->
-            <rect x="396" y="48" width="336" height="190" rx="6" fill="#f4ede1" stroke="#dccfba" />
-            <text x="414" y="72" font-family="Barlow Condensed, sans-serif" font-size="14" font-weight="700" fill="#3a2e26">LAB 08 · CLOSED-LOOP PHYSICAL TASK SUCCESS</text>
+            <rect x="396" y="48" width="336" height="190" rx="6" fill="#F4EDE1" stroke="#DCCFBA" />
+            <text x="414" y="72" font-family="Barlow Condensed, sans-serif" font-size="14" font-weight="700" fill="#3A2E26">CLOSED-LOOP PHYSICAL TASK SUCCESS</text>
 
-            <text x="414" y="112" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#783010">Top Model by Video Beauty Score</text>
-            <rect x="414" y="122" width="90" height="26" rx="3" fill="#9b4019" />
-            <text x="514" y="140" font-family="IBM Plex Mono, monospace" font-size="13.5" font-weight="600" fill="#783010">31.0%</text>
+            <text x="414" y="112" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#7A391A">Top Model by Video Sharpness Score</text>
+            <rect x="414" y="122" width="90" height="26" rx="3" fill="#9A4A22" />
+            <text x="514" y="140" font-family="IBM Plex Mono, monospace" font-size="13.5" font-weight="600" fill="#7A391A">31.0%</text>
 
-            <text x="414" y="178" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="700" fill="#266541">Physically Grounded 3D Action Model</text>
-            <rect x="414" y="188" width="268" height="26" rx="3" fill="#266541" />
-            <text x="426" y="206" font-family="IBM Plex Mono, monospace" font-size="13.5" font-weight="700" fill="#fbf8f2">92.0% (+61.0 pts saved)</text>
+            <text x="414" y="178" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="700" fill="#3A2E26">Physically Grounded 3D Action Model</text>
+            <rect x="414" y="188" width="268" height="26" rx="3" fill="#3A2E26" />
+            <text x="426" y="206" font-family="IBM Plex Mono, monospace" font-size="13.5" font-weight="700" fill="#FBF8F2">92.0% (+61.0 pts saved)</text>
 
-            <text x="28" y="258" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5c5046">Sources: lab07_normalizing_flow_ood_likelihood &amp; lab08_visual_proxy_vs_physics_eval</text>
+            <text x="28" y="258" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5C5046">Sources: lab07_normalizing_flow_ood_likelihood &amp; lab08_visual_proxy_vs_physics_eval</text>
           </svg>
-          <figcaption><strong>Figure 5 [Lab Check]:</strong> Exact probability scoring blocks impossible blurred averages and teleports, while physical task evaluation prevents a 61.0-point drop from visual proxy selection.</figcaption>
+          <figcaption><strong>Figure 5:</strong> Exact probability scoring blocks impossible blurred averages and teleports, while physical task evaluation prevents a 61.0-point drop from visual proxy selection.</figcaption>
         </figure>
       </section>
 
-      <!-- SECTION 10: NEXT 3-5 YEARS (2027-2031) OUTLOOK & COMMERCIAL OPPORTUNITIES -->
       <section class="section" id="sec-outlook">
-        <div class="sec-kicker">Section 10 · Next 3–5 Years (2027–2031) · <span class="tag tag-paper">[3–5 Year Outlook]</span></div>
-        <h2>Next 3–5 Years (2027–2031): Where the Field Is Headed &amp; Commercial Opportunities</h2>
-        <p><strong>Projection Boundary (<span class="tag tag-paper">[3–5 Year Outlook]</span>):</strong> This section presents forward-looking engineering and commercial projections for 2027–2031. It is strictly separated from verified <span class="tag tag-lab">[Lab Check]</span> scripts and <span class="tag tag-paper">[Published Paper]</span> measurements above.</p>
+        <div class="sec-kicker">2027–2031 Engineering &amp; Commercial Horizon</div>
+        <h2>Real-Time Control Becomes Practical by 2031 While Partial Sensing, Friction Shifts, and Proxy Gaps Remain</h2>
+        <p>The forward-looking projections below cover 2027 through 2031 and are separated from the deterministic verification experiments and published course readings above.</p>
 
-        <h3>What Gets Practical by 2027–2031 vs. Which Physical Walls Remain</h3>
-        <p>Over the next five years, world models will move from offline video demos into live physical control. Two-step flow video generators will replace slow 50-step samplers. That change cuts per-frame steps by 25 times. Persistent 3D point memory will lock room geometry across full camera orbits. Fast direct action decoders will run inside strict sub-200 millisecond robot budgets.</p>
-        <p>These gains will make real-time control practical in warehouses, factories, and vehicles. However, three hard physical walls will remain through 2031:</p>
+        <h3>Faster Sampling and Persistent Geometry Reach Live Hardware While Three Physical Constraints Stay Fixed</h3>
+        <p>Over the next five years, world models are poised to move from offline video demonstrations into live physical control. Two-step flow video generators replace fifty-step samplers, cutting per-frame steps twenty-fivefold. Persistent three-dimensional point memory preserves room geometry across full camera orbits. Fast direct action decoders run inside strict sub-200 millisecond robot budgets.</p>
+        <p>These gains make real-time control practical in warehouses, factories, and vehicles. However, three hard physical constraints remain permanent through 2031:</p>
         <ul>
-          <li><strong>Partial sensor visibility stays physical (<code>information</code>):</strong> Single cameras cannot read hidden mass, back-side geometry, or speed alone. Systems still need closed-loop filtering and live sensor updates.</li>
-          <li><strong>Real-world friction shifts stay unavoidable (<code>sample_support</code>):</strong> Wet floors, worn tires, and dusty belts fall outside training recordings. Robots still need fast closed-loop correction.</li>
-          <li><strong>The gap between pretty video and task success stays fixed (<code>incentive_or_proxy_gap</code>):</strong> Models ranked on sharp textures alone still fail closed-loop tasks. Teams must grade models on real physical completion.</li>
+          <li><strong>Partial sensor visibility stays physical:</strong> Single cameras cannot read hidden mass, occluded geometry, or velocity alone. Systems still require closed-loop filtering and live sensor updates.</li>
+          <li><strong>Real-world friction shifts stay unavoidable:</strong> Wet floors, worn tires, and dusty belts fall outside recorded training trajectories. Robots still require fast closed-loop correction.</li>
+          <li><strong>The gap between pretty video and task success stays fixed:</strong> Models selected on sharp textures alone continue to fail closed-loop tasks. Teams must grade models on real physical completion.</li>
         </ul>
 
         <figure>
           <svg viewBox="0 0 920 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2026 to 2028 to 2031 Horizon and Commercial Opportunity Map for World Models">
-            <rect width="920" height="420" fill="#fbf8f2" rx="4"/>
-            <text x="24" y="30" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3a2e26" letter-spacing="0.06em">FIGURE 6 · [3-5 YEAR OUTLOOK] 2026 → 2028 → 2031 HORIZON &amp; COMMERCIAL OPPORTUNITY MAP</text>
-            <line x1="24" y1="40" x2="896" y2="40" stroke="#dccfba" stroke-width="1"/>
+            <rect width="920" height="420" fill="#FBF8F2" rx="4"/>
+            <text x="24" y="30" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3A2E26" letter-spacing="0.06em">2026 TO 2031 DEPLOYMENT HORIZON AND COMMERCIAL OPPORTUNITY MAP</text>
+            <line x1="24" y1="40" x2="896" y2="40" stroke="#DCCFBA" stroke-width="1"/>
 
-            <!-- Milestone 2026 -->
-            <rect x="24" y="52" width="272" height="122" rx="5" fill="#f4ede1" stroke="#3a2e26" stroke-width="1.5"/>
-            <rect x="24" y="52" width="272" height="26" rx="4" fill="#3a2e26"/>
-            <text x="160" y="69" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#e3b98f">2026 · TODAY</text>
-            <text x="38" y="99" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231c17">• Slow 50-step video generators</text>
-            <text x="38" y="119" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231c17">• 2D frame drift on 360° orbits</text>
-            <text x="38" y="139" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231c17">• 810 ms video-wait robot lag</text>
-            <text x="38" y="162" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5c5046">Mostly offline video demos</text>
+            <rect x="24" y="52" width="272" height="122" rx="5" fill="#F4EDE1" stroke="#5C5046" stroke-width="1.5"/>
+            <rect x="24" y="52" width="272" height="26" rx="4" fill="#5C5046"/>
+            <text x="160" y="69" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#FBF8F2">2026 · BASELINE</text>
+            <text x="38" y="99" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231C17">- Slow 50-step video generators</text>
+            <text x="38" y="119" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231C17">- 2D frame drift on 360-deg orbits</text>
+            <text x="38" y="139" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231C17">- 810 ms video-wait robot lag</text>
+            <text x="38" y="162" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5C5046">Mostly offline video demos</text>
 
-            <line x1="296" y1="113" x2="316" y2="113" stroke="#3a2e26" stroke-width="2"/>
-            <polygon points="322,113 313,107 313,119" fill="#3a2e26"/>
+            <line x1="296" y1="113" x2="316" y2="113" stroke="#3A2E26" stroke-width="2"/>
+            <polygon points="322,113 313,107 313,119" fill="#3A2E26"/>
 
-            <!-- Milestone 2028 -->
-            <rect x="324" y="52" width="272" height="122" rx="5" fill="#f4ede1" stroke="#9b4019" stroke-width="1.5"/>
-            <rect x="324" y="52" width="272" height="26" rx="4" fill="#9b4019"/>
-            <text x="460" y="69" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#fbf8f2">2028 · NEAR TERM</text>
-            <text x="338" y="99" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231c17">• 2-step flow video shortcuts</text>
-            <text x="338" y="119" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231c17">• Persistent 3D point memory</text>
-            <text x="338" y="139" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231c17">• Sub-200 ms direct action heads</text>
-            <text x="338" y="162" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5c5046">Pilot factory &amp; warehouse loops</text>
+            <rect x="324" y="52" width="272" height="122" rx="5" fill="#F4EDE1" stroke="#9A4A22" stroke-width="1.5"/>
+            <rect x="324" y="52" width="272" height="26" rx="4" fill="#9A4A22"/>
+            <text x="460" y="69" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#FBF8F2">2028 · NEAR TERM</text>
+            <text x="338" y="99" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231C17">- 2-step flow video shortcuts</text>
+            <text x="338" y="119" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231C17">- Persistent 3D point memory</text>
+            <text x="338" y="139" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231C17">- Sub-200 ms direct action heads</text>
+            <text x="338" y="162" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5C5046">Pilot factory &amp; warehouse loops</text>
 
-            <line x1="596" y1="113" x2="616" y2="113" stroke="#3a2e26" stroke-width="2"/>
-            <polygon points="622,113 613,107 613,119" fill="#3a2e26"/>
+            <line x1="596" y1="113" x2="616" y2="113" stroke="#3A2E26" stroke-width="2"/>
+            <polygon points="622,113 613,107 613,119" fill="#3A2E26"/>
 
-            <!-- Milestone 2031 -->
-            <rect x="624" y="52" width="272" height="122" rx="5" fill="#f4ede1" stroke="#266541" stroke-width="1.5"/>
-            <rect x="624" y="52" width="272" height="26" rx="4" fill="#266541"/>
-            <text x="760" y="69" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#fbf8f2">2031 · MATURE</text>
-            <text x="638" y="99" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231c17">• Real-time 3D robot fleet control</text>
-            <text x="638" y="119" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231c17">• Closed-loop task sign-off gates</text>
-            <text x="638" y="139" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231c17">• Exact-likelihood safety guards</text>
-            <text x="638" y="162" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5c5046">Certified physical deployments</text>
+            <rect x="624" y="52" width="272" height="122" rx="5" fill="#F4EDE1" stroke="#3A2E26" stroke-width="1.5"/>
+            <rect x="624" y="52" width="272" height="26" rx="4" fill="#3A2E26"/>
+            <text x="760" y="69" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#E3B98F">2031 · MATURE</text>
+            <text x="638" y="99" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231C17">- Real-time 3D robot fleet control</text>
+            <text x="638" y="119" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231C17">- Closed-loop task sign-off gates</text>
+            <text x="638" y="139" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231C17">- Exact-likelihood safety guards</text>
+            <text x="638" y="162" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5C5046">Certified physical deployments</text>
 
-            <!-- Hard Physical Walls Strip -->
-            <rect x="24" y="190" width="872" height="54" rx="5" fill="#f4ede1" stroke="#9b4019" stroke-width="1.5"/>
-            <rect x="24" y="190" width="7" height="54" rx="2" fill="#9b4019"/>
-            <text x="44" y="211" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#9b4019">PHYSICAL WALLS THAT REMAIN THROUGH 2031</text>
-            <text x="44" y="232" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#231c17">Partial sensor visibility · Real-world friction shifts · Gap between pretty video and physical task success</text>
+            <rect x="24" y="190" width="872" height="54" rx="5" fill="#F5E8DF" stroke="#9A4A22" stroke-width="1.5"/>
+            <rect x="24" y="190" width="7" height="54" rx="2" fill="#9A4A22"/>
+            <text x="44" y="211" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#7A391A">PERMANENT PHYSICAL CONSTRAINTS THROUGH 2031</text>
+            <text x="44" y="232" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#231C17">Partial sensor visibility · Real-world friction shifts · Gap between video sharpness and physical task success</text>
 
-            <!-- Commercial Card 1 -->
-            <rect x="24" y="260" width="208" height="142" rx="5" fill="#f4ede1" stroke="#9b4019" stroke-width="1.5"/>
-            <rect x="24" y="260" width="208" height="6" rx="2" fill="#9b4019"/>
-            <text x="36" y="286" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#231c17">1. Friction-Shift Suite</text>
-            <text x="36" y="309" font-family="Source Sans 3, sans-serif" font-size="11" fill="#5c5046">Buyer: Robot &amp; vehicle teams</text>
-            <text x="36" y="330" font-family="Source Sans 3, sans-serif" font-size="11" fill="#231c17">Blocks 61-pt beauty proxy trap</text>
-            <rect x="34" y="356" width="188" height="28" rx="4" fill="#3a2e26"/>
-            <text x="128" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#e3b98f">Pre-flight compliance audit</text>
+            <rect x="24" y="260" width="208" height="142" rx="5" fill="#F4EDE1" stroke="#3A2E26" stroke-width="1.5"/>
+            <rect x="24" y="260" width="208" height="6" rx="2" fill="#3A2E26"/>
+            <text x="36" y="286" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#231C17">Friction-Shift Eval Suite</text>
+            <text x="36" y="309" font-family="Source Sans 3, sans-serif" font-size="11" fill="#5C5046">Buyer: Robot &amp; vehicle teams</text>
+            <text x="36" y="330" font-family="Source Sans 3, sans-serif" font-size="11" fill="#231C17">Blocks 61-pt beauty proxy trap</text>
+            <rect x="34" y="356" width="188" height="28" rx="4" fill="#3A2E26"/>
+            <text x="128" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#E3B98F">Pre-flight compliance audit</text>
 
-            <!-- Commercial Card 2 -->
-            <rect x="245" y="260" width="208" height="142" rx="5" fill="#f4ede1" stroke="#3a2e26" stroke-width="1.5"/>
-            <rect x="245" y="260" width="208" height="6" rx="2" fill="#3a2e26"/>
-            <text x="257" y="286" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#231c17">2. Edge 3D Point Engine</text>
-            <text x="257" y="309" font-family="Source Sans 3, sans-serif" font-size="11" fill="#5c5046">Buyer: Drone &amp; factory arms</text>
-            <text x="257" y="330" font-family="Source Sans 3, sans-serif" font-size="11" fill="#231c17">Cuts 360° drift >10x under cap</text>
-            <rect x="255" y="356" width="188" height="28" rx="4" fill="#3a2e26"/>
-            <text x="349" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#e3b98f">Per-cluster software license</text>
+            <rect x="245" y="260" width="208" height="142" rx="5" fill="#F4EDE1" stroke="#5C5046" stroke-width="1.5"/>
+            <rect x="245" y="260" width="208" height="6" rx="2" fill="#5C5046"/>
+            <text x="257" y="286" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#231C17">Edge 3D Point Engine</text>
+            <text x="257" y="309" font-family="Source Sans 3, sans-serif" font-size="11" fill="#5C5046">Buyer: Drone &amp; factory arms</text>
+            <text x="257" y="330" font-family="Source Sans 3, sans-serif" font-size="11" fill="#231C17">Cuts 360-deg drift &gt;10x under cap</text>
+            <rect x="255" y="356" width="188" height="28" rx="4" fill="#3A2E26"/>
+            <text x="349" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#E3B98F">Per-cluster software license</text>
 
-            <!-- Commercial Card 3 -->
-            <rect x="466" y="260" width="208" height="142" rx="5" fill="#f4ede1" stroke="#9b4019" stroke-width="1.5"/>
-            <rect x="466" y="260" width="208" height="6" rx="2" fill="#9b4019"/>
-            <text x="478" y="286" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#231c17">3. Flow-Action Compiler</text>
-            <text x="478" y="309" font-family="Source Sans 3, sans-serif" font-size="11" fill="#5c5046">Buyer: Physical AI labs</text>
-            <text x="478" y="330" font-family="Source Sans 3, sans-serif" font-size="11" fill="#231c17">Cuts lag from 810 ms to 190 ms</text>
-            <rect x="476" y="356" width="188" height="28" rx="4" fill="#3a2e26"/>
-            <text x="570" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#e3b98f">Per-cluster software license</text>
+            <rect x="466" y="260" width="208" height="142" rx="5" fill="#F4EDE1" stroke="#9A4A22" stroke-width="1.5"/>
+            <rect x="466" y="260" width="208" height="6" rx="2" fill="#9A4A22"/>
+            <text x="478" y="286" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#231C17">Flow-Action Compiler</text>
+            <text x="478" y="309" font-family="Source Sans 3, sans-serif" font-size="11" fill="#5C5046">Buyer: Physical AI labs</text>
+            <text x="478" y="330" font-family="Source Sans 3, sans-serif" font-size="11" fill="#231C17">Cuts lag from 810 ms to 190 ms</text>
+            <rect x="476" y="356" width="188" height="28" rx="4" fill="#3A2E26"/>
+            <text x="570" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#E3B98F">Per-cluster software license</text>
 
-            <!-- Commercial Card 4 -->
-            <rect x="687" y="260" width="208" height="142" rx="5" fill="#f4ede1" stroke="#266541" stroke-width="1.5"/>
-            <rect x="687" y="260" width="208" height="6" rx="2" fill="#266541"/>
-            <text x="699" y="286" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#231c17">4. Exact-Odds Safety Gate</text>
-            <text x="699" y="309" font-family="Source Sans 3, sans-serif" font-size="11" fill="#5c5046">Buyer: Vehicle &amp; surgical safety</text>
-            <text x="699" y="330" font-family="Source Sans 3, sans-serif" font-size="11" fill="#231c17">Blocks blurred &amp; jump paths</text>
-            <rect x="697" y="356" width="188" height="28" rx="4" fill="#3a2e26"/>
-            <text x="791" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#e3b98f">Managed safety service</text>
+            <rect x="687" y="260" width="208" height="142" rx="5" fill="#F4EDE1" stroke="#3A2E26" stroke-width="1.5"/>
+            <rect x="687" y="260" width="208" height="6" rx="2" fill="#3A2E26"/>
+            <text x="699" y="286" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#231C17">Exact-Odds Safety Gate</text>
+            <text x="699" y="309" font-family="Source Sans 3, sans-serif" font-size="11" fill="#5C5046">Buyer: Vehicle &amp; surgical safety</text>
+            <text x="699" y="330" font-family="Source Sans 3, sans-serif" font-size="11" fill="#231C17">Blocks blurred &amp; jump paths</text>
+            <rect x="697" y="356" width="188" height="28" rx="4" fill="#3A2E26"/>
+            <text x="791" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#E3B98F">Managed safety service</text>
           </svg>
-          <figcaption><strong>Figure 6 [3–5 Year Outlook]:</strong> Two-step flow shortcuts, persistent 3D point memory, and sub-200 ms action decoders make live control practical by 2031, while partial visibility, friction shifts, and the video-versus-physics gap remain permanent physical walls.</figcaption>
+          <figcaption><strong>Figure 6:</strong> Two-step flow shortcuts, persistent three-dimensional point memory, and sub-200 ms action decoders make live control practical by 2031, while partial visibility, friction shifts, and the video-versus-physics gap remain permanent physical constraints.</figcaption>
         </figure>
 
-        <h3>Commercial Opportunities (2027–2031): Buyers, Products &amp; Moats</h3>
+        <h3>Four Product Categories Address Verification, Spatial Memory, Control Latency, and Safety Gating</h3>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Product Category</th><th>Primary Buyer</th><th>Measurable Cost or Risk Cut</th><th>Why Simple Monitors Cannot Copy It</th><th>Business Model</th></tr>
+              <tr><th>Product Category</th><th>Primary Buyer</th><th>Measurable Cost or Risk Cut</th><th>Why Simple Monitors Cannot Replicate It</th><th>Business Model</th></tr>
             </thead>
             <tbody>
-              <tr><td><strong>1. Closed-Loop Physical Evaluation &amp; Friction-Shift Suite</strong></td><td>Robot makers, warehouse teams, and vehicle safety groups</td><td>Prevents deploying pretty-video models that lose 61 points in physical task completion under friction shifts</td><td>Video sharpness scores miss closed-loop collapse; active friction-shift replay measures real task success</td><td>Pre-flight compliance audit</td></tr>
-              <tr><td><strong>2. Persistent 3D Scene-Memory Engine for Edge Hardware</strong></td><td>Drone, factory-arm, and mobile-robot platform teams</td><td>Cuts 360-degree camera drift by over 10x while keeping edge chip memory under hardware caps</td><td>Standard 2D video buffers drift and leak memory; error-gated 3D point anchors enforce loop closure and fixed memory caps</td><td>Per-cluster software license</td></tr>
-              <tr><td><strong>3. Fast Flow Distillation &amp; Action-Decoder Compiler</strong></td><td>Physical AI labs and embedded robotics teams</td><td>Cuts synchronous video control lag from 810 ms to under 190 ms while preserving training-time physics</td><td>Generic profilers only report slow frames; decoupling video training from direct action decoding removes the wait</td><td>Per-cluster software license</td></tr>
-              <tr><td><strong>4. Exact-Likelihood Physical Safety Gate</strong></td><td>Autonomous-vehicle, surgical-robot, and industrial safety officers</td><td>Flags impossible averaged paths and sudden teleport jumps before motor commands reach hardware</td><td>Squared-error alerts blur split obstacle paths into false averages; exact probability scoring separates valid branches cleanly</td><td>Managed safety and verification service</td></tr>
+              <tr><td><strong>Closed-Loop Physical Evaluation &amp; Friction-Shift Suite</strong></td><td>Robot makers, warehouse teams, and vehicle safety groups</td><td>Prevents deploying pretty-video models that lose 61 points in physical task completion under friction shifts</td><td>Video sharpness scores miss closed-loop collapse; active friction-shift replay measures actual task success</td><td>Pre-flight compliance audit</td></tr>
+              <tr><td><strong>Persistent 3D Scene-Memory Engine for Edge Hardware</strong></td><td>Drone, factory-arm, and mobile-robot platform teams</td><td>Cuts 360-degree camera drift by over 10x while keeping edge chip memory under hardware caps</td><td>Standard 2D video buffers drift and exhaust memory; error-gated 3D point anchors enforce loop closure and fixed memory caps</td><td>Per-cluster software license</td></tr>
+              <tr><td><strong>Fast Flow Distillation &amp; Action-Decoder Compiler</strong></td><td>Physical AI labs and embedded robotics teams</td><td>Cuts synchronous video control lag from 810 ms to under 190 ms while preserving training-time physics</td><td>Generic profilers only report slow frames; decoupling video training from direct action decoding removes the wait</td><td>Per-cluster software license</td></tr>
+              <tr><td><strong>Exact-Likelihood Physical Safety Gate</strong></td><td>Autonomous-vehicle, surgical-robot, and industrial safety officers</td><td>Flags impossible averaged paths and sudden teleport jumps before motor commands reach hardware</td><td>Squared-error alerts blur split obstacle paths into false averages; exact probability scoring separates valid branches cleanly</td><td>Managed safety and verification service</td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <!-- SECTION 11 -->
       <section class="section" id="sec-table">
-        <div class="sec-kicker">Section 11 · Complete Evidence Ledger</div>
-        <h2>Master Verification Table &amp; Five Disproof Tests</h2>
+        <div class="sec-kicker">Complete Evidence Ledger</div>
+        <h2>Deterministic Experiments, Field Tensions, and Falsification Tests Establish Deployment Readiness</h2>
         <p>Every numerical claim in this whitepaper maps directly to one of the eight deterministic verification scripts recorded in <code>data/exports/lab-verification-results.json</code>.</p>
 
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Lab</th>
+                <th>Verification Script</th>
                 <th>Mechanism Tested</th>
-                <th>Fundamental Limit</th>
+                <th>Physical Limit</th>
                 <th>Baseline</th>
                 <th>Improved Method</th>
                 <th>Verified Gain</th>
@@ -1051,66 +1008,66 @@
             </thead>
             <tbody>
               <tr>
-                <td><strong>Lab 05</strong></td>
+                <td><code>lab05_kalman_belief_filter</code></td>
                 <td>Belief filtering vs. raw &amp; blind rollout</td>
-                <td><code>information</code></td>
+                <td>Hidden information</td>
                 <td>0.4507 raw / 3.3985 open</td>
                 <td><strong>0.2208</strong> Kalman filter</td>
                 <td>2.04x vs raw · 15.39x vs open</td>
               </tr>
               <tr>
-                <td><strong>Lab 01</strong></td>
+                <td><code>lab01_latent_jepa</code></td>
                 <td>Compact state vs. pixel decoding</td>
-                <td><code>incentive_or_proxy_gap</code></td>
+                <td>Proxy-objective gap</td>
                 <td>0/2 dims (1.0 error)</td>
                 <td><strong>2/2</strong> dims (0.0001 error)</td>
                 <td>10,000x lower under 18.61x noise</td>
               </tr>
               <tr>
-                <td><strong>Lab 06</strong></td>
+                <td><code>lab06_horizon_myopia_dreamer</code></td>
                 <td>Terminal value &amp; pre-trained policy</td>
-                <td><code>boundary_constraint</code></td>
+                <td>Horizon boundary</td>
                 <td>Plan A 5.0 · 45,000 steps</td>
                 <td><strong>Plan B 8.1 · 1 step</strong></td>
                 <td>Fixes cutoff + 45,000x fewer steps</td>
               </tr>
               <tr>
-                <td><strong>Lab 02</strong></td>
+                <td><code>lab02_video_self_forcing</code></td>
                 <td>Self-fed training &amp; 2-step flow</td>
-                <td><code>feedback_or_delay</code></td>
+                <td>Self-fed feedback error</td>
                 <td>4.2374 drift · 0.5183 2-step</td>
                 <td><strong>0.3806 drift · 0.0064 flow</strong></td>
                 <td>11.13x less drift · 25x fewer steps</td>
               </tr>
               <tr>
-                <td><strong>Lab 03</strong></td>
+                <td><code>lab03_spatial_3d_loop_closure</code></td>
                 <td>Persistent 3D points vs. 2D frames</td>
-                <td><code>boundary_constraint</code></td>
+                <td>Geometry boundary</td>
                 <td>11.21 px 2D loop error</td>
                 <td><strong>1.02 px</strong> 3D loop error</td>
                 <td><strong>10.96x</strong> tighter 360-deg closure</td>
               </tr>
               <tr>
-                <td><strong>Lab 04</strong></td>
+                <td><code>lab04_wam_latency_sim2real</code></td>
                 <td>Direct action vs. slow video wait</td>
-                <td><code>waiting_or_movement</code></td>
+                <td>Control-loop waiting</td>
                 <td>2.062 (810 ms wait)</td>
                 <td><strong>0.0162</strong> (190 ms direct)</td>
                 <td>127x lower cost under 0.45x friction</td>
               </tr>
               <tr>
-                <td><strong>Lab 07</strong></td>
+                <td><code>lab07_normalizing_flow_ood_likelihood</code></td>
                 <td>Exact probability branch scoring</td>
-                <td><code>information</code></td>
+                <td>Hidden information</td>
                 <td>-16.196 blur · -65.868 jump</td>
                 <td><strong>-0.562</strong> valid branch</td>
                 <td><strong>15.633</strong> margin vs impossible blur</td>
               </tr>
               <tr>
-                <td><strong>Lab 08</strong></td>
-                <td>Physical task score vs. video beauty</td>
-                <td><code>incentive_or_proxy_gap</code></td>
-                <td>31.0% top beauty model</td>
+                <td><code>lab08_visual_proxy_vs_physics_eval</code></td>
+                <td>Physical task score vs. video sharpness</td>
+                <td>Proxy-objective gap</td>
+                <td>31.0% top sharpness model</td>
                 <td><strong>92.0%</strong> grounded 3D model</td>
                 <td><strong>+61.0</strong> percentage points saved</td>
               </tr>
@@ -1119,18 +1076,23 @@
         </div>
 
         <div class="ladder-box">
-          <h4>Five Disproof Tests Before Deploying Any World Model</h4>
+          <h4>Five Observable Tests Falsify Unsafe World Models Before Hardware Deployment</h4>
           <ul>
-            <li><strong>1. Closed-loop noise test:</strong> Disable live sensor updates for 50 steps and check whether position error diverges.</li>
-            <li><strong>2. Background distractor test:</strong> Add uncontrollable high-variance background motion and confirm controllable state survives.</li>
-            <li><strong>3. 360-degree loop-closure test:</strong> Orbit the camera in a full circle and measure reprojection pixel error against frame zero.</li>
-            <li><strong>4. Control-latency friction test:</strong> Cut surface friction in half and verify inference latency stays below 200 ms.</li>
-            <li><strong>5. Closed-loop utility test:</strong> Rank candidate models by physical task success, never by video aesthetics alone.</li>
+            <li><strong>Closed-loop noise test:</strong> Disable live sensor updates for fifty steps and measure whether position error diverges.</li>
+            <li><strong>Background distractor test:</strong> Add uncontrollable high-variance background motion and confirm controllable state survives.</li>
+            <li><strong>Full-orbit loop-closure test:</strong> Orbit the camera 360 degrees and measure reprojection pixel error against frame zero.</li>
+            <li><strong>Control-latency friction test:</strong> Cut surface friction in half and verify inference latency stays below 200 ms without oscillation.</li>
+            <li><strong>Closed-loop utility test:</strong> Rank candidate models by physical task success rather than video aesthetics alone.</li>
           </ul>
         </div>
       </section>
     </main>
   </div>
+
+  <footer class="colophon">
+    <span>UPenn CIS 6280 · World Models Whitepaper · Evidence ledger: <code>data/exports/lab-verification-results.json</code></span>
+    <span><code>review_status: "draft_awaiting_meaning_review"</code> · <code>claims_allowed: false</code></span>
+  </footer>
 
   <script>
     (function () {
