@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>UPenn CIS 6280 World Models and Physical AI</title>
-<link rel="stylesheet" href="s2s/kit/s2s-palette.css"/>
+<title>A Good World Model Predicts What Happens When You Push Something — UPenn CIS 6280</title>
+<link rel="stylesheet" href="s2s/kit/s2s-tokens.css"/>
 <style>
   * { box-sizing:border-box; }
   body { margin:0; background:var(--p2c-page,#f4ede1); color:var(--p2c-ink,#211a16); font-family:"Inter Tight",system-ui,sans-serif; line-height:1.58; overflow-x:hidden; }
@@ -54,7 +54,7 @@
   .s2s-act-band p { color:var(--p2c-on-dark-mute); margin:0 0 16px; font-size:15px; line-height:1.5; }
   .s2s-act-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
   .s2s-act-tile { background:var(--p2c-esp-2); border:1px solid rgba(227,185,143,0.3); border-radius:8px; padding:14px 16px; }
-  .s2s-act-tile .big { font-family:"Fraunces",Georgia,serif; font-size:19.5px; color:var(--p2c-peach); line-height:1.15; display:block; margin-bottom:6px; }
+  .s2s-act-tile .big { font-family:"Fraunces",Georgia,serif; font-size:23px; color:var(--p2c-peach); line-height:1.15; display:block; margin-bottom:6px; }
   .s2s-act-tile .lbl { font-family:"JetBrains Mono",monospace; font-size:10px; color:var(--p2c-on-dark); text-transform:uppercase; letter-spacing:0.06em; display:block; }
   .s2s-act-tile small { display:block; margin-top:6px; font-size:13px; color:var(--p2c-on-dark-mute); line-height:1.4; }
 
@@ -101,22 +101,22 @@
 <body>
 <div class="s2s-wrap">
   <nav class="s2s-nav">
-    <span>WORLD MODELS &amp; PHYSICAL AI CONTROL</span>
-    <div><a href="whitepaper.html">Full Whitepaper</a><a href="deck.html">Keynote Deck</a></div>
+    <span>UPENN CIS 6280 · WORLD MODELS</span>
+    <div><a href="whitepaper.html">Full Whitepaper</a><a href="deck.html">Keynote Deck</a><a href="labs.html">Verification Labs</a></div>
   </nav>
   <header class="s2s-hero">
     <div class="s2s-hero-grid">
       <div>
         <div class="s2s-kicker">FIRST-PRINCIPLES GUIDE</div>
         <h1>UPenn CIS 6280 World Models and Physical AI</h1>
-        <p class="s2s-sub"><em>Physical world models succeed when they predict compact controllable states, anchor geometry in 3D, run inside real control ticks, and pass closed-loop physics tests.</em></p>
+        <p class="s2s-sub"><em>How physical machines predict what happens next when they act, why sharp video clips fail on real robots, and what actually makes control work.</em></p>
         <div class="s2s-actions">
           <a class="s2s-btn s2s-btn-primary" href="whitepaper.html">Read Full Whitepaper</a>
           <a class="s2s-btn s2s-btn-dark" href="deck.html">Open Keynote Deck</a>
         </div>
       </div>
       <figure class="s2s-iso-stage">
-      <svg viewBox="0 0 320 205" width="100%" role="img" aria-label="Why compact 3D latent predictors and live sensor resets beat pixel video generation">
+      <svg viewBox="0 0 320 205" width="100%" role="img" aria-label="Compact three-dimensional state and live sensor resets driving closed-loop physical control">
         <defs>
           <pattern id="s2sHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <line x1="0" y1="0" x2="0" y2="6" stroke="#d3a273" stroke-width="1.4"/>
@@ -135,32 +135,36 @@
         <polygon points="276,90 236,110 236,140 276,120" fill="#3a2e26" stroke="#211a16" stroke-width="1.4"/>
         <path d="M106 80 L132 67" stroke="#9b4019" stroke-width="2.2" stroke-linecap="round"/>
         <path d="M188 67 L214 80" stroke="#211a16" stroke-width="2.2" stroke-linecap="round"/>
-        <text x="84" y="174" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#54493f">LIVE SENSORS</text>
-        <text x="160" y="190" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="500" fill="#9b4019">3D LATENT + FILTER</text>
-        <text x="236" y="174" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#211a16">PHYSICAL CONTROL</text>
+        <text x="84" y="174" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#54493f">SENSOR + ACTION</text>
+        <text x="160" y="190" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="500" fill="#9b4019">3D STATE + FILTER</text>
+        <text x="236" y="174" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#211a16">CLOSED-LOOP CONTROL</text>
       </svg>
-      <figcaption>Why compact 3D latent predictors and live sensor resets beat pixel video generation</figcaption>
+      <figcaption>Compact three-dimensional state and live sensor resets drive physical control where pixel video breaks</figcaption>
     </figure>
     </div>
   </header>
-  <section class="s2s-act-band" aria-label="Key Domain Insights">
-      <div class="s2s-kicker">FOUR PHYSICAL LAWS THAT SEPARATE VIDEO DEMOS FROM ROBOT CONTROL</div>
-      <h2>Photorealistic Video Generators Fail Real Robots Because Pixels Waste Capacity and Latency Breaks Control</h2>
-      <p>Why predicting compact action-conditioned 3D state — anchored continuously to live sensors — outperforms glossy video prediction.</p>
-      <div class="s2s-act-grid"><div class="s2s-act-tile"><span class="big">Predict State, Not Blowing Leaves</span><span class="lbl">WHY PIXEL LOSSES FAIL CONTROL</span><small>Reconstructing every background shadow wastes capacity; latent predictors focus strictly on controllable physical objects.</small></div><div class="s2s-act-tile"><span class="big">Unanchored 2D Video Forgets the Room</span><span class="lbl">WHY 3D GEOMETRY MATTERS</span><small>Without persistent 3D anchors, turning a camera in a full circle causes walls and objects to drift out of place.</small></div><div class="s2s-act-tile"><span class="big">Waiting to Imagine Breaks Physical Control</span><span class="lbl">WHY LATENCY IS STABILITY</span><small>Objects keep moving while a model renders video; world models should train fast direct controllers, not stall live ticks.</small></div><div class="s2s-act-tile"><span class="big">Pretty Video Hides Broken Physics</span><span class="lbl">WHY VISUAL BENCHMARKS MISLEAD</span><small>A glossy renderer can win visual beauty contests while failing gravity, contact forces, and closed-loop robot tasks.</small></div></div>
+  <section class="s2s-act-band" aria-label="Core Physical Insights">
+      <div class="s2s-kicker">WHAT SEPARATES VIDEO DEMOS FROM WORKING ROBOT CONTROL</div>
+      <h2>Every World Model Fails for a Concrete Physical Reason, Not Because It Needs More Data</h2>
+      <p>Sharp video never proves physical control. Real hardware works only when a predictor ignores background clutter, anchors rooms in three dimensions, reacts inside live control clocks, and passes closed-loop physical tests.</p>
+      <div class="s2s-act-grid">
+        <div class="s2s-act-tile"><span class="big">Ignore Clutter</span><span class="lbl">ONLY CONTROLLABLE NUMBERS</span><small>Predicting every moving leaf wastes memory; predicting only what actions can change keeps track of the robot.</small></div>
+        <div class="s2s-act-tile"><span class="big">Anchor in 3D</span><span class="lbl">FIXED 3D SPOTS</span><small>Flat video frames forget what sits behind the camera; shared 3D point anchors keep rooms solid across a full turn.</small></div>
+        <div class="s2s-act-tile"><span class="big">Act Without Waiting</span><span class="lbl">NO WAITING FOR FRAMES</span><small>Pausing to render video lets sliding objects escape; learning physics offline and decoding actions directly keeps control steady.</small></div>
+        <div class="s2s-act-tile"><span class="big">Grade on Physics</span><span class="lbl">TESTED ON REAL TASKS</span><small>A model can draw cinema-quality video and still drop a mug; only closed-loop physical task completion proves control.</small></div>
+      </div>
     </section>
   <section class="s2s-primer">
-    <div class="s2s-kicker">START HERE · NO BACKGROUND REQUIRED</div>
-    <h2>Five Plain Steps Explain How World Models Predict Action and Physics</h2>
-    <p>A video generator trained to match every camera pixel spends most of its capacity predicting swaying leaves, shifting shadows, and surface textures. None of those background details help a robot grip a cup or navigate a cluttered room. Meanwhile, tiny errors in object contact or velocity compound rapidly over long rollouts.</p><p>This guide builds physical world models in five plain steps. Step 1 strips away background distractors by predicting compact action-conditioned latent states. Step 2 stops step-by-step rollout drift with Self Forcing and few-step flow maps. Step 3 anchors scenes in persistent 3D geometry and live sensor belief filters. Step 4 decouples fast direct control from slow planning and checks exact transition likelihoods. Step 5 evaluates every world model on closed-loop task success rather than visual beauty.</p>
+    <div class="s2s-kicker">HOW IT WORKS</div>
+    <h2>How a Machine Predicts What Happens Next When It Pushes Something</h2>
+    <p>A video generator trained to match every camera pixel spends most of its capacity predicting swaying leaves, shifting shadows, and surface textures. None of those background details help a robot grip a cup or navigate a cluttered room. Meanwhile, tiny errors in object contact or velocity compound rapidly over long rollouts.</p><p>This guide builds physical world models in five plain steps. Step 1 strips away background distractors by predicting compact action-conditioned latent states. Step 2 stops autoregressive rollout drift with Self Forcing and few-step flow maps. Step 3 anchors scenes in persistent 3D geometry and live sensor belief filters. Step 4 decouples fast direct control from slow planning and checks exact transition likelihoods. Step 5 evaluates every world model on closed-loop task success rather than visual beauty.</p>
     <div class="vz-flow" role="group" aria-label="Core Mechanism Flow"><div class="vz-node"><b>01 · Latent State</b><span class="v">Ignore Distractors</span><small>Strip away irrelevant textures and track only action-relevant physical variables.</small></div><span class="vz-arrow" aria-hidden="true">&rarr;</span><div class="vz-node"><b>02 · Stable Rollout</b><span class="v">Self Forcing + 3D</span><small>Train on self-generated rollouts and anchor geometry in persistent 3D coordinates.</small></div><span class="vz-arrow" aria-hidden="true">&rarr;</span><div class="vz-node dashed"><b>03 · Control Wall</b><span class="v">Slow or Blurred</span><small>Multi-tick video stalls and mode-averaged blurs destabilize real hardware.</small></div><span class="vz-arrow" aria-hidden="true">&rarr;</span><div class="vz-node hot"><b>04 · Closed Loop</b><span class="v">Sensors + Fast Action</span><small>Reset state continuously with live sensor filters and execute direct millisecond control.</small></div></div>
   </section>
-  <section class="s2s-plates-grid"><figure class="s2s-plate"><img src="assets/wm_interactive_sim_25d.jpg" alt="Architectural Plate 1" loading="eager"/><figcaption>Figure 1 · System architecture overview</figcaption></figure><figure class="s2s-plate"><img src="assets/wm_jepa_latent_25d.jpg" alt="Architectural Plate 2" loading="eager"/><figcaption>Figure 2 · System architecture overview</figcaption></figure><figure class="s2s-plate"><img src="assets/wm_sim2real_planning_25d.jpg" alt="Architectural Plate 3" loading="eager"/><figcaption>Figure 3 · System architecture overview</figcaption></figure></section>
   <figure class="vz-fig">
       <div class="vz-fig-head">
         <span class="s2s-kicker">FIRST-PRINCIPLES FAILURE MAP · WHY SYSTEMS BREAK AND WHAT FIXES THEM</span>
       </div>
-      <div class="vz-tab-wrap"><table class="vz-tab"><thead><tr><th>Core Principle</th><th>Why Naive Systems Break</th><th>Engineering Rule</th></tr></thead><tbody><tr><td><b>Action-Conditioned Latent Prediction Ignores Distractors That Break Pixel Reconstruction</b></td><td>Incentive or proxy gap: pixel reconstruction optimizes visual similarity across every background pixel instead of controllable state accuracy.</td><td>Train physical world models to predict action-conditioned latent transitions, never raw pixel reconstruction.</td></tr><tr><td><b>Self Forcing and Few-Step Flow Maps Stop Long-Horizon Rollout Drift</b></td><td>Feedback or delay limit: training only on clean ground-truth histories leaves sequential models helpless once their own predictions drift slightly.</td><td>Train sequential world models on their own rollouts with Self Forcing, and distill slow sampling into few-step Flow Maps.</td></tr><tr><td><b>Persistent 3D Point Anchors Preserve Room Geometry Across Full 360-Degree Turns</b></td><td>Boundary constraint: unanchored 2D rollouts violate Euclidean 3D geometry and cannot preserve object permanence across full 360-degree loops.</td><td>Anchor spatial world models in persistent 3D geometry so scenes stay physically consistent when cameras move and return.</td></tr><tr><td><b>Fast Direct Action Decoding Beats Slow Synchronous Imagination in Real-Time Control</b></td><td>Waiting or movement limit: any synchronous imagination latency longer than the physical dynamics timescale destabilizes closed-loop control.</td><td>Never stall a real-time robot control loop for slow synchronous video imagination; use world models to train fast direct controllers.</td></tr><tr><td><b>Closed-Loop Kalman Belief Filtering Beats Both Raw Sensors and Open-Loop Rollouts</b></td><td>Information limit: dropping live sensor feedback causes unbounded open-loop drift, while ignoring dynamics leaves raw measurement noise unfiltered.</td><td>Always run world models inside a closed-loop belief filter anchored continuously by live physical sensor updates.</td></tr><tr><td><b>Terminal Value Bootstrapping and Amortized Policies Cure Short-Horizon Myopia</b></td><td>Boundary constraint: cutting off a finite planning horizon without a terminal value estimate blinds the planner to delayed rewards and cliff hazards.</td><td>Always attach a terminal value estimate to finite-horizon planning and amortize heavy search into fast test-time policies.</td></tr><tr><td><b>Exact Flow Likelihoods Block Blurred Averages and Impossible Planner Hallucinations</b></td><td>Information limit: unimodal regression averages collapse multimodal physics into invalid states and cannot flag out-of-distribution hallucinations.</td><td>Use exact likelihood or multimodal density models so planners preserve real branches and reject impossible physics hallucinations.</td></tr><tr><td><b>Evaluating World Models by Visual Beauty Misleads Robotics and Physical AI Teams</b></td><td>Incentive or proxy gap: optimizing visual-aesthetic benchmarks rewards cinematic rendering while ignoring the physics and speed needed for real action.</td><td>Never select a physical world model from visual video scores alone — benchmark strictly on closed-loop physical task success.</td></tr></tbody></table></div>
+      <div class="vz-tab-wrap"><table class="vz-tab"><thead><tr><th>Core Principle</th><th>Why Naive Systems Break</th><th>Engineering Rule</th></tr></thead><tbody><tr><td><b>Action-Conditioned Latent Prediction Ignores Distractors That Break Pixel Reconstruction</b></td><td>Incentive or proxy gap: pixel reconstruction optimizes visual similarity across every background pixel instead of controllable state accuracy.</td><td>Train physical world models to predict action-conditioned latent transitions, never raw pixel reconstruction.</td></tr><tr><td><b>Self Forcing and Few-Step Flow Maps Stop Long-Horizon Rollout Drift</b></td><td>Feedback or delay limit: training only on clean ground-truth histories leaves autoregressive models helpless once their own predictions drift slightly.</td><td>Train autoregressive world models on their own rollouts with Self Forcing, and distill slow sampling into few-step Flow Maps.</td></tr><tr><td><b>Persistent 3D Point Anchors Preserve Room Geometry Across Full 360-Degree Turns</b></td><td>Boundary constraint: unanchored 2D rollouts violate Euclidean 3D geometry and cannot preserve object permanence across full 360-degree loops.</td><td>Anchor spatial world models in persistent 3D geometry so scenes stay physically consistent when cameras move and return.</td></tr><tr><td><b>Fast Direct Action Decoding Beats Slow Synchronous Imagination in Real-Time Control</b></td><td>Waiting or movement limit: any synchronous imagination latency longer than the physical dynamics timescale destabilizes closed-loop control.</td><td>Never stall a real-time robot control loop for slow synchronous video imagination; use world models to train fast direct controllers.</td></tr><tr><td><b>Closed-Loop Kalman Belief Filtering Beats Both Raw Sensors and Open-Loop Rollouts</b></td><td>Information limit: dropping live sensor feedback causes unbounded open-loop drift, while ignoring dynamics leaves raw measurement noise unfiltered.</td><td>Always run world models inside a closed-loop belief filter anchored continuously by live physical sensor updates.</td></tr><tr><td><b>Terminal Value Bootstrapping and Amortized Policies Cure Short-Horizon Myopia</b></td><td>Boundary constraint: cutting off a finite planning horizon without a terminal value estimate blinds the planner to delayed rewards and cliff hazards.</td><td>Always attach a terminal value estimate to finite-horizon planning and amortize heavy search into fast test-time policies.</td></tr><tr><td><b>Exact Flow Likelihoods Block Blurred Averages and Impossible Planner Hallucinations</b></td><td>Information limit: unimodal regression averages collapse multimodal physics into invalid states and cannot flag out-of-distribution hallucinations.</td><td>Use exact likelihood or multimodal density models so planners preserve real branches and reject impossible physics hallucinations.</td></tr><tr><td><b>Evaluating World Models by Visual Beauty Misleads Robotics and Physical AI Teams</b></td><td>Incentive or proxy gap: optimizing visual-aesthetic benchmarks rewards cinematic rendering while ignoring the physics and speed needed for real action.</td><td>Never select a physical world model from visual video scores alone — benchmark strictly on closed-loop physical task success.</td></tr></tbody></table></div>
       <figcaption>Every core concept in this guide traces directly to a physical or logical limit — read any row to see why the common shortcut fails and what replaces it.</figcaption>
     </figure>
   <section style="margin-top:28px;">
@@ -182,7 +186,7 @@
       <path d="M12 24 A13 13 0 1 1 36 24" fill="none" stroke="#3a2e26" stroke-width="2.4" stroke-linecap="round"/>
       <polygon points="36,26 32,20 39,20" fill="#9b4019"/>
       <circle cx="24" cy="24" r="4" fill="#e3b98f" stroke="#9b4019" stroke-width="1.5"/>
-    </svg></div><div><div class="s2s-kicker">CONCEPT 03</div><h3>Self Forcing and Few-Step Flow Maps Stop Long-Horizon Rollout Drift</h3></div></div><p class="s2s-mod-why">Why do sequential video world models look crisp on frame three and then melt into distorted chaos fifty frames later?</p><p class="s2s-mod-take"><strong>Key Insight:</strong> Train sequential world models on their own rollouts with Self Forcing, and distill slow sampling into few-step Flow Maps.</p></a><a class="s2s-mod-card" href="whitepaper.html#sec-04"><div class="s2s-ch-head"><div class="s2s-ch-icon"><svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
+    </svg></div><div><div class="s2s-kicker">CONCEPT 03</div><h3>Self Forcing and Few-Step Flow Maps Stop Long-Horizon Rollout Drift</h3></div></div><p class="s2s-mod-why">Why do autoregressive video world models look crisp on frame three and then melt into distorted chaos fifty frames later?</p><p class="s2s-mod-take"><strong>Key Insight:</strong> Train autoregressive world models on their own rollouts with Self Forcing, and distill slow sampling into few-step Flow Maps.</p></a><a class="s2s-mod-card" href="whitepaper.html#sec-04"><div class="s2s-ch-head"><div class="s2s-ch-icon"><svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
       <ellipse cx="24" cy="28" rx="16" ry="9" fill="#ece4d5" stroke="#211a16" stroke-width="1.4"/>
       <path d="M12 24 A13 13 0 1 1 36 24" fill="none" stroke="#3a2e26" stroke-width="2.4" stroke-linecap="round"/>
       <polygon points="36,26 32,20 39,20" fill="#9b4019"/>
@@ -223,7 +227,7 @@
       <polygon points="35,15 30,12 30,18" fill="#9b4019"/>
     </svg></div><div><div class="s2s-kicker">CONCEPT 10</div><h3>Compact 3D Latent Predictors Anchored to Real Sensors Will Power Physical AI Through 2031</h3></div></div><p class="s2s-mod-why">Why will compact 3D latent world models beat giant pixel-generating video models for real physical robotics over the next five years?</p><p class="s2s-mod-take"><strong>Key Insight:</strong> Build world models around compact 3D state, live sensor resets, and millisecond direct control — leave pixel movies for visual demos.</p></a></div>
   </section>
-  <footer>Provenance note: review_status = draft_awaiting_meaning_review · claims_allowed = false · Local lab simulations, published papers, and 3-to-5-year outlooks are tagged separately throughout.</footer>
+  <footer>Provenance note: review_status = draft_awaiting_meaning_review · claims_allowed = false · Verified course mechanisms and forward outlooks are separated throughout.</footer>
 </div>
 </body>
 </html>
