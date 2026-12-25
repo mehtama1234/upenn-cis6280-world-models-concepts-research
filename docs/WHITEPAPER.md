@@ -7,7 +7,7 @@
 **Why do world models that look sharpest on single video frames often fail hardest when an agent uses them to act in the physical world, and how do eight core mechanisms close the gap between passive rendering and real-time control?**
 
 ## 1. Executive Thesis: The Three-Axis Fault Line
-Across 19 lectures, a 90-slide special topic, and 35 syllabus resources in CIS 6280, world modeling splits along three competing axes:
+Across UPenn CIS 6280, physical world modeling splits along three competing axes:
 1. **Visual Realism (Renderers such as Genie):** Abundant 2D internet video produces crisp frames, yet lacks 3D object permanence and physical conservation.
 2. **Spatial and Physical Persistence (Simulators such as Marble, GAIA-4, PointWorld, AIDO Cell Simulator):** Persistent 3D coordinates and physical laws preserve geometry across viewpoints, yet face acute 3D and scientific data scarcity.
 3. **Closed-Loop Control Speed (Planners and Latent Control Models such as DreamerV3, DayDreamer, V-JEPA 2, DINO-WM, Fast-WAM):** Compact state representations enable millisecond decisions, yet risk discarding small contact edges or exploiting simulator blind spots.

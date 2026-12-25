@@ -2,7 +2,7 @@
 
 - `review_status`: `draft_awaiting_meaning_review`
 - `claims_allowed`: `false`
-- **Deck Grounding:** UPenn CIS 6280 (*World Models*) — 8 deep surveys (`research/deep-surveys/*.md`) and 8 verified labs (`data/exports/lab-verification-results.json`).
+- **Deck Grounding:** UPenn CIS 6280 (*World Models*) — physical world-modeling surveys and deterministic local-CPU simulations.
 
 **Why can a world model generate crisp video frames yet still steer a robot into failure, and what eight structural fixes turn passive predictors into reliable control systems?**
 
