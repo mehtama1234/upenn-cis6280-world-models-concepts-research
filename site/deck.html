@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
@@ -198,24 +198,295 @@
         <span class="s2s-kicker">WHICH PHYSICAL LIMITS BREAK SYSTEMS IN THIS FIELD</span>
         <span class="vz-res vz-res-meets"><i></i>Measured in Local Simulations</span>
       </div>
-      <div class="vz-row"><div class="vz-row-top"><b>Waiting or Data Movement (Bandwidth, Latency, Grid Lag)</b><span>1 mechanism</span></div><div class="vz-bar-track"><div class="vz-bar-fill vz-bar-rust" style="width:50%"></div></div></div><div class="vz-row"><div class="vz-row-top"><b>Proxy Gap (Reward Hacking, Sycophancy, Shortcut Gaming)</b><span>2 mechanisms</span></div><div class="vz-bar-track"><div class="vz-bar-fill vz-bar-esp" style="width:100%"></div></div></div><div class="vz-row"><div class="vz-row-top"><b>Feedback Delay (Rollout Drift, Slow Simulators, Noisy Jitter)</b><span>1 mechanism</span></div><div class="vz-bar-track"><div class="vz-bar-fill vz-bar-esp" style="width:50%"></div></div></div><div class="vz-row"><div class="vz-row-top"><b>Hard Physical Boundary (SRAM Ceilings, 3D Geometry, Water Physics)</b><span>2 mechanisms</span></div><div class="vz-bar-track"><div class="vz-bar-fill vz-bar-peach" style="width:100%"></div></div></div><div class="vz-row"><div class="vz-row-top"><b>Missing Information (Aliased State, Hidden Constraints, Low SNR)</b><span>2 mechanisms</span></div><div class="vz-bar-track"><div class="vz-bar-fill vz-bar-peach" style="width:100%"></div></div></div>
-      <div class="vz-tab-wrap"><table class="vz-tab"><thead><tr><th>Mechanism Tested</th><th>Limiting Wall</th><th>Key Measured Finding</th></tr></thead><tbody><tr><td><b>latent-world-models-and-jepa</b></td><td>incentive or proxy gap</td><td>With 18.6x distractor variance, pixel reconstruction captures 0/2 controllable dimensions (MSE 1.0) while action-conditioned latent prediction captures 2/2 (MSE 0.0001).</td></tr><tr><td><b>autoregressive-video-forcing-and-flow-maps</b></td><td>feedback or delay</td><td>Self Forcing cuts 50-step autoregressive drift from 4.2374 to 0.3806, while a 2-step Flow Map reaches 0.0064 error (25x fewer steps than 50-step Euler).</td></tr><tr><td><b>spatial-3d-4d-pointworld-and-geometry</b></td><td>boundary constraint</td><td>Persistent 3D point anchors cut 360-degree loop-closure reprojection error by ~11x compared to unanchored 2D frame-by-frame rollouts.</td></tr><tr><td><b>world-action-models-and-executable-code-wms</b></td><td>waiting or movement</td><td>Adding 3 control ticks of synchronous imagination delay degrades WAM tracking cost severely, whereas decoupling test-time direct decoding (Fast-WAM) keeps cost at 0.0162 under 0.45x friction shift.</td></tr><tr><td><b>foundations-simulators-and-belief-inference</b></td><td>information</td><td>Closed-loop Kalman belief filtering cuts position RMSE to 0.2208 vs. 0.4507 raw sensing and 3.3985 open-loop rollout.</td></tr><tr><td><b>latent-planning-vs-imagined-policy-learning</b></td><td>boundary constraint</td><td>Without terminal value bootstrapping, H=2 planning picks myopic Plan A (5.0 vs 0.0); adding V_psi(x_H) flips the decision to Plan B (8.1 vs 5.0) while amortized Dreamer cuts test-time search from 45,000 rollout steps to 1.</td></tr><tr><td><b>normalizing-flows-for-world-models</b></td><td>information</td><td>Exact log-likelihood separates valid multimodal branches (-0.563) from impossible mode-averaged middles (-16.889) and OOD teleports (-65.87), blocking planner hallucination exploits.</td></tr><tr><td><b>evaluating-world-models-and-systems-taxonomy</b></td><td>incentive or proxy gap</td><td>Picking a world model by visual aesthetics selects a glossy 2D renderer (31% closed-loop success) instead of a physically grounded 3D WAM (92%), losing 61 percentage points to the visual-proxy gap.</td></tr></tbody></table></div>
-      <figcaption>Every finding above is reproducible locally on a standard laptop CPU so any reader can toggle one guard off and watch the exact failure appear.</figcaption>
-    </figure></section></main>
-<script>
-  const slides = Array.from(document.querySelectorAll('.slide'));
-  let cur = 0;
-  function show(i) {
-    cur = Math.max(0, Math.min(slides.length - 1, i));
-    slides.forEach((s, idx) => s.classList.toggle('active', idx === cur));
-    document.getElementById('counter').textContent = 'Slide ' + (cur + 1) + ' / ' + slides.length;
-  }
-  function go(d) { show(cur + d); }
-  document.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
-    if (e.key === 'n' || e.key === 'N') { document.body.classList.toggle('show-notes'); }
-  });
-</script>
+      <aside class="notes"><strong>Speaker Notes:</strong> No prior background in machine learning, robotics, or probability is needed. Every insight in this talk maps to a concrete physical failure mode and a reproducible test.</aside>
+    </section>
+
+    <section class="slide" data-idx="1">
+      <div class="s-meta"><span>02 / 16</span><span class="s-tag">Closed Physical Loop</span></div>
+      <h1>A Machine Cannot Control the Physical World Without Simulating Cause and Effect First</h1>
+      <div class="s-body">
+        <ul>
+          <li><strong>Sense the scene.</strong> Cameras and joint sensors capture an incomplete, jittery snapshot.</li>
+          <li><strong>Infer hidden state.</strong> Blend fresh readings with prior memory to recover speed and mass.</li>
+          <li><strong>Forecast action effects.</strong> Predict where objects move next under a proposed motor command.</li>
+          <li><strong>Score candidate plans.</strong> Test action sequences inside the predictor before moving hardware.</li>
+          <li><strong>Act and correct live.</strong> Execute the move, read new sensors, and cancel drift.</li>
+        </ul>
+        <img class="plate" src="assets/world_models_overview_25d.jpg" alt="Closed physical loop from camera sensors through compact state estimation and persistent three-dimensional geometry to robotic action.">
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Every system in this course runs this same closed loop. When hardware fails, one link lost touch with physical reality.</aside>
+    </section>
+
+    <section class="slide" data-idx="2">
+      <div class="s-meta"><span>03 / 16</span><span class="s-tag">Root Physical Limits</span></div>
+      <h1>Every World Model Fails for a Concrete Physical Reason, Not Because It Needs More Data</h1>
+      <div class="s-body">
+        <ul>
+          <li><strong>Hidden physical state.</strong> Single frames conceal speed, weight, and split future paths.</li>
+          <li><strong>Rewarding looks over control.</strong> Grading on sharp pixels optimizes texture instead of physics.</li>
+          <li><strong>Short horizons and flat frames.</strong> Short cutoffs miss traps; flat pixels forget off-screen geometry.</li>
+          <li><strong>Compounding self-fed errors.</strong> Clean training clips unravel once a model feeds on its own mistakes.</li>
+          <li><strong>Control-loop waiting.</strong> Rendering full video leaves robots acting on stale motor commands.</li>
+          <li><strong>Unseen surface friction shifts.</strong> Real tables and floors change grip outside training recordings.</li>
+        </ul>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> More training data alone cannot bypass these physical limits. Each architectural breakthrough in this course targets one of them directly.</aside>
+    </section>
+
+    <section class="slide" data-idx="3">
+      <div class="s-meta"><span>04 / 16</span><span class="s-tag">State Filtering</span></div>
+      <h1>A Robot That Trusts Only Its Sensors Gets Fooled by Noise; One That Trusts Only Memory Drifts Off Course</h1>
+      <div class="s-body">
+        <ul>
+          <li>A single camera snapshot shows noisy position, not true velocity or mass.</li>
+          <li>Trusting raw sensors directly sends measurement jitter straight into the motors.</li>
+          <li>Trusting internal physics memory alone lets tiny errors pile up into massive drift.</li>
+          <li>A Kalman belief filter blends motion forecasts with live readings at every tick.</li>
+          <li>Fresh readings cancel memory drift while the motion forecast smooths out sensor jitter.</li>
+        </ul>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Disproof test: set both sensor noise and motion noise to zero. When readings are already exact, blending adds no gain over raw sensing (lab05_kalman_belief_filter).</aside>
+    </section>
+
+    <section class="slide" data-idx="4">
+      <div class="s-meta"><span>05 / 16</span><span class="s-tag">Background Clutter</span></div>
+      <h1>Trying to Predict Every Moving Leaf in the Background Makes a Model Forget Where the Robot Arm Is</h1>
+      <div class="s-body">
+        <ul>
+          <li>High-resolution camera frames are packed with swaying leaves, shifting shadows, and passing clutter.</li>
+          <li>Background motion often dominates total pixel change far more than the robot arm itself.</li>
+          <li>When training demands exact pixel reconstruction, the model spends its capacity painting clutter.</li>
+          <li>The tiny controllable signal of the robot arm gets drowned out by irrelevant background noise.</li>
+          <li>Better pixel accuracy can actively worsen physical planning accuracy.</li>
+        </ul>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Disproof test: put the robot in a sterile room where every pixel moves only with the robot. Without background clutter, pixel decoding recovers controllable state (lab01_latent_jepa).</aside>
+    </section>
+
+    <section class="slide" data-idx="5">
+      <div class="s-meta"><span>06 / 16</span><span class="s-tag">Compact State</span></div>
+      <h1>Ignoring Uncontrollable Background Pixels Lets a Model Focus Only on What Its Own Actions Can Change</h1>
+      <div class="s-body">
+        <ul>
+          <li>Action-predictive compact state models drop the pixel decoder during state learning.</li>
+          <li>An encoder compresses each camera frame into a small summary vector.</li>
+          <li>A forward predictor forecasts the next summary vector from the current vector and chosen action.</li>
+          <li>Because background clutter ignores motor commands, keeping it adds zero predictive value.</li>
+          <li>Training automatically discards noise and preserves only what the robot can actually move.</li>
+        </ul>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Dropping image reconstruction stops uncontrollable background motion from hijacking parameter updates (lab01_latent_jepa).</aside>
+    </section>
+
+    <section class="slide" data-idx="6">
+      <div class="s-meta"><span>07 / 16</span><span class="s-tag">Horizon Cutoff</span></div>
+      <h1>A Robot That Only Looks Ahead a Few Steps Drives Straight Into a Dead End</h1>
+      <div class="s-body">
+        <ul>
+          <li>Looking only a few steps ahead creates a hard horizon blind spot.</li>
+          <li>A short-sighted planner grabs a small immediate reward and walks straight into a trap.</li>
+          <li>It misses a larger payoff waiting just beyond its short planning cutoff.</li>
+          <li>Attaching a learned terminal value estimate summarizes what the future is worth past the cutoff.</li>
+          <li>With that foresight attached, the planner skips the short-term trap and chooses the better long-term path.</li>
+        </ul>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Disproof test: remove all delayed rewards beyond the short window. With nothing waiting past the cutoff, dropping the terminal value leaves the plan unchanged (lab06_horizon_myopia_dreamer).</aside>
+    </section>
+
+    <section class="slide" data-idx="7">
+      <div class="s-meta"><span>08 / 16</span><span class="s-tag">Policy Compilation</span></div>
+      <h1>Searching Every Possible Move Live Is Too Slow to Catch a Falling Cup</h1>
+      <div class="s-body">
+        <ul>
+          <li>Testing thousands of candidate action sequences live at every control tick burns massive compute.</li>
+          <li>By the time live search finishes comparing paths, a falling cup has already hit the floor.</li>
+          <li>Offline policy training moves that heavy search inside the world model before deployment.</li>
+          <li>Repeated planning gets distilled into fast, fixed network weights.</li>
+          <li>During live control, the robot picks its next action in a single forward pass.</li>
+        </ul>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Online search adapts quickly when goals change suddenly. Pre-trained policies meet strict real-time hardware deadlines (lab06_horizon_myopia_dreamer).</aside>
+    </section>
+
+    <section class="slide" data-idx="8">
+      <div class="s-meta"><span>09 / 16</span><span class="s-tag">Rollout Drift</span></div>
+      <h1>A Video Model Trained Only on Perfect Clips Panics the Moment It Makes One Small Mistake</h1>
+      <div class="s-body">
+        <ul>
+          <li>Standard video training always feeds clean recorded frames as history.</li>
+          <li>At deployment time, no recorded future exists — the model must feed on its own generated frames.</li>
+          <li>Because it never practiced recovering from its own blemishes, tiny errors compound rapidly.</li>
+          <li>Within seconds, objects warp, blur, or drift away from physical reality.</li>
+          <li>Self-fed training (self-forcing) unrolls on generated frames during training so the model learns to self-correct.</li>
+        </ul>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Disproof test: evaluate only single-step prediction from clean recorded frames. Without a feedback loop, self-fed training adds no advantage (lab02_video_self_forcing).</aside>
+    </section>
+
+    <section class="slide" data-idx="9">
+      <div class="s-meta"><span>10 / 16</span><span class="s-tag">Flow Shortcuts</span></div>
+      <h1>Learning Direct Curved Shortcuts Lets Video Models Jump Ahead Without Crawling Frame by Frame</h1>
+      <div class="s-body">
+        <ul>
+          <li>Standard video samplers crawl through dozens of tiny straight denoising steps for every frame.</li>
+          <li>Each tiny step requires a full neural network pass, stalling interactive control.</li>
+          <li>Forcing plain straight steps to take huge jumps fails because real trajectories curve.</li>
+          <li>A learned flow shortcut predicts the curved jump directly in a tiny fraction of the steps.</li>
+          <li>Direct curved shortcuts deliver clean frames fast enough for interactive simulation.</li>
+        </ul>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Real-time world models must cut sampling steps without losing geometric accuracy (lab02_video_self_forcing).</aside>
+    </section>
+
+    <section class="slide" data-idx="10">
+      <div class="s-meta"><span>11 / 16</span><span class="s-tag">3D Loop Closure</span></div>
+      <h1>A Model That Predicts Flat Pixels Forgets What Was Behind the Camera When It Turns Around</h1>
+      <div class="s-body">
+        <ul>
+          <li>Pure two-dimensional video generators store no shared three-dimensional map of the room.</li>
+          <li>As the camera orbits around a space, earlier furniture leaves the view and fades from memory.</li>
+          <li>Returning to the starting angle forces the model to repaint the room from scratch, warping layout.</li>
+          <li>Persistent three-dimensional point anchors store geometry in one shared coordinate frame.</li>
+          <li>Every camera angle projects from the same fixed points, keeping walls and objects solid.</li>
+        </ul>
+        <img class="plate" src="assets/world_models_self_forcing_3d_25d.jpg" alt="Comparison showing drift from two-dimensional frame rollouts versus tight alignment from persistent three-dimensional point anchors on a full camera orbit.">
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Disproof test: move the camera straight forward without ever looking back. Spatial amnesia only appears when revisiting earlier space (lab03_spatial_3d_loop_closure).</aside>
+    </section>
+
+    <section class="slide" data-idx="11">
+      <div class="s-meta"><span>12 / 16</span><span class="s-tag">Control Latency</span></div>
+      <h1>Waiting for a Full Video Frame to Render Makes a Robot Slip Before It Can React</h1>
+      <div class="s-body">
+        <ul>
+          <li>Real tables, floors, and grippers suddenly become slicker than recorded training runs.</li>
+          <li>When an object accelerates faster than expected, the robot must correct mid-motion.</li>
+          <li>Pausing every control tick to render a full future video injects fatal dead time into the loop.</li>
+          <li>Decoupling fixes the bottleneck: learn physics from video offline, then decode actions directly live.</li>
+          <li>Fast direct action decoding keeps the arm stable even under sudden friction drops.</li>
+        </ul>
+        <img class="plate" src="assets/world_models_wam_sim2real_25d.jpg" alt="Robotic arm tracking a sliding object under a sudden surface friction drop using fast direct action decoding.">
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Disproof test: slow the physical task until objects barely move during a rendering pause. In near-static scenes, video wait time causes no collapse (lab04_wam_latency_sim2real).</aside>
+    </section>
+
+    <section class="slide" data-idx="12">
+      <div class="s-meta"><span>13 / 16</span><span class="s-tag">Exact Probability</span></div>
+      <h1>When Two Futures Are Possible, Averaging Them Creates an Impossible Blurry Middle</h1>
+      <div class="s-body">
+        <ul>
+          <li>Imagine an object approaching a solid barrier with valid paths to the left and to the right.</li>
+          <li>Predictors trained with squared-error loss hedge by averaging both valid futures together.</li>
+          <li>The average of "go left" and "go right" is a blurred, impossible path straight through the wall.</li>
+          <li>Exact probability scoring (normalizing flows) scores every candidate state sharply.</li>
+          <li>Valid branches score high, while blurred obstacle crossings and teleport jumps are rejected outright.</li>
+        </ul>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Exact probability density separates genuinely possible futures from impossible averaged shortcuts (lab07_normalizing_flow_ood_likelihood).</aside>
+    </section>
+
+    <section class="slide" data-idx="13">
+      <div class="s-meta"><span>14 / 16</span><span class="s-tag">Evaluation Proxy</span></div>
+      <h1>A Model Can Generate Cinema-Quality Video and Still Fail to Pick Up a Mug</h1>
+      <div class="s-body">
+        <ul>
+          <li>Popular benchmarks rank world models by pixel sharpness and visual polish.</li>
+          <li>Those scores never test whether a robot guided by the model can complete a physical task.</li>
+          <li>A sharp flat video renderer can top aesthetics leaderboards while failing real grasping and contact.</li>
+          <li>A physically grounded three-dimensional action model succeeds where the prettier renderer fails.</li>
+          <li>Control models must be ranked on closed-loop physical task success, never on visual gloss alone.</li>
+        </ul>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Crisp pixels can hide broken contact physics and cause real hardware to fail repeatedly (lab08_visual_proxy_vs_physics_eval).</aside>
+    </section>
+
+    <section class="slide" data-idx="14">
+      <div class="s-meta"><span>15 / 16</span><span class="s-tag">Three-Lens Standards</span></div>
+      <h1>Why Theory, Research Labs, and Production Hardware Judge World Models by Different Rules</h1>
+      <div class="s-body">
+        <div class="deck-table-wrap">
+          <table class="deck-table">
+            <thead>
+              <tr><th>Domain</th><th>Academic Theory</th><th>Industrial Research Labs</th><th>Production Hardware Reality</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Belief &amp; State</strong></td><td>Exact filtering laws and state equations</td><td>Separate renderer, simulator, and planner</td><td>Reproducible reset and step verification</td></tr>
+              <tr><td><strong>Compact State</strong></td><td>Action-predictive state beats pixel loss</td><td>Self-supervised visual feature planning</td><td>Contact detail loss if over-compressed</td></tr>
+              <tr><td><strong>Video &amp; Flow</strong></td><td>Rollout drift bounds and flow-map calculus</td><td>Self-fed video training and curved flow shortcuts</td><td>High compute cost and long-horizon drift</td></tr>
+              <tr><td><strong>3D Geometry</strong></td><td>Projective geometry and loop-closure bounds</td><td>Persistent 3D point and scene memory</td><td>Soft and deformable objects stay hard</td></tr>
+              <tr><td><strong>Robot Action</strong></td><td>Delay stability and friction-shift bounds</td><td>Video-trained direct action decoders</td><td>Strict real-time control deadlines</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <svg viewBox="0 0 680 265" xmlns="http://www.w3.org/2000/svg" width="100%" role="img" aria-label="World Models Evidence Strength and Adoption Horizon Matrix" style="max-width:680px;height:auto;display:block;margin:10px auto 0;background:#FBF8F2;border:1px solid #DCCFBA;border-radius:8px;">
+          <text x="18" y="24" fill="#3A2E26" font-family="Segoe UI,sans-serif" font-size="13" font-weight="700">World Models: Evidence Basis Across Near-Term and Structural Horizons</text>
+          <rect x="135" y="40" width="170" height="64" fill="#EBE2D2" stroke="#C9B9A3"/>
+          <rect x="305" y="40" width="175" height="64" fill="#F4EDE1" stroke="#DCCFBA"/>
+          <rect x="480" y="40" width="180" height="64" fill="#FBF8F2" stroke="#DCCFBA"/>
+          <rect x="135" y="104" width="170" height="64" fill="#F4EDE1" stroke="#DCCFBA"/>
+          <rect x="305" y="104" width="175" height="64" fill="#EFE6D7" stroke="#DCCFBA"/>
+          <rect x="480" y="104" width="180" height="64" fill="#F4EDE1" stroke="#DCCFBA"/>
+          <rect x="135" y="168" width="170" height="64" fill="#F4EDE1" stroke="#DCCFBA"/>
+          <rect x="305" y="168" width="175" height="64" fill="#F5E8DF" stroke="#DCCFBA"/>
+          <rect x="480" y="168" width="180" height="64" fill="#F5E8DF" stroke="#DCCFBA"/>
+          <text x="125" y="76" text-anchor="end" fill="#3A2E26" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">Verified Labs</text>
+          <text x="125" y="140" text-anchor="end" fill="#5E5045" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">Published Papers</text>
+          <text x="125" y="204" text-anchor="end" fill="#9A4A22" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">2027-2031 Outlook</text>
+          <text x="220" y="250" text-anchor="middle" fill="#3A2E26" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">Active (2025-2026)</text>
+          <text x="392" y="250" text-anchor="middle" fill="#3A2E26" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">Emerging (2027-2029)</text>
+          <text x="570" y="250" text-anchor="middle" fill="#3A2E26" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">Structural (2029-2031)</text>
+          <text x="145" y="76" fill="#241C17" font-family="Segoe UI,sans-serif" font-size="10">Compact State vs. Pixel Drift</text>
+          <text x="315" y="76" fill="#241C17" font-family="Segoe UI,sans-serif" font-size="10">Uncertainty Rollout Cutoff</text>
+          <text x="490" y="76" fill="#5E5045" font-family="Segoe UI,sans-serif" font-size="10">Physics-Verified Sim-to-Real</text>
+          <text x="145" y="140" fill="#241C17" font-family="Segoe UI,sans-serif" font-size="10">V-JEPA 2, Cosmos, Genie</text>
+          <text x="315" y="140" fill="#241C17" font-family="Segoe UI,sans-serif" font-size="10">DreamerV3, DIAMOND, GAIA-1</text>
+          <text x="490" y="140" fill="#241C17" font-family="Segoe UI,sans-serif" font-size="10">Persistent 3D Scene Memory</text>
+          <text x="145" y="204" fill="#5E5045" font-family="Segoe UI,sans-serif" font-size="10">Hybrid Neural-Physics Sims</text>
+          <text x="315" y="204" fill="#9A4A22" font-family="Segoe UI,sans-serif" font-size="10">Autonomous Driving Twins</text>
+          <text x="490" y="204" fill="#9A4A22" font-family="Segoe UI,sans-serif" font-size="10">General Physical AI Planners</text>
+        </svg>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Theory proves physical limits. Research labs scale architectures. Live hardware enforces strict latency, geometry, and task gates.</aside>
+    </section>
+
+    <section class="slide" data-idx="15">
+      <div class="s-meta"><span>16 / 16</span><span class="s-tag">Pre-Deployment Gate</span></div>
+      <h1>What Separates a Lab Demo From a System Safe Enough to Run on Real Hardware</h1>
+      <div class="s-body">
+        <ul>
+          <li><strong>The sensor-dropout check.</strong> Cut sensor updates briefly and verify error stabilizes once live feedback returns (<code>lab05_kalman_belief_filter</code>).</li>
+          <li><strong>The moving-background check.</strong> Inject uncontrollable background clutter and confirm controllable state survives (<code>lab01_latent_jepa</code>).</li>
+          <li><strong>The full-turn room check.</strong> Orbit the camera a full circle and verify walls and objects realign cleanly (<code>lab03_spatial_3d_loop_closure</code>).</li>
+          <li><strong>The sudden-slip check.</strong> Drop surface friction sharply mid-task and verify fast direct action decoding holds control (<code>lab04_wam_latency_sim2real</code>).</li>
+          <li><strong>The closed-loop mug check.</strong> Rank models by real physical task completion rather than video sharpness (<code>lab08_visual_proxy_vs_physics_eval</code>).</li>
+        </ul>
+      </div>
+      <aside class="notes"><strong>Speaker Notes:</strong> Run every stress test before deploying a world model on real hardware. Full notes and deterministic verification logs live in index.html, whitepaper.html, lectures.html, and labs.html.</aside>
+    </section>
+  </main>
+  <footer class="colophon">
+    <span>UPenn CIS 6280 · World Models Research Portal</span>
+    <span><code>review_status: "draft_awaiting_meaning_review"</code> · <code>claims_allowed: false</code></span>
+  </footer>
+  <script>
+    (function () {
+      const slides=Array.from(document.querySelectorAll('.slide')), stage=document.getElementById('stage'), jump=document.getElementById('jumpSel'), prog=document.getElementById('progFill');
+      let cur=0;
+      slides.forEach((s,i)=>{ const o=document.createElement('option'); o.value=i; const h=s.querySelector('h1'); o.textContent=String(i+1).padStart(2,'0')+' · '+(h?h.textContent.slice(0,44):''); jump.appendChild(o); });
+      function show(i){ cur=(i+slides.length)%slides.length; slides.forEach((s,idx)=>s.classList.toggle('active',idx===cur)); jump.value=String(cur); prog.style.width=(((cur+1)/slides.length)*100).toFixed(1)+'%'; }
+      document.getElementById('prevBtn').addEventListener('click',()=>show(cur-1));
+      document.getElementById('nextBtn').addEventListener('click',()=>show(cur+1));
+      jump.addEventListener('change',()=>show(parseInt(jump.value,10)));
+      document.getElementById('notesBtn').addEventListener('click',()=>document.body.classList.toggle('show-notes'));
+      document.getElementById('gridBtn').addEventListener('click',()=>stage.classList.toggle('grid-mode'));
+      document.getElementById('projBtn').addEventListener('click',()=>document.body.classList.toggle('projector-mode'));
+      const tBtn=document.getElementById('timerBtn'); let sec=1800, tid=null;
+      function drawT(){ tBtn.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')+(tid?' ||':' >'); }
+      tBtn.addEventListener('click',()=>{ if(tid){clearInterval(tid);tid=null;drawT();}else{tid=setInterval(()=>{if(sec>0)sec--;drawT();},1000);drawT();} });
+      slides.forEach((s,idx)=>s.addEventListener('click',()=>{ if(stage.classList.contains('grid-mode')){stage.classList.remove('grid-mode');show(idx);} }));
+      document.addEventListener('keydown',e=>{ if(e.target&&(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'))return; if(e.key==='ArrowRight'||e.key===' ')show(cur+1); else if(e.key==='ArrowLeft')show(cur-1); else if(e.key.toLowerCase()==='n')document.body.classList.toggle('show-notes'); else if(e.key.toLowerCase()==='g')stage.classList.toggle('grid-mode'); else if(e.key.toLowerCase()==='p')document.body.classList.toggle('projector-mode'); });
+      show(0);
+    })();
+  </script>
 </body>
 </html>

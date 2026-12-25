@@ -1,25 +1,57 @@
-# How Robots Learn Physics From Video Without Slowing Down Live Control — Clean Companion Writeup
+---
+title: "How Robots Learn Physics From Video Without Slowing Down Live Control"
+topic: "world-action-models-and-executable-code-wms"
+review_status: "draft_awaiting_meaning_review"
+claims_allowed: false
+---
 
-> **Domain:** `upenn-cis6280-world-models-concepts-research` · **Fundamental Limit:** `waiting_or_movement` · **Status:** `draft_awaiting_meaning_review`
+# How Robots Learn Physics From Video Without Slowing Down Live Control
 
-## 1. Plain-Language Takeaway
-**Puzzle:** How can a robot gain physical intuition from watching videos without becoming too slow to catch a slipping object live?
+Teleoperated robot action logs are expensive and scarce.
+Videos showing how objects slide, roll, and collide are abundant.
+World-Action Models (WAMs) co-train future visual prediction with motor actions to learn physics from video.
 
-Robot action logs are scarce, while videos showing how objects move are abundant. Practicing future scene prediction alongside hand moves teaches a shared feel for physics. Yet stopping to imagine a full future movie before every live move creates a fatal delay. Decoupling practice from live reaction—or running fast checks in executable code—keeps reaction times sharp unless a novel obstacle demands multi-step lookahead.
+## Why do pure action policies struggle on new physical objects?
 
-## 2. 5-Rung Why-Ladder
-1. **What changed:** World-Action Models (DreamZero, UWM, Fast-WAM, LingBot-VA) co-train future visual/spatial prediction with robot action generation, then decouple or overlap visual imagination at test time (Fast-WAM 190 ms direct action vs. 810 ms imagine-then-act), while digital/agentic systems compile world beliefs into executable code revised on counterexamples (WorldCoder, CWM 32B).
-2. **Why it helps:** Joint future-prediction training transfers physical dynamics from abundant video into the shared policy backbone, while direct or overlapped action decoding removes hundreds of milliseconds of synchronous video-rendering delay from the live control clock.
-3. **Why that matters:** Closed-loop robotics hits a hard waiting_or_movement wall: waiting 810 ms for a full video rollout before issuing a joint command turns tiny contact slips into dropped objects or collisions.
-4. **Simple picture:** Picture a tennis player who watches hours of match film during practice to read spin and bounce, then reacts on court in a split second without pausing mid-swing to replay a slow-motion movie in their head.
-5. **What would disprove it:** If a Fast-WAM model that skips test-time video imagination drops to the exact same success rate as an action-only policy on unseen objects—or if 810 ms imagine-then-act beats 190 ms direct control on dynamic moving catches—then decoupling training-time world modeling from test-time reaction fails.
+Vision-Language-Action models such as RT-2, OpenVLA, pi_0, and GR00T N1.5 train mainly on robot logs.
+Small robot datasets cause action-only policies to memorize specific objects and surface conditions.
+When a new object slips or friction drops, the policy lacks physical dynamics knowledge.
 
-## 3. Analogy & Where It Breaks
-- **Familiar example:** A carpenter who builds spatial intuition through years of measuring and cutting, then adjusts a saw stroke in milliseconds by feel without drafting a new blueprint mid-cut.
-- **Where it breaks:** A human smoothly switches between fast reflex and deliberate mental simulation, whereas current WAM architectures must explicitly choose direct decoding (Fast-WAM) or asynchronous overlapped paths (LingBot-VA).
+Co-training a shared backbone to predict future frames alongside actions fixes this data shortage.
+DreamZero, UWM, DreamDojo, and Fast-WAM absorb motion physics from abundant video during training.
 
-## 4. Active-Recall Transfer Check
-- **Scenario:** A warehouse grasping team upgrades from a fast reactive policy to a joint video-and-action model. Offline scores rise, yet on the moving conveyor belt the gripper misses packages because control lag jumped from 190 ms to 810 ms.
-- **Question:** *How can the team keep the physical understanding gained from future-prediction training without paying the 810 ms live lag?*
-- **Strong answer:** Explains the training-vs-deployment latency split: keep joint future-prediction training so the shared backbone retains physical dynamics, then switch inference to direct action decoding (Fast-WAM) or asynchronous overlapped execution (LingBot-VA) to restore sub-200 ms control.
-- **Common misconception:** Assumes the team must either abandon world-model training completely or keep synchronous imagine-then-act on every tick.
+## Why does imagining a full video before moving break live control?
+
+Physical robots run on strict real-time control clocks.
+Pausing to render a full future video before each joint command adds fatal latency.
+In Lecture 18, synchronous imagine-then-act execution takes 810 milliseconds per step.
+
+During an 810-millisecond stall, a slipping package drops or a balanced object tips over.
+Our deterministic lab tested this delay under a 0.45x friction shift.
+A nominal action-only VLA scored 0.1452 tracking cost.
+A slow 810 ms imagine-then-act WAM degraded to 2.062 tracking cost.
+
+## Why does decoupling training-time imagination from test-time decoding fix the lag?
+
+Fast-WAM separates training from live execution.
+During training, joint future-prediction loss embeds physical dynamics into the shared backbone weights.
+At test time, Fast-WAM skips synchronous video rendering and decodes actions directly in 190 milliseconds.
+
+LingBot-VA takes a complementary path by running visual imagination asynchronously alongside live execution.
+In our lab test under the 0.45x friction shift, Fast-WAM's 190 ms direct control cut tracking cost to 0.0162.
+That beat both the nominal VLA (0.1452) and the slow 810 ms WAM (2.062).
+
+## Why do software agents use executable code as a world model?
+
+In programmatic domains, natural-language LLMs often hallucinate transition rules and pass fluent self-checks.
+Executable code world models such as WorldCoder and CWM 32B replace text guesses with runnable code.
+Whenever real feedback contradicts the program, the interpreter exposes an exact counterexample for revision.
+
+## Why does fast direct decoding still hit limits?
+
+Direct 190 ms decoding reacts cleanly on familiar contact physics, yet lacks lookahead for novel obstacle puzzles.
+Executable code models also require domains where rules can be formalized cleanly.
+
+One direct experiment can disprove this explanation.
+Compare Fast-WAM without test-time video rendering against an action-only policy on unseen objects.
+If success rates match, or if 810 ms imagine-then-act beats 190 ms control on moving catches, decoupling fails.

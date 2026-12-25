@@ -1,25 +1,64 @@
-# How Interactive Video Simulators Stop Drift and Cut Waiting Time — Clean Companion Writeup
+---
+title: "How Interactive Video Simulators Stop Drift and Cut Waiting Time"
+topic: "autoregressive-video-forcing-and-flow-maps"
+review_status: "draft_awaiting_meaning_review"
+claims_allowed: false
+---
 
-> **Domain:** `upenn-cis6280-world-models-concepts-research` · **Fundamental Limit:** `feedback_or_delay` · **Status:** `draft_awaiting_meaning_review`
+# How Interactive Video Simulators Stop Drift and Cut Waiting Time
 
-## 1. Plain-Language Takeaway
-**Puzzle:** Why do video simulators that look crisp for one second dissolve into blurry drift when you steer them live?
+A video simulator can draw one sharp second of road footage and still break live.
+During ten seconds of interactive steering, lanes warp and objects smear.
+At the same time, standard video diffusion models take several seconds per chunk.
 
-Standard video models practice on spotless real past frames, so they never learn to recover from their own small mistakes. When you steer them live, each new frame builds on a flawed past frame and tiny errors stack into runaway drift. Training on self-generated rollouts teaches the model to catch drift early, while distilling fifty slow steps into a few direct jumps cuts the live wait. Even a fast, stable model still forgets objects that leave its short memory window.
+## Why do video simulators dissolve into drift during live rollouts?
 
-## 2. 5-Rung Why-Ladder
-1. **What changed:** Interactive video world models replace clean-prefix Teacher Forcing and 50-step ODE sampling with Diffusion Forcing, Self Forcing / Self-Forcing++ (rolling KV-cached self-rollout training supervised via DMD/Drifting), and few-step trajectory distillation (Flow Maps, MeanFlow, BOOT, pi-Flow)—or exact-likelihood Transformer Normalizing Flows (STARFlow-V, NFWM).
-2. **Why it helps:** Exposing the generator to its own noisy rolled-out prefixes during training aligns training and inference distributions to damp compounding error, while learning direct multi-step flow jumps cuts neural function evaluations by an order of magnitude for real-time interaction.
-3. **Why that matters:** Autoregressive control loops suffer from coupled feedback_or_delay limits: uncorrected per-frame drift compounds exponentially across steps, while multi-second per-frame sampling delays break interactive steering.
-4. **Simple picture:** Picture learning to balance a broomstick on your palm: studying still photos of a perfectly upright broom will not save you once it tilts, so you must practice catching your own wobbles in real time.
-5. **What would disprove it:** If a video world model trained with Self Forcing and 2-step flow-map distillation drifts into artifacts at the exact same rollout step as an equal-size Teacher-Forced model, then exposure bias was not the binding cause of rollout collapse.
+Most video models train under Teacher Forcing.
+During training, the model always reads spotless real frames as its past history.
+It only learns to predict the next frame from a clean prefix.
 
-## 3. Analogy & Where It Breaks
-- **Familiar example:** A live stage musician who practices recovering cleanly from a missed beat with a metronome instead of only rehearsing isolated spotless bars.
-- **Where it breaks:** A live musician hears an external metronome that resets timing, whereas an open-loop video rollout has no external ground-truth frame to re-anchor it once it leaves the training distribution.
+During live steering, no real future frames exist.
+The simulator must feed its own generated frames back as the next history.
+Every generated frame carries tiny errors never seen during training.
+Those small mistakes push the model outside its training distribution.
+Across dozens of steps, errors compound exponentially into runaway drift.
 
-## 4. Active-Recall Transfer Check
-- **Scenario:** A driving simulator generates crisp 2-second road clips from real dashcam starts, but dissolves into warped lanes during 20-second interactive rollouts. Engineers propose doubling model parameters under the same clean-prefix training loss.
-- **Question:** *Why will scaling the same clean-prefix loss fail to stop 20-second drift, and what training change addresses the root cause?*
-- **Strong answer:** Diagnoses exposure bias under Teacher Forcing (clean training prefixes vs. imperfect live rollout prefixes) and prescribes Self Forcing / Diffusion Forcing plus few-step flow distillation for interactive speed.
-- **Common misconception:** Assumes a larger backbone trained with the same clean-prefix next-frame loss will automatically stay stable for 20 seconds.
+## Why does training on self-generated rollouts stop runaway drift?
+
+To stay stable live, the model must practice on flawed history.
+Diffusion Forcing adds independent noise levels to past frames during training.
+The model learns to denoise future frames from imperfect prefixes.
+Self Forcing goes further by generating causal video chunks with a rolling KV cache during training.
+It scores those self-rollouts against real video using reverse-KL matching such as DMD or Drifting.
+Self-Forcing++ supervises random short windows from long self-rollouts so stability lasts longer.
+
+Our deterministic lab measured this drift directly at step 50.
+Teacher Forcing accumulated an autoregressive error of 4.2374.
+Self Forcing cut that 50-step drift down to 0.3806.
+
+## Why do standard diffusion and flow models lag too much for live control?
+
+Diffusion and flow models turn random noise into video through many tiny steps.
+Tracing that curved path with an Euler solver takes about 50 sequential network passes.
+Waiting through 50 passes breaks real-time frame rates and stalls live steering.
+
+## Why can Flow Maps and MeanFlow cut fifty steps down to two?
+
+Trajectory distillation replaces tiny tangent steps with direct multi-step jumps.
+Flow Maps, MeanFlow, BOOT, and pi-Flow predict the net jump across a wide time span.
+The network moves from noise to clean video in 1 to 4 steps.
+
+Our lab test measured this speed-accuracy trade-off directly.
+A 50-step Euler solver reached 0.02 error.
+A naive 2-step Euler jump degraded to 0.5183 error.
+A 2-step Flow Map reached 0.0064 error using 25 times fewer steps than 50-step Euler.
+
+## Why does fast 2D video forcing still forget hidden objects?
+
+Self Forcing and Flow Maps stabilize short rollouts, yet they do not build a 3D map.
+A 2D rolling KV cache holds only a fixed window of recent frames.
+Once an object rotates out of that window, the simulator forgets it.
+
+One direct experiment can disprove this explanation.
+Train equal-size Teacher-Forced and Self-Forced models with 2-step Flow Maps on identical video.
+If both drift into artifacts at the same step, exposure bias was not the main cause.

@@ -16,7 +16,7 @@
 
 ## 1. Plain-Language Orientation: What Problem Does This Course Actually Study?
 
-Imagine trying to catch a glass slipping off a kitchen counter. You do not wait for the glass to shatter on the floor before moving your hand. Before your muscles even finish reacting, your brain runs a quick mental rehearsal: *where is the glass now, how fast is it tipping, and where will it be half a second later if I reach left?*
+When a glass slips off a kitchen counter, you do not wait for the glass to shatter on the floor before moving your hand. Before your muscles even finish reacting, your brain runs a quick mental rehearsal: *where is the glass now, how fast is it tipping, and where will it be half a second later if I reach left?*
 
 A **world model** is a machine's version of that mental rehearsal. Given what it can sense right now and an action it might take, it predicts how the world will change next.
 

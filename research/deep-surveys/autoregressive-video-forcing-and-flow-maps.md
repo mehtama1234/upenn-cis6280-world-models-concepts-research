@@ -1,30 +1,94 @@
-# Why Interactive Video Simulators Drift Over Time and How Self-Forcing With Shortcut Maps Fixes Them
+---
+title: "Autoregressive Video Forcing and Fast Flow Maps"
+slug: "autoregressive-video-forcing-and-flow-maps"
+review_status: "draft_awaiting_meaning_review"
+claims_allowed: false
+---
 
-- `review_status`: `draft_awaiting_meaning_review`
-- `claims_allowed`: `false`
-- **Evidence Scope:** Grounded strictly in verified local sources inside `upenn-cis6280-world-models-concepts-research`:
-  - `raw-material/extracted/lecture-11-dreamer-diffusion-flow-matching.txt` (61 slides)
-  - `raw-material/extracted/lecture-12-video-diffusion-models.txt` (61 slides)
-  - `raw-material/extracted/lecture-13-video-world-models-fast-sampling.txt` (68 slides)
-  - `raw-material/extracted/lecture-14-fast-sampling-interactive-world-models.txt` (70 slides)
-  - `raw-material/extracted/special-topic-normalizing-flows-world-models.txt` (90 slides)
+# Autoregressive Video Forcing and Fast Flow Maps
 
-**Why does a video generator that looks sharp when fed real past frames fall apart when it must feed on its own predictions, and why does fixing that drift still leave it too slow for live control?**
+Offline video generators create crisp short clips, yet they fail when steered as live interactive world simulators. Two linked limits break them. Small frame errors compound over time, and multi-step denoising takes too long per frame. This survey traces Lectures 11 through 14 and the normalizing-flows special topic.
 
-## 1. Twin Bottlenecks of Interactive Video World Models
-Turning a bidirectional video diffusion model (U-Net or DiT with full $O(T'^2 S^2)$ or factorized $O(T' S^2 + S T'^2)$ space-time attention, Lecture 12) into a live interactive world simulator hits two coupled walls:
-1. **Exposure Bias and Compounding Drift (Feedback / Delay):** Training under Teacher Forcing always feeds spotless ground-truth past frames. Because the generator never practices recovering from its own small mistakes during training, errors compound rapidly during live step-by-step rollouts. In `lab02_video_self_forcing`, Teacher Forcing reaches a 50-step rollout error of `4.2374`.
-2. **Multi-Step Sampling Latency (Waiting / Movement):** Standard denoising and flow integration require dozens of sequential neural evaluations per video chunk, violating real-time interactive frame budgets.
+Verified local sources:
+- `raw-material/extracted/lecture-11-dreamer-diffusion-flow-matching.txt`
+- `raw-material/extracted/lecture-12-video-diffusion-models.txt`
+- `raw-material/extracted/lecture-13-video-world-models-fast-sampling.txt`
+- `raw-material/extracted/lecture-14-fast-sampling-interactive-world-models.txt`
+- `raw-material/extracted/special-topic-normalizing-flows-world-models.txt`
+- `data/exports/lab-verification-results.json` (`lab02_video_self_forcing`)
 
-## 2. Stabilizing Step-by-Step Video Rollouts
-Lectures 13 and 14 trace the progression from Teacher Forcing to stable long-horizon interactive rollouts:
-- **Diffusion Forcing:** Assigns independent per-position noise levels during training so the model learns to denoise future frames conditioned on noisy, imperfect history.
-- **Self Forcing:** Trains causally with a rolling key-value cache on the model's own self-generated rollout prefixes and random denoising exits. It supervises sequence realism using distribution-matching shortcut objectives (DMD/DMD2 reverse KL score difference $s_\phi - s_T$, Drifting batch local mean difference, and FD-Loss). In `lab02_video_self_forcing`, Self Forcing cuts 50-step drift from `4.2374` down to `0.3806`.
-- **Causal Forcing and Self-Forcing++:** Causal Forcing corrects hidden future-noise averaging under bidirectional paired regression; Self-Forcing++ supervises random $K$-chunk windows drawn from much longer $L \gg K$ self-rollouts so stability extends beyond the teacher clip horizon.
+## Why do offline video diffusion models break when steered interactively?
 
-## 3. Fast Few-Step Sampling and Exact-Likelihood Normalizing Flows
-- **Trajectory-Based Shortcut Training (Lecture 13):** Progressive Shortcut Training, Reflow, Flow Maps $F_{s,t}$, BOOT, $\pi$-Flow, Consistency Models, and MeanFlow / iMF ($u = v + (t-s) du/ds$ via Jacobian-vector products) collapse 50-step integration paths into 1 to 4 direct jumps. In `lab02_video_self_forcing`, a 2-step Flow Map reaches `0.0064` error, outperforming 50-step Euler (`0.02`) in 25x fewer steps while 2-step Euler degrades to `0.5183`.
-- **Normalizing Flows as World Models (Special Topic, 90 slides):** Step-by-step invertible attention flows (TARFlow, STARFlow FID `2.40`, STARFlow-V VBench `78.67/79.70`, STARFlow2) restore exact continuous log-likelihood via triangular Jacobians and noise-augmented Tweedie denoising. In NFWM, inverse-dynamics geometry shaping lifts Push-T success from `34%` to `86%` and achieves `0.97` 6-step collision readout on Flappy Bird (compared to `0.05–0.07` baselines).
+Lecture 12 explains how standard video diffusion models process an entire clip at once. They use U-Nets or Diffusion Transformers across space and time. Full space-time attention links every patch in every frame at $O(T'^2 S^2)$ cost.
 
-## 4. What Evidence Does Not Establish
-Local lecture slides verify fast-sampling shortcut training and Self-Forcing stability over extended clips, but note that 2D key-value-cached video rollouts still lose 3D object permanence once scenes rotate out of the finite context window.
+Factorized attention splits space and time to $O(T' S^2 + S T'^2)$ cost. Both designs assume the full clip is fixed in advance. An interactive world model cannot read future frames because the user has not chosen future actions yet.
+
+It must generate frames causally, one chunk at a time, as new commands arrive. Switching an offline bidirectional generator to causal rollout hits two strict limits.
+
+First, training always showed spotless ground-truth past frames. The model fails when fed its own slightly flawed outputs. Second, standard diffusion or flow ordinary differential equations need dozens of sequential passes per chunk. Those twin limits are feedback drift and waiting delay.
+
+## Why does Teacher Forcing cause compounding drift during long rollouts?
+
+Under Teacher Forcing, a causal model predicts frame $t+1$ from spotless ground-truth frames $1$ through $t$. Training runs fast and looks stable because every input prefix is exact. At inference time, however, no ground-truth future exists.
+
+The model must condition on its own previous predictions instead. Even a tiny blur or shifted edge in frame `5` pushes the input slightly off the clean training distribution.
+
+The model has never practiced recovering from its own mistakes. Frame `6` therefore carries a larger mistake. Over dozens of frames, error compounds rapidly, a failure called exposure bias.
+
+Lab 02 (`lab02_video_self_forcing`) measures this feedback limit across a 50-step autoregressive rollout. A model trained under Teacher Forcing drifts to a step-50 error of `4.2374`. If training inputs matched deployment inputs perfectly, exposure bias would vanish and step-50 error would stay small.
+
+## Why does Diffusion Forcing add independent noise to every frame position?
+
+Lecture 13 introduces Diffusion Forcing as a structural fix for exposure bias. Standard training gives every frame in a clip the same noise level. Diffusion Forcing instead assigns an independent noise level to each time position.
+
+During training, the model must denoise a future frame while conditioning on past frames that are partly noisy. This teaches the generator to expect imperfect history rather than spotless ground-truth prefixes.
+
+When deployed autoregressively, the model handles its own slightly flawed past frames the same way it handled noisy history in training. It continues denoising forward without treating small past errors as severe shocks.
+
+A direct disproof test compares Diffusion Forcing against uniform-noise training on 50-step rollouts. If independent per-position noise did not teach error recovery, both models would drift at the same rate.
+
+## Why do Self Forcing and Self-Forcing++ train on cached self-rollouts?
+
+Even with independent per-frame noise, random Gaussian noise does not match a generator's real autoregressive errors. Lecture 14 introduces Self Forcing to close that remaining feedback gap. During training, the causal model generates its own rollout prefixes using a rolling key-value cache and random denoising exit steps.
+
+No paired pixel target exists for a free-running rollout. Self Forcing therefore supervises sequence realism through distribution matching. Methods include Distribution Matching Distillation, or DMD and DMD2, which use the reverse KL score difference $s_\phi - s_T$.
+
+Related objectives include Drifting, which uses batch local mean differences, and FD-Loss. Causal Forcing further removes hidden future-noise averaging that leaks into bidirectional paired regression.
+
+Self-Forcing++ extends stability well past the teacher's short clip length $K$. It runs much longer self-rollouts of length $L \gg K$ and supervises random $K$-chunk windows drawn from inside them.
+
+In Lab 02 (`lab02_video_self_forcing`), switching from Teacher Forcing to Self Forcing cuts step-50 rollout error from `4.2374` down to `0.3806`. That is an eleven-fold reduction in compounding drift.
+
+## Why do 50-step ODE samplers miss live frame budgets, and how do Flow Maps help?
+
+Solving a diffusion or flow-matching ordinary differential equation with small Euler steps keeps integration error low. However, every single step requires a full neural network pass. Running `50` sequential passes per chunk causes multi-second lag that breaks live control. The root limit is waiting time inside sequential integration.
+
+Lecture 13 surveys trajectory-based distillation methods that compress curved paths into `1` to `4` direct jumps. Progressive Distillation halves step counts repeatedly. Reflow straightens transport paths.
+
+Flow Maps $F_{s,t}$, BOOT, $\pi$-Flow, Consistency Models, and MeanFlow learn the average velocity across a wide time jump directly. In particular, iMF enforces $u = v + (t - s) du/ds$ using Jacobian-vector products.
+
+Lab 02 (`lab02_video_self_forcing`) verifies this numerical trade-off. A 50-step Euler solver reaches a low error of `0.02`. Cutting plain Euler to `2` steps blows error up to `0.5183`.
+
+A 2-step Flow Map reaches `0.0064` error while using `25x` fewer sequential steps than 50-step Euler. That proves direct jump distillation preserves accuracy without paying fifty-step latency.
+
+Teacher-bounded distillation still carries one clear limit. Any physical error inside the multi-step teacher passes straight into the fast student.
+
+## Why do normalizing flows offer an alternative path for video world models?
+
+The 90-slide Special Topic studies autoregressive Transformer normalizing flows as an exact-likelihood alternative to diffusion. TARFlow, STARFlow, STARFlow-V, and STARFlow2 stack invertible blocks with triangular Jacobians. That structure computes exact continuous log-likelihood in one pass.
+
+Training with calibrated noise augmentation and a Tweedie denoising output step stabilizes learning on image manifolds. These invertible models now match strong visual benchmarks.
+
+STARFlow reaches an image `FID` of `2.40`. STARFlow-V reaches `VBench` scores of `78.67` and `79.70` under compute-optimal scaling.
+
+With inverse-dynamics geometry shaping in Normalizing Flow World Models, Push-T success climbs from `34%` to `86%`. On Flappy Bird, 6-step collision readout hits `0.97` compared to `0.05` to `0.07` for baselines.
+
+## Why do fast, stable 2D video rollouts still forget objects outside their cache?
+
+Local lecture slides verify that Self Forcing stabilizes long 2D video clips. They also verify that Flow Maps cut `50` steps down to `1` to `4` steps. Yet they mark a clear geometric limit that forcing and distillation cannot fix alone.
+
+A causal 2D video model stores scene memory inside a finite rolling key-value cache. Once a camera rotates `360` degrees, old frames drop out of that cache.
+
+When an object leaves the finite context window, the 2D generator has no persistent 3D state to consult. When the camera turns back, the room layout or object position can drift.
+
+A simple test confirms this limit. Pan a camera `360` degrees around a room and check whether objects return to their exact starting pixels. Keeping object permanence across wide camera motion requires explicit 3D and 4D spatial geometry.
