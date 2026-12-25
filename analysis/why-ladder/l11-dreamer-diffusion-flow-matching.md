@@ -1,61 +1,95 @@
+---
+title: "From Dreamer Latent Rollouts to Diffusion and Flow Matching World Models"
+review_status: "draft_awaiting_meaning_review"
+claims_allowed: false
+source: "raw-material/extracted/lecture-11-dreamer-diffusion-flow-matching.txt"
+sha256: "d4e564c9e5dfbaa6f51e1bf377c115f48d0919a14c0e387a5805530e49c10657"
+inspection_scope: "complete_source_read"
+---
+
 # From Dreamer Latent Rollouts to Diffusion and Flow Matching World Models
 
-> **Review status:** `draft_awaiting_meaning_review` | **Claims allowed:** `false`
+Planning every move from scratch takes too long. Turning pure static into a sharp scene in one leap also fails. Both problems hit the same wall of sequential waiting and movement cost.
 
-## Provenance
+## Why Does Searching From Scratch at Every Step Break Down?
 
-- **Packet ID:** `course_concept:cis6280-l11-dreamer-diffusion-flow-matching`
-- **Kind:** `course_concept`
-- **Source:** `raw-material/extracted/lecture-11-dreamer-diffusion-flow-matching.txt`
-- **SHA-256:** `d4e564c9e5dfbaa6f51e1bf377c115f48d0919a14c0e387a5805530e49c10657`
-- **Inspection scope:** `complete_source_read`
+An online planner tests many action chains inside a learned world model. Before each move, it scores hundreds of imagined futures. It then runs the first step and throws the rest away.
 
-## 5-Rung Why-Ladder
+That search repeats heavy work at every single tick. A real robot cannot pause for long searches between moves. In `lab06_horizon_myopia_dreamer`, online CEM search burns 45,000 rollout steps per tick.
 
-1. **What changed:** Dreamer replaces repeated online action search with a reusable actor-critic trained inside short RSSM imaginations using a tail-value predictor V_psi(x_H) and reparameterized dynamics gradients; in parallel, generative modeling moves from one-shot VAEs to progressive noise-to-data chains (DDPM), deterministic skip-level sampling without retraining (DDIM), and continuous velocity-field regression along straight noise-to-data pairs (Flow Matching).
-2. **Why it helps:** In Dreamer, adding a tail-value estimate covers rewards past the rollout cutoff H, and differentiating returns through reparameterized actions and transitions propagates exact local action-to-return sensitivity into a reusable policy instead of re-searching from scratch at every step; in DDIM and Flow Matching, removing fresh per-step noise and learning a continuous motion field lets a single initial noise draw follow a deterministic path with far fewer network evaluations.
-3. **Why that matters (waiting or movement limit):** Repeatedly searching action sequences at every decision step or taking hundreds of tiny random reverse denoising steps burns sequential compute and wall-clock time before a usable action or clean observation appears; amortizing behavior into a policy and turning noisy random walks into directed deterministic motion directly reduces this sequential waiting and movement cost.
-4. **Simple picture:** Instead of redrawing a full travel route from scratch at every street corner, a driver memorizes good turn habits and a map of remaining trip time; similarly, instead of shuffling randomly through a blizzard one inch at a time, a hiker follows a steady compass arrow straight toward camp.
-5. **Disproof test:** If a short-horizon Dreamer actor without a tail-value predictor matched full-horizon returns, or if taking large deterministic DDIM or Flow Matching steps produced the same sample quality as small steps even on sharply curved conditional velocity fields, the claimed mechanisms would fail.
+Dreamer removes that repeated wait. It trains a reusable policy network inside its world model. At run time, the policy picks an action in 1 forward pass.
 
-## MML Layer 1 — Everyday Words First
+## Why Do Short Imagined Rollouts Mislead a Learner Without a Value Guess?
 
-- **Everyday words:** `sketch`, `static`, `guide`, `path`, `guess`
-- **Question & purpose:** Why can we neither plan every move from scratch forever nor turn pure static into a sharp picture in one lucky leap?
-- **Plain answer:** Thinking ahead step by step is slow, so a short mental sketch stops before the game ends. A value guess fills in what happens after that cutoff, and a learned habit lets you act right away without searching again. Building a rich picture faces a matching wall: turning pure static into a clear scene in one jump is too hard. Instead, you learn a steady guide that nudges static along a smooth path toward a clean image. Once the starting static is picked, following that guide without fresh random bumps lets you take fewer steps along the path.
-- **Answer-changing condition:** If the mental model mispredicts future rewards, or if many different clean scenes pass through the same blurry middle point and bend the average path, short cuts and large steps will drift off target.
+Long imagined rollouts let tiny model errors pile up fast. So Dreamer stops each imagined rollout at a short cutoff $H$. Stopping early hides every reward that arrives after step $H$.
 
-## MML Layer 2 — Analogy, Boundary & Transfer
+To fix this blind spot, Dreamer trains a tail-value predictor $V_\psi(x_H)$. This predictor outputs one number estimating all rewards past the cutoff. Training blends the short rollout rewards with $V_\psi(x_H)$ into a return target $G_t$.
 
-- **Familiar situation:** Consider an artist restoring a heavily speckled photograph while also learning to drive a familiar commute. At first the driver checks a map at every turn, which wastes time; after practice, a quick glance at the road triggers the right turn and a rough sense of remaining travel time. Likewise, the artist removes heavy static in stages, and once the clean-up direction is clear, takes larger confident brush strokes instead of tiny jittery dabs.
-- **What the analogy does NOT preserve:** The analogy hides that in Flow Matching, straight training lines between random static and real photos still average into curved generation paths whenever multiple pairs cross the same middle point, and in Dreamer, gradients flow backward through the imagined model while holding the model weights frozen.
-- **Unfamiliar transfer puzzle:** A warehouse robot planner currently runs 200 simulated delivery rollouts before every single turn, and its synthetic floor-map generator takes 1,000 tiny random-noise refinement steps to produce one plausible obstacle layout. How do you speed up both loops without losing long-term delivery quality or layout variety?
-- **Same mechanism:** Both bottlenecks come from paying repeated sequential movement cost at decision or generation time; amortizing search into a value-backed policy removes per-turn search, and switching to deterministic skip-step updates or a velocity field shifts randomness to the initial draw so fewer sequential evaluations are needed.
+In `lab06_horizon_myopia_dreamer`, horizon $H = 2$ without $V_\psi(x_H)$ picks Plan A (score 5.0) over Plan B (score 0.0). Adding the tail value flips the choice to Plan B (score 8.1 vs 5.0). One simple guess lets a short sketch respect long payoffs.
 
-### Transfer Rubric
+True episode termination still differs from the artificial rollout cutoff $H$ (pp. 29–30). When a real episode ends early, future reward truly drops to zero. When a rollout only hits cutoff $H$, $V_\psi(x_H)$ carries the remaining value forward.
 
-- **Strong:** Identifies both amortizing per-turn search with a reusable policy plus a tail-value estimate for truncated rollouts, and replacing per-step random noise with a deterministic path or velocity field where initial noise alone supplies diversity.
-- **Partial:** Suggests cutting the rollout horizon or taking fewer refinement steps directly, but misses the tail-value cutoff bias or assumes fresh noise at every step is required for diverse layouts.
-- **Misconception:** Claims that predicting the clean layout in one step automatically removes the need for multi-step refinement, or that training on straight noise-to-data lines guarantees straight generation paths.
+## Why Does Passing Gradients Through the World Model Beat Random Guessing?
 
-## MML Layer 3 — Precise Terms & Evidence
+A policy must learn which action tweaks raise future reward. Score-function methods try random tweaks and check which runs scored high. That trial-and-error signal gets noisy when actions have many dimensions.
 
-| Formal term | Everyday anchor |
-|---|---|
-| **Value Model V_psi(x_H) and Return Target G_t** | The single-number guess of remaining future reward after a short imagined sketch ends, combined with predicted rewards inside the rollout to form a fixed regression target. |
-| **Reparameterized Dynamics Gradient** | Holding the random draw fixed so the imagined return can be differentiated backward through the action and frozen world model to update only the policy weights. |
-| **DDPM Reverse ELBO and Noise Prediction** | Training a shared denoiser to match the tractable clean-conditioned Gaussian reverse mean across corruption levels, simplified to predicting the added noise. |
-| **Deterministic DDIM Sampling (eta = 0)** | Keeping the same single-level noisy distributions while removing fresh per-step noise so a chosen shorter subsequence of steps generates diverse outputs from the initial draw alone. |
-| **Conditional Flow Matching (CFM)** | Regressing a continuous velocity field v_theta(r_tau, tau) onto straight noise-to-data displacements (y - z) so Euler integration moves static to data along a learned path. |
+Dreamer uses a direct path called a reparameterized dynamics gradient. It holds the random noise draw fixed during an imagined rollout. It also freezes the world model and value weights.
 
-### Evidence Boundaries
+Math derivatives then flow backward through the imagined states into the policy. Each rollout shows how a tiny action shift changes future reward. That direct signal trains the policy far faster than blind trials.
 
-- **Boundaries:** The lecture establishes the mathematical derivations and conceptual trade-offs of Dreamer, DDPM, DDIM, and Flow Matching from Hafner et al. (2020), Ho et al. (2020), Song et al. (2020), and Lipman et al. (2023); it explicitly notes that Dreamer prediction errors corrupt both critic and actor targets (p. 28) and defers connecting diffusion and flow matching directly into interactive video world models to later lectures (p. 61).
-- **Verification script:** `none`
-- **Source spans:**
-  - Pages 7-15: Return R_t, rollout cutoff H, tail value V_psi(x_H), computed target G_0, and value regression loss L_V(psi) = E[1/2 (V_psi(x_t) - sg(G_t))^2].
-  - Pages 17-24: Reusable actor-critic vs. per-decision CEM, score-function vs. dynamics gradient, fixed theta/psi with active action derivatives, and reparameterization for tanh Gaussian actions and RSSM prior transitions.
-  - Pages 29-30: Dreamer Figure 4 horizon sensitivity with and without value prediction, and true episode termination vs. rollout cutoff H.
-  - Pages 32-46: Hierarchical VAE view of DDPM, Gaussian forward marginal y_j = sqrt(alpha_bar_j) y_0 + sqrt(1 - alpha_bar_j) epsilon, tractable reverse posterior q(y_{j-1} | y_j, y_0), ELBO weighted mean MSE, and equivalent mu/epsilon/x_0/v parameterizations.
-  - Pages 47-52: DDIM non-unique cross-level coupling, deterministic eta = 0 update reusing predicted clean and noise components, and shorter subsequence sampling without retraining.
-  - Pages 53-60: Flow Matching velocity ODE dr_tau/dtau = v_theta(r_tau, tau), linear interpolation r_tau = (1 - tau)z + tau y, CFM objective E||v_theta(r_tau, tau) - (y - z)||^2, conditional expectation v*(r, tau) = E[y - z | r_tau = r], and curved trajectories from straight training pairs.
+## Why Can't a Generator Turn Pure Static Into a Sharp Scene in One Jump?
+
+Generating a sharp picture from random static is a hard one-step map. Many different clean photos sit equally close to the same blurry middle. Asking one network to jump straight to a clean scene causes averaging blur.
+
+Diffusion models (DDPM, Ho et al. 2020) split that leap into small steps. Forward corruption slowly adds Gaussian static $\epsilon$ to a clean image $y_0$. The reverse network learns one modest job: predict the added static at each level.
+
+Small reverse steps keep each local update close to a simple bell curve. Every pass removes a tiny layer of static. Repeating that simple cleanup turns pure noise into sharp detail.
+
+## Why Do Deterministic Paths and Velocity Fields Need Far Fewer Steps?
+
+Standard DDPM adds fresh random static at every reverse step. That extra jitter forces hundreds of tiny cleanup passes. Each pass costs one full network call, so generation stays slow.
+
+DDIM (Song et al. 2020) keeps the trained weights but sets fresh noise to zero ($\eta = 0$). All sample variety now comes from the single starting noise draw. Because the reverse path is deterministic, the sampler skips levels without retraining.
+
+Flow Matching (Lipman et al. 2023) moves this idea to continuous time. Training draws straight pairs $r_\tau = (1 - \tau)z + \tau y$ from static $z$ to data $y$. A network learns a velocity field $v_\theta(r_\tau, \tau)$ pointing along $(y - z)$. Following that steady guide moves static to data in far fewer steps.
+
+## Why Do Straight Training Lines Still Produce Curved Paths?
+
+Straight training pairs do not guarantee straight generation paths. Many different static-to-photo pairs cross the exact same blurry middle state $r_\tau$.
+
+At that crossing, the best velocity is the average $v^*(r, \tau) = \mathbb{E}[y - z \mid r_\tau = r]$. As noise clears, fewer clean photos remain reachable, so the average direction bends. That bend caps step size. In `lab02_video_self_forcing`, 50 Euler steps reach 0.02 error, while 2 large steps jump to 0.5183.
+
+## Why Do Both Loops Fail If the Learned Model Drifts?
+
+Neither shortcut works when the underlying model is badly wrong. In Dreamer, prediction errors corrupt both the value target and the actor gradient (p. 28). If the world model invents fake rewards, the policy learns useless habits.
+
+In Flow Matching, sharply curved crossings force smaller steps or extra distillation. When many clean scenes share one blurry midpoint, large deterministic jumps drift off the manifold. Knowing when a shortcut breaks matters as much as the shortcut itself.
+
+## A Concrete Worked Example
+
+Picture a warehouse robot picking delivery turns while a map tool draws aisle layouts. Running 200 simulated rollouts before every turn stalls the robot at every corner. Training a value-backed policy inside short imaginations lets it turn in 1 pass.
+
+Meanwhile, drawing a floor map with 1,000 noisy steps stalls every test batch. Switching to deterministic DDIM skips or a Flow Matching field cuts per-step jitter. The starting static draw still gives layout variety with far fewer passes.
+
+Notice the shared limit in both loops. Each loop pays a sequential movement cost before producing one useful output. Amortized policies and deterministic velocity fields cut that wait without erasing long-term quality or variety.
+
+## Plain-Word Glossary
+
+- **Value Model $V_\psi(x_H)$:** A single-number guess of remaining reward after a short rollout stops.
+- **Reparameterized Dynamics Gradient:** Holding random draws fixed so reward derivatives flow through frozen dynamics.
+- **DDPM:** Progressive reverse cleanup trained to predict added Gaussian static at each noise level.
+- **Deterministic DDIM ($\eta = 0$):** Reusing trained weights with zero fresh per-step noise to skip steps.
+- **Conditional Flow Matching:** Learning a continuous velocity field along straight noise-to-data pairs $(y - z)$.
+
+## What Would Prove This Explanation Wrong?
+
+First, train a short-horizon Dreamer actor without a tail-value predictor $V_\psi(x_H)$. If it matches full-horizon returns on delayed-reward tasks, the cutoff claim fails.
+
+Second, take large deterministic DDIM or Flow Matching steps on sharply curved velocity fields. If large steps match small-step quality without extra training, path curvature is not the speed wall.
+
+## Sources and Boundaries
+
+- **Source:** `raw-material/extracted/lecture-11-dreamer-diffusion-flow-matching.txt` (Hafner et al. 2020; Ho et al. 2020; Song et al. 2020; Lipman et al. 2023).
+- **Spans:** Pages 7–15 (tail value, targets $G_t$); pages 17–24 (actor-critic, dynamics gradients); pages 29–30 (horizon sensitivity); pages 32–46 (DDPM); pages 47–52 (DDIM); pages 53–60 (Flow Matching).
+- **Labs:** `lab06_horizon_myopia_dreamer` and `lab02_video_self_forcing` in `data/exports/lab-verification-results.json`.
+- **Boundaries:** Model errors corrupt both critic and actor targets (p. 28). Interactive video world models are deferred to later lectures (p. 61).

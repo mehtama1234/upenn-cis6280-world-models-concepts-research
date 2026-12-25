@@ -1,61 +1,76 @@
+---
+title: "World Models for Robotics II: VLAs and World Action Models"
+review_status: "draft_awaiting_meaning_review"
+claims_allowed: false
+source: "raw-material/extracted/lecture-18-world-models-for-robotics-ii.txt"
+sha256: "56511ee4961caaab5211975c1b14c9509061a70b5689a3ac502c1cddb4cc4f17"
+inspection_scope: "complete_source_read"
+---
+
 # World Models for Robotics II: VLAs and World Action Models
 
-> **Review status:** `draft_awaiting_meaning_review` | **Claims allowed:** `false`
+Predicting future video helps a robot learn what its moves do during training. Yet drawing a full future movie before every live move makes the robot wait while objects shift. Modern robot designs address this waiting-and-movement limit by separating training supervision from live control.
 
-## Provenance
+## Why Do Vision-Language-Action Policies Still Miss Physical Consequences?
 
-- **Packet ID:** `course_concept:cis6280-l18-robotics-vla-world-action-models`
-- **Kind:** `course_concept`
-- **Source:** `raw-material/extracted/lecture-18-world-models-for-robotics-ii.txt`
-- **SHA-256:** `56511ee4961caaab5211975c1b14c9509061a70b5689a3ac502c1cddb4cc4f17`
-- **Inspection scope:** `complete_source_read`
+A Vision-Language-Action (VLA) policy $\pi_\theta(A \mid o_t, g_t)$ maps camera views and text goals straight into robot commands. Early VLAs (RT-2, OpenVLA 7B on 970,000 Open X-Embodiment episodes) output discrete action tokens. Newer designs ($\pi_0$, $\pi_{0.5}$, $\pi_{0.7}$, GR00T N1.5) output continuous action chunks via flow matching, subtask plans, or future-feature loss (FLARE).
 
-## 5-Rung Why-Ladder
+Pure action imitation only trains the network to copy human commands. It never checks whether a block lifted cleanly, tipped over, or slipped out. Without visual outcome targets, policies can rely on brittle visual habits that break when contact shifts.
 
-1. **What changed:** Vision-Language-Action (VLA) policies (RT-2, OpenVLA, pi_0, pi_0.5, pi_0.7, GR00T N1.5) map camera views and language directly to action tokens or flow-matched action chunks, while World-Action Models (VERA, DreamZero, Dream-1, UWM, LingBot-VA, Fast-WAM) expand the target to jointly model future visual outcomes and actions p(a_t, o_{t+1} | o_t, g_t)—with Fast-WAM decoupling training from deployment so the policy learns from future video targets during training but skips future-video denoising at run time.
-2. **Why it helps:** Supervising a policy on paired future observations or features teaches its shared representation what physical changes follow each command and lets unified models like UWM and DreamDojo reuse action-free human or robot videos during training. Blocking action tokens from reading future-video tokens (as in Fast-WAM) or overlapping prediction with motor execution (as in LingBot-VA) eliminates the extra denoising wait before each robot move, cutting chunk latency from 810 ms to 190 ms on the authors' towel-folding setup while keeping the representation gains of video supervision.
-3. **Why that matters (waiting or movement limit):** While a robot waits for a video world model to denoise detailed future frames, the physical world keeps moving and contact geometry can change before the command arrives. Separating training-time video supervision from deployment-time action generation directly removes that decision-time waiting bottleneck without paying to synthesize unnecessary pixel detail at every control step.
-4. **Simple picture:** An apprentice cook studies cooking videos during prep to learn what a pan looks like after each stir. During real dinner service, though, the apprentice cannot pause for ten seconds before every stir to paint a full-color picture of the pan—the garlic would burn while they draw. The apprentice keeps the instincts learned from studying videos during training, and at service time simply glances at the pan and moves the spoon right away.
-5. **Disproof test:** Compare a Fast-WAM policy (video loss during training, direct action output at 190 ms) against an imagine-then-act WAM (denoising full future video at 810 ms) on dynamic manipulation tasks under the same wall-clock decision-time budget. If generating full future video frames before every action chunk yields higher task success and contact recovery despite the added wait time—and beats lighter 3D-point (PointWorld) or latent-feature (V-JEPA 2-AC) predictors at the same budget—then the waiting-time bottleneck claimed here is overstated.
+## Why Do World-Action Models Train on Future Video and Actions Together?
 
-## MML Layer 1 — Everyday Words First
+World-Action Models (WAMs) predict actions and future frames together: $p_\theta(a_{t:t+H-1}, o_{t+1:t+H} \mid o_t, g_t)$. Systems such as DreamZero, Dream-1, and LingBot-VA supervise both motor moves and camera outcomes. VERA splits the work into two stages: draw a visual plan first, then infer commands with a learned pixel-to-action Jacobian.
 
-- **Everyday words:** `movie`, `move`, `wait`, `practice`, `live`
-- **Question & purpose:** If predicting future video helps a robot learn what its moves do, why shouldn't the robot always dream up a full movie before every single move?
-- **Plain answer:** Watching how a scene changes after a push gives a robot rich clues during practice. It learns whether a block actually lifts when the fingers close or slips back onto the table. The catch is that drawing a full future movie takes time. While the robot sits still to wait for that movie to finish, real objects can slide or tip over. Newer robot designs split practice from live control. During practice, the robot learns from both the move and the next video frames. During live control, it skips drawing the movie and outputs the next move right away.
-- **Answer-changing condition:** If the scene stays completely still while the robot pauses to think, waiting for a visual plan can pay off. That holds when checking the movie prevents costly mistakes a fast reflex would miss.
+Joint modeling also lets robots reuse abundant action-free human and robot videos. A Unified World Model (UWM) assigns separate diffusion noise clocks to actions and video inside one network. One set of weights runs as a forward model, inverse model, policy, or action-free video predictor.
 
-## MML Layer 2 — Analogy, Boundary & Transfer
+## Why Does Generating Full Video Before Every Move Hurt Live Control?
 
-- **Familiar situation:** A tennis player studies slow-motion match videos during practice to learn how different swings curve the ball, but during a live match they react directly to the incoming ball rather than mentally replaying a full slow-motion clip before every swing.
-- **What the analogy does NOT preserve:** A human player cannot cleanly switch off mental imagery by masking one layer of neurons, whereas a model like Fast-WAM structurally blocks the action stream from reading future-video tokens so video generation can be dropped cleanly at run time.
-- **Unfamiliar transfer puzzle:** An autonomous warehouse forklift team adds a high-resolution video predictor to their steering model; during offline training it helps the model recognize pallet shifts, but on the live warehouse floor the forklift now brakes late and bumps racks.
-- **Same mechanism:** Just like imagine-then-act manipulation models that jump from 190 ms to 810 ms per chunk, generating high-resolution future frames on the live floor introduces a waiting bottleneck while the forklift is moving. Keeping video prediction as a training-only objective (or predicting compact 3D points/features instead of full pixels) removes the live delay.
+Denoising high-resolution future frames takes multiple heavy network passes. While the robot pauses to draw that movie, cloth shifts, blocks slide, and contact forces change. By the time the action arrives, the physical scene has moved on.
 
-### Transfer Rubric
+On Fast-WAM's towel-folding setup (slide 59), imagine-then-act video generation takes 810 ms per action chunk. In `lab04_wam_latency_sim2real`, adding 3 control ticks of 810 ms imagination delay pushes tracking cost to 2.062. A nominal VLA keeps cost at 0.1452.
 
-- **Strong:** Identifies that live video generation adds decision-time wait while the forklift keeps moving, and proposes decoupling training from deployment (keep future-video supervision in training, skip pixel generation at run time) or switching to compact 3D/feature predictions.
-- **Partial:** Notices that the video predictor is too slow for the live forklift, but suggests dropping video data completely from training instead of keeping it as a training-only learning signal.
-- **Misconception:** Assumes the late braking means the video predictor needs higher resolution or longer predicted clips to see the racks more clearly.
+## Why Does Fast-WAM Keep Video Learning in Training and Drop It Live?
 
-## MML Layer 3 — Precise Terms & Evidence
+Fast-WAM separates practice from live control cleanly. During training, it predicts both future video tokens and action chunks. Its shared visual backbone learns physical cause and effect from those video targets.
 
-| Formal term | Everyday anchor |
-|---|---|
-| **Vision-Language-Action Policy (VLA: RT-2, OpenVLA, pi_0, pi_0.5, GR00T N1.5)** | A robot policy pi_theta(A | o_t, g_t) that maps camera views and language instructions directly into discrete action tokens or flow-matched continuous action chunks. |
-| **World-Action Model (WAM: DreamZero, Dream-1, LingBot-VA)** | A model that jointly learns actions and their visual outcomes p_theta(a_{t:t+H-1}, o_{t+1:t+H} | o_t, g_t) so demonstrations supervise both what the robot did and what changed on camera. |
-| **Unified World Model (UWM)** | A single diffusion model with independent noise clocks for actions and video, allowing one set of weights to run as forward dynamics, inverse dynamics, a policy, or an action-free video predictor. |
-| **Inverse Dynamics from Visual Plans (VERA)** | Generating a target future video first and then using a robot-specific inverse model (such as a learned pixel-to-action Jacobian) to infer the commands that realize that motion. |
-| **Fast-WAM (Decoupled Video Training, Direct Action Inference)** | Training jointly on future video and actions while blocking the action head from reading future-video tokens, so deployment skips video denoising and runs at 190 ms instead of 810 ms. |
-| **Latent Feature World Models (DINO-WM, V-JEPA 2-AC)** | Forward models that predict compact visual feature grids instead of raw pixels, letting a planner score candidate commands by feature distance to a goal image. |
+Structurally, however, Fast-WAM blocks the action head from reading future-video tokens. Because live actions never read denoised future frames, deployment skips video generation completely. Chunk latency drops from 810 ms down to 190 ms on towel folding.
 
-### Evidence Boundaries
+In `lab04_wam_latency_sim2real`, that 190 ms direct WAM keeps cost at 0.0162 under a 0.45x friction shift. LingBot-VA takes a complementary path by overlapping video prediction with active motor execution.
 
-- **Boundaries:** The 190 ms vs. 810 ms latency numbers come specifically from Fast-WAM's towel-folding setup (slide 59), and the controlled video-loss ablation (slide 55) is reported specifically on RoboTwin 2.0 where gains were inconsistent under visual shifts; the lecture frames video generation at deployment as an open decision-time budget trade-off rather than a universal win.
-- **Verification script:** `none`
-- **Source spans:**
-  - Pages 3-18: VLA progression from discrete action tokens (RT-2, OpenVLA 7B on 970,000 Open X-Embodiment episodes) to continuous flow-matching action chunks (pi_0, pi_0.5 subtask prediction, pi_0.7 goal images, GR00T N1.5 with FLARE future-feature loss).
-  - Pages 19-28: Forward world models vs. WAMs (pi_WAM marginalizing over o_{t+1}) and VERA visual planning + inverse dynamics via learned pixel-action Jacobian.
-  - Pages 29-38: Joint video-action models (DreamZero, Dream-1 cross-embodiment IK, and UWM independent diffusion clocks supporting 4 inference modes and action-free video training).
-  - Pages 39-53: Video simulators for evaluation and data generation (DreamDojo checkpoint scoring, DreamGen synthetic demos) compared with 3D-point (PointWorld, PointWAM) and latent-feature (DINO-WM, V-JEPA 2-AC) planners.
-  - Pages 54-63: Fast-WAM (190 ms direct action chunk vs. 810 ms imagine-then-act on towel folding), RoboTwin 2.0 controlled ablation (helps on familiar clean tasks, inconsistent under visual changes), LingBot-VA overlapped execution, and the training-vs-deployment distinction.
+## Why Do Compact Latent or 3D Predictors Compete With Pixel Video Models?
+
+Offline video simulators work well for checkpoint scoring (DreamDojo) and synthetic demo creation (DreamGen). Live control faces a tighter time budget. Predicting compact feature grids (DINO-WM, V-JEPA 2-AC) or 3D point shifts (PointWorld, PointWAM) skips raw background pixels.
+
+A planner can score candidate moves directly by feature distance to a goal image. That runs far faster than denoising full color video.
+
+Training-time video losses are also not a guaranteed win. On the RoboTwin 2.0 ablation (slide 55), video supervision helped on familiar clean tasks. Under visual shifts, however, gains became inconsistent.
+
+## Why Can Waiting for a Visual Plan Still Pay Off in Static Scenes?
+
+Decision-time wait hurts most when objects slide, tip, or roll while the robot thinks. Suppose a scene stays completely still while the robot pauses. Then waiting 810 ms to check a visual plan can pay off if it avoids a costly grasp error.
+
+## A Concrete Worked Example
+
+Suppose a warehouse forklift team adds a high-resolution video predictor to its steering model. Offline, the video loss helps the model spot pallet tilts. On the live floor, however, the forklift brakes late and bumps racks.
+
+Live video denoising added waiting delay while the heavy forklift kept rolling. Keeping video prediction as a training-only loss removes that live wait. Switching live lookahead to compact 3D points or visual features also cuts delay while keeping physical awareness.
+
+## Plain-Word Glossary
+
+- **VLA Policy (RT-2, OpenVLA, $\pi_0$, GR00T N1.5):** Mapping camera views and text goals straight to action tokens or chunks.
+- **World-Action Model (WAM):** Jointly modeling actions and future camera outcomes during training or control.
+- **Unified World Model (UWM):** One diffusion network with separate noise clocks for actions and video.
+- **VERA:** Generating a target future video first, then inferring moves via a pixel-action Jacobian.
+- **Fast-WAM:** Training with future video while blocking action tokens from reading future-video tokens (190 ms vs 810 ms).
+- **Latent Feature World Models (DINO-WM, V-JEPA 2-AC):** Predicting compact visual feature grids instead of raw pixels.
+
+## What Would Prove This Explanation Wrong?
+
+Compare Fast-WAM (training-only video loss, 190 ms live actions) against an imagine-then-act WAM (810 ms future video) on dynamic tasks. Hold the wall-clock decision budget equal. If full live video denoising beats both Fast-WAM and compact 3D or feature planners despite the wait, this waiting-time claim is overstated.
+
+## Sources and Boundaries
+
+- **Source:** `raw-material/extracted/lecture-18-world-models-for-robotics-ii.txt`.
+- **Spans:** Pages 3–18 (VLA progression, OpenVLA 970,000 episodes, $\pi_0$–$\pi_{0.7}$, GR00T N1.5); pages 19–28 (WAMs, VERA); pages 29–38 (DreamZero, Dream-1, UWM); pages 39–53 (DreamDojo, DreamGen, PointWorld, DINO-WM, V-JEPA 2-AC); pages 54–63 (Fast-WAM, RoboTwin 2.0, LingBot-VA).
+- **Labs:** `lab04_wam_latency_sim2real` in `data/exports/lab-verification-results.json`.
+- **Boundaries:** The 190 ms vs 810 ms latencies come from Fast-WAM's towel-folding setup (slide 59). The ablation comes from RoboTwin 2.0 (slide 55). Live video generation remains an open budget trade-off.

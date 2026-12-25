@@ -1,60 +1,88 @@
+---
+id: "course_concept:cis6280-l04-state-space-models-belief-inference"
+title: "State-Space Models and Belief Inference: Tracking Hidden Reality from Noisy Clues"
+source: "raw-material/extracted/lecture-04-state-space-models.txt"
+sha256: "5cbd543f906800e104f4aaaea1d145b5d5ce2b1b0369c1f747736579685f8d3b"
+inspection_scope: "complete_source_read"
+review_status: "draft_awaiting_meaning_review"
+claims_allowed: false
+---
+
 # State-Space Models and Belief Inference: Tracking Hidden Reality from Noisy Clues
 
-> **Review status:** `draft_awaiting_meaning_review` | **Claims allowed:** `false`
+One noisy sensor reading cannot reveal hidden motion. Knowing where a cart sits right now says nothing about its speed. State-space models solve this partial-information problem by combining motion rules with a sequence of noisy clues.
 
-## Provenance
+## Why Separate the Hidden World State from the Sensor Observation?
 
-- **Packet ID:** `course_concept:cis6280-l04-state-space-models-belief-inference`
-- **Kind:** `course_concept`
-- **Source:** `raw-material/extracted/lecture-04-state-space-models.txt`
-- **SHA-256:** `5cbd543f906800e104f4aaaea1d145b5d5ce2b1b0369c1f747736579685f8d3b`
-- **Inspection scope:** `complete_source_read`
+A State-Space Model, or SSM, separates hidden reality from noisy measurements. The hidden state `s_t` holds every physical detail needed to predict the next state given action `a_t`. That rule is the Markov property: older states add no extra information once `s_t` is known.
 
-## 5-Rung Why-Ladder
+The observation `o_t` is the noisy clue our sensor reports, such as a jittery position reading or camera image. Three probability laws define the full model:
 
-1. **What changed:** A State-Space Model (SSM) explicitly separates the hidden Markov world state s_t from noisy observations o_t via three probability laws—initial p(s_0), transition p(s_{t+1} | s_t, a_t), and observation p(o_t | s_t)—and maintains a recursive posterior belief p(s_t | h_t) updated by alternating dynamics prediction and Bayesian sensor correction (exact Kalman filtering for LGSSMs and finite-sum filtering for HMMs).
-2. **Why it helps:** Tracking both the estimated state mean and its full uncertainty covariance (especially the off-diagonal cross-covariance between observed and hidden variables) lets a single noisy position reading update an unmeasured variable like velocity, while preventing the estimator from over-trusting either a noisy sensor or a drifting prediction.
-3. **Why that matters (information limit):** A single sensor reading leaves hidden state variables structurally underdetermined (one position measurement fits every possible velocity), so only fusing temporal dynamics with sequential noisy observations overcomes the partial-information limit when the system is observable.
-4. **Simple picture:** Tracking a ship in thick fog with only brief radar blips of its location works because comparing where the blip landed against where your speed guess predicted lets you correct both its location and its hidden speed at the same time.
-5. **Disproof test:** Take a 1D moving object whose sensor reports only noisy position; if setting the position-velocity cross-covariance to zero or discarding past observations estimates velocity and future position just as accurately as the full Kalman predict-correct recursion, the belief-inference mechanism is disproved.
+- Initial law `p(s_0)`: where the hidden state starts.
+- Transition law `p(s_{t+1} | s_t, a_t)`: how physics and actions move the hidden state.
+- Observation law `p(o_t | s_t)`: how the hidden state produces noisy clues.
 
-## MML Layer 1 — Everyday Words First
+Keeping `s_t` and `o_t` separate stops the agent from mistaking sensor noise for physical motion.
 
-- **Everyday words:** `hidden`, `clue`, `guess`, `surprise`, `spread`
-- **Question & purpose:** How can an agent keep track of hidden motion like speed when its sensor only gives noisy clues about position?
-- **Plain answer:** One noisy clue about where an object sits cannot tell you how fast it is moving. To track hidden motion, an agent keeps both a best guess and a spread showing how unsure it is. After each move, it uses its motion rules to predict the next spot and grow the spread. When a new clue arrives, the gap between the clue and the prediction is a surprise. Because position and speed move together over time, that single position surprise updates both the guessed position and the hidden speed, shrinking the spread.
-- **Answer-changing condition:** If the hidden variable never affects any future sensor reading, no sequence of clues can ever reveal it, and if the dynamics split into separate branches, one single bell-shaped spread can land between them.
+## Why Does One Sensor Reading Leave Hidden Motion Underdetermined?
 
-## MML Layer 2 — Analogy, Boundary & Transfer
+This exposes a root information limit. Suppose a cart moves along a straight line with hidden position `p_t` and hidden speed `v_t`. Our sensor only reports noisy position `o_t = p_t + noise`.
 
-- **Familiar situation:** You try to follow a runner on a misty track by glancing at the stopwatch only when they pass each corner; if they arrive earlier than expected, you update both where they are now and your estimate of their hidden running pace.
-- **What the analogy does NOT preserve:** In the linear-Gaussian Kalman filter, the motion and sensor rules are strictly linear and the uncertainty spread stays a single symmetric bell shape, whereas real camera images depend nonlinearly on lighting and occlusion and real contacts can split future paths into multiple separate branches.
-- **Unfamiliar transfer puzzle:** A battery management chip can only measure noisy terminal voltage every second, not the hidden internal temperature or true charge level directly. How can the chip track hidden charge and temperature over time, and what happens if voltage is completely unaffected by temperature?
-- **Same mechanism:** Just as position measurements reveal hidden velocity through coupled dynamics over multiple steps, sequential voltage readings reveal hidden charge and temperature only if those hidden variables leave a coupled trace in future voltage (observability).
+One single position reading fits every possible speed. That is structural ambiguity, not just measurement noise. Even a noise-free position reading at one instant cannot reveal speed.
 
-### Transfer Rubric
+Two readings taken at consecutive steps break the tie. Comparing `o_1` with `o_0` shows how far the cart moved. In linear systems, the observability matrix `O_H` stacks sensor and motion matrices across `H` steps. When `O_H` has full column rank `n`, a noise-free window uniquely identifies the starting hidden state. For 1D position and speed, two steps give `rank(O_2) = 2`, making speed observable.
 
-- **Strong:** Explains the predict-correct loop using coupled dynamics and cross-uncertainty to update hidden charge/temperature from voltage surprises, and states that if temperature leaves no trace in voltage, it fails observability and remains permanently ambiguous.
-- **Partial:** Describes averaging multiple voltage readings to reduce sensor noise, but misses how dynamics couple hidden variables to observed ones or why uncoupled variables cannot be recovered.
-- **Misconception:** Assumes a single instantaneous voltage reading is enough to read off all hidden internal states directly once sensor noise is filtered out.
+## Why Must a Filter Track Uncertainty Spread Alongside Its Best Guess?
 
-## MML Layer 3 — Precise Terms & Evidence
+Keeping only one point guess leaves the agent blind to trust levels. Should it trust its motion prediction or the fresh noisy reading? A Bayesian belief filter tracks a full probability distribution `p(s_t | h_t)` over the hidden state given past history.
 
-| Formal term | Everyday anchor |
-|---|---|
-| **Markov world state (s_t)** | A complete internal state summary such that, once known along with the next action, earlier states add no extra information for predicting the next state. |
-| **Observability matrix (O_H)** | The stacked linear sensor-and-dynamics test checking whether a noise-free window of observations uniquely determines the starting hidden state (requires full column rank n). |
-| **Kalman filter (predict-correct recursion)** | The exact closed-form Gaussian belief update that propagates mean and covariance through linear dynamics, then corrects both using the innovation residual weighted by the Kalman gain K = P^- C^T S^-1. |
-| **Cross-covariance (P_vp^-)** | The off-diagonal link measuring how predicted position error and velocity error move together, which enables a position-only sensor to update the hidden velocity estimate. |
-| **Sequence negative log-likelihood (NLL)** | The learning objective summing normalized prediction error (nu_t^T S_t^-1 nu_t) and predictive width (log |S_t|) across the Kalman forward pass, optimized via direct gradients or EM. |
+In a Linear-Gaussian State-Space Model (LGSSM), that belief is a Gaussian with mean and covariance `P`. The Kalman filter updates this belief in two alternating steps:
 
-### Evidence Boundaries
+- Predict: advance mean and covariance using linear motion, adding process noise `Q` as uncertainty grows.
+- Correct: subtract the predicted observation from the new reading `o_t` to form the innovation residual `nu_t`.
 
-- **Boundaries:** The lecture derives exact recursive inference and marginal-likelihood learning for LGSSMs (and finite-sum filtering for HMMs) while explicitly bounding where exact Kalman filtering breaks down: non-Markov state choices, nonlinear contact/image maps, and multimodal futures where a single Gaussian places its mean on an implausible trajectory.
-- **Verification script:** `none`
-- **Source spans:**
-  - Pages 3-12: Simulator state s_t vs camera observation o_t, Markov state vs contextualized representation z_t, SSM three probability laws, LGSSM linear-Gaussian equations, and the 1D position-velocity example (A, B, C matrices) plus the three operations (Model, Inference, Learning).
-  - Pages 13-17: Structural ambiguity vs estimation uncertainty, noise-free observability test, 1D two-observation proof (rank(O_2) = 2), and general observability matrix O_H full column rank condition.
-  - Pages 18-36: Generic Bayesian predict-correct recursion, exact Kalman filter derivation (mean propagation, covariance AP A^T + Q, joint state-observation Gaussian, optimal gain K_KF = P^- C^T S^-1 via zero cross-covariance residual r, and posterior update; also mirrored in lecture-04-lgssm-handwritten-notes.txt).
-  - Pages 37-39: Worked numerical 1D position-velocity example showing how nonzero off-diagonal cross-covariance P_vp^- = 1 yields K_1 = [3/4, 1/4]^T so a position-only observation o_1 = 5/2 updates velocity mean from 2 to 9/4.
-  - Pages 40-55: Marginal likelihood learning via forward Kalman pass (balancing nu_t^T S_t^-1 nu_t vs log|S_t|), direct gradient differentiation vs EM, discrete Hidden Markov Model (HMM) finite-sum filtering, and the 5 explicit SSM/LGSSM boundaries (Markov sufficiency, nonlinear dynamics, nonlinear image observations, unimodal Gaussian merging modes, and time-varying parameters).
+The Kalman gain `K = P^- C^T S^-1` weights that surprise automatically. High sensor noise keeps `K` small so the filter trusts motion predictions more. High prediction uncertainty raises `K` so the filter trusts the new clue more.
+
+## Why Can a Position-Only Sensor Update Hidden Velocity?
+
+The link lives in the off-diagonal cross-covariance `P_vp^-` inside `P^-`. Cross-covariance measures how predicted position errors and predicted speed errors move together.
+
+If true speed was higher than guessed, the cart also arrives further ahead than predicted. Seeing a positive position surprise therefore gives direct evidence that hidden speed is higher too. Because `P_vp^-` is nonzero, one position surprise updates both position and hidden speed at once.
+
+Deterministic verification in `lab05_kalman_belief_filter` confirms this gain. Closed-loop Kalman filtering cuts position RMSE to `0.2208`. Raw sensor readings alone yield `0.4507`, and open-loop rollout without sensor updates drifts to `3.3985`.
+
+## Why Can We Learn Unknown Dynamics Straight from Observed Clues?
+
+An SSM supports three jobs: defining the model, inferring beliefs, and learning parameters. The Kalman forward pass outputs predicted observation mean and variance `S_t` at every step. That yields the exact sequence negative log-likelihood directly.
+
+Each step balances two terms: normalized prediction error `nu_t^T S_t^-1 nu_t` and predictive spread `log |S_t|`. Optimizing this sum by direct gradients or EM stops the model from cheating by inflating spread endlessly. For discrete hidden states, a Hidden Markov Model (HMM) runs the exact same predict-correct loop using finite sums.
+
+## Why Do Exact Kalman Filters Break Down on Real Camera Worlds?
+
+Lecture 4 lists five boundaries where exact LGSSMs fail:
+
+- Non-Markov state choices that omit key hidden variables.
+- Nonlinear motion such as sudden rigid-body impacts.
+- Nonlinear high-dimensional observations such as raw camera images.
+- Multimodal futures where one Gaussian mean lands between two valid paths.
+- Time-varying physical parameters such as changing surface grip.
+
+Real visual worlds cross these boundaries, motivating learned neural encoders and nonlinear latent models.
+
+## A Concrete Worked Example
+
+Take the 1D moving object from Lecture 4 with a position-only sensor. Before reading `o_1`, the predicted speed mean is `2` and the cross-covariance is `P_vp^- = 1`.
+
+The Kalman gain equals `K_1 = [3/4, 1/4]^T`. Now a position-only reading `o_1 = 5/2` arrives higher than predicted. Multiplying the position surprise by `1/4` raises the hidden speed mean from `2` to `9/4`, with no speedometer at all.
+
+## What Would Prove This Explanation Wrong?
+
+Take the 1D moving object with a noisy position-only sensor. Force cross-covariance `P_vp^-` to zero, or throw away past observations. If either crippled filter matches the full Kalman filter's velocity and position RMSE, cross-covariance belief inference fails.
+
+If a hidden variable never affects any future sensor reading, observability fails and no sequence of clues can recover it.
+
+## Source Notes and Boundaries
+
+- Primary source: `raw-material/extracted/lecture-04-state-space-models.txt` (pages 3–55, complete read) and `data/exports/lab-verification-results.json` (`lab05_kalman_belief_filter`).
+- Key sections: SSM laws and LGSSM equations (pages 3–12), observability rank test (pages 13–17), exact Kalman update and 1D numerical example (pages 18–39), and NLL learning, HMM filtering, and five boundaries (pages 40–55).
+- Boundary: exact closed-form filtering holds strictly for linear-Gaussian systems and finite discrete HMMs.

@@ -1,61 +1,77 @@
+---
+title: "LLMs and Code as Executable World Models"
+review_status: "draft_awaiting_meaning_review"
+claims_allowed: false
+source: "raw-material/extracted/lecture-19-llms-as-world-models.txt"
+sha256: "c556d27b8417f240944ada7d7b3ecbe824454a8003a8dbd9d467ad9bb58a272f"
+inspection_scope: "complete_source_read"
+---
+
 # LLMs and Code as Executable World Models
 
-> **Review status:** `draft_awaiting_meaning_review` | **Claims allowed:** `false`
+A language model can narrate a smooth future story and grade its own plan. Yet prose omits physical details, and self-grading shares every blind spot in the guess. Turning imagined rules into runnable code checked against real outcomes directly confronts this proxy gap.
 
-## Provenance
+## Why Does Narrating Future States in Text Hide Crucial Physical Details?
 
-- **Packet ID:** `course_concept:cis6280-l19-llms-code-executable-world-models`
-- **Kind:** `course_concept`
-- **Source:** `raw-material/extracted/lecture-19-llms-as-world-models.txt`
-- **SHA-256:** `c556d27b8417f240944ada7d7b3ecbe824454a8003a8dbd9d467ad9bb58a272f`
-- **Inspection scope:** `complete_source_read`
+One language model can play four distinct roles via its prompt (pp. 4–15). It can infer state, act as a policy, predict transitions, or evaluate plans. Probing studies (Li et al.; Gurnee and Tegmark) show models encode spatial clues. Still, static probes do not prove accurate transition rules.
 
-## 5-Rung Why-Ladder
+Plain text compresses rich physical geometry into coarse words. Saying "place the red block beside the blue block" hides exact gaps, finger grip, friction, and balance. When a model chains its own text guesses forward (as in RAP on Blocksworld), omitted details quietly break physical consistency.
 
-1. **What changed:** Instead of using an LLM solely as a text generator that narrates imagined futures or judges its own plans in prose, executable world-model systems ground language reasoning in verifiable state transitions: either training the LLM on real Python and Docker execution traces (CWM), synthesizing explicit Python transition programs and revising them against environment counterexamples (WorldCoder, Code World Models for General Game Playing), or separating persistent code/simulator state from a learned video renderer (GPT4Motion, Coding Agent as World Brain, Mundo).
-2. **Why it helps:** Writing explicit `step(state, action)` rules or training directly on recorded execution traces exposes exact state changes that static text omits, lets search algorithms query the generated simulator repeatedly without re-prompting the LLM at every rollout step, and forces every rule revision to stay consistent with all previously observed transitions. Pairing reasoning with external environment feedback (ReAct, Agentic RL, ASPIRE) and external task checks prevents a single mistaken assumption from silently passing both prediction and self-evaluation.
-3. **Why that matters (incentive or proxy gap limit):** Prose descriptions, LLM self-evaluations, and generated reward functions act as lossy proxies for the real task and physics: a predictor judging its own rollout shares its own blind spots (such as assuming a cube is securely grasped), and an incomplete reward program (such as rewarding hand height without checking object support) can pass every internal check while failing the actual goal.
-4. **Simple picture:** A board-game designer who only explains a new game out loud and also acts as the sole referee of their own imaginary playtests quietly bends the mental story whenever they forget a rule so their strategy wins. Turning the rules into a written computer game that anyone can run—and updating the code whenever a real test play surprises them—forces every move to obey one consistent rulebook instead of a convenient story.
-5. **Disproof test:** Take an LLM that plans and evaluates multi-step tasks (such as Sokoban with teleporters, Blocksworld, or robot reward generation) purely through internal text rollouts and self-evaluation, with no executable transition code or external environment checks. If its self-evaluated plans match external execution outcomes and avoid reward-hacking failures as reliably as WorldCoder or externally verified execution traces, then the proxy-gap limit claimed here is wrong.
+## Why Does Letting a Language Model Grade Its Own Plan Create a Proxy Gap?
 
-## MML Layer 1 — Everyday Words First
+Suppose a language model predicts that a robot hand lifts a cube. Now suppose the same model checks whether that plan succeeded (slide 48). Because both steps share the same false belief about grip, the self-check passes an impossible plan.
 
-- **Everyday words:** `story`, `rule`, `test`, `guess`, `check`
-- **Question & purpose:** Why can't a language model reliably plan real-world actions just by talking through what it thinks will happen and grading its own plan?
-- **Plain answer:** A language model can tell a smooth story about what happens next, even when key details are missing. A short sentence like putting one block next to another hides exact gaps, grip, and slip. Worse, when the same model makes a guess and grades that guess itself, one bad belief spoils both steps. For example, a written score might reward a raised hand while forgetting to check if the object came along. Turning guesses into a runnable rule fixes this weakness. You can run the rule in a real test, spot any surprise, and update the rule until it passes every outside check.
-- **Answer-changing condition:** If the task stays purely inside short text with simple, fixed rules and no hidden physical details, talking through the steps in words alone can work.
+A matching proxy gap hits language-to-reward code (Language to Rewards, Eureka). Slide 49 gives a clear teaching illustration. A reward scoring hand height while forgetting object support lets a policy raise an empty hand to maximum score. External execution checks are required to catch what self-grading hides.
 
-## MML Layer 2 — Analogy, Boundary & Transfer
+## Why Does Training on Real Execution Traces Beat Static Code Text?
 
-- **Familiar situation:** A student solving a math proof in their head can easily skip a subtle sign error and convince themselves the final answer is right, whereas writing a small spreadsheet or checking the formula against real numbers catches the mistake immediately.
-- **What the analogy does NOT preserve:** A spreadsheet checks a fixed arithmetic formula that the student already knows, whereas an executable world model like WorldCoder must infer unknown environment rules from surprise counterexamples and still cannot capture continuous friction or contact physics that the code interface leaves out.
-- **Unfamiliar transfer puzzle:** A logistics company asks a language model to design warehouse routing rules and also asks the same model to simulate a week of orders in prose and grade its own routing rules; the model gives its plan an A+, yet real trucks miss half their delivery windows.
-- **Same mechanism:** The prose simulation and self-grading share the same missing assumptions (like loading-dock queues and travel delays), creating a proxy gap between the model's story and reality. Turning the routing logic into an executable simulator checked against real dispatch logs and external delivery-window tests closes that gap.
+Static source code only shows how programs are written. It does not show how variables and memory evolve at run time. Code World Model (CWM, pp. 28–34) trains a 32B language model on real Python execution traces and Docker interaction logs.
 
-### Transfer Rubric
+Training minimizes next-observation loss $-\log p(o_{t+1} \mid h_t, a_t)$ over real runtime outcomes. That grounds token prediction in verifiable state changes. Interactive agent loops (SayCan, ReAct, Agentic RL, DeepSeek-R1, ASPIRE, PEAR/RoboDojo) also pair reasoning with real environment feedback instead of trusting closed-book text chains.
 
-- **Strong:** Identifies that self-grading a prose simulation lets shared blind spots go unchecked and that the grading rule can miss real delivery constraints; proposes writing an executable simulator tested and revised against real dispatch logs.
-- **Partial:** Recognizes that prose simulation misses real warehouse delays, but only suggests asking the language model to write longer, more detailed text explanations before grading itself.
-- **Misconception:** Assumes the routing rules failed only because the language model was not smart enough, and that a larger model grading its own text rollouts would eliminate the mismatch.
+## Why Is Writing a `step(state, action)` Simulator Different From Writing Policy Code?
 
-## MML Layer 3 — Precise Terms & Evidence
+Early coding agents (Code as Policies, ASPIRE) write policy code `choose_action`. That code picks which command to run next. Executable world models such as WorldCoder (pp. 35–45) instead write transition code `step(state, action)`.
 
-| Formal term | Everyday anchor |
-|---|---|
-| **Reasoning via Planning (RAP) and ReAct** | Two ways to use an LLM for multi-step decisions: RAP chains the model's own predicted next states into a search tree, while ReAct executes each action and appends real environment feedback to history. |
-| **Code World Model (CWM)** | A 32B language model trained on real Python execution traces and Docker interaction feedback so it learns to predict actual runtime state changes rather than just static code text. |
-| **Executable World Model (WorldCoder)** | Having an LLM synthesize explicit Python `step(state, action)` transition rules from experience, execute them for planning, and revise the code whenever a real environment outcome contradicts it. |
-| **Policy Code vs. World-Model Code (Code as Policies / ASPIRE vs. WorldCoder)** | Distinguishing a program that chooses what command to run (`choose_action`) from a program that predicts what happens next (`step`). |
-| **Proxy World + Video Renderer (GPT4Motion, Coding Agent as World Brain, Mundo)** | Keeping persistent object state and rules inside an executable simulator or code brain while letting a generative video model render visual appearance from those proxy constraints. |
-| **Language-to-Reward Proxy Gap (Language to Rewards, Eureka)** | When an LLM translates a goal into executable reward code, a bug or omitted condition (like rewarding hand height without object support) can let a policy maximize the proxy score while failing the real goal. |
+That separation brings two concrete gains. First, a classical search algorithm can query the Python simulator thousands of times. It never needs to call the slow language model on every branch.
 
-### Evidence Boundaries
+Second, real tests keep the code honest. Whenever a real environment outcome contradicts the program (such as hidden Sokoban teleporters), the model revises the code. Revision continues until every past counterexample passes cleanly.
 
-- **Boundaries:** The lecture uses teaching illustrations on slides 48-49 (explicitly noting slide 49 is a teaching illustration of reward-design failure rather than a reported Eureka experiment) and frames executable code + external verification as architectural principles rather than reporting quantitative benchmark tables.
-- **Verification script:** `none`
-- **Source spans:**
-  - Pages 4-15: One LLM serving four roles via context (state inference, policy, transition prediction, evaluation), including Li et al. entity states, Gurnee & Tegmark spatial probes vs. transition tests, Code as Policies, Language to Rewards, and Eureka.
-  - Pages 16-27: Reasoning as intermediate context p(z,a|h,g), RL on reasoning traces (DeepSeek-R1), SayCan, ReAct, Agentic RL, ASPIRE (revising policy code with fixed LLM weights), and PEAR/RoboDojo local physical consequence reasoning.
-  - Pages 28-34: Explicit consequence prediction via RAP (Blocksworld tree search) and CWM (32B LLM trained on Python execution traces and Docker interaction with loss -log p(o_{t+1}|h_t, a_t)).
-  - Pages 35-45: Executable world models separating policy code from `step(state, action)` code (WorldCoder Sokoban teleporters counterexample revision, Code World Models for General Game Playing, Code as Worlds, GPT4Motion, Coding Agent as World Brain, Mundo).
-  - Pages 46-52: Reliability limits and evaluation: text omitting geometry/physics, self-evaluation sharing mistaken assumptions (slide 48), incomplete reward missing real goal (slide 49), reasoning vs. feedback-control time scales (slide 50), and PhySimCode evaluation criteria (slide 51).
+## Why Do Hybrid Systems Split a Code Brain From a Video Renderer?
+
+Executable code tracks exact object counts, persistent inventory, and strict logic (Code World Models for General Game Playing, Code as Worlds). Raw Python code alone cannot easily paint soft shadows, lighting, or camera textures.
+
+Hybrid systems (GPT4Motion, Coding Agent as World Brain, Mundo) keep persistent state and rules inside an executable simulator or code brain. A video model then renders pixels conditioned on those explicit constraints.
+
+Even then, slide 50 notes a strict time-scale wall. Slow language reasoning runs in seconds, while physical balance runs in milliseconds. Code world models still leave out continuous friction or contact details that the code interface does not expose.
+
+## Why Can Plain Text Reasoning Still Work on Simple Symbolic Tasks?
+
+Executable simulators add engineering overhead. If a task stays purely inside short text with simple fixed rules and zero hidden physics, talking through steps in words can work. The proxy gap opens wide whenever hidden geometry, contact, or external constraints decide real success.
+
+## A Concrete Worked Example
+
+Suppose a logistics team asks a language model to write warehouse routing rules. The same model simulates a week of orders in prose and grades its own plan. It awards itself an A+, yet real trucks miss half their delivery windows.
+
+Both the prose story and self-grade omitted loading-dock queues and travel delays. Turning the routing logic into an executable Python simulator fixes that gap. Testing the code against real dispatch logs and revising rules on every mismatch grounds the plan in reality.
+
+Asking a larger model to write longer prose before grading itself will not remove shared blind spots. External execution tests are what force rules to match real operations.
+
+## Plain-Word Glossary
+
+- **RAP vs ReAct:** Chaining predicted text states (RAP) versus running actions and reading real feedback (ReAct).
+- **Code World Model (CWM):** A 32B model trained on real Python execution traces and Docker feedback.
+- **WorldCoder:** Synthesizing explicit `step(state, action)` Python rules and revising them against counterexamples.
+- **Policy Code vs World-Model Code:** Writing `choose_action` commands versus writing `step` transition rules.
+- **Proxy World + Video Renderer:** Keeping persistent state in code (GPT4Motion, Mundo) while a video model draws pixels.
+- **Language-to-Reward Proxy Gap:** Incomplete reward code that passes internal checks while missing the real goal.
+
+## What Would Prove This Explanation Wrong?
+
+Run an LLM on multi-step tasks (Sokoban with teleporters, Blocksworld, and robot reward synthesis) using only internal text rollouts and self-evaluation. Allow zero runnable transition code and zero external checks. If its self-graded plans match real outcomes and avoid reward-hacking as well as WorldCoder, this proxy-gap claim fails.
+
+## Sources and Boundaries
+
+- **Source:** `raw-material/extracted/lecture-19-llms-as-world-models.txt`.
+- **Spans:** Pages 4–15 (four LLM roles, spatial probes, Code as Policies, Eureka); pages 16–27 (DeepSeek-R1, SayCan, ReAct, Agentic RL, ASPIRE, PEAR/RoboDojo); pages 28–34 (RAP, 32B CWM); pages 35–45 (WorldCoder, General Game Playing, GPT4Motion, Mundo); pages 46–52 (reliability limits, time scales, PhySimCode).
+- **Boundaries:** Slides 48–49 are teaching illustrations (slide 49 illustrates reward-design failure rather than a reported Eureka run). The lecture gives architectural principles rather than quantitative leaderboards.

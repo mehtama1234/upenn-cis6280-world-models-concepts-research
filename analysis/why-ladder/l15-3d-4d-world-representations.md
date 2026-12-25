@@ -1,63 +1,80 @@
+---
+title: "3D and 4D World Representations: From Radiance Fields to Pointmaps"
+review_status: "draft_awaiting_meaning_review"
+claims_allowed: false
+source: "raw-material/extracted/lecture-15-3d-4d-representations.txt"
+sha256: "945edac2ed1e54affc2dcb63e1e0a35dee5146f17aeac3570d54d433afbea403"
+inspection_scope: "complete_source_read"
+---
+
 # 3D and 4D World Representations: From Radiance Fields to Pointmaps
 
-> **Review status:** `draft_awaiting_meaning_review` | **Claims allowed:** `false`
+A single flat picture drops depth, hides backs of objects, and conceals weight and speed. Two rooms can look identical in one photo yet move differently after the same push. Explicit 3D and 4D representations address this information limit by separating world state from the camera.
 
-## Provenance
+## Why Can't Flat 2D Images Keep Geometry Consistent Across Camera Turns?
 
-- **Packet ID:** `course_concept:cis6280-l15-3d-4d-world-representations`
-- **Kind:** `course_concept`
-- **Source:** `raw-material/extracted/lecture-15-3d-4d-representations.txt`
-- **SHA-256:** `945edac2ed1e54affc2dcb63e1e0a35dee5146f17aeac3570d54d433afbea403`
-- **Inspection scope:** `complete_source_read`
+A pinhole camera maps every 3D point onto a 2D pixel via $P_{\text{cam}} = K[R \mid t]$. That projection flattens an entire viewing ray onto one screen dot and discards depth. Without stored 3D coordinates, a 2D model must re-guess hidden geometry on every camera move.
 
-## 5-Rung Why-Ladder
+Small frame-by-frame guesses drift apart over a full turn. In `lab03_spatial_3d_loop_closure`, an unanchored 2D rollout drifts by 11.21 pixels after a 360-degree turn. Persistent 3D point anchors cut that error by 10.96x down to 1.02 pixels.
 
-1. **What changed:** Instead of keeping 3D geometry and motion implicit inside 2D video frames or video latents, explicit 3D and 4D world representations store scene geometry, surface connectivity, local radiance primitives, 3D point trajectories, deformation maps, and physical properties separately from the camera renderer. Specifically, the lecture traces the shift from pinhole projection and pointmaps through meshes, sparse voxel and signed distance fields, NeRF ray marching, and 3D Gaussian rasterization to 4D tracks, canonical deformations, and physical state variables.
-2. **Why it helps:** Separating world state from camera projection lets any new viewpoint query the same underlying 3D scene without re-guessing occluded geometry from flat images. Replacing per-sample neural ray queries with explicit 3D Gaussians projects each visible element once per view and blends its 2D footprint across covered tiles, eliminating repeated network evaluations along nearby rays. Explicitly storing velocities, mass, friction, restitution, elasticity, and flow maps supplies the causal state variables needed to advance time that appearance-only images omit.
-3. **Why that matters (information limit):** A single 2D image collapses every 3D point onto a viewing ray, discards forward depth, hides occluded surfaces, and conceals velocity, mass, inertia, and contact parameters. Without storing these missing quantities in an explicit spatial and physical state, two scenes with identical current images can evolve in opposite directions after the same action.
-4. **Simple picture:** Imagine looking at a single still photograph of a bowling ball and a hollow plastic ball painted identically on a table. The photograph shows their colors and outlines, but it hides how far away each sits, whether either is already rolling, and which one is heavy. A 3D and 4D world representation is like keeping a physical workshop notebook alongside the photo: it records each ball's exact place in the room, its surface shape, its speed, and its weight so you can walk around the table or predict what happens when you push one.
-5. **Disproof test:** Show a system two scenes with identical current RGB appearances but opposite initial velocities or different masses and friction coefficients (as on slides 50-52). If an appearance-only representation predicts the correct post-contact trajectories across novel viewpoints and unseen pushes without inferring or storing 3D geometry, velocity, and material parameters, then explicit 3D/4D physical state separation is unnecessary.
+Separating world state from rendering fixes this loop cleanly (pp. 3–7). Physics advances the 3D state via $(s_t, a_t) \to s_{t+1}$. The camera then renders any requested view via $o_t = \text{render}(s_t)$.
 
-## MML Layer 1 — Everyday Words First
+## Why Do Different 3D Structures Trade Off Editing, Sharpness, and Memory?
 
-- **Everyday words:** `shape`, `camera`, `depth`, `motion`, `weight`
-- **Question & purpose:** Why can't a flat picture tell you what a room looks like from the side, or what will happen when you push an object in it?
-- **Plain answer:** A flat picture drops the depth of every point in a room. Because of that, one picture cannot pin down the full shape of an object or what sits behind it. To see the same room from a new camera angle, you need to store where surfaces sit in space, not just colors on a screen. Even a full shape is not enough to predict a push. Two objects can share the exact same shape while having different motion and weight. A useful world model separates the hidden state of the room from the camera that looks at it. It tracks shape, depth, motion, and weight directly, then draws a picture from whatever angle you choose.
-- **Answer-changing condition:** If the camera never moves, nothing is hidden behind anything else, and you only need to replay a fixed video rather than predict a new push, flat pictures alone can suffice.
+Storing 3D space forces a choice of discrete data structure. Pointmaps assign one 3D position to every pixel using depth: $X_c(u, v) = d(u, v) K^{-1} [u, v, 1]^T$. Point clouds stay easy to store, yet they lack explicit surface links.
 
-## MML Layer 2 — Analogy, Boundary & Transfer
+Triangle meshes $(V, F)$ define sharp surfaces and render fast. However, meshes struggle when soft objects tear or split. Sparse voxel grids and Signed Distance Fields ($d(x) = 0$ on surfaces) handle splits cleanly. Still, dense grids burn memory quickly at fine resolution.
 
-- **Familiar situation:** An architect's scale model of a theater lets you crouch down to check the sightline from any seat, while a single brochure photo locks you into one viewpoint. Adding movable stage pieces with real weights turns that static model into a rehearsal space where you can test how hard a stagehand must push a prop.
-- **What the analogy does NOT preserve:** A wooden scale model is already solid and continuous by physical construction, whereas a computer representation must choose discrete structures like points, triangles, grids, or smooth blobs, and must explicitly handle tearing, hiding behind other objects, and time steps.
-- **Unfamiliar transfer puzzle:** A sports analyst has a single fixed overhead video of two identical-looking curling stones sliding near each other on ice, and wants to predict both how they will look from a rink-side camera and where they will end up after a collision.
-- **Same mechanism:** The overhead video drops height and side-view appearance and hides stone mass and ice friction. Separating 3D geometry from the camera lets the analyst re-render from rink-side, while tracking velocity and contact parameters supplies the missing information needed to predict the collision.
+## Why Does 3D Gaussian Splatting Render Faster Than NeRF Ray Marching?
 
-### Transfer Rubric
+A Neural Radiance Field (NeRF) stores a scene inside a network $f_\theta(x, d) = (c, \sigma)$. To render one pixel, the camera marches along a ray and queries the network at many 3D points. Each query returns color $c$ and optical density $\sigma$.
 
-- **Strong:** Explains that switching to a rink-side view requires recovering 3D shape and depth separate from the overhead camera, and predicting the collision requires tracking each stone's velocity, weight, and surface slip rather than relying on a single still frame.
-- **Partial:** Notes that you need a 3D model to change camera angles, but assumes knowing the stones' shapes and positions in one frame is enough to predict the collision without velocity or friction.
-- **Misconception:** Claims that higher-resolution video from the overhead camera alone automatically reveals both the rink-side view and the exact post-collision paths.
+Even with sparse skipping (NSVF) or hash grids (Instant-NGP), nearby rays repeat many queries. 3D Gaussian Splatting (3DGS) replaces ray queries with explicit smooth 3D ellipsoid blobs. Each blob stores a center, 3D shape, opacity, and color.
 
-## MML Layer 3 — Precise Terms & Evidence
+For a new view, visible blobs project once onto 2D footprints ($\Sigma_{\text{px}} \approx J R \Sigma R^T J^T$). The renderer then blends those footprints front-to-back across screen tiles. That eliminates repeated neural calls along every ray.
 
-| Formal term | Everyday anchor |
-|---|---|
-| **Pinhole Camera Matrix (P_cam = K[R | t])** | The mathematical recipe that turns a 3D room coordinate into a 2D picture location using camera position, orientation, focal scale, and image center. |
-| **Pointmap (X_c(u, v) = d(u, v) K^-1 [u, v, 1]^T)** | A table that assigns one 3D position to every picture dot by combining its viewing direction with its forward depth. |
-| **Neural Radiance Field (NeRF, f_theta(x, d) = (c, sigma))** | A continuous scene function that returns color and optical density at any 3D query point and viewing direction, rendered by marching and blending samples along each camera ray. |
-| **3D Gaussian Splatting (3DGS)** | An explicit collection of smooth 3D ellipsoid blobs with center, shape, opacity, and color that project once per view into 2D footprints and blend front-to-back across screen tiles. |
-| **Scene Flow and Point Trajectories (X in R^{N x T x 3})** | Tracking the 3D displacement or full multi-step path of named surface points in one fixed world coordinate frame over time. |
-| **Canonical Shape and Deformation Map (x_t = Phi_t(x_ref))** | Storing one reference shape and a time-dependent warping rule that moves reference points into their current positions, as in D-NeRF and 4D Gaussian Splatting. |
-| **Neural Flow Maps** | A hybrid representation using sparse grid features and a small network to store a fluid velocity field and integrate finite-time material transport paths inside a physics solver. |
+## Why Does Tracking 4D Motion Need Fixed Point Identity Over Time?
 
-### Evidence Boundaries
+Optical flow only measures 2D pixel shifts between two neighboring frames. It mixes object motion with camera panning. 3D scene flow and point trajectories $X \in \mathbb{R}^{N \times T \times 3}$ track named surface points in one fixed world frame.
 
-- **Boundaries:** The lecture compares representation families conceptually and mathematically (formulas, trade-offs, and qualitative limitations such as mesh topology changes or occlusion uncertainty); it does not report benchmark leaderboards or quantitative speedups across datasets.
-- **Verification script:** `none`
-- **Source spans:**
-  - Pages 3-7: Contrast between implicit video world models and the explicit simulation loop (physics: (s_t, a_t) -> s_{t+1}, observation: o_t = render/sense(s_t)).
-  - Pages 11-15: Pinhole camera model, intrinsics K, extrinsics [R|t], depth maps, and pointmaps X_c(u,v) = d(u,v)K^{-1}[u,v,1]^T.
-  - Pages 16-24: Spatial and neural representations: point clouds, triangle meshes (V, F) and rasterization, dense/sparse voxel grids, occupancy/SDF (d(x)=0), and neural fields.
-  - Pages 25-36: NeRF volume rendering, NSVF sparse skipping, Instant-NGP hash grids, and 3D Gaussian Splatting projection (Sigma_px ~ J R Sigma R^T J^T) and tile rasterization.
-  - Pages 37-49: 4D motion representations: optical flow, 3D scene flow, point trajectories, occlusion uncertainty, rigid/articulated/deformable motion, SE(3) pose, MoSE3, Neural Jacobian Fields, D-NeRF, and 4DGS.
-  - Pages 50-60: Physical state (pose, velocity, mass, inertia, friction mu, restitution e, Young's modulus E, Poisson's ratio nu, density rho, viscosity eta) and Neural Flow Maps inside a physics solver.
+Keeping point identity fixed separates real object motion from camera motion. Dynamic models such as D-NeRF and 4DGS store one reference shape plus a time warp $x_t = \Phi_t(x_{\text{ref}})$. Rigid or articulated parts use SE(3) poses (MoSE3) or local warps (Neural Jacobian Fields). Any hidden surface still enters occlusion uncertainty until it reappears.
+
+## Why Is Even Perfect 3D Shape Not Enough to Predict a Push?
+
+Geometry and color describe how a room looks right now. They do not tell you how objects react to force. A heavy bowling ball and a hollow plastic ball can share the exact same color and shape.
+
+Advancing physical time needs explicit state variables (pp. 50–60). Rigid bodies need pose, velocity, mass, inertia, friction $\mu$, and restitution $e$. Deformable solids and fluids need Young's modulus $E$, Poisson's ratio $\nu$, density $\rho$, and viscosity $\eta$.
+
+For fluids, tracking individual mesh triangles fails as liquids splash and merge. Neural Flow Maps solve this by pairing sparse grid features with a small network. That hybrid stores a continuous velocity field directly inside a physics solver.
+
+## Why Do Flat Pictures Still Suffice When Nothing Moves or Hides?
+
+Explicit 3D and physical state carry real modeling cost. If a camera never moves, nothing hides behind anything else, and no new push occurs, flat pictures can suffice. The information limit bites only when you change viewpoints or intervene with actions.
+
+## A Concrete Worked Example
+
+Suppose a sports analyst has one overhead video of two identical curling stones sliding on ice. The analyst wants a rink-side view and a forecast of where both stones go after contact.
+
+The overhead view drops stone height and side appearance. It also hides stone mass and ice friction.
+
+Separating 3D shape from the camera enables the new rink-side angle. Tracking velocity, mass, and surface friction supplies the missing state needed to predict post-collision paths. Higher video resolution from the overhead camera alone never reveals those hidden quantities.
+
+## Plain-Word Glossary
+
+- **Pinhole Camera ($P_{\text{cam}} = K[R \mid t]$):** The rule mapping 3D room coordinates to 2D pixel locations.
+- **Pointmap:** A table pairing every pixel with its 3D coordinate using forward depth.
+- **NeRF:** A continuous scene function returning color and density along marched camera rays.
+- **3D Gaussian Splatting (3DGS):** Explicit 3D ellipsoid blobs projected once per view and blended across tiles.
+- **Canonical Shape + Warp ($x_t = \Phi_t(x_{\text{ref}})$):** One reference 3D shape plus a time-varying motion rule (D-NeRF, 4DGS).
+- **Neural Flow Maps:** Hybrid sparse-grid velocity fields used for fluid transport inside a physics solver.
+
+## What Would Prove This Explanation Wrong?
+
+Set up two scenes with identical RGB photos but opposite speeds or different masses and friction (slides 50–52). Test an appearance-only model that never stores 3D geometry, velocity, or material properties. If it predicts exact post-contact paths across new angles and unseen pushes, explicit 3D and physical state separation is unnecessary.
+
+## Sources and Boundaries
+
+- **Source:** `raw-material/extracted/lecture-15-3d-4d-representations.txt`.
+- **Spans:** Pages 3–7 (explicit simulation loop); pages 11–15 (pinhole camera, pointmaps); pages 16–24 (meshes, voxels, SDFs); pages 25–36 (NeRF, NSVF, Instant-NGP, 3DGS); pages 37–49 (scene flow, point trajectories, SE(3), MoSE3, D-NeRF, 4DGS); pages 50–60 (physical state, Neural Flow Maps).
+- **Labs:** `lab03_spatial_3d_loop_closure` in `data/exports/lab-verification-results.json`.
+- **Boundaries:** Compares representation families conceptually and mathematically. It does not report benchmark leaderboards or quantitative dataset speedups.

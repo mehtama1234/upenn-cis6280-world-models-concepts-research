@@ -1,61 +1,77 @@
+---
+title: "Normalizing Flows for Exact-Likelihood World Models"
+review_status: "draft_awaiting_meaning_review"
+claims_allowed: false
+source: "raw-material/extracted/special-topic-normalizing-flows-world-models.txt"
+sha256: "9d872a98ad94f355a236695e9ef16f70dad726b8262d300aa5b45f0909d5fd78"
+inspection_scope: "complete_source_read"
+---
+
 # Normalizing Flows for Exact-Likelihood World Models
 
-> **Review status:** `draft_awaiting_meaning_review` | **Claims allowed:** `false`
+When one action leads to two valid futures, squared-error predictors blur them into an impossible middle. Normalizing flows avoid that blur by mapping scenes reversibly to simple noise and scoring exact probabilities. Even then, exact likelihood alone cannot measure goal distance, exposing a sharp proxy gap.
 
-## Provenance
+## Why Do Squared-Error Predictors Blur Branching Futures and Erase Rare Dangers?
 
-- **Packet ID:** `course_concept:cis6280-st-normalizing-flows-world-models`
-- **Kind:** `course_concept`
-- **Source:** `raw-material/extracted/special-topic-normalizing-flows-world-models.txt`
-- **SHA-256:** `9d872a98ad94f355a236695e9ef16f70dad726b8262d300aa5b45f0909d5fd78`
-- **Inspection scope:** `complete_source_read`
+A deterministic mean-squared-error (MSE) predictor outputs the average of all valid next states. When an object can branch left or right, the average lands in an empty middle. That middle state never happens in reality. Over multi-step rollouts, averaging also washes out rare safety cues.
 
-## 5-Rung Why-Ladder
+In `lab07_normalizing_flow_ood_likelihood`, a valid branch scores -0.562 log-likelihood. The impossible blurred mean drops to -16.196, a 15.633 margin. An out-of-distribution teleport drops even further to -65.868.
 
-1. **What changed:** Normalizing-flow world models (TARFlow, STARFlow, STARFlow-V, STARFlow2, and NFWM) replace multi-step diffusion loops and non-invertible MSE predictors with invertible autoregressive Transformer flows trained by exact continuous log-likelihood at a chosen noise resolution, paired with an inverse-dynamics head in NFWM to shape the invertible latent geometry for control.
-2. **Why it helps:** Triangular Jacobians make exact log-density and its volume correction computable in one parallel pass during training, unifying discrete text probability and continuous visual density under one likelihood principle; meanwhile, invertible noise-smoothed density preserves multimodal future branches and rare failure signals (like imminent collision), and adding an inverse-dynamics loss aligns latent distances with action-induced state changes for CEM planning.
-3. **Why that matters (incentive or proxy gap limit):** Training proxies often diverge from real decision needs: unsmoothed continuous density can cheat by spiking arbitrarily high on finite data, plain MSE predictors average distinct future branches and wash out rare collision signals during rollouts, and pure reconstruction likelihood does not define a goal distance useful for control (Push-T planning drops from 86% to 34% without inverse dynamics and 28% without NLL).
-4. **Simple picture:** A careful mapmaker uses a reversible grid that never erases small landmarks like hidden cliffs, marks how much each square stretches so probabilities stay honest, and adds road-travel signs so distance on the map actually matches how hard it is to steer from here to the goal.
-5. **Disproof test:** If an NFWM trained without inverse-dynamics geometry shaping matched the 86% Push-T planning rate, or if a deterministic MSE+SIGReg predictor preserved multimodal Teleport branches and the 6-step Flappy Bird collision readout (0.97 vs. 0.05-0.07) without invertible exact-density training, this explanation would be disproved.
+On Flappy Bird (p. 79), a frozen death-signal probe across 6-step rollouts stays at 0.97 accuracy (10/10 past the first pipe) for Normalizing Flow World Models (NFWM). Under MSE+SIGReg, that same readout collapses to 0.05–0.07.
 
-## MML Layer 1 — Everyday Words First
+## Why Can Reversible Layers Compute Exact Continuous Probability in One Pass?
 
-- **Everyday words:** `reversible`, `stretch`, `blur`, `branches`, `goal`
-- **Question & purpose:** Why can a reversible likelihood model keep track of branching futures and rare dangers that average-error predictors blur away, yet still need extra shaping to guide a robot?
-- **Plain answer:** When one action can lead to two different outcomes, an average-error predictor splits the difference into an impossible blur. A reversible model maps each scene to simple random numbers and tracks every local stretch. That lets it score exact probabilities and sample distinct branches instead of averaging them. Keeping the map reversible also prevents small safety cues from vanishing during multi-step imagination. Still, exact scene scoring alone does not tell a planner how far a state sits from a goal. Training must also shape the map around how actions move things.
-- **Answer-changing condition:** If continuous data are not smoothed to a chosen finite scale, exact scoring can cheat by building razor-thin spikes on training examples. At the same compute budget, one-by-one sampling can also lag behind parallel samplers in speed or visual polish.
+A normalizing flow maps visual data $x$ to simple Gaussian noise $z$ through an invertible map. By the change-of-variables rule, exact density needs two terms. It needs the base density of $z$ and how much the map stretches local volume (the Jacobian determinant).
 
-## MML Layer 2 — Analogy, Boundary & Transfer
+Computing a general Jacobian determinant is slow. Affine coupling layers (Real NVP) and autoregressive flows (MAF, TARFlow) keep each layer's Jacobian triangular. Its log-determinant shrinks to a fast sum of scale outputs, $-\sum s_j(x_A)$. Training then scores exact continuous likelihood in one parallel pass, unifying discrete text and continuous vision.
 
-- **Familiar situation:** Think of packing a fragile diorama into a labeled moving box that can be unpacked back to the exact original layout without losing a single piece. If you only take a blurry average photo of two possible room layouts, you lose both rooms and miss a small tripwire on the floor; a reversible packing list keeps every piece intact, yet you still need a floor plan showing which moves bring a chair closer to its target spot.
-- **What the analogy does NOT preserve:** The analogy does not show the mathematical Jacobian log-determinant volume correction that keeps continuous densities normalized, nor does it show that STARFlow splits work into shallow reversible blocks plus a deep causal autoregressive prior so training stays parallel while sampling becomes sequential.
-- **Unfamiliar transfer puzzle:** A medical ICU simulator predicts patient vital signs over the next 6 hours under a chosen drug dose. When trained with squared-error loss on compressed embeddings, it predicts smooth average curves that miss sudden rare blood-pressure crashes during 6-step rollouts, and when switched to a pure density model without action-effect supervision, planners struggle to rank doses by distance to a healthy target state. What two changes resolve these failures?
-- **Same mechanism:** Both failures come from a proxy gap between the training loss and decision utility: squared error averages multimodal outcomes and drops rare crash signals over rollouts, while pure density lacks action-aligned goal geometry; an invertible noise-smoothed density model preserves distinct branches and crash cues, and adding an inverse-dynamics objective aligns latent distance with drug-action effects.
+## Why Does Continuous Likelihood Cheat Without a Fixed Noise Scale?
 
-### Transfer Rubric
+Continuous density has a subtle loophole on finite training sets (pp. 44–48). Because density can grow infinitely tall at a single point, an unsmoothed model cheats. It builds razor-thin spikes on training examples and ignores everything between them.
 
-- **Strong:** Recommends a noise-smoothed invertible density model to capture multimodal futures and preserve rare crash cues across rollouts, plus an inverse-dynamics shaping loss so latent distance reflects reachable action progress toward the healthy goal.
-- **Partial:** Identifies that squared error averages multimodal outcomes and suggests a probabilistic model, but omits either the finite noise resolution needed for continuous density or the geometry-shaping term needed for goal-distance planning.
-- **Misconception:** Claims that maximizing continuous density without noise smoothing is always well-behaved on finite data, or that perfect observation recoverability automatically gives a good distance measure for planning.
+TARFlow (ICML 2025) closes that loophole by adding Gaussian noise at a chosen finite scale $\sigma$. After sampling, one score-based Tweedie cleanup step removes that known noise. STARFlow (NeurIPS 2025, Proposition 1) proves that stacking 3 or more alternating-order causal Transformer blocks gives universal approximation.
 
-## MML Layer 3 — Precise Terms & Evidence
+## Why Do Modern Flow Models Split Shallow Reversible Blocks From a Deep Prior?
 
-| Formal term | Everyday anchor |
-|---|---|
-| **Change of Variables and Triangular Jacobian Log-Determinant** | Scoring exact continuous probability by mapping data to a simple base distribution and summing the log stretch factors, which collapses to a fast sum (-sum s_j) for affine coupling and autoregressive layers. |
-| **Noise-Augmented Likelihood and Tweedie Denoising** | Choosing a finite Gaussian noise scale sigma so continuous density cannot cheat with infinite spikes, then applying one score-based clean-up step after sampling. |
-| **TARFlow, STARFlow, and STARFlow-V** | Causal Transformer autoregressive flows that stack alternating-order blocks (3+ blocks for universal approximation) and split into shallow reversible blocks plus a deep causal AR prior for high-resolution image and video synthesis. |
-| **Normalizing Flow World Model (NFWM) + Inverse Dynamics Head** | An action-conditioned invertible latent world model that pairs exact conditional density with an inverse-dynamics head predicting action embeddings from neighboring latents so CEM goal distance works. |
-| **Multimodal Branching and Rollout Signal Survival** | Empirical tests showing NFWM samples distinct branches in Teleport and keeps a 0.97 frozen death-signal readout across 6-step Flappy Bird rollouts where MSE+SIGReg drops to 0.05-0.07. |
+Autoregressive flows score likelihood in parallel during training. Sampling, however, runs sequentially token by token. Putting a giant Transformer inside every reversible block makes sampling slow.
 
-### Evidence Boundaries
+STARFlow (ImageNet $256^2$ FID 2.40 at 1.4B parameters) and STARFlow-V (CVPR 2026) split the work. Shallow reversible blocks act as a lossless continuous tokenizer. One deep causal autoregressive prior then models global structure. STARFlow2 (NeurIPS 2026) extends this single likelihood rule to interleaved text and visual tokens.
 
-- **Boundaries:** The talk presents published results for TARFlow (ICML 2025), STARFlow (NeurIPS 2025), STARFlow-V (CVPR 2026), and STARFlow2 (NeurIPS 2026) alongside explicitly labeled ongoing work for NFWM and NF-CoT; it candidly flags remaining gaps in STARFlow-V video quality vs. non-causal diffusion (78.67 vs. 83.69 VBench), Teleport sample fidelity (22/50), and open scaling/latency/calibration questions (pp. 56, 74, 83-84).
-- **Verification script:** `none`
-- **Source spans:**
-  - Pages 24-27: Contrasting diffusion's separate text/denoising losses and two inference loops with a single continuous-plus-discrete likelihood principle via change of variables.
-  - Pages 28-43: Step-by-step derivation of Real NVP affine coupling layers, block-lower-triangular Jacobian, log-determinant -sum s_j(x_A), and autoregressive flows (MAF / TARFlow) where training is parallel and sampling is sequential.
-  - Pages 44-48: Why unsmoothed continuous density can inflate infinitely narrow peaks on finite data, Gaussian noise smoothing at resolution sigma with Tweedie posterior-mean denoising (TARFlow, ICML 2025), and STARFlow Proposition 1 (3+ alternating-order blocks give universal approximation).
-  - Pages 49-62: STARFlow deep-shallow reversible continuous tokenizer (ImageNet 256^2 FID 2.40 at 1.4B), STARFlow-V local shallow flows + global AR prior (VBench 78.67 / 79.70 vs. Wan2.1 83.69 and CogVideoX 80.91; compute-optimal scaling N_opt proportional to C^{0.64-0.65}), and STARFlow2 interleaved text-and-visual density.
-  - Pages 64-79: NFWM closed-loop CEM control, inverse-dynamics geometry shaping lifting Push-T planning to 86% vs. 34% without inverse dynamics and 28% without NLL (p. 71), Teleport multimodal branching (22/50 valid branch fidelity, pp. 73-74), LIBERO Top-1 action ranking 36.0% vs. 26.04% random (p. 75), Atari Boxing return 77.37 +- 9.28 (p. 76), and Flappy Bird 6-step death-signal readout 0.97 (10/10 past first pipe) vs. 0.05-0.07 for MSE+SIGReg (p. 79).
-  - Pages 83-87: Open questions on scaling, autoregressive latency vs. flow-matching integration, calibration, and benchmark caveats (Video-Index retains 96% median score after frame shuffling, p. 87).
+## Why Does Exact Likelihood Alone Still Fail Robot Planning Without Inverse Dynamics?
+
+An invertible flow keeps every visible pixel detail intact. Yet pixel likelihood does not measure which states are easy for a robot to reach. Two scenes can sit close in density while needing very different robot moves.
+
+NFWM (pp. 64–79) pairs exact conditional likelihood with an inverse-dynamics head. That head predicts action embeddings from neighboring latents. It shapes latent distances around actual action progress for Cross-Entropy Method (CEM) planning.
+
+On Push-T (p. 71), planning hits 86% with both terms. Removing inverse dynamics drops success to 34%. Removing exact likelihood drops success to 28%. NFWM also reaches 36.0% Top-1 action ranking on LIBERO (vs 26.04% random) and 77.37 ± 9.28 return on Atari Boxing.
+
+## Why Do Sequential Flows Still Trail Parallel Samplers on Speed and Visual Benchmarks?
+
+Normalizing flows are not a free lunch at equal compute (pp. 56, 74, 83–87). Sequential token-by-token sampling lags behind parallel flow-matching integration in wall-clock speed. On VBench, STARFlow-V scores 78.67 / 79.70, trailing non-causal diffusion models Wan2.1 (83.69) and CogVideoX (80.91).
+
+Teleport branch fidelity also reaches only 22/50 valid samples so far. Even video benchmarks carry proxy traps: Video-Index retains 96% of its median score after frame shuffling (p. 87).
+
+## A Concrete Worked Example
+
+Suppose an ICU simulator predicts 6 hours of patient vitals under a chosen drug dose. Trained with squared error on compressed states, it draws smooth averages that miss sudden blood-pressure crashes. Switching to pure density preserves crash branches, yet planners still cannot rank doses by distance to health.
+
+A noise-smoothed invertible flow preserves both branching vitals and rare crash signals across 6 steps. Adding an inverse-dynamics objective aligns latent distance with actual drug effects. Planners can then rank treatments accurately.
+
+## Plain-Word Glossary
+
+- **Triangular Jacobian Log-Determinant:** Fast exact volume correction ($-\sum s_j(x_A)$) for affine coupling and autoregressive flows.
+- **Noise-Augmented Likelihood + Tweedie:** Smoothing data at scale $\sigma$ to block spikes, then running one cleanup step.
+- **TARFlow / STARFlow / STARFlow-V:** Causal Transformer flows splitting shallow reversible blocks from a deep autoregressive prior.
+- **NFWM + Inverse Dynamics:** Invertible world model pairing exact conditional density with action-shaped latent geometry.
+- **Multimodal Signal Survival:** Keeping distinct branches and rare failure cues alive across multi-step rollouts.
+
+## What Would Prove This Explanation Wrong?
+
+First, train an NFWM without the inverse-dynamics loss and test Push-T planning. If it still hits 86%, the geometry-shaping claim fails. Second, if a deterministic MSE+SIGReg predictor preserves multimodal Teleport branches and the 0.97 6-step Flappy Bird death readout without invertible density, exact likelihood is unnecessary.
+
+## Sources and Boundaries
+
+- **Source:** `raw-material/extracted/special-topic-normalizing-flows-world-models.txt`.
+- **Spans:** Pages 24–27 (unified likelihood); pages 28–43 (Real NVP, triangular Jacobians, TARFlow); pages 44–48 (noise smoothing, Tweedie, Proposition 1); pages 49–62 (STARFlow, STARFlow-V $N_{\text{opt}} \propto C^{0.64\text{--}0.65}$, STARFlow2); pages 64–79 (NFWM Push-T 86%, Teleport 22/50, LIBERO 36.0% vs 26.04% random, Atari Boxing 77.37 ± 9.28, Flappy Bird 0.97); pages 83–87 (open questions, Video-Index 96% after frame shuffling).
+- **Labs:** `lab07_normalizing_flow_ood_likelihood` in `data/exports/lab-verification-results.json`.
+- **Boundaries:** TARFlow, STARFlow, STARFlow-V, and STARFlow2 are published; NFWM and NF-CoT are ongoing work. Gaps remain in STARFlow-V VBench (78.67 / 79.70 vs Wan2.1 83.69, CogVideoX 80.91), Teleport fidelity (22/50), and sequential latency (pp. 56, 74, 83–84).
