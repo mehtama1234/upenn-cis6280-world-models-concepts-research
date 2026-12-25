@@ -1,28 +1,68 @@
-# How an Agent Tracks Hidden Reality From Noisy Clues and Imperfect Simulators
+---
+id: domain_synthesis:foundations-simulators-and-belief-inference
+title: "Why Tracking Hidden State Requires Closed-Loop Belief Inference"
+source: "research/deep-surveys/foundations-simulators-and-belief-inference.md"
+source_sha256: "0b7bce7652699768ea4e28186b96888625df88550e916e1f4ddde89dcfa4a271"
+inspection_scope: "complete_source_read"
+fundamental_limit: "information"
+review_status: "draft_awaiting_meaning_review"
+claims_allowed: false
+---
 
-> **Status:** `draft_awaiting_meaning_review` · `claims_allowed: false` · **Everyday words:** clue, guess, hidden, blend, drift
+# Why Tracking Hidden State Requires Closed-Loop Belief Inference
 
-## Layer 1 — Everyday Puzzle & Plain Answer
-**Puzzle:** How can a robot know how fast an object is moving when its camera only shows shaky single snapshots?
+A single camera frame never shows velocity, mass, or surface friction. Acting on raw noisy readings makes control jittery and blind to momentum. Running an open-loop physics model without fresh readings lets small errors compound into huge drift.
 
-A single camera snapshot never shows hidden speed or friction, and waiting to bump into a tower before reacting causes irreversible collapse. Guessing purely from a physics model without fresh readings lets tiny errors build into huge drift. Blending each predicted step with every new noisy clue tracks hidden motion cleanly. This clean blend breaks down when real contact jumps sharply or when two very different futures could both happen.
+This brief draws on CIS 6280 Lectures 1–4 and handwritten linear-Gaussian state-space notes. It explains why closed-loop belief inference bounds error below both raw sensing and blind simulation.
 
-## 5-Rung Why-Ladder (Fundamental Limit: `information`)
-1. **What changed:** Instead of acting purely on the latest noisy observation or rolling out an open-loop physics simulator blindly, state-space belief filters (such as the Kalman filter for LGSSMs) maintain a running probability belief over hidden state variables, predicting forward through dynamics and correcting via cross-covariance gain on every measurement.
-2. **Why it helps:** Tracking cross-covariance between observed position and hidden velocity lets a position-only measurement update velocity automatically (e.g., K1 = [3/4, 1/4]^T in Lecture 4), bounding drift far below both raw sensor noise and open-loop simulation.
-3. **Why that matters:** Partial observability creates an information limit: raw snapshots omit hidden state (velocity, contact friction), while unanchored open-loop simulators drift away from reality under process noise and the five sim-to-real gap sources.
-4. **Simple picture:** Picture tracking a submarine using occasional fuzzy sonar pings: between pings you project its last known speed forward, and each new ping nudges both your estimated spot and your estimated heading.
-5. **What would disprove it:** If an open-loop physics rollout with zero sensor feedback matches or beats a closed-loop Kalman belief filter on position and velocity RMSE under realistic process noise and drag mismatch, then closed-loop belief updating is unnecessary.
+## Why do raw sensor snapshots fail to capture physical state?
 
-## Layer 2 — Familiar Example, Break Point & Transfer Check
-- **Familiar situation:** Catching a fly ball in twilight by blending your mental guess of its arc with every brief glimpse against the sky.
-- **Where the analogy breaks:** A human outfielder relies on intuitive eye-hand tracking, whereas an LGSSM Kalman filter assumes linear transitions, additive Gaussian noise, and one unimodal bell curve—failing on sharp discontinuous contacts or multimodal image observations.
-- **Boundary / counterexample:** Exact LGSSM belief filtering fails when transitions are nonlinear, observations are raw images, contact modes switch discontinuously, or future uncertainty splits into multiple distinct modes.
-- **Transfer puzzle:** A warehouse rover measures only its wheel-odometry position with noisy 0.45 m jitter while carrying shifting loads that change true drag. One team runs open-loop dead reckoning from motor commands; another blends motor predictions with noisy position pings. *Which team bounds position error over a 60-step run, and what happens if the rover suddenly hits an icy patch that splits its motion into two sharp slip regimes?*
-  - *Strong answer:* Selects the closed-loop belief filter because open-loop dead reckoning accumulates drag/process drift (information limit) while filtering beats both raw noise and open-loop drift; warns that sudden discontinuous slip regimes violate linear unimodal Gaussian assumptions.
-  - *Common misconception:* Claims knowing the exact motor commands makes open-loop rollout more accurate than blending in noisy sensor readings.
+Real environments are partially observable. A camera or position encoder reports a noisy measurement, not the full hidden state governing future motion.
 
-## Layer 3 — Technical Names & Provenance
-- **Technical names:** **State-Space Model (SSM) & Observability** (Linking hidden physical state to noisy clues so multi-step readings recover what is unseen), **Kalman Predict-Correct Recursion** (Blending a forward motion guess with each fresh clue to update hidden speed and position), **Five Sim-to-Real Gap Sources** (Sensing noise, unknown parameters, rigid-body approximations, 50-100 ms lag, and sharp contact jumps)
-- **Source:** `research/deep-surveys/foundations-simulators-and-belief-inference.md` (SHA-256: `0b7bce7652699768…`)
-- **What proof does not establish:** Grounded in CIS 6280 Lectures 1–4 and handwritten LGSSM notes; exact closed-form belief inference does not extend directly to raw high-dimensional video without learned neural encoders.
+Differentiating two consecutive noisy position readings amplifies measurement jitter sharply. Raw finite differences produce wildly inaccurate speed estimates.
+
+Waiting for a physical collision before updating an estimate fails on irreversible tasks. An agent needs a running probability belief over hidden variables before acting.
+
+## Why does cross-covariance update hidden velocity from position alone?
+
+A linear-Gaussian state-space model (LGSSM) pairs a forward dynamics step with a measurement update. Observability rank proves that a sequence of partial readings recovers unobserved variables such as velocity.
+
+During prediction, the filter projects both the state mean and its uncertainty covariance forward. Position uncertainty and velocity uncertainty become correlated through the motion equations.
+
+When a noisy position reading arrives, the filter computes the surprise between predicted and measured position. The Kalman gain weights prediction uncertainty against sensor noise.
+
+In Lecture 4, `K1 = [3/4, 1/4]^T` uses that cross-covariance directly. A position-only measurement corrects hidden velocity automatically.
+
+## Why do open-loop physics simulators drift away from reality?
+
+An unanchored simulator predicts the next state using only internal equations and motor commands. Every tiny mismatch in drag, mass, or process noise accumulates step after step.
+
+Executable physics simulators face five sim-to-real gap sources. These are sensing noise, unknown parameters, rigid-body approximations, 50–100 ms loop lag, and sharp contact jumps.
+
+Without live sensor feedback, the state estimate never receives a correction. This creates an `information` limit: open-loop compute cannot replace missing measurements.
+
+## Why does the verification lab confirm closed-loop filtering beats both extremes?
+
+In `lab05_kalman_belief_filter` (`data/exports/lab-verification-results.json`), an agent tracks position under noisy measurements and drag mismatch:
+
+- **Raw noisy sensing:** `0.4507` position RMSE.
+- **Open-loop physics rollout:** `3.3985` position RMSE as unanchored errors compound.
+- **Closed-loop Kalman belief filter:** `0.2208` position RMSE.
+
+Blending dynamics predictions with fresh measurements cuts error roughly in half versus raw sensing. It also reduces error by more than 15x compared to blind rollout.
+
+## Why does exact Gaussian belief filtering break on real robot contacts?
+
+Exact Kalman recursion assumes linear dynamics, additive Gaussian noise, and one unimodal belief curve. Real physical scenes violate all three assumptions regularly.
+
+Sharp contact-mode switches, such as a wheel hitting ice, split future motion into distinct slip regimes. High-dimensional camera frames also lack closed-form linear emission equations.
+
+Tracking hidden state from raw video requires learned neural encoders or multimodal density models. Those extensions trade closed-form exactness for visual expressivity.
+
+## Why does this transfer to warehouse rovers and how can it be disproved?
+
+Consider a warehouse rover with `0.45 m` wheel-odometry jitter carrying shifting loads over 60 steps. Open-loop dead reckoning drifts because unknown load drag accumulates every tick.
+
+A closed-loop filter bounds position error across the run. However, hitting an icy patch creates nonlinear multimodal slip that breaks linear Gaussian filters.
+
+This claim would be disproved if an open-loop rollout matched or beat a closed-loop Kalman filter under process noise and drag mismatch. Lectures 1–4 do not establish exact closed-form inference on raw video without neural encoders.

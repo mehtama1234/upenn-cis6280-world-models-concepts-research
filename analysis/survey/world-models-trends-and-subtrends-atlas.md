@@ -1,159 +1,128 @@
-# UPenn CIS 6280 World Models: Plain-English Trends & Subtrends Atlas
+---
+id: survey:world-models-trends-and-subtrends-atlas
+title: "UPenn CIS 6280 World Models: Deep-Why Trends and Subtrends Atlas"
+source: "analysis/survey/taxonomy.json"
+inspection_scope: "complete_source_read"
+review_status: "draft_awaiting_meaning_review"
+claims_allowed: false
+---
 
-> **Draft Status:** `review_status: "draft_awaiting_meaning_review"` | `claims_allowed: false`
+# Why Four Active Research Frontiers Define Modern World Models
 
-## Theme 1: Latent Predictive World Models (JEPA & V-JEPA 2)
-*Predicting abstract state features instead of every pixel eliminates wasted texture compute.*
+Modern world-model research splits across four active fronts: latent predictive embeddings, interactive video simulators, model-based imagination policies, and physical verification. Each front solves one bottleneck while exposing a distinct failure mode. This atlas maps the verified 2025–2026 frontier and emerging 2027–2029 directions across UPenn CIS 6280.
 
-### V-JEPA & V-JEPA 2 Self-Supervised Video Prediction (`information`)
-- **Horizon:** Active Now (2025-2026)
-- **Subtrend:** Masking video blocks in latent space learns physical motion without reconstructing background noise.
-- **What happens:** V-JEPA 2 predicts masked future feature blocks from raw video and plans robot actions in latent space.
-- **Why it works:** Ignoring unpredictable texture pixels focuses capacity on object permanence and rigid motion.
-- **Why it breaks (`information`):** Collapse happens if the encoder outputs constant vectors unless stop-gradient or target EMA prevents it.
-- **How to prove it wrong:** Compare 3-second action-planning accuracy of pixel-MSE predictors versus V-JEPA 2.
-- **Verified source:** V-JEPA (`arXiv:2404.08471`); V-JEPA 2 (`arXiv:2506.09985`).
+## Why are latent predictive models replacing pixel reconstruction for control?
 
-### Energy-Based Latent Planning (MPC) (`feedback_or_delay`)
-- **Horizon:** Active Now (2025-2026)
-- **Subtrend:** Optimizing action sequences by minimizing latent distance to a goal image enables zero-shot control.
-- **What happens:** A planner searches candidate action sequences inside the latent predictor to match a target goal embedding.
-- **Why it works:** No hand-written dense reward function is needed once a goal image is given.
-- **Why it breaks (`feedback_or_delay`):** Local minima in latent space can trap gradient planners around physical obstacles.
-- **How to prove it wrong:** Compare goal-reach rate on occluded tabletop manipulation with single-step versus 15-step latent MPC.
-- **Verified source:** V-JEPA 2 (`arXiv:2506.09985`).
+Raw pixel losses waste finite network capacity on uncontrollable lighting, shadows, and background clutter. Joint-embedding architectures predict abstract state features directly instead.
 
-### Representational Collapse & Target EMA Stabilization (`incentive_or_proxy_gap`)
-- **Horizon:** Active Now (2025-2026)
-- **Subtrend:** Exponential Moving Average (EMA) target encoders stop joint-embedding networks from collapsing to trivial constants.
-- **What happens:** The predictor matches a slowly moving copy of the encoder rather than a jointly updated output.
-- **Why it works:** Asymmetric target lag forces features to stay informative about real scene changes.
-- **Why it breaks (`incentive_or_proxy_gap`):** Bad EMA decay rates either freeze learning or allow slow feature drift.
-- **How to prove it wrong:** Remove target EMA stop-gradient and log latent feature variance over 500 steps.
-- **Verified source:** Assran et al. / V-JEPA (`arXiv:2404.08471`).
+### V-JEPA and V-JEPA 2 Self-Supervised Video Prediction (`information`, Active 2025–2026)
 
-### Hierarchical Multi-Timescale World Abstraction (`waiting_or_movement`)
-- **Horizon:** Emerging (2027-2029)
-- **Subtrend:** Fast low-level dynamics handle millisecond contacts while slow high-level states plan multi-minute goals.
-- **What happens:** Stacked predictors operate at different clock rates so long-horizon plans do not roll out frame by frame.
-- **Why it works:** Coarse temporal jumps cut compounding rollout error over long tasks.
-- **Why it breaks (`waiting_or_movement`):** Misaligned boundaries between fast and slow clocks cause brittle subgoal handoffs.
-- **How to prove it wrong:** Compare 60-second navigation drift between 30-Hz frame rollouts and 2-level hierarchical rollouts.
-- **Verified source:** UPenn CIS 6280 World Models Syllabus.
+V-JEPA (`arXiv:2404.08471`) and V-JEPA 2 (`arXiv:2506.09985`) mask video blocks in latent space and predict missing future features without reconstructing pixels. Ignoring unpredictable texture focuses capacity on object permanence and rigid motion.
 
-## Theme 2: Interactive Action-Conditioned Video Simulators (Genie & Cosmos)
-*Diffusion and autoregressive video transformers turn prompts and key presses into playable 3D worlds.*
+Without safeguards, the encoder collapses to constant vectors. Comparing 3-second action-planning accuracy of pixel-MSE predictors against V-JEPA 2 tests whether dropping pixels preserves controllable dynamics.
 
-### Genie: Unsupervised Latent Action Discovery (`information`)
-- **Horizon:** Active Now (2025-2026)
-- **Subtrend:** Learning discrete latent actions directly from unlabeled internet videos creates playable worlds without action labels.
-- **What happens:** A latent action model infers what changed between consecutive frames, letting users steer generated worlds.
-- **Why it works:** Unlocks trillions of unlabeled video frames instead of tiny teleoperated robot datasets.
-- **Why it breaks (`information`):** Latent action tokens can entangle camera motion with object movement.
-- **How to prove it wrong:** Test whether holding one latent action token constant produces consistent motion across unseen rooms.
-- **Verified source:** Genie (`arXiv:2402.15391`).
+### Energy-Based Latent Planning (`feedback_or_delay`, Active 2025–2026)
 
-### NVIDIA Cosmos World Foundation Models (`boundary_constraint`)
-- **Horizon:** Active Now (2025-2026)
-- **Subtrend:** Pre-trained physical-AI video tokenizers and diffusion models generate synthetic driving and robot training rollouts.
-- **What happens:** Cosmos trains autoregressive and diffusion world models on curated physical video plus 3D-consistent guardrails.
-- **Why it works:** Generates rare edge-case crash and manipulation scenarios safely without risking real hardware.
-- **Why it breaks (`boundary_constraint`):** Generated physics can still violate conservation of momentum or pass solid objects through walls.
-- **How to prove it wrong:** Audit contact penetration and gravity acceleration across 100 generated robot-grasp videos.
-- **Verified source:** NVIDIA Cosmos (`arXiv:2501.03575`).
+In V-JEPA 2 (`arXiv:2506.09985`), a planner optimizes candidate action sequences to minimize latent distance to a goal image. This removes the need for a hand-written reward function.
 
-### DIAMOND & GameNGen Real-Time Diffusion Engines (`feedback_or_delay`)
-- **Horizon:** Active Now (2025-2026)
-- **Subtrend:** Few-step diffusion models simulate interactive Atari and 3D shooter frames at 20+ frames per second.
-- **What happens:** Noise-augmented conditioning trains diffusion models to stay stable under their own autoregressive frame errors.
-- **Why it works:** Preserving crisp visual detail captures tiny game bullets and objects that blurry VAEs erase.
-- **Why it breaks (`feedback_or_delay`):** Long-term object permanence fades once an item leaves the short context window.
-- **How to prove it wrong:** Turn the camera 360 degrees away from an object and measure whether the object remains unchanged on return.
-- **Verified source:** DIAMOND (`arXiv:2405.12399`); GameNGen (`arXiv:2408.14837`).
+Local minima in latent space still trap gradient planners around obstacles. Testing goal-reach rates on occluded tabletop tasks with 1-step versus 15-step latent MPC exposes that boundary.
 
-### 3D Spatial Memory & Persistent Scene Graphs (`waiting_or_movement`)
-- **Horizon:** Emerging (2027-2029)
-- **Subtrend:** Coupling video generators with explicit 3D Gaussian or voxel memory fixes off-screen forgetting.
-- **What happens:** A persistent 3D spatial cache stores observed geometry so revisiting a room restores exact walls and objects.
-- **Why it works:** Explicit geometric memory removes the short context-window limit of pure video transformers.
-- **Why it breaks (`waiting_or_movement`):** Updating 3D caches when objects move dynamically requires fast segmentation and tracking.
-- **How to prove it wrong:** Measure geometric consistency error after a 50-meter loop return in a generated 3D building.
-- **Verified source:** UPenn CIS 6280 & 2026 Spatial World Models.
+### Target EMA Anti-Collapse Stabilization (`incentive_or_proxy_gap`, Active 2025–2026)
 
-## Theme 3: Model-Based RL, DreamerV3 & Imagination Rollouts
-*Training policies inside learned latent dynamics cuts real-world environment interactions by orders of magnitude.*
+In Assran et al. (`arXiv:2404.08471`), the predictor matches an exponential moving average (EMA) target encoder with stop-gradient. Asymmetric target lag forces features to track real scene changes.
 
-### DreamerV3 Recurrent State-Space Models (RSSM) (`sample_support`)
-- **Horizon:** Active Now (2025-2026)
-- **Subtrend:** Combining deterministic memory with stochastic latent jumps masters diverse domains with one fixed hyperparameter set.
-- **What happens:** DreamerV3 learns a compact latent world model and trains an actor-critic purely on imagined rollouts.
-- **Why it works:** Symlog reward scaling and KL balancing stabilize training across wildly different reward magnitudes.
-- **Why it breaks (`sample_support`):** Imagination horizons stay short (~15 steps) before latent drift degrades policy gradients.
-- **How to prove it wrong:** Compare real-environment sample efficiency of DreamerV3 versus model-free PPO on sparse-reward tasks.
-- **Verified source:** DreamerV3 (`arXiv:2301.04104`).
+Poor EMA decay rates freeze learning or allow slow feature drift. Removing target EMA stop-gradient and logging latent variance over 500 steps verifies the collapse mechanism directly.
 
-### UniSim: Unified Real-World Interactive Simulation (`sample_support`)
-- **Horizon:** Active Now (2025-2026)
-- **Subtrend:** Fusing navigation, manipulation, and human video datasets builds one general action-conditioned simulator.
-- **What happens:** UniSim conditions video prediction on text commands, low-level motor controls, and camera motion.
-- **Why it works:** Enables offline evaluation of high-level vision-language planners before physical robot trials.
-- **Why it breaks (`sample_support`):** Domain mismatch between internet video and robot camera angles degrades policy transfer.
-- **How to prove it wrong:** Compare simulated success rate in UniSim against physical robot trials on 20 tabletop tasks.
-- **Verified source:** UniSim (`arXiv:2310.06114`).
+### Hierarchical Multi-Timescale Abstraction (`waiting_or_movement`, Emerging 2027–2029)
 
-### GAIA-1 & Autonomous Driving World Models (`boundary_constraint`)
-- **Horizon:** Active Now (2025-2026)
-- **Subtrend:** Multimodal driving world models forecast multi-agent traffic scenes conditioned on steering and text.
-- **What happens:** GAIA-1 tokenizes video, vehicle telemetry, and scene text to imagine plausible future traffic evolutions.
-- **Why it works:** Lets autonomous-vehicle teams stress-test rare cut-in and pedestrian hazards off-road.
-- **Why it breaks (`boundary_constraint`):** Rare physical failure modes remain under-represented in normal highway training logs.
-- **How to prove it wrong:** Measure collision-rate calibration between GAIA-1 rollouts and real closed-course tests.
-- **Verified source:** GAIA-1 (`arXiv:2309.17080`).
+In the CIS 6280 syllabus, stacked predictors run at millisecond clocks for contact and slow clocks for multi-minute goals. Coarse temporal jumps reduce compounding frame-by-frame drift.
 
-### Compounding Rollout Error & Uncertainty-Aware Horizon Truncation (`feedback_or_delay`)
-- **Horizon:** Active Now (2025-2026)
-- **Subtrend:** Stopping imagined rollouts as soon as ensemble disagreement spikes prevents policies from exploiting model hallucinations.
-- **What happens:** An ensemble of dynamics models tracks prediction variance and halts rollout when uncertainty crosses a threshold.
-- **Why it works:** Prevents RL actors from farming imaginary reward bugs inside broken physics regions.
-- **Why it breaks (`feedback_or_delay`):** Overly conservative truncation limits lookahead on tasks requiring long multi-step planning.
-- **How to prove it wrong:** Compare policy return under fixed 30-step rollouts versus uncertainty-truncated rollouts.
-- **Verified source:** Ha & Schmidhuber (`arXiv:1803.10122`); Lab 01/02.
+Misaligned clock boundaries cause brittle subgoal handoffs. Comparing 60-second navigation drift between 30-Hz rollouts and two-level hierarchical rollouts tests this design.
 
-## Theme 4: Physical Consistency, Sim-to-Real Verification & Governance
-*Turning impressive video demos into trustworthy engineering simulators requires hard physics checks.*
+## Why are interactive video simulators adding action conditioning and 3D memory?
 
-### Physics Violation Auditing (Gravity, Contact & Conservation) (`incentive_or_proxy_gap`)
-- **Horizon:** Active Now (2025-2026)
-- **Subtrend:** Visual realism scores (FVD) miss impossible physics; explicit mechanical verifiers must score world models.
-- **What happens:** Automated physics checkers measure gravity acceleration, solid interpenetration, and momentum conservation on generated clips.
-- **Why it works:** Exposes models that look photorealistic while failing basic Newtonian mechanics.
-- **Why it breaks (`incentive_or_proxy_gap`):** Estimating exact 3D mass and friction from monocular RGB video remains noisy.
-- **How to prove it wrong:** Score 100 generated drops and collisions on both FVD visual quality and Newtonian gravity error.
-- **Verified source:** UPenn CIS 6280 & 2026 Physical AI Audits.
+Passive video diffusion produces fluent clips yet cannot respond to steering or remember rooms after a turn. Four research lines convert video generators into interactive simulators.
 
-### Hybrid Neural-Physics Simulators (MuJoCo + Neural Rendering) (`boundary_constraint`)
-- **Horizon:** Active Now (2025-2026)
-- **Subtrend:** Using exact rigid-body physics engines for contacts and neural models for lighting combines speed and truth.
-- **What happens:** A deterministic engine computes collisions and forces while a neural renderer adds realistic textures and clutter.
-- **Why it works:** Eliminates object teleportation and contact penetration during delicate robot grasping.
-- **Why it breaks (`boundary_constraint`):** Deformable cloth, fluids, and soft tissues still challenge rigid-body physics engines.
-- **How to prove it wrong:** Compare real-robot grasp transfer trained on pure video world models versus hybrid physics-neural renders.
-- **Verified source:** Cosmos (`arXiv:2501.03575`) & MuJoCo Sim2Real.
+### Genie Unsupervised Latent Action Discovery (`information`, Active 2025–2026)
 
-### Real-Time Inference Latency & Distilled World Models (`waiting_or_movement`)
-- **Horizon:** Active Now (2025-2026)
-- **Subtrend:** Closing a 30-Hz control loop requires 1-step to 4-step distilled world models rather than 50-step diffusion.
-- **What happens:** Consistency distillation and KV-cached autoregressive streaming slash per-frame latency under 35 milliseconds.
-- **Why it works:** Enables live interactive teleoperation and closed-loop MPC planning on edge GPUs.
-- **Why it breaks (`waiting_or_movement`):** Aggressive step distillation degrades fine contact clarity and long-horizon stability.
-- **How to prove it wrong:** Measure frames-per-second and 10-second drift error across 50-step, 4-step, and 1-step world models.
-- **Verified source:** GameNGen (`arXiv:2408.14837`); FastGen-Causal.
+Genie (`arXiv:2402.15391`) learns discrete latent action tokens from unlabeled internet video by inferring frame-to-frame changes. This leverages massive unlabeled video archives instead of tiny teleoperation logs.
 
-### Synthetic Data Loops & Real-World Calibration Anchors (`sample_support`)
-- **Horizon:** Emerging (2027-2029)
-- **Subtrend:** Pure synthetic self-training amplifies physics bias unless anchored continuously by real sensor logs.
-- **What happens:** Teams mix verified real-world robot and sensor trajectories into every synthetic training batch.
-- **Why it works:** Keeps world-model distributions locked to real friction, lighting, and wear over time.
-- **Why it breaks (`sample_support`):** Collecting fresh real-world failure trajectories remains the slowest operational bottleneck.
-- **How to prove it wrong:** Track real-world task success across 5 generations of pure synthetic versus 20%-real-anchored training.
-- **Verified source:** UPenn CIS 6280 & Physical AI Frontier.
+Latent action tokens still entangle camera motion with object motion. Holding one token constant across unseen rooms tests whether its physical effect stays consistent.
+
+### NVIDIA Cosmos World Foundation Models (`boundary_constraint`, Active 2025–2026)
+
+NVIDIA Cosmos (`arXiv:2501.03575`) trains physical-AI video tokenizers and diffusion models with 3D-consistent guardrails. Teams synthesize rare driving crashes and manipulation edge cases without risking hardware.
+
+Generated clips still violate momentum conservation or pass solid objects through walls. Auditing contact penetration and gravity acceleration across 100 generated robot-grasp videos checks physical fidelity.
+
+### DIAMOND and GameNGen Real-Time Diffusion (`feedback_or_delay`, Active 2025–2026)
+
+DIAMOND (`arXiv:2405.12399`) and GameNGen (`arXiv:2408.14837`) run few-step diffusion at 20+ frames per second using noise-augmented conditioning. Crisp detail preserves small projectiles and hazards that blurry VAEs erase.
+
+Object permanence fades once an item leaves the short frame window. Turning a camera 360 degrees away from an object and checking its state on return tests memory.
+
+### Persistent 3D Spatial Memory (`waiting_or_movement`, Emerging 2027–2029)
+
+Spatial world models in CIS 6280 pair video generators with explicit 3D Gaussian or voxel caches. Storing observed geometry removes the short context-window limit of pure 2D transformers.
+
+Updating 3D caches for moving objects requires fast segmentation and tracking. Measuring reprojection error after a 50-meter loop return in a generated building tests loop closure.
+
+## Why does model-based reinforcement learning rely on short imagined horizons?
+
+Training policies inside learned dynamics cuts physical hardware interactions sharply. Imperfect simulators still enforce tight limits on rollout length.
+
+### DreamerV3 Recurrent State-Space Models (`sample_support`, Active 2025–2026)
+
+DreamerV3 (`arXiv:2301.04104`) combines deterministic memory with stochastic latent jumps to train actor-critic policies in imagination. Symlog scaling and KL balancing keep one configuration stable across diverse domains.
+
+Imagination horizons stay near 15 steps because longer latent rollouts drift and corrupt gradients. Comparing real interaction counts of DreamerV3 against PPO on sparse tasks tests sample savings.
+
+### UniSim Unified Interactive Simulation (`sample_support`, Active 2025–2026)
+
+UniSim (`arXiv:2310.06114`) fuses navigation, manipulation, and human video into one action-conditioned simulator. Teams evaluate vision-language planners offline before physical trials.
+
+Domain mismatch between internet video and robot cameras degrades real transfer. Comparing simulated UniSim success against physical robot trials across 20 tabletop tasks measures that gap.
+
+### GAIA-1 Driving World Models (`boundary_constraint`, Active 2025–2026)
+
+GAIA-1 (`arXiv:2309.17080`) tokenizes video, telemetry, and text to forecast multi-agent traffic under steering inputs. Autonomous-vehicle teams stress-test rare cut-ins and pedestrian hazards off-road.
+
+Rare failure modes stay under-represented in routine highway logs. Measuring collision-rate calibration between GAIA-1 rollouts and closed-course tests verifies whether synthetic risk matches reality.
+
+### Uncertainty-Aware Horizon Truncation (`feedback_or_delay`, Active 2025–2026)
+
+Building on Ha & Schmidhuber (`arXiv:1803.10122`) and Labs 01–02, dynamics ensembles halt rollouts when prediction disagreement spikes. Stopping early blocks RL policies from farming imaginary reward bugs.
+
+Overly conservative truncation limits lookahead on multi-step tasks. Comparing policy return under fixed 30-step rollouts versus uncertainty-truncated rollouts tests that trade-off.
+
+## Why do production deployments demand physics audits and hybrid engines?
+
+Photorealistic video demos fail engineering deployment when Newtonian mechanics break or contact forces drift.
+
+### Physics Violation Auditing (`incentive_or_proxy_gap`, Active 2025–2026)
+
+Visual quality scores such as FVD miss impossible physics. Automated checkers measure gravity acceleration, solid interpenetration, and momentum conservation directly on generated rollouts.
+
+Estimating 3D mass and friction from monocular RGB video remains noisy. Scoring 100 generated drops and collisions on both FVD and gravity error exposes the visual-proxy gap.
+
+### Hybrid Neural-Physics Simulators (`boundary_constraint`, Active 2025–2026)
+
+Hybrid stacks pair rigid-body engines such as MuJoCo with neural renderers such as Cosmos (`arXiv:2501.03575`). Exact physics computes contacts while neural renderers add lighting and clutter, stopping object teleportation.
+
+Deformable cloth, fluids, and soft tissues still challenge rigid-body engines. Comparing real-robot grasp transfer from pure video models versus hybrid renders isolates the contact gain.
+
+## Why do real-time robotics and synthetic loops hit latency and drift ceilings?
+
+Interactive deployment faces two operational walls: per-frame inference latency and compounding bias across self-training generations.
+
+### Real-Time Distilled World Models (`waiting_or_movement`, Active 2025–2026)
+
+Closing a 30-Hz control loop requires 1-step to 4-step distilled models instead of 50-step diffusion. Consistency distillation and KV-cached streaming (GameNGen `arXiv:2408.14837`, FastGen-Causal) cut per-frame latency below 35 milliseconds.
+
+Aggressive distillation can blur fine contacts and shorten stability horizons. Benchmarking frames per second and 10-second drift across 50-step, 4-step, and 1-step models maps the exact trade-off.
+
+### Real-World Anchored Synthetic Loops (`sample_support`, Emerging 2027–2029)
+
+Pure synthetic self-training amplifies simulator bias across generations. Mixing verified real robot trajectories into every training batch locks distributions to real friction, lighting, and wear.
+
+Collecting fresh real failure trajectories remains the slowest operational step. Tracking physical success across five generations of pure synthetic versus 20%-real-anchored training tests whether real anchors halt drift.

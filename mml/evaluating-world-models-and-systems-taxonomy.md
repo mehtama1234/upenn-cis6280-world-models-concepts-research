@@ -1,28 +1,66 @@
-# Why Pretty Video Scores Lie About Whether a World Model Understands Physics
+---
+id: domain_synthesis:evaluating-world-models-and-systems-taxonomy
+title: "Why Visual Video Benchmarks Mislead World-Model Selection"
+source: "research/deep-surveys/evaluating-world-models-and-systems-taxonomy.md"
+source_sha256: "db8042f88f7288cff16e0ff2215d6f3b0a3a527912ce0098b7a5ab3e4a4e691a"
+inspection_scope: "complete_source_read"
+fundamental_limit: "incentive_or_proxy_gap"
+review_status: "draft_awaiting_meaning_review"
+claims_allowed: false
+---
 
-> **Status:** `draft_awaiting_meaning_review` · `claims_allowed: false` · **Everyday words:** pretty, score, obey, choice, split
+# Why Visual Video Benchmarks Mislead World-Model Selection
 
-## Layer 1 — Everyday Puzzle & Plain Answer
-**Puzzle:** Why can a world simulator win visual beauty tests while still failing real physics and decision-making tasks?
+A world simulator can rank first on visual aesthetics while breaking basic physical laws. Standard video scores grade surface texture polish. They do not test object permanence or causal action effects.
 
-Standard video scores grade how pretty a clip looks, not whether objects obey real physical rules. Today's systems face a sharp split. Video renderers look crisp but forget hidden objects, while 3D simulators hold shape intact yet starve for data. Latent planners guide choices fast but hide visual mistakes. Judging any world model requires testing real choices and physical rules, unless you only want short decorative clips.
+This brief synthesizes 28 inspected CIS 6280 external resources. Seven video or gated links remain tracked as `metadata_only`. It explains why evaluation must separate visual rendering from closed-loop utility.
 
-## 5-Rung Why-Ladder (Fundamental Limit: `incentive_or_proxy_gap`)
-1. **What changed:** Instead of ranking world models by visual FID or open-loop replay accuracy, World Labs' Functional Taxonomy (Renderers vs. Simulators vs. Planners) and CIS 6280's evaluation capstone separate visual realism from closed-loop decision utility, counterfactual reactivity (e.g., GAIA-4 vs. world-on-rails), and physical conservation.
-2. **Why it helps:** Separating visual rendering quality from persistent 3D state, counterfactual responsiveness, and downstream control success exposes exact failure modes—such as shrinking objects, non-reactive traffic, or planner exploits—that aesthetic scores conceal.
-3. **Why that matters:** Aesthetic video benchmarks create a classic incentive_or_proxy_gap: optimizing models for photorealistic frames rewards surface polish while leaving physical permanence, causal intervention, and control utility broken.
-4. **Simple picture:** Picture judging a new bridge by how shiny the paint looks in a glossy photo instead of driving a heavy truck across it to test whether the beams hold.
-5. **What would disprove it:** If world models ranked highest on visual-aesthetics leaderboards consistently rank highest on counterfactual intervention tests, 3D object permanence, and real-robot closed-loop task success, then the visual-fidelity proxy gap is overstated.
+## Why do photorealistic video scores hide broken physics?
 
-## Layer 2 — Familiar Example, Break Point & Transfer Check
-- **Familiar situation:** Testing a pilot flight simulator by checking whether the plane genuinely stalls at steep climb angles rather than judging how realistic the painted clouds look.
-- **Where the analogy breaks:** Aviation simulators share one standardized cockpit control interface and known aerodynamics, whereas general AI world models span incompatible interfaces (2D video, 3D worlds, driving sensors, living cells, robot torques) with no single universal physics metric.
-- **Boundary / counterexample:** If an application only needs short creative video previews with zero physical or control stakes, visual aesthetics alone may suffice; the proxy gap bites whenever decisions depend on physical truth.
-- **Transfer puzzle:** An autonomous-driving team compares Simulator A (top aesthetic video score, replaying nearby cars on fixed rails) against Simulator B (slightly less glossy visuals, but nearby drivers brake or swerve counterfactually when the ego car changes lanes). *Which simulator gives trustworthy safety validation for a new lane-change planner, and why does Simulator A's visual score mislead the team?*
-  - *Strong answer:* Selects Simulator B because aesthetic scores measure surface polish rather than counterfactual reactivity (incentive_or_proxy_gap); Simulator A's world-on-rails traffic cannot test how real drivers respond when the ego car deviates from recorded logs.
-  - *Common misconception:* Chooses Simulator A assuming photorealistic frames automatically guarantee realistic closed-loop driving validation.
+Metrics such as FID and FVD check local texture statistics against real clips. A generator can earn top visual marks while violating mass conservation or shrinking occluded objects.
 
-## Layer 3 — Technical Names & Provenance
-- **Technical names:** **World Labs Functional Taxonomy (Renderers vs. Simulators vs. Planners)** (Separating pretty video generators from persistent 3D simulators and fast control planners), **Closed-Loop Decision Utility & Counterfactual Reactivity** (Testing whether the simulator reacts honestly when an agent makes a different choice), **Visual-Fidelity Proxy Gap** (Scoring top marks on pretty pictures while breaking basic physical laws)
-- **Source:** `research/deep-surveys/evaluating-world-models-and-systems-taxonomy.md` (SHA-256: `db8042f88f7288cf…`)
-- **What proof does not establish:** Synthesizes 28 directly inspected CIS 6280 external resources (with 7 video/gated links honestly marked metadata_only); unified cross-domain closed-loop world-model benchmarks remain an active open problem.
+This creates an `incentive_or_proxy_gap` limit. Optimizing aesthetic scores rewards glossy hallucinations rather than physical truth or decision utility.
+
+Open-loop replay hides failures further. Scoring a model on fixed recorded clips never tests what happens after an agent's own action changes the future.
+
+## Why does the functional taxonomy split Renderers, Simulators, and Planners?
+
+World Labs' Functional Taxonomy assigns every world model to one of three roles:
+
+- **Renderers (Genie):** output pixels from abundant 2D video. They trade persistent 3D state for visual plausibility.
+- **Simulators (Marble, GAIA-4, AIDO Cell):** track persistent 3D, sensor, or cellular state. They face severe training-data scarcity.
+- **Planners (DreamerV3, V-JEPA 2, DINO-WM):** optimize compact latent dynamics for fast control. They hide fine visual detail.
+
+Confusing a Renderer with a Simulator causes deployment failures. Teams ship polished video generators where persistent geometry and causal reactivity are required.
+
+## Why must evaluation test counterfactual reactivity and closed-loop utility?
+
+Reliable world-model evaluation replaces passive replay with active interventions. Counterfactual tests verify whether the environment reacts honestly when an agent leaves logged paths.
+
+In driving, world-on-rails replay keeps surrounding cars on fixed trajectories even when the ego car changes lanes. Safety validation requires physical conservation checks and closed-loop task success under shift.
+
+## Why does the verification lab quantify a 61-point proxy loss?
+
+In `lab08_visual_proxy_vs_physics_eval` (`data/exports/lab-verification-results.json`), teams choose a model by visual score versus control utility:
+
+- **Top visual-proxy model (2D renderer):** reaches only `31.0%` closed-loop control success.
+- **Top physical-utility model (3D action model):** reaches `92.0%` closed-loop control success.
+- **Proxy selection loss:** `61.0` percentage points lost by ranking on visual polish alone.
+
+Visual leaderboards steer teams toward the wrong architecture whenever physics governs success.
+
+## Why does no single universal benchmark solve world-model evaluation yet?
+
+Short creative video previews with zero physical stakes may need only visual aesthetics. The proxy gap bites whenever real decisions depend on physical truth.
+
+Across domains, world models span incompatible interfaces—pixels, meshes, driving sensors, living cells, and robot torques. Unified cross-domain closed-loop benchmarks remain an open problem.
+
+Comparing systems fairly therefore requires naming the functional role first. Teams must match each evaluation metric directly to downstream control stakes.
+
+## Why does this transfer to driving validation and how can it be disproved?
+
+Consider a driving team comparing Simulator A (top visual score, world-on-rails traffic) against Simulator B (reactive nearby drivers). Simulator B gives trustworthy lane-change validation.
+
+Simulator A's non-reactive traffic hides collision risk behind a glossy proxy score. Visual quality never tests how surrounding drivers brake or swerve.
+
+This claim would be disproved if visual leaderboard winners consistently ranked highest on counterfactual tests, 3D permanence, and real-robot closed-loop success.

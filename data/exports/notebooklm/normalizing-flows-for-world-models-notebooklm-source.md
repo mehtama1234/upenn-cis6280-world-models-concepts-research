@@ -1,56 +1,90 @@
-# upenn-cis6280-world-models-concepts-research — Why Scoring How Believable a Predicted Future Is Matters for Safe Planning
-
-# Deep Survey: Exact-Likelihood Normalizing Flows for World Models
-
-> **Evidence Scope:** Grounded strictly in verified local sources inside `upenn-cis6280-world-models-concepts-research`:
-> - `raw-material/extracted/special-topic-normalizing-flows-world-models.txt` (90 slides, 2 special-topic sessions)
-> - `analysis/why-ladder/st-normalizing-flows-world-models.json`
-
-## 1. Why Exact Likelihood Matters for World Models
-Diffusion and flow-matching models produce crisp visual samples, but they cannot cheaply compute the exact continuous log-likelihood $\log p_\theta(x_{t+1} \mid h_t, a_t)$ of an arbitrary candidate state in a single pass. When a planner searches inside a learned world model, lacking exact likelihoods makes it hard to tell whether a predicted outcome is genuinely probable or an out-of-distribution hallucination, or to score distinct multimodal branches cleanly.
-
-## 2. Scalable Autoregressive Transformer Flows (TARFlow, STARFlow, STARFlow-V)
-The 90-slide CIS 6280 Special Topic traces how normalizing flows closed the quality gap against diffusion models:
-- **Exact Change of Variables & Triangular Jacobians:** Stacking invertible affine coupling or autoregressive blocks (Real NVP, MAF, TARFlow) makes the Jacobian determinant trivial to compute (the product of diagonal entries), giving exact continuous log-likelihoods and exact bidirectional mapping between data and Gaussian base noise.
-- **Noise-Augmented Likelihood & Tweedie Denoising:** Training continuous flows directly on low-dimensional image manifolds is unstable; adding calibrated noise during likelihood training and applying a Tweedie denoising step at output stabilizes training without sacrificing exactness.
-- **Empirical Milestones:** **STARFlow** (3+ alternating autoregressive Transformer blocks) reaches **FID `2.40`** on image generation; **STARFlow-V** scales to video generation at **VBench `78.67 / 79.70`** with compute-optimal scaling; **STARFlow2** further refines scalable invertible architectures.
-
-## 3. Normalizing Flow World Models (NFWM) & Geometry Shaping
-Applying normalizing flows directly to action-conditioned control exposes a key geometric insight:
-- Plain likelihood matching does not automatically align latent directions with controllable physical actions.
-- Adding **inverse-dynamics geometry shaping** in **NFWM** lifts **Push-T planning success from `34%` to `86%`**.
-- On multimodal branching tasks (*Teleport* and *Flappy Bird*), NFWM preserves sharp multi-branch densities without mode averaging, achieving a **6-step Flappy Bird collision readout of `0.97`** compared to `0.05–0.07` for baseline world models.
-
-## 4. What Evidence Does Not Establish
-The 90-slide special topic establishes competitive visual quality (FID `2.40`, VBench `78.67/79.70`) and strong planning/readout gains on Push-T and Flappy Bird, while noting that invertible-block compute overhead and large-scale 3D/4D physical-robot deployment remain early compared to latent diffusion DiTs.
-
+---
+title: "Why Scoring How Believable a Predicted Future Is Matters for Safe Planning"
+topic: "normalizing-flows-for-world-models"
+review_status: "draft_awaiting_meaning_review"
+claims_allowed: false
 ---
 
 # Why Scoring How Believable a Predicted Future Is Matters for Safe Planning
 
-> **Status:** `draft_awaiting_meaning_review` · `claims_allowed: false` · **Everyday words:** draw, score, reverse, branch, real
+Generating sharp video frames solves visual sampling, yet safe planning requires knowing transition probability.
+Without an exact belief score, planners cannot tell valid physical branches apart from hallucinated shortcuts.
+The 90-slide CIS 6280 Special Topic on Normalizing Flows for World Models explains how exact invertibility closes this information gap.
 
-## Layer 1 — Everyday Puzzle & Plain Answer
-**Puzzle:** Why is being able to score whether a predicted future is genuinely possible—not just draw a sharp picture—critical for planning?
+## Why do sample-only diffusion and variational models leave planners blind to hallucinations?
 
-Most video generators can draw a crisp next frame, but they cannot cheaply score how believable an arbitrary future state really is. That blind spot lets a planner chase impossible dream states or blur two distinct future branches together. A reversible flow model links scenes and simple noise through a clean two-way map so it can both draw sharp branches and compute an exact belief score in one pass. This exactness still faces higher layer overhead on huge 3D scenes.
+Variational Autoencoders optimize a lower bound (ELBO) rather than exact continuous density.
+Diffusion and flow-matching models draw crisp visual samples.
+Yet evaluating exact log p_theta(x_{t+1} | h_t, a_t) requires costly multi-step divergence integration.
 
-## 5-Rung Why-Ladder (Fundamental Limit: `information`)
-1. **What changed:** Instead of relying on variational bounds (VAEs) or sample-only diffusion/flow-matching models, Transformer normalizing-flow world models (TARFlow, STARFlow, STARFlow-V, NFWM) stack invertible autoregressive blocks with triangular Jacobians, noise-augmented Tweedie denoising, and inverse-dynamics geometry shaping.
-2. **Why it helps:** Exact invertibility gives closed-form continuous log-likelihoods in one forward pass while preserving sharp multimodal branches; adding inverse-dynamics geometry shaping aligns flow coordinates with controllable actions, lifting Push-T success from 34% to 86% and Flappy Bird 6-step collision readout to 0.97 (vs. 0.05-0.07).
-3. **Why that matters:** Uncertainty-aware planning hits an information limit when a simulator cannot report how much data support backs a candidate transition, leaving planners blind to out-of-distribution hallucinations and multimodal branch likelihoods.
-4. **Simple picture:** Picture a two-way translator who not only writes fluent sentences in a foreign language, but can also translate any candidate sentence straight back word-for-word to verify whether it is real or fabricated.
-5. **What would disprove it:** If an exact-likelihood normalizing-flow world model cannot beat an equal-size diffusion world model at flagging out-of-distribution rollout hallucinations or preserving multimodal collision branches, then exact density tractability does not aid planning.
+During live planning, an optimizer tests thousands of candidate trajectories.
+Without a cheap exact density score, the optimizer exploits out-of-distribution states where objects teleport.
+Mode-averaging models also blur two valid physical branches into one impossible middle state.
 
-## Layer 2 — Familiar Example, Break Point & Transfer Check
-- **Familiar situation:** A currency inspector with an optical scanner that verifies whether any bill is authentic in one pass, compared to a sketch artist who can only draw realistic-looking bills by eye.
-- **Where the analogy breaks:** A currency scanner checks against one fixed official template, whereas a normalizing flow learns a continuous density over high-dimensional multimodal futures whose calibration still depends on training coverage and noise augmentation.
-- **Boundary / counterexample:** Invertible architectures carry higher per-block structural constraints and currently have less mature large-scale 3D/robotics tooling than latent diffusion DiTs.
-- **Transfer puzzle:** A tabletop manipulation planner searches inside a generative simulator and occasionally discovers a fake action sequence where the simulator hallucinates the object teleporting straight to the target. *How does an invertible exact-likelihood world model with inverse-dynamics shaping stop this teleportation exploit compared to a sample-only generator?*
-  - *Strong answer:* Explains that sample-only generators cannot cheaply evaluate the exact transition density of a candidate state, allowing planners to exploit hallucinations; an invertible flow world model scores exact transition likelihood in one pass to reject low-density teleports while inverse-dynamics shaping aligns latent directions with real actions.
-  - *Common misconception:* Claims lowering visual FID on a sample-only generator automatically prevents optimizers from exploiting low-density teleportation loopholes.
+## Why do triangular Jacobians make exact log-likelihood cheap in one pass?
 
-## Layer 3 — Technical Names & Provenance
-- **Technical names:** **Triangular Jacobian & Exact Change of Variables** (A reversible two-way map whose exact belief score costs only a diagonal product), **STARFlow / STARFlow-V (Tweedie Denoising)** (Scalable Transformer flows achieving FID 2.40 and VBench 78.67/79.70), **NFWM Inverse-Dynamics Geometry Shaping** (Aligning reversible flow space with actions to lift Push-T from 34% to 86% and Flappy Bird readout to 0.97)
-- **Source:** `research/deep-surveys/normalizing-flows-for-world-models.md` (SHA-256: `934ee0265cf74cce…`)
-- **What proof does not establish:** Grounded in the 90-slide CIS 6280 Special Topic on Normalizing Flows for World Models; does not establish full-scale 3D/4D physical-robot superiority over diffusion WAMs.
+Normalizing flows compose invertible layers mapping visual data x bijectively to Gaussian base noise z.
+By the change-of-variables rule, log p(x) equals log p(z) plus the Jacobian log-determinant.
+Computing a dense matrix determinant costs cubic time O(d^3) and fails at image scale.
+
+Invertible affine coupling and autoregressive blocks (Real NVP, MAF, TARFlow, STARFlow) enforce triangular Jacobians.
+A triangular determinant is simply the product of its diagonal entries.
+Exact continuous log-likelihood evaluation therefore runs in one linear forward pass alongside exact sampling.
+
+## Why did older normalizing flows struggle on high-dimensional visual data?
+
+Natural images and video frames sit on thin, low-dimensional manifolds inside pixel space.
+Fitting an exact continuous density directly onto a thin manifold drives density spikes toward infinity.
+Gradients blow up and destabilize training.
+For years, that instability caused normalizing flows to lag diffusion models on visual fidelity.
+
+## Why do noise augmentation and Tweedie denoising stabilize scalable Transformer flows?
+
+Modern autoregressive Transformer flows fix manifold instability with two coordinated steps.
+First, training adds calibrated Gaussian noise so the continuous density stays smooth.
+Second, sampling applies a Tweedie denoising step to project outputs cleanly back onto the image manifold.
+
+This design closed the visual quality gap while preserving exact invertibility.
+STARFlow (using 3 or more alternating autoregressive Transformer blocks) reaches image FID 2.40.
+STARFlow-V scales to video at VBench scores of 78.67 and 79.70 with compute-optimal scaling.
+STARFlow2 refines these scalable invertible architectures further.
+
+## Why does plain likelihood matching still need inverse-dynamics geometry shaping?
+
+Exact visual likelihood organizes latent coordinates around visual variance rather than robot actions.
+Applying a normalizing flow directly to Push-T manipulation without action shaping reaches only 34% success.
+Normalizing Flow World Models (NFWM) add inverse-dynamics geometry shaping to align coordinates with controllable actions.
+
+That alignment lifts Push-T planning success from 34% to 86%.
+On multimodal branching tasks such as Teleport and Flappy Bird, NFWM keeps branches sharp without mode averaging.
+Its 6-step Flappy Bird collision readout reaches 0.97 versus 0.05 to 0.07 for baseline world models.
+
+## Why does lowering visual FID not stop planner teleportation loopholes?
+
+A sample-only generator can achieve very low FID and still mislead a planner.
+Visual FID measures whether random forward samples look sharp on average.
+It does not guarantee that a planner can evaluate the exact transition density of an arbitrary candidate state.
+When an optimizer actively hunts for high-reward trajectories, it steers straight into uncalibrated low-density regions.
+An invertible flow world model maps any candidate state straight back to base noise z in one pass.
+Low-density teleports immediately receive extreme negative log-likelihood scores and get rejected.
+
+## Why do invertible architectures still trail diffusion DiTs on 3D robotics tooling?
+
+Strict invertibility imposes per-block architectural constraints and higher compute overhead per layer.
+Large-scale 3D and 4D physical-robot pipelines also remain far more mature for latent diffusion DiTs.
+The 90-slide special topic proves visual parity and Push-T/Flappy Bird control gains.
+It does not yet establish full-scale 3D physical-robot superiority over diffusion WAMs.
+
+## What did the deterministic verification lab measure?
+
+Lab 07 (`lab07_normalizing_flow_ood_likelihood`) scored three candidate transition types using exact log-likelihood.
+A valid multimodal branch scored -0.562.
+An impossible mode-averaged middle scored -16.196, yielding a 15.633 margin against blurring.
+An out-of-distribution teleport state scored -65.868, blocking planner hallucination exploits cleanly.
+
+## What controlled test would disprove this explanation?
+
+One direct experiment can falsify this exact-likelihood advantage.
+Compare an exact-likelihood normalizing-flow world model against an equal-size diffusion model on OOD hallucination detection.
+Test both models on multimodal collision branches as well.
+If exact likelihood fails to flag teleports or preserve sharp branches better, density tractability does not aid planning.

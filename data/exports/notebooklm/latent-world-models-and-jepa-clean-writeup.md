@@ -1,25 +1,66 @@
-# Why Predicting Scene Summaries Beats Predicting Every Pixel — Clean Companion Writeup
+---
+title: "Why Predicting Scene Summaries Beats Predicting Every Pixel"
+topic: "latent-world-models-and-jepa"
+review_status: "draft_awaiting_meaning_review"
+claims_allowed: false
+---
 
-> **Domain:** `upenn-cis6280-world-models-concepts-research` · **Fundamental Limit:** `incentive_or_proxy_gap` · **Status:** `draft_awaiting_meaning_review`
+# Why Predicting Scene Summaries Beats Predicting Every Pixel
 
-## 1. Plain-Language Takeaway
-**Puzzle:** Why does trying to predict every dot of a video often make a robot worse at planning its next move?
+A camera records millions of pixels each second.
+Yet a robot only controls a tiny part of that view.
+Most pixel changes come from overhead lights, shadows, and background movement.
+Trying to predict every future pixel wastes capacity on noise the robot cannot steer.
 
-A camera view is full of shifting noise like shadows and background flicker that your move cannot control. Predicting every dot wastes model focus on that noise instead of the small object you touch. Predicting a compact scene summary keeps focus on controllable motion while extra balance rules block a lazy blank summary shortcut. This advantage flips if the summary accidentally throws away a tiny contact edge needed for the task.
+## Why does pixel prediction starve robot control?
 
-## 2. 5-Rung Why-Ladder
-1. **What changed:** Instead of decoding predicted future frames back into raw pixels, joint-embedding predictive world models (JEPA, V-JEPA 2-AC, DINO-WM, LeWorldModel) and RSSM/Dreamer architectures predict compact latent states directly, guarded by EMA teachers or variance-covariance/SIGReg anti-collapse penalties.
-2. **Why it helps:** In visual manipulation tasks like PushT, raw pixel MSE weights high-variance background clutter up to 90x more than small contact regions; predicting in latent space drops uncontrollable pixel variance and lets planning or imagined actor-critic training focus on controllable dynamics.
-3. **Why that matters:** Raw pixel reconstruction is a misaligned proxy for control (incentive_or_proxy_gap): finite model capacity spent predicting shifting shadows starves the exact contact states that determine task success.
-4. **Simple picture:** Picture a coach planning a soccer play with colored magnets on a whiteboard instead of painting every blade of grass and fan in the stadium: keeping only player positions lets the team test ten plays in one minute.
-5. **What would disprove it:** If adding high-variance random background flicker degrades an action-conditioned JEPA planner just as sharply as an equal-capacity pixel-reconstruction planner, then latent prediction is not filtering out uncontrollable pixel variance.
+Every neural network has a finite budget of weights and features.
+Squared pixel error treats bright background flicker as far more important than a small contact edge.
+In PushT manipulation, background clutter can weigh up to 90 times more than the block edge.
+The model learns to forecast shadows cleanly while losing the small object the robot touches.
 
-## 3. Analogy & Where It Breaks
-- **Familiar example:** Using a clean subway diagram rather than a satellite photo to plan a cross-town commute.
-- **Where it breaks:** A human designer hand-picks which stations belong on a subway map, whereas a learned latent predictor must discover useful features automatically while actively preventing constant-output collapse and planner exploitation.
+Our deterministic lab tested this gap with 18.61 times more distractor variance than controllable variance.
+The pixel reconstruction model captured 0 of 2 controllable state dimensions.
+Its planning MSE stayed at 1.0.
+The action-conditioned latent predictor captured 2 of 2 controllable dimensions.
+Its planning MSE dropped to 0.0001.
 
-## 4. Active-Recall Transfer Check
-- **Scenario:** A warehouse camera watches a robotic arm sort small bolts under flickering skylights and moving forklift shadows. Team A trains a full-video pixel predictor; Team B trains an action-conditioned latent predictor with anti-collapse guards.
-- **Question:** *Which team handles skylight flicker without starving bolt-contact accuracy, and what new failure mode must Team B monitor?*
-- **Strong answer:** Selects Team B because pixel MSE wastes capacity on uncontrollable skylight flicker (proxy gap), while warning that Team B must guard against representation collapse and verify tiny bolt edges are preserved.
-- **Common misconception:** Claims Team A is always safer because predicting every pixel preserves all visual detail.
+## Why does predicting a compact scene summary fix the focus?
+
+Joint-Embedding Predictive Architectures (JEPA) skip decoding future frames back into pixels.
+An encoder compresses each camera view into a compact latent vector.
+A predictor forecasts the next latent vector from the current vector and the robot action.
+
+The loss never grades raw background pixels.
+So the encoder drops uncontrollable lighting and texture noise automatically.
+Action conditioning forces the summary to keep the positions and contacts that move under control.
+V-JEPA 2-AC, DINO-WM, and LeWorldModel plan directly inside this compact space.
+
+## Why do latent predictors risk collapsing into a blank constant?
+
+Removing the pixel decoder opens a lazy shortcut.
+If the encoder maps every image to the same zero vector, prediction error drops to zero.
+The model scores perfectly on paper while carrying zero scene information.
+
+Modern latent models block this blank shortcut with strict anti-collapse rules.
+DINO and BYOL use a slow exponential-average teacher with centering and sharpening.
+VICReg and SIGReg force latent features to stay spread out and non-redundant.
+SIGReg scales as O(BMK) instead of O(BM^2), keeping training fast at scale.
+
+## Why do multi-step rollouts still drift over time?
+
+Every learned transition step adds a small residual error.
+When the model feeds its own prediction into the next step, errors compound.
+Under an error gain of 1.08, a one-step error of 0.160 climbs to 5.823 by step 12.
+Recurrent models such as PlaNet and Dreamer pair deterministic memory with stochastic state to track uncertainty.
+Without fresh camera readings, open-loop imagination still drifts away from reality.
+
+## Why can latent prediction still fail in deployment?
+
+Dropping raw pixels helps control, yet two hard limits remain.
+First, if the encoder discards a tiny bolt edge or thin wire, the planner goes blind.
+Second, a latent model cannot render human-auditable video without a separate decoder.
+
+One controlled test can disprove this explanation.
+Add high-variance random background flicker to a manipulation task and compare equal-capacity models.
+If an action-conditioned JEPA planner degrades as sharply as a pixel predictor, latent prediction is not filtering noise.

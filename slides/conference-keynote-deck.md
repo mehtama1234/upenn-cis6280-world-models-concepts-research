@@ -1,5 +1,5 @@
 ---
-title: "How World Models Predict Physical Action Without Fooling Themselves"
+title: "A Good World Model Does Not Paint Prettier Video — It Predicts What Happens When You Push Something"
 course: "UPenn CIS 6280: World Models (Fall 2026, Jiatao Gu)"
 document_type: "conference_keynote_deck"
 review_status: "draft_awaiting_meaning_review"
@@ -7,180 +7,206 @@ claims_allowed: false
 evidence_ledger: "data/exports/lab-verification-results.json"
 ---
 
-# How World Models Predict Physical Action Without Fooling Themselves
+# A Good World Model Does Not Paint Prettier Video — It Predicts What Happens When You Push Something
 
-*Conference keynote deck synthesizing twenty lectures, thirty-five syllabus readings, and eight deterministic verification experiments from UPenn CIS 6280.*
-
----
-
-## World Models Succeed When They Predict Actionable Physics Rather Than Sharp Pixels
-
-- Every physical world model turns noisy measurements into state estimates, forecasts how candidate actions change that state, and corrects drift with live feedback.
-- Verified experiments across the course measure `10.96x` tighter full-orbit spatial consistency, `25x` fewer generation steps, and `+61.0` percentage points saved when models are selected by task utility rather than visual polish.
-- **Speaker Notes:** This talk assumes no background in machine learning, robotics, or probability. We start with the five physical operations inside every world model and walk through eight deterministic experiments showing where current architectures hold up and where they fail.
+*An accessible keynote synthesis of UPenn CIS 6280: why impressive video demos fail on real hardware, and the physical principles that make world models actually work.*
 
 ---
 
-## Every Physical World Model Runs One Closed Loop From Noisy Sensors to Corrected Action
+## A Good World Model Does Not Paint Prettier Video — It Predicts What Happens When You Push Something
 
-- **Read noisy sensors:** Cameras and joint encoders record partial, jittery measurements of the scene.
-- **Estimate hidden physical state:** Combine new readings with prior estimates to recover unmeasured position, speed, and mass.
-- **Predict next state given an action:** Compute how a chosen motor command shifts the physical state at the next time step.
-- **Score candidate action plans:** Evaluate several action sequences inside the predictor before moving hardware.
-- **Execute and correct with live measurements:** Act in the physical environment, read fresh sensors, and cancel state drift.
+- A physical world model estimates hidden state from noisy sensors.
+- It predicts how the world changes when a machine pushes, turns, or grasps something.
+- Crisp video alone is a terrible proxy for physical control.
+- Real reliability comes from closing the loop with physics, 3D geometry, and fast action decoding.
 
-![Overview of the closed physical world model loop](assets/world_models_overview_25d.jpg)
-
-- **Speaker Notes:** Every system across all twenty lectures runs this exact five-part loop. Whenever a deployed world model breaks, one part of the loop failed: noisy sensing, cluttered state encoding, compounding forecast drift, slow action planning, or missing sensor feedback.
+*No prior background in machine learning, robotics, or probability is needed. Every insight in this talk maps to a concrete physical failure mode and a reproducible test.*
 
 ---
 
-## Six Physical and Mathematical Limits Govern Where Every World Model Succeeds or Breaks
+## A Machine Cannot Control the Physical World Without Simulating Cause and Effect First
 
-- **Hidden information:** Raw sensor frames conceal speed, mass, and split future paths; recovery requires recursive filtering and exact probability scoring.
-- **Proxy-objective gap:** Optimizing or grading models on sharp pixels rewards visual gloss instead of controllable physical state.
-- **Horizon and geometry boundaries:** Truncating search too early or discarding three-dimensional coordinates breaks physical continuity.
-- **Self-fed feedback error:** Predictors trained only on clean ground-truth history drift rapidly when fed their own noisy outputs at test time.
-- **Control-loop waiting:** Waiting for slow video generation leaves physical hardware moving on stale commands.
-- **Out-of-sample friction and contact shifts:** Real surfaces change friction and contact behavior outside recorded training trajectories.
-- **Speaker Notes:** Rather than memorizing isolated paper names, every architectural choice in the course maps to one of these six physical or mathematical limits. Each experiment below isolates one limit directly.
+- **Sense the scene.** Cameras and joint sensors capture an incomplete, jittery snapshot.
+- **Infer hidden state.** Blend fresh readings with prior memory to recover speed and mass.
+- **Forecast action effects.** Predict where objects move next under a proposed motor command.
+- **Score candidate plans.** Test action sequences inside the predictor before moving hardware.
+- **Act and correct live.** Execute the move, read new sensors, and cancel drift.
 
----
+![Closed physical loop from camera sensors through compact state estimation and persistent three-dimensional geometry to robotic action.](assets/world_models_overview_25d.jpg)
 
-## Blending Dynamics Forecasts With Live Sensor Readings Cuts Position Error Below Either Alone
-
-- Raw noisy sensors pass measurement jitter directly into motor commands, leaving `0.4507` average position error.
-- Blind open-loop prediction without sensor correction accumulates integration drift to `3.3985` average position error.
-- A closed-loop Kalman belief filter combines the dynamics forecast with live sensor updates, cutting average position error to `0.2208`.
-- **Falsification test:** When both sensor noise and dynamics noise are zero, recursive filtering adds no improvement over reading the raw sensor directly.
-- **Speaker Notes:** Trusting a single sensor frame injects noise, while running a dynamics model blind lets small errors compound. Weighting the dynamics forecast against live measurements cuts error by more than half relative to raw sensing and more than fifteenfold relative to blind rollout (`lab05_kalman_belief_filter`).
+*Every system in this course runs this same closed loop. When hardware fails, one link lost touch with physical reality.*
 
 ---
 
-## Pixel Reconstruction Wastes Model Capacity on Uncontrollable Background Motion
+## Every World Model Fails for a Concrete Physical Reason, Not Because It Needs More Data
 
-- In scenes where uncontrollable background variance is `18.61x` larger than controllable robot motion, pixel reconstruction spends its capacity reproducing background clutter.
-- Under that background noise, pixel reconstruction captures `0/2` controllable state dimensions and incurs `1.0` planning squared error.
-- Action-predictive compact state learning drops pixel decoding, capturing `2/2` controllable dimensions and lowering planning squared error to `0.0001`.
-- **Falsification test:** Remove all uncontrollable background distractors so every pixel responds to robot actions; pixel reconstruction recovers the controllable state.
-- **Speaker Notes:** Reconstructing every pixel forces training gradients to follow whichever pixels vary most. When uncontrollable background motion dominates scene variance, pixel loss crowds out the smaller controllable robot variables (`lab01_latent_jepa`).
+- **Hidden physical state.** Single frames conceal speed, weight, and split future paths.
+- **Rewarding looks over control.** Grading on sharp pixels optimizes texture instead of physics.
+- **Short horizons and flat frames.** Short cutoffs miss traps; flat pixels forget off-screen geometry.
+- **Compounding self-fed errors.** Clean training clips unravel once a model feeds on its own mistakes.
+- **Control-loop waiting.** Rendering full video leaves robots acting on stale motor commands.
+- **Unseen surface friction shifts.** Real tables and floors change grip outside training recordings.
 
----
-
-## Dropping Pixel Decoders Keeps Only the State Variables That Respond to Actions
-
-- Encode the current camera frame into a small numeric state vector rather than keeping raw pixel grids.
-- Pass that compact state and the proposed action into a forward dynamics predictor to forecast the next compact state.
-- Measure prediction error directly against the encoded future observation without reconstructing an image.
-- Uncontrollable background textures cannot be predicted from robot actions, so the encoder discards them during training.
-- **Speaker Notes:** Self-supervised visual predictors across Lectures 05–08 remove the pixel decoder during state learning so background variance cannot dominate parameter updates.
+*More training data alone cannot bypass these physical limits. Each architectural breakthrough in this course targets one of them directly.*
 
 ---
 
-## Terminal Value Estimates Fix Short-Horizon Planning Myopia Without Infinite Search
+## A Robot That Trusts Only Its Sensors Gets Fooled by Noise; One That Trusts Only Memory Drifts Off Course
 
-- A two-step planner sees only immediate rewards and ignores payoffs that arrive at step three or later.
-- Without a terminal value estimate at the cutoff, two-step search selects inferior Plan A (`5.0`) over Plan B (`0.0`).
-- Attaching a learned terminal value function at step two summarizes remaining future returns and flips the choice to optimal Plan B (`8.1` vs `5.0`).
-- **Falsification test:** Set all rewards after step two to zero; removing the terminal value estimate leaves the chosen plan unchanged.
-- **Speaker Notes:** Stopping search at a fixed horizon introduces a hard boundary error. A learned value estimate at the final step accounts for delayed payoffs without unrolling trajectories indefinitely (`lab06_horizon_myopia_dreamer`).
+- A single camera snapshot shows noisy position, not true velocity or mass.
+- Trusting raw sensors directly sends measurement jitter straight into the motors.
+- Trusting internal physics memory alone lets tiny errors pile up into massive drift.
+- A Kalman belief filter blends motion forecasts with live readings at every tick.
+- Fresh readings cancel memory drift while the motion forecast smooths out sensor jitter.
 
----
-
-## Pre-Trained Action Policies Cut Per-Tick Planning From Forty-Five Thousand Steps to One
-
-- Online multi-step trajectory search tests hundreds of candidate action sequences at every control tick, burning `45,000` simulated steps per tick.
-- Training an action policy offline inside the learned world model compresses repeated trajectory search into fixed network weights.
-- At deployment time, the pre-trained policy selects an action in `1` forward step per control tick.
-- **Trade-off:** Online trajectory search adapts immediately when goals change; pre-trained policies meet strict real-time hardware budgets.
-- **Speaker Notes:** Running forty-five thousand simulated steps inside every control tick exceeds live robotics latency budgets. Moving that search offline lets deployed hardware act in a single forward pass (`lab06_horizon_myopia_dreamer`).
+*Disproof test: set both sensor noise and motion noise to zero. When readings are already exact, blending adds no gain over raw sensing (`lab05_kalman_belief_filter`).*
 
 ---
 
-## Training on Self-Generated Frames Halts Fifty-Step Video Rollout Drift
+## Trying to Predict Every Moving Leaf in the Background Makes a Model Forget Where the Robot Arm Is
 
-- Standard video training supplies clean ground-truth frames as history at every step, leaving the predictor unprepared for its own errors.
-- Over fifty generated frames, ground-truth history training drifts to `4.2374` rollout error.
-- Self-fed video training runs the model on its own generated frames during training and penalizes drift, lowering fifty-step error to `0.3806`.
-- **Falsification test:** Evaluate only single-step prediction from clean ground truth; self-fed training shows no advantage when no feedback loop runs.
-- **Speaker Notes:** Clean training history hides compounding error until deployment. Exposing the predictor to its own noisy prefixes during training teaches error-correcting updates (`lab02_video_self_forcing`).
+- High-resolution camera frames are packed with swaying leaves, shifting shadows, and passing clutter.
+- Background motion often dominates total pixel change far more than the robot arm itself.
+- When training demands exact pixel reconstruction, the model spends its capacity painting clutter.
+- The tiny controllable signal of the robot arm gets drowned out by irrelevant background noise.
+- Better pixel accuracy can actively worsen physical planning accuracy.
 
----
-
-## Two-Step Flow Shortcuts Beat Fifty-Step Integration With Twenty-Fivefold Fewer Evaluations
-
-- Standard fifty-step Euler integration reaches `0.02` error but requires fifty sequential neural evaluations for every generated frame.
-- Forcing plain Euler integration into two large steps degrades accuracy to `0.5183` error.
-- A learned two-step flow shortcut reaches `0.0064` error using `25x` fewer evaluations than fifty-step Euler integration.
-- **Causal mechanism:** Direct flow shortcuts learn the curved path integral between noise and frame instead of stepping along short straight tangents.
-- **Speaker Notes:** Real-time video generation requires cutting sampling steps without collapsing accuracy. Direct flow maps achieve lower error than fifty Euler steps at twenty-five times the speed (`lab02_video_self_forcing`).
+*Disproof test: put the robot in a sterile room where every pixel moves only with the robot. Without background clutter, pixel decoding recovers controllable state (`lab01_latent_jepa`).*
 
 ---
 
-## Persistent Three-Dimensional Point Coordinates Close Full-Orbit Camera Drift Tenfold
+## Ignoring Uncontrollable Background Pixels Lets a Model Focus Only on What Its Own Actions Can Change
 
-- Pure two-dimensional frame-by-frame video generators lack a shared three-dimensional coordinate frame and lose objects once they leave view.
-- After a full 360-degree camera orbit, unanchored two-dimensional frame rollout accumulates `11.21 px` of loop-closure reprojection error.
-- Persistent three-dimensional point anchors project every camera view from shared scene coordinates, holding loop-closure error to `1.02 px` (`10.96x` tighter).
+- Action-predictive compact state models drop the pixel decoder during state learning.
+- An encoder compresses each camera frame into a small summary vector.
+- A forward predictor forecasts the next summary vector from the current vector and chosen action.
+- Because background clutter ignores motor commands, keeping it adds zero predictive value.
+- Training automatically discards noise and preserves only what the robot can actually move.
 
-![Comparison of two-dimensional frame drift and persistent three-dimensional point loop closure](assets/world_models_self_forcing_3d_25d.jpg)
-
-- **Speaker Notes:** Without persistent three-dimensional coordinates, rotating around a room causes furniture to drift by more than eleven pixels. Anchoring rendering to shared three-dimensional points closes the 360-degree loop within roughly one pixel (`lab03_spatial_3d_loop_closure`).
-
----
-
-## Decoupling Video Training From Direct Action Decoding Keeps Robots Stable Under Friction Drops
-
-- Under a `0.45x` surface friction shift, a nominal direct policy incurs `0.1452` tracking cost.
-- Pausing `810 ms` to generate a future video before issuing a motor command adds three ticks of control lag and spikes tracking cost to `2.062`.
-- Keeping video supervision during offline training while decoding actions directly in `190 ms` at test time lowers tracking cost to `0.0162`.
-
-![Robotic workbench under friction shift with fast direct action decoding](assets/world_models_wam_sim2real_25d.jpg)
-
-- **Speaker Notes:** Video prediction teaches physical structure during offline training, but waiting 810 milliseconds to render video during live control destabilizes tracking on a low-friction surface. Direct 190-millisecond decoding keeps the arm locked on target (`lab04_wam_latency_sim2real`).
+*Dropping image reconstruction stops uncontrollable background motion from hijacking parameter updates (`lab01_latent_jepa`).*
 
 ---
 
-## Exact Probability Density Scoring Rejects Blurred Middles and Impossible Jumps
+## A Robot That Only Looks Ahead a Few Steps Drives Straight Into a Dead End
 
-- When an obstacle splits valid paths left and right, squared-error predictors average both branches into an impossible path through the center.
-- Exact probability density scoring using invertible coordinate mappings assigns `-0.562` log probability to a valid left or right branch.
-- The blurred impossible middle drops to `-16.196` (a separation margin of `15.633`).
-- An impossible teleport jump plunges to `-65.868`, blocking planners from exploiting physically invalid shortcuts.
-- **Speaker Notes:** Exact probability scoring gives a planner a quantitative check against impossible states. Valid branches stay near zero, averaged middles score deeply negative, and sudden teleports are rejected immediately (`lab07_normalizing_flow_ood_likelihood`).
+- Looking only a few steps ahead creates a hard horizon blind spot.
+- A short-sighted planner grabs a small immediate reward and walks straight into a trap.
+- It misses a larger payoff waiting just beyond its short planning cutoff.
+- Attaching a learned terminal value estimate summarizes what the future is worth past the cutoff.
+- With that foresight attached, the planner skips the short-term trap and chooses the better long-term path.
 
----
-
-## Ranking World Models by Video Sharpness Throws Away Sixty-One Points of Task Completion
-
-- Selecting a world model by visual video aesthetics picks a sharp two-dimensional renderer that achieves only `31.0%` closed-loop physical task success.
-- Selecting by closed-loop physical utility picks a three-dimensional grounded action model that achieves `92.0%` task success.
-- Trusting visual sharpness as a proxy for control discards `61.0` percentage points of physical task performance.
-- **Deployment rule:** Grade control models on closed-loop physical task completion rather than visual sharpness scores.
-- **Speaker Notes:** A video that looks crisp to human eyes can still violate contact mechanics and fail two-thirds of real robot tasks (`lab08_visual_proxy_vs_physics_eval`).
+*Disproof test: remove all delayed rewards beyond the short window. With nothing waiting past the cutoff, dropping the terminal value leaves the plan unchanged (`lab06_horizon_myopia_dreamer`).*
 
 ---
 
-## Formal Theory, Scaling Labs, and Live Hardware Enforce Different Standards Across Five Domains
+## Searching Every Possible Move Live Is Too Slow to Catch a Falling Cup
+
+- Testing thousands of candidate action sequences live at every control tick burns massive compute.
+- By the time live search finishes comparing paths, a falling cup has already hit the floor.
+- Offline policy training moves that heavy search inside the world model before deployment.
+- Repeated planning gets distilled into fast, fixed network weights.
+- During live control, the robot picks its next action in a single forward pass.
+
+*Online search adapts quickly when goals change suddenly. Pre-trained policies meet strict real-time hardware deadlines (`lab06_horizon_myopia_dreamer`).*
+
+---
+
+## A Video Model Trained Only on Perfect Clips Panics the Moment It Makes One Small Mistake
+
+- Standard video training always feeds clean recorded frames as history.
+- At deployment time, no recorded future exists — the model must feed on its own generated frames.
+- Because it never practiced recovering from its own blemishes, tiny errors compound rapidly.
+- Within seconds, objects warp, blur, or drift away from physical reality.
+- Self-fed training (self-forcing) unrolls on generated frames during training so the model learns to self-correct.
+
+*Disproof test: evaluate only single-step prediction from clean recorded frames. Without a feedback loop, self-fed training adds no advantage (`lab02_video_self_forcing`).*
+
+---
+
+## Learning Direct Curved Shortcuts Lets Video Models Jump Ahead Without Crawling Frame by Frame
+
+- Standard video samplers crawl through dozens of tiny straight denoising steps for every frame.
+- Each tiny step requires a full neural network pass, stalling interactive control.
+- Forcing plain straight steps to take huge jumps fails because real trajectories curve.
+- A learned flow shortcut predicts the curved jump directly in a tiny fraction of the steps.
+- Direct curved shortcuts deliver clean frames fast enough for interactive simulation.
+
+*Real-time world models must cut sampling steps without losing geometric accuracy (`lab02_video_self_forcing`).*
+
+---
+
+## A Model That Predicts Flat Pixels Forgets What Was Behind the Camera When It Turns Around
+
+- Pure two-dimensional video generators store no shared three-dimensional map of the room.
+- As the camera orbits around a space, earlier furniture leaves the view and fades from memory.
+- Returning to the starting angle forces the model to repaint the room from scratch, warping layout.
+- Persistent three-dimensional point anchors store geometry in one shared coordinate frame.
+- Every camera angle projects from the same fixed points, keeping walls and objects solid.
+
+![Comparison showing drift from two-dimensional frame rollouts versus tight alignment from persistent three-dimensional point anchors on a full camera orbit.](assets/world_models_self_forcing_3d_25d.jpg)
+
+*Disproof test: move the camera straight forward without ever looking back. Spatial amnesia only appears when revisiting earlier space (`lab03_spatial_3d_loop_closure`).*
+
+---
+
+## Waiting for a Full Video Frame to Render Makes a Robot Slip Before It Can React
+
+- Real tables, floors, and grippers suddenly become slicker than recorded training runs.
+- When an object accelerates faster than expected, the robot must correct mid-motion.
+- Pausing every control tick to render a full future video injects fatal dead time into the loop.
+- Decoupling fixes the bottleneck: learn physics from video offline, then decode actions directly live.
+- Fast direct action decoding keeps the arm stable even under sudden friction drops.
+
+![Robotic arm tracking a sliding object under a sudden surface friction drop using fast direct action decoding.](assets/world_models_wam_sim2real_25d.jpg)
+
+*Disproof test: slow the physical task until objects barely move during a rendering pause. In near-static scenes, video wait time causes no collapse (`lab04_wam_latency_sim2real`).*
+
+---
+
+## When Two Futures Are Possible, Averaging Them Creates an Impossible Blurry Middle
+
+- Imagine an object approaching a solid barrier with valid paths to the left and to the right.
+- Predictors trained with squared-error loss hedge by averaging both valid futures together.
+- The average of "go left" and "go right" is a blurred, impossible path straight through the wall.
+- Exact probability scoring (normalizing flows) scores every candidate state sharply.
+- Valid branches score high, while blurred obstacle crossings and teleport jumps are rejected outright.
+
+*Exact probability density separates genuinely possible futures from impossible averaged shortcuts (`lab07_normalizing_flow_ood_likelihood`).*
+
+---
+
+## A Model Can Generate Cinema-Quality Video and Still Fail to Pick Up a Mug
+
+- Popular benchmarks rank world models by pixel sharpness and visual polish.
+- Those scores never test whether a robot guided by the model can complete a physical task.
+- A sharp flat video renderer can top aesthetics leaderboards while failing real grasping and contact.
+- A physically grounded three-dimensional action model succeeds where the prettier renderer fails.
+- Control models must be ranked on closed-loop physical task success, never on visual gloss alone.
+
+*Crisp pixels can hide broken contact physics and cause real hardware to fail repeatedly (`lab08_visual_proxy_vs_physics_eval`).*
+
+---
+
+## Why Theory, Research Labs, and Production Hardware Judge World Models by Different Rules
 
 | Domain | Academic Theory | Industrial Research Labs | Production Hardware Reality |
 | :--- | :--- | :--- | :--- |
-| **Belief & State** | Exact Kalman filtering and state-space equations | Separation of renderer, simulator, and planner | Deterministic reset and step verification harnesses |
-| **Compact State** | Action-predictive state beats pixel reconstruction | Self-supervised visual feature planning | Contact detail loss when state is over-compressed |
-| **Video & Flow** | Autoregressive drift bounds and flow-map calculus | Self-fed video training and two-step sampling | High compute cost and drift past sixty seconds |
-| **3D Geometry** | Projective geometry and loop-closure bounds | Persistent three-dimensional point and scene memory | Deformable and non-rigid objects remain difficult |
-| **Robot Action** | Control-delay stability and friction-shift bounds | Video-pretrained direct action decoders | Sub-200 millisecond control budgets are mandatory |
+| **Belief & State** | Exact filtering laws and state equations | Separate renderer, simulator, and planner | Reproducible reset and step verification |
+| **Compact State** | Action-predictive state beats pixel loss | Self-supervised visual feature planning | Contact detail loss if over-compressed |
+| **Video & Flow** | Rollout drift bounds and flow-map calculus | Self-fed video training and curved flow shortcuts | High compute cost and long-horizon drift |
+| **3D Geometry** | Projective geometry and loop-closure bounds | Persistent 3D point and scene memory | Soft and deformable objects stay hard |
+| **Robot Action** | Delay stability and friction-shift bounds | Video-trained direct action decoders | Strict real-time control deadlines |
 
-- **Speaker Notes:** Comparing all three perspectives exposes the core gap: formal theory proves the physical limits, research labs scale architectures, and production robotics enforces strict latency and task-completion gates.
+*Theory proves physical limits. Research labs scale architectures. Live hardware enforces strict latency, geometry, and task gates.*
 
 ---
 
-## Five Observable Falsification Tests Screen Out Unsafe World Models Before Hardware Deployment
+## What Separates a Lab Demo From a System Safe Enough to Run on Real Hardware
 
-- **Closed-loop noise check:** Disable live sensor updates and verify whether position error stays bounded when feedback returns (`lab05_kalman_belief_filter`).
-- **Background distractor check:** Inject high-variance uncontrollable background motion and confirm controllable state recovery survives (`lab01_latent_jepa`).
-- **Full-orbit loop-closure check:** Rotate the camera 360 degrees and measure pixel reprojection drift against the starting view (`lab03_spatial_3d_loop_closure`).
-- **Latency-under-friction check:** Cut surface friction in half and verify control inference stays below 200 ms without oscillation (`lab04_wam_latency_sim2real`).
-- **Closed-loop utility check:** Rank candidate models by physical task completion rate rather than visual video aesthetics (`lab08_visual_proxy_vs_physics_eval`).
-- **Companion portal:** `index.html` (Portal) · `whitepaper.html` (Whitepaper) · `lectures.html` (Lectures) · `labs.html` (Verification Labs).
-- **Speaker Notes:** Before putting any world model in charge of physical hardware, run these five falsification tests. Every script, lecture summary, and numerical verification ledger is available in the companion portal.
+- **The sensor-dropout check.** Cut sensor updates briefly and verify error stabilizes once live feedback returns (`lab05_kalman_belief_filter`).
+- **The moving-background check.** Inject uncontrollable background clutter and confirm controllable state survives (`lab01_latent_jepa`).
+- **The full-turn room check.** Orbit the camera a full circle and verify walls and objects realign cleanly (`lab03_spatial_3d_loop_closure`).
+- **The sudden-slip check.** Drop surface friction sharply mid-task and verify fast direct action decoding holds control (`lab04_wam_latency_sim2real`).
+- **The closed-loop mug check.** Rank models by real physical task completion rather than video sharpness (`lab08_visual_proxy_vs_physics_eval`).
+
+*Run every stress test before deploying a world model on real hardware. Full notes and deterministic verification logs live in `index.html`, `whitepaper.html`, `lectures.html`, and `labs.html`.*

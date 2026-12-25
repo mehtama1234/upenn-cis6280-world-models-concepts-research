@@ -1,62 +1,84 @@
+---
+title: "Learning 3D and 4D World Models: PointWorld and 3D Flow"
+review_status: "draft_awaiting_meaning_review"
+claims_allowed: false
+source: "raw-material/extracted/lecture-16-learning-3d-4d-world-models.txt"
+sha256: "e6c5145e4868ca196a25cfa53eee862bb9ed082f731ae4beee6d0ec21df4d5a3"
+inspection_scope: "complete_source_read"
+---
+
 # Learning 3D and 4D World Models: PointWorld and 3D Flow
 
-> **Review status:** `draft_awaiting_meaning_review` | **Claims allowed:** `false`
+Turning a recorded video into a 3D replay differs from predicting a new robot push. A replay tracker already has future camera frames in hindsight. Forecasting a new action hits a sample-support limit: the model only knows responses backed by paired action-outcome data.
 
-## Provenance
+## Why Does Passive 3D Reconstruction Fail to Predict Robot Actions?
 
-- **Packet ID:** `course_concept:cis6280-l16-learning-3d-4d-pointworld`
-- **Kind:** `course_concept`
-- **Source:** `raw-material/extracted/lecture-16-learning-3d-4d-world-models.txt`
-- **SHA-256:** `e6c5145e4868ca196a25cfa53eee862bb9ed082f731ae4beee6d0ec21df4d5a3`
-- **Inspection scope:** `complete_source_read`
+Feed-forward 3D models (DUSt3R, VGGT, VGGT-Omega) map raw camera views to 3D points and camera poses. Recurrent models such as CUT3R update a persistent state $h_t = U(h_{t-1}, I_t)$ as new views arrive. Spatial generators (Hunyuan3D 2.1, TRELLIS.2, GEN3C, Lyra 2.0) draw unseen camera angles from persistent 3D caches.
 
-## 5-Rung Why-Ladder
+All of these answer a view query: what does this scene look like from another angle? They cannot answer an intervention query: how does the scene change under two different actions? Passive multiview video never shows what happens when a robot pushes a cup versus missing it.
 
-1. **What changed:** Rather than stopping at static 3D reconstruction (DUSt3R, VGGT, CUT3R, NeRF, 3DGS) or hindsight 4D tracking over already-recorded video (St4RTrack, SpatialTrackerV2, D4RT), action-conditioned 3D world models like PointWorld express both the observed scene and the proposed robot motion as 3D points in one shared coordinate frame and predict future 3D point displacements (point flow) in a single forward pass before any future frames exist.
-2. **Why it helps:** Using 3D geometry and tracking models during training turns recorded videos and robot commands into point-correspondence targets without needing manual 3D labels, while keeping point identity fixed separates actual surface motion from camera motion. Putting scene points and forward-kinematics robot action trajectories in the same 3D frame lets the model directly read where contact will occur and forecast short motion chunks that a planner can score and execute in a closed reobservation loop.
-3. **Why that matters (`sample_support` limit):** A model trained only to reconstruct observed views or replay recorded videos has no training signal for how a scene responds to a new intervention. Learning action-conditioned 3D dynamics requires paired evidence of actions and resulting surface displacements, and finite interaction coverage plus unobserved friction or compliance still leave uncertainty whenever a proposed action departs from supported experience.
-4. **Simple picture:** Think of the difference between watching a replay of a pool shot and calling a new shot before you strike the cue ball. A replay tracker can trace where every ball rolled because the video already happened. A forecasting model like PointWorld puts the current table layout and your planned cue-stick path on the same 3D map, predicts where each ball will move next, and checks the table again after a short tap so small mistakes do not pile up.
-5. **Disproof test:** Hold the initial 3D scene observation fixed and feed two distinct robot actions—one that pushes into an object and one that passes beside it (as on slide 45). If a model trained only on passive multiview video or view-synthesis data predicts the correct contact-induced 3D point displacements without paired action-response training data, or if open-loop predictions stay accurate across long multi-contact rollouts without reobserving, then the sample-support and closed-loop constraints claimed here are wrong.
+## Why Is 4D Replay Tracking Different From Future Forecasting?
 
-## MML Layer 1 — Everyday Words First
+Models such as St4RTrack, SpatialTrackerV2, and D4RT recover 3D geometry and track named surface points across recorded video. Fixed point identity separates real object motion from camera motion. For example, D4RT answers space-time queries $q = (u, v, t_{\text{src}}, t_{\text{tgt}}, t_{\text{cam}})$ on observed clips.
 
-- **Everyday words:** `replay`, `action`, `contact`, `future`, `check`
-- **Question & purpose:** Why isn't a system that can turn a video into a 3D replay already able to predict what will happen when a robot reaches in and pushes something?
-- **Plain answer:** Turning a recorded video into a 3D scene is a replay job because the motion has already happened on camera. Predicting the future before a robot moves is a different problem. You cannot just look at where points were; you have to learn how an action changes what happens next. To do that, the system places the visible room and the planned robot move on the same 3D map so it can see where contact will happen. During training, it learns from recorded moves and what followed them. At run time, it predicts a short slice of the future, lets the robot move briefly, and runs a fresh check so small errors do not grow.
-- **Answer-changing condition:** If the scene never changes when touched, or you only want to move a camera around a recorded event without taking any new action, a 3D replay system is enough.
+At inference time, however, hindsight trackers see the whole recorded event. A forecasting world model receives zero future frames ($I_{>t}$ does not exist yet). It must predict where scene points move before the robot touches anything.
 
-## MML Layer 2 — Analogy, Boundary & Transfer
+That difference changes what training data can teach. Passive tracking labels show what already moved in recorded clips. Forecasting needs paired evidence linking specific commands to the surface motions that followed.
 
-- **Familiar situation:** A sports coach drawing arrows on game film knows exactly where every player ran because the play is already recorded. Drawing a brand-new play on a whiteboard before kickoff requires knowing from past practice how defenders react when a runner cuts left or right, and adjusting as soon as the play unfolds.
-- **What the analogy does NOT preserve:** Human players respond to intent and rules across the whole field, whereas a 3D point dynamics model predicts local geometric displacements of sampled surface points over short chunks and still misses hidden weight, friction, or unseen backs of objects.
-- **Unfamiliar transfer puzzle:** A surgical training team built a system that reconstructs clean 3D animations of past laparoscopic videos, and now expects the same model to preview how tissue will stretch when a trainee pulls a new clamp path.
-- **Same mechanism:** Reconstructing recorded surgery has all future frames available as hindsight evidence, whereas previewing a new clamp pull is an intervention forecast that requires paired pull-and-deformation training examples, shared tool-tissue geometry, and frequent visual checks.
+## Why Does PointWorld Put the Scene and Robot Action in One 3D Frame?
 
-### Transfer Rubric
+Action-conditioned 3D world models (VPM, PointWAM, 3DPWM, and PointWorld) forecast motion directly in 3D space. PointWorld turns the RGB-D camera view into 3D scene points. It also turns the planned robot command into 3D action points using known forward kinematics.
 
-- **Strong:** Distinguishes hindsight 3D replay from action-conditioned forecasting, notes that predicting tissue stretch requires paired tool-action and tissue-response examples in a shared 3D frame, and points out that hidden tissue stiffness and long rollouts require short-horizon reobservation.
-- **Partial:** Recognizes that predicting a new clamp pull is harder than replaying video, but assumes adding more passive surgical videos without paired tool-action labels will solve the forecast.
-- **Misconception:** Assumes that because the system outputs accurate 3D tissue motion on recorded videos, it already understands how tissue responds to any new tool motion.
+Putting scene points and planned arm points in one shared 3D frame makes contact explicit. The network sees directly where fingers will meet surfaces. It then predicts future 3D point flow in one forward pass: $\hat{X}_{i, t+k} = X_{i,t} + \Delta \hat{X}_{i,k}$.
 
-## MML Layer 3 — Precise Terms & Evidence
+Keeping each point's identity fixed avoids creating an unordered new cloud from scratch. Persistent 3D point anchors also stop spatial drift across viewpoints. In `lab03_spatial_3d_loop_closure`, persistent 3D anchors cut 360-degree loop-closure error from 11.21 pixels down to 1.02 pixels. That is a 10.96x error drop.
 
-| Formal term | Everyday anchor |
-|---|---|
-| **Feed-Forward Pointmap Models (DUSt3R, VGGT, CUT3R)** | Learned networks that map raw images directly to 3D point positions and cameras, either across image collections or via a recurrent persistent state updated as new views arrive. |
-| **4D Perception and Tracking (St4RTrack, SpatialTrackerV2, D4RT)** | Models that recover 3D geometry and follow the same named surface points across an already-observed video, separating object motion from camera motion. |
-| **3D Point Flow (X_hat_{i,t+k} = X_{i,t} + Delta X_hat_{i,k})** | Predicting the future 3D displacement of each initially sampled scene point while keeping its point identity fixed, rather than generating an unordered new cloud. |
-| **PointWorld** | An action-conditioned 3D world model that places RGB-D scene points and forward-kinematics robot action trajectories in one shared 3D frame to predict short chunks of scene motion in a single forward pass. |
-| **Movement-Weighted Robust Loss (L_motion = sum w_{i,k} rho(X_hat_{i,t+k} - X*_{i,t+k}))** | A training objective that compares predicted and tracked future 3D locations on valid correspondences while upweighting moving points so stationary backgrounds do not drown out the learning signal. |
-| **View Query vs. Intervention Query** | The distinction between asking what the same event looks like from another camera versus asking how the future changes under two different actions. |
+## Why Must Training Upweight Moving Points Over Stationary Backgrounds?
 
-### Evidence Boundaries
+Most points in a room belong to walls, floors, and tables that stay still. Plain squared-error loss rewards a lazy model that predicts zero motion everywhere. Moving objects carry the real action signal yet occupy a small share of all points.
 
-- **Boundaries:** The lecture lays out architectures, training signals, equations, and conceptual distinctions across 3D/4D learning papers; it does not report numerical benchmark tables or head-to-head accuracy comparisons between PointWorld, VPM, PointWAM, and 3DPWM.
-- **Verification script:** `none`
-- **Source spans:**
-  - Pages 3-7 & 40: Contrast between tracking observed motion (I_{<=t} and target event available) and forecasting unobserved future motion (I_{>t} not provided at inference).
-  - Pages 8-24: Learning 3D geometry via reference 3D supervision (DUSt3R, VGGT, VGGT-Omega scene registers, CUT3R recurrent state h_t = U(h_{t-1}, I_t)) vs. image-supervised per-scene fitting (NeRF, 3DGS clone/split/prune).
-  - Pages 25-29: Spatial generation (Hunyuan3D 2.1, TRELLIS.2, GEN3C 3D cache, Lyra 2.0 persistent spatial memory) and view query vs. intervention query.
-  - Pages 30-39: Learning observed 4D motion (D-NeRF, 4DGS, St4RTrack dual pointmaps and reprojection, SpatialTrackerV2 joint refinement, D4RT query q=(u,v,t_src,t_tgt,t_cam)).
-  - Pages 41-56: Future 3D forecasting (VPM, PointWAM, 3DPWM, and PointWorld: robot forward kinematics as 3D action points, single-pass point flow prediction, movement-weighted loss, closed-loop planning).
-  - Pages 57-61: Limits of point predictions (partial observation, chunk temporal scope, rollout error, unobserved friction/compliance) and four evaluation checks (correspondence, action response, long rollouts, closed-loop use).
+PointWorld trains on tracked point correspondences from recorded robot videos without manual 3D labels. Its movement-weighted loss $L_{\text{motion}} = \sum w_{i,k}\,\rho(\hat{X}_{i, t+k} - X^*_{i, t+k})$ raises weights $w_{i,k}$ on moving points. That forces the model to learn contact shifts instead of hiding behind static walls.
+
+## Why Do 3D Point World Models Still Need Short Chunks and Fresh Checks?
+
+Even shared 3D geometry cannot see hidden backs of objects, mass, friction, or soft compliance. When a planned move leaves the region covered by past paired interactions, sample support thins out. Prediction uncertainty then rises fast.
+
+To stop small slips from piling up, PointWorld forecasts short motion chunks. A planner scores candidate moves, runs one brief slice, and captures a fresh RGB-D view. Closed-loop reobservation resets small geometric errors before the next contact.
+
+## Why Do Four Separate Checks Matter When Evaluating 3D World Models?
+
+Page 61 lists four checks for any learned 3D world model. Those checks are correspondence accuracy, action response, long rollouts, and closed-loop use. Passing passive 3D correspondence alone never proves a model reacts properly to a push.
+
+A model can also look clean on one-step forecasts yet fail when a planner actually uses it. Closed-loop testing exposes whether predicted contact shifts help a robot pick better real moves.
+
+## Why Does Passive 3D Replay Still Work When Nobody Touches the Scene?
+
+Action-conditioned dynamics are not needed for every visual task. If a scene never changes when touched, passive 3D replay is enough. The same holds if you only want to fly a camera around an already-recorded event. The sample-support limit appears the moment you ask what a new action will cause.
+
+## A Concrete Worked Example
+
+Suppose a surgical team builds a model that turns recorded laparoscopic videos into clean 3D replays. They now expect it to preview how tissue stretches under a new clamp path.
+
+Replaying recorded surgery uses future frames as hindsight evidence. Previewing a new clamp pull is an intervention forecast.
+
+To predict tissue stretch, the team needs paired clamp-action and tissue-response examples. They also need shared 3D tool-tissue geometry and frequent visual checks because tissue stiffness stays hidden.
+
+## Plain-Word Glossary
+
+- **Feed-Forward Pointmaps (DUSt3R, VGGT, CUT3R):** Networks mapping images directly to 3D points and cameras.
+- **4D Tracking (St4RTrack, SpatialTrackerV2, D4RT):** Following named 3D surface points across an already-recorded video.
+- **3D Point Flow ($\hat{X}_{i,t+k} = X_{i,t} + \Delta \hat{X}_{i,k}$):** Forecasting future 3D shifts of initially sampled points with fixed identity.
+- **PointWorld:** A single-pass 3D world model placing RGB-D scene points and robot kinematics in one shared frame.
+- **Movement-Weighted Loss:** Upweighting moving points so stationary backgrounds do not drown out contact learning.
+- **View vs Intervention Query:** Asking how an event looks from another camera versus how two actions change the future.
+
+## What Would Prove This Explanation Wrong?
+
+Hold the initial 3D scene fixed and feed two distinct robot actions: one pushing an object and one passing beside it (slide 45). Test a model trained only on passive multiview video without paired action-response data. If it predicts exact contact shifts, or stays accurate over long open-loop rollouts without fresh checks, these claims fail.
+
+## Sources and Boundaries
+
+- **Source:** `raw-material/extracted/lecture-16-learning-3d-4d-world-models.txt`.
+- **Spans:** Pages 3–7 and 40 (tracking vs forecasting); pages 8–24 (DUSt3R, VGGT, CUT3R, NeRF, 3DGS); pages 25–29 (spatial generation, view vs intervention); pages 30–39 (St4RTrack, SpatialTrackerV2, D4RT); pages 41–56 (VPM, PointWAM, 3DPWM, PointWorld); pages 57–61 (limits, evaluation checks).
+- **Labs:** `lab03_spatial_3d_loop_closure` in `data/exports/lab-verification-results.json`.
+- **Boundaries:** Presents architectures, equations, and conceptual distinctions. It does not report head-to-head numerical tables comparing PointWorld, VPM, PointWAM, and 3DPWM.

@@ -1,273 +1,1105 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>UPenn CIS 6280 World Models and Physical AI — Whitepaper</title>
-<link rel="stylesheet" href="s2s/kit/s2s-tokens.css"/>
-<style>
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--p2c-page,#f4ede1); color:var(--p2c-ink,#211a16); font-family:"Inter Tight",system-ui,sans-serif; line-height:1.62; overflow-x:hidden; }
-  .s2s-wrap { max-width:980px; margin:0 auto; padding:36px 24px 64px; }
-  .s2s-topbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--p2c-line,#dccfba); font-family:"JetBrains Mono",monospace; font-size:12px; color:var(--p2c-mute,#54493f); }
-  .s2s-topbar a { color:var(--p2c-rust,#9b4019); text-decoration:none; font-weight:500; }
-  .s2s-hero { padding:28px 0 22px; border-bottom:2px solid var(--p2c-esp,#3a2e26); }
-  .s2s-hero h1 { font-family:"Fraunces",Georgia,serif; font-weight:400; font-size:clamp(28px,4.2vw,42px); line-height:1.12; margin:10px 0 12px; color:var(--p2c-esp,#3a2e26); }
-  .s2s-kicker { font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--p2c-rust,#9b4019); font-weight:500; }
-  .s2s-sub { font-family:"Fraunces",Georgia,serif; font-size:18px; color:var(--p2c-mute,#54493f); margin:8px 0 16px; line-height:1.42; }
-  .s2s-plates-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin:24px 0; }
-  .s2s-plate { margin:0; background:var(--p2c-paper,#fbf8f2); border:1px solid var(--p2c-line,#dccfba); border-radius:8px; padding:10px; }
-  .s2s-plate img { width:100%; height:170px; object-fit:cover; border-radius:4px; display:block; }
-  .s2s-plate figcaption { font-size:12px; color:var(--p2c-mute,#54493f); margin-top:8px; }
-  .s2s-chapter { background:var(--p2c-paper,#fbf8f2); border:1px solid var(--p2c-line,#dccfba); border-radius:10px; padding:26px 28px; margin:24px 0; }
-  .s2s-chapter h2 { font-family:"Fraunces",Georgia,serif; font-weight:400; font-size:24px; line-height:1.2; margin:4px 0 6px; color:var(--p2c-esp,#3a2e26); }
-  .s2s-why-box { background:var(--p2c-sand,#ece4d5); border-left:4px solid var(--p2c-rust,#9b4019); padding:12px 16px; border-radius:0 6px 6px 0; margin:14px 0 16px; }
-  .s2s-why-label { display:block; font-family:"JetBrains Mono",monospace; font-size:10px; color:var(--p2c-rust,#9b4019); letter-spacing:0.08em; margin-bottom:4px; }
-  .s2s-why-box p { margin:0; font-family:"Fraunces",Georgia,serif; font-size:17px; color:var(--p2c-esp,#3a2e26); }
-  .s2s-essay { margin:0 0 18px; }
-  .s2s-prose { font-size:16px; line-height:1.68; color:var(--p2c-ink,#211a16); margin:0 0 12px; }
-  .s2s-grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
-  .s2s-card { background:var(--p2c-page,#f4ede1); border:1px solid var(--p2c-line,#dccfba); border-radius:8px; padding:13px 15px; }
-  .s2s-card-rust { border-left:3px solid var(--p2c-rust,#9b4019); background:var(--p2c-tint,#f5e6d3); }
-  .s2s-card h3 { margin:0 0 6px; font-family:"JetBrains Mono",monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--p2c-esp,#3a2e26); }
-  .s2s-card p { margin:0; font-size:14px; color:var(--p2c-ink,#211a16); }
-  .s2s-proof { margin-top:14px; padding:10px 14px; background:var(--p2c-sand,#ece4d5); border-radius:6px; font-size:13.5px; color:var(--p2c-esp,#3a2e26); }
-  .s2s-takeaway { margin-top:10px; padding:11px 14px; background:var(--p2c-esp,#3a2e26); color:var(--p2c-paper,#fbf8f2); border-radius:6px; font-size:14px; }
-  .s2s-takeaway strong { color:var(--p2c-peach,#e3b98f); }
-  footer { margin-top:40px; padding-top:14px; border-top:1px solid var(--p2c-line,#dccfba); font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--p2c-mute,#54493f); }
-  @media print { body { background:#fbf8f2; } .s2s-chapter { break-inside:avoid; } }
-  
-  :root {
-    --p2c-page: #f4ede1; --p2c-paper: #fbf8f2; --p2c-sand: #ece4d5; --p2c-line: #dccfba;
-    --p2c-ink: #211a16; --p2c-esp: #3a2e26; --p2c-esp-2: #4a3a2f; --p2c-mute: #54493f;
-    --p2c-rust: #9b4019; --p2c-peach: #e3b98f; --p2c-peach-deep: #d3a273; --p2c-tint: #f5e6d3;
-    --p2c-mid: #8f7d69; --p2c-red: #8b2e1f; --p2c-on-dark: #f4ede1; --p2c-on-dark-mute: #c9b8a2;
-  }
-  .vz-res { display:inline-flex; align-items:center; gap:6px; font-family:"JetBrains Mono",monospace; font-size:11px; font-weight:500; color:var(--p2c-ink); }
-  .vz-res i { display:inline-block; width:12px; height:12px; border-radius:50%; border:1.8px solid var(--p2c-ink); flex:0 0 auto; }
-  .vz-res-meets i { background:var(--p2c-ink); }
-  .vz-res-unknown i { border-style:dashed; border-color:var(--p2c-mid); }
-  .vz-res-unknown { color:var(--p2c-mute); }
-  .vz-res-fails { color:var(--p2c-rust); }
-  .vz-res-fails i { border:0; border-radius:0; background:linear-gradient(45deg,transparent 41%,var(--p2c-rust) 41% 59%,transparent 59%),linear-gradient(-45deg,transparent 41%,var(--p2c-rust) 41% 59%,transparent 59%); }
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A Good World Model Does Not Paint Prettier Video — It Predicts What Happens When You Push Something</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F4EDE1;
+      --surface: #FBF8F2;
+      --sand: #EBE2D2;
+      --espresso: #3A2E26;
+      --espresso-deep: #261D18;
+      --ink: #231C17;
+      --muted: #5C5046;
+      --coffee: #8C735B;
+      --rust: #9A4A22;
+      --rust-dark: #7A391A;
+      --rust-soft: #F5E8DF;
+      --rule: #DCCFBA;
+      --rule-strong: #B9A88E;
+      --crema: #E3B98F;
+      --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-cond: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+      --radius: 6px;
+      --max-w: 1260px;
+    }
 
-  .s2s-act-band { background:var(--p2c-esp); color:var(--p2c-on-dark); border-radius:10px; padding:24px 28px; margin:24px 0; border:1px solid var(--p2c-esp-2); }
-  .s2s-act-band .s2s-kicker { color:var(--p2c-peach); }
-  .s2s-act-band h2 { font-family:"Fraunces",Georgia,serif; color:var(--p2c-on-dark); margin:6px 0 8px; font-size:24px; font-weight:400; line-height:1.22; }
-  .s2s-act-band p { color:var(--p2c-on-dark-mute); margin:0 0 16px; font-size:15px; line-height:1.5; }
-  .s2s-act-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
-  .s2s-act-tile { background:var(--p2c-esp-2); border:1px solid rgba(227,185,143,0.3); border-radius:8px; padding:14px 16px; }
-  .s2s-act-tile .big { font-family:"Fraunces",Georgia,serif; font-size:23px; color:var(--p2c-peach); line-height:1.15; display:block; margin-bottom:6px; }
-  .s2s-act-tile .lbl { font-family:"JetBrains Mono",monospace; font-size:10px; color:var(--p2c-on-dark); text-transform:uppercase; letter-spacing:0.06em; display:block; }
-  .s2s-act-tile small { display:block; margin-top:6px; font-size:13px; color:var(--p2c-on-dark-mute); line-height:1.4; }
+    *, *::before, *::after { box-sizing: border-box; }
 
-  .vz-flow { display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; margin:18px 0 6px; }
-  .vz-node { flex:1 1 150px; border:1.5px solid var(--p2c-ink); border-radius:10px; padding:12px 14px; background:var(--p2c-paper); display:flex; flex-direction:column; gap:4px; min-width:0; }
-  .vz-node b { font-family:"JetBrains Mono",monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--p2c-mute); }
-  .vz-node .v { font-family:"Fraunces",Georgia,serif; font-size:18px; color:var(--p2c-ink); line-height:1.2; }
-  .vz-node small { font-size:13px; color:var(--p2c-mute); line-height:1.4; }
-  .vz-node.dashed { border-style:dashed; border-color:var(--p2c-mid); background:repeating-linear-gradient(45deg,transparent 0 6px,#f1e8d9 6px 8px); }
-  .vz-node.hot { background:var(--p2c-tint); border-color:var(--p2c-rust); }
-  .vz-node.hot b { color:var(--p2c-rust); }
-  .vz-arrow { align-self:center; font-family:"Fraunces",Georgia,serif; font-size:22px; color:var(--p2c-rust); padding:0 2px; }
+    html {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
 
-  .vz-fig { margin:22px 0; padding:18px 20px; border:1px solid var(--p2c-line); border-radius:10px; background:var(--p2c-paper); }
-  .vz-fig-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
-  .vz-fig figcaption { font-size:13px; color:var(--p2c-mute); margin-top:10px; }
-  .vz-key { display:flex; flex-wrap:wrap; gap:8px 16px; font-size:12px; font-family:"JetBrains Mono",monospace; color:var(--p2c-ink); margin:0 0 10px; }
-  .vz-key span { display:inline-flex; align-items:center; gap:6px; }
-  .vz-key i { display:inline-block; width:16px; height:10px; border-radius:2px; }
-  .vz-row { margin:10px 0; }
-  .vz-row-top { display:flex; justify-content:space-between; gap:8px; font-size:13.5px; margin-bottom:4px; }
-  .vz-row-top b { color:var(--p2c-ink); font-weight:500; }
-  .vz-row-top span { font-family:"JetBrains Mono",monospace; font-size:11.5px; color:var(--p2c-rust); }
-  .vz-bar-track { height:14px; background:var(--p2c-sand); border:1px solid var(--p2c-line); border-radius:4px; overflow:hidden; position:relative; }
-  .vz-bar-fill { height:100%; border-radius:3px; }
-  .vz-bar-esp { background:var(--p2c-esp); }
-  .vz-bar-rust { background:var(--p2c-rust); }
-  .vz-bar-peach { background:var(--p2c-peach-deep); }
-  .vz-bar-hatch { background:repeating-linear-gradient(45deg,var(--p2c-sand) 0 4px,var(--p2c-line) 4px 6px); border-right:2px solid var(--p2c-rust); }
-  .vz-tab-wrap { overflow-x:auto; max-width:100%; -webkit-overflow-scrolling:touch; }
-  .vz-tab { width:100%; border-collapse:collapse; font-size:12.5px; margin-top:12px; }
-  .vz-tab th, .vz-tab td { text-align:left; padding:6px 8px; border-top:1px solid var(--p2c-line); vertical-align:top; }
-  .vz-tab thead th { font-family:"JetBrains Mono",monospace; font-size:10.5px; text-transform:uppercase; color:var(--p2c-mute); background:var(--p2c-sand); }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      overflow-x: clip;
+    }
 
-  .s2s-ch-head { display:flex; align-items:flex-start; gap:14px; }
-  .s2s-ch-icon { flex:0 0 44px; width:44px; height:44px; background:var(--p2c-sand); border:1px solid var(--p2c-line); border-radius:8px; display:flex; align-items:center; justify-content:center; padding:4px; }
-  .s2s-hero-grid { display:grid; grid-template-columns:1.35fr 0.65fr; gap:24px; align-items:center; }
-  .s2s-iso-stage { background:var(--p2c-paper); border:1.5px solid var(--p2c-line); border-radius:10px; padding:14px; text-align:center; }
-  .s2s-iso-stage figcaption { font-family:"Inter Tight",sans-serif; font-size:12px; color:var(--p2c-mute); margin-top:6px; line-height:1.35; }
-  @media (max-width:760px) { .s2s-hero-grid { grid-template-columns:1fr; } .vz-arrow { transform:rotate(90deg); flex-basis:100%; text-align:center; } }
+    a { color: var(--rust); text-underline-offset: 3px; }
+    a:hover { color: var(--rust-dark); }
 
-</style>
-<style id="s2s-house-kit">
-@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2'); }
-@font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2'); }
-@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); }
-:root {
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-body: 'Inter Tight', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --bg: #f4ede1; --surface: #fbf8f2; --sand: #ece4d5; --line: #dccfba;
-  --ink: #211a16; --muted: #54493f; --control: #8f7d69;
-  --espresso: #3a2e26; --peach: #e3b98f; --rust: #9b4019;
-}
-</style>
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--sand);
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--espresso-deep);
+    }
+
+    /* Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--espresso);
+      color: var(--surface);
+      border-bottom: 2px solid var(--rust);
+    }
+    .topbar-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-cond);
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--surface);
+      text-decoration: none;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--crema);
+      display: inline-block;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-link {
+      color: #F3E8DA;
+      text-decoration: none;
+      font-family: var(--font-cond);
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border: 1px solid rgba(251, 248, 242, 0.22);
+      border-radius: 4px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-link:hover {
+      background: rgba(251, 248, 242, 0.12);
+      border-color: var(--crema);
+      color: #FFFFFF;
+    }
+    .btn-print {
+      background: var(--rust);
+      color: #FFFFFF;
+      border: 1px solid #C97A4E;
+      font-family: var(--font-cond);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .btn-print:hover { background: var(--rust-dark); }
+
+    /* Hero Header */
+    .hero {
+      background: linear-gradient(160deg, var(--espresso) 0%, var(--espresso-deep) 100%);
+      color: var(--surface);
+      border-bottom: 3px solid var(--rust);
+      padding: 44px 24px 38px;
+    }
+    .hero-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+    }
+    .kicker {
+      font-family: var(--font-cond);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--crema);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 3.5vw, 2.85rem);
+      line-height: 1.15;
+      margin: 0 0 14px;
+      font-weight: 700;
+      max-width: 28ch;
+    }
+    .hero-sub {
+      font-size: 1.1rem;
+      line-height: 1.55;
+      color: #EDE2D3;
+      max-width: 68ch;
+      margin: 0;
+    }
+
+    /* Layout Grid with Sticky TOC */
+    .shell {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 32px 24px 56px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
+    }
+
+    .toc {
+      position: sticky;
+      top: 72px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-top: 3px solid var(--espresso);
+      border-radius: var(--radius);
+      padding: 18px 18px 16px;
+    }
+    .toc-title {
+      font-family: var(--font-cond);
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--espresso);
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .toc ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .toc a {
+      display: block;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.35;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border-left: 2px solid transparent;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .toc a:hover, .toc a.active {
+      background: var(--sand);
+      color: var(--espresso-deep);
+      border-left-color: var(--rust);
+      font-weight: 600;
+    }
+
+    /* Main Editorial Article */
+    .article {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 38px 44px 48px;
+      box-shadow: 0 10px 30px rgba(58, 46, 38, 0.06);
+      min-width: 0;
+    }
+
+    .section {
+      padding-bottom: 34px;
+      margin-bottom: 34px;
+      border-bottom: 1px solid var(--rule);
+      scroll-margin-top: 76px;
+    }
+    .section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .sec-kicker {
+      font-family: var(--font-cond);
+      font-size: 13px;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.45rem, 2.3vw, 1.92rem);
+      line-height: 1.22;
+      margin: 0 0 14px;
+      color: var(--espresso-deep);
+    }
+
+    h3 {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      line-height: 1.3;
+      margin: 22px 0 10px;
+      color: var(--espresso);
+    }
+
+    p { margin: 0 0 14px; max-width: 72ch; }
+
+    /* Operations Grid */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+    .step-card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-top: 3px solid var(--espresso);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+    }
+    .step-role {
+      font-family: var(--font-cond);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--rust);
+      margin-bottom: 4px;
+    }
+    .step-title {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--espresso-deep);
+      margin: 0 0 6px;
+    }
+    .step-card p { font-size: 14px; line-height: 1.46; margin: 0; }
+
+    /* Limits Grid */
+    .limits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 18px 0 20px;
+    }
+    .limit-card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .limit-card strong {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      color: var(--espresso-deep);
+      margin-bottom: 5px;
+    }
+    .limit-card p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink); }
+
+    /* Plain-English Insight Cards (Replaces Toy-Lab KPI Boxes) */
+    .insight-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+    .insight-card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-left: 4px solid var(--espresso);
+      border-radius: 4px;
+      padding: 13px 15px;
+    }
+    .insight-card.trap { border-left-color: var(--rust); background: var(--rust-soft); }
+    .insight-tag {
+      font-family: var(--font-cond);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--espresso);
+      margin-bottom: 5px;
+    }
+    .insight-card.trap .insight-tag { color: var(--rust-dark); }
+    .insight-title {
+      font-family: var(--font-serif);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--espresso-deep);
+      line-height: 1.28;
+      margin-bottom: 5px;
+    }
+    .insight-body { font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+
+    /* Causal Box */
+    .ladder-box {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-left: 4px solid var(--espresso);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      margin: 18px 0;
+    }
+    .ladder-box h4 {
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--espresso-deep);
+      margin: 0 0 8px;
+    }
+    .ladder-box ul { margin: 0; padding-left: 18px; }
+    .ladder-box li { margin-bottom: 6px; font-size: 14.5px; }
+
+    /* Plates & SVG Figures */
+    figure {
+      margin: 22px 0;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 4px;
+      border: 1px solid var(--rule-strong);
+    }
+    figure svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+    }
+    figcaption {
+      margin-top: 10px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 18px 0;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+    }
+    th {
+      background: var(--espresso);
+      color: var(--surface);
+      font-family: var(--font-cond);
+      font-size: 13.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 10px 12px;
+    }
+    td {
+      padding: 9px 12px;
+      border-top: 1px solid var(--rule);
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: var(--paper); }
+
+    /* Quiet Footer Colophon */
+    .colophon {
+      max-width: var(--max-w);
+      margin: 0 auto 36px;
+      padding: 16px 24px 0;
+      border-top: 1px solid var(--rule);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 20px;
+    }
+
+    /* Responsive Mobile 0px Overflow */
+    @media (max-width: 920px) {
+      html, body { overflow-x: hidden; max-width: 100%; }
+      .topbar-inner { padding: 10px 14px; }
+      .hero { padding: 28px 16px 26px; }
+      .shell {
+        grid-template-columns: 1fr;
+        padding: 18px 12px 48px;
+        gap: 18px;
+      }
+      .toc { position: static; }
+      .article { padding: 22px 16px 28px; }
+      .steps-grid, .limits-grid, .insight-strip { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .topbar, .toc { display: none !important; }
+      body, html { background: #FFFFFF; }
+      .hero {
+        background: #3A2E26 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .shell { display: block; padding: 16px 0; }
+      .article { border: none; box-shadow: none; padding: 0; }
+      figure, .ladder-box, .table-wrap, .insight-strip { break-inside: avoid; }
+    }
+  </style>
 </head>
 <body>
-<div class="s2s-wrap">
-  <nav class="s2s-topbar">
-    <span>WORLD MODELS &amp; PHYSICAL AI CONTROL · WHITEPAPER</span>
-    <span><a href="index.html">Overview</a> · <a href="deck.html">Keynote Deck</a></span>
-  </nav>
-  <header class="s2s-hero">
-    <div class="s2s-hero-grid">
-      <div>
-        <div class="s2s-kicker">FIRST-PRINCIPLES WHITEPAPER</div>
-        <h1>UPenn CIS 6280 World Models and Physical AI</h1>
-        <p class="s2s-sub"><em>Why action-conditioned 3D latent predictors beat 2D video models by 61 percentage points on closed-loop physical tasks.</em></p>
-      </div>
-      <figure class="s2s-iso-stage">
-      <svg viewBox="0 0 320 205" width="100%" role="img" aria-label="Why compact 3D latent state and live sensor resets beat pixel video generation">
-        <defs>
-          <pattern id="s2sHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="6" stroke="#d3a273" stroke-width="1.4"/>
-          </pattern>
-        </defs>
-        <polygon points="160,18 300,88 160,158 20,88" fill="#f4ede1" stroke="#dccfba" stroke-width="1.2"/>
-        <polygon points="160,32 276,90 160,148 44,90" fill="#ece4d5" stroke="#dccfba" stroke-width="1" stroke-dasharray="3 3"/>
-        <polygon points="84,70 124,90 84,110 44,90" fill="#e3b98f" stroke="#211a16" stroke-width="1.4"/>
-        <polygon points="44,90 84,110 84,140 44,120" fill="#d3a273" stroke="#211a16" stroke-width="1.4"/>
-        <polygon points="124,90 84,110 84,140 124,120" fill="#3a2e26" stroke="#211a16" stroke-width="1.4"/>
-        <polygon points="160,48 206,71 160,94 114,71" fill="#9b4019" stroke="#211a16" stroke-width="1.5"/>
-        <polygon points="114,71 160,94 160,128 114,105" fill="#f5e6d3" stroke="#211a16" stroke-width="1.4"/>
-        <polygon points="206,71 160,94 160,128 206,105" fill="url(#s2sHatch)" stroke="#9b4019" stroke-width="1.4"/>
-        <polygon points="236,70 276,90 236,110 196,90" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5"/>
-        <polygon points="196,90 236,110 236,140 196,120" fill="#e3b98f" stroke="#211a16" stroke-width="1.4"/>
-        <polygon points="276,90 236,110 236,140 276,120" fill="#3a2e26" stroke="#211a16" stroke-width="1.4"/>
-        <path d="M106 80 L132 67" stroke="#9b4019" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M188 67 L214 80" stroke="#211a16" stroke-width="2.2" stroke-linecap="round"/>
-        <text x="84" y="174" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#54493f">SENSOR + ACTION</text>
-        <text x="160" y="190" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="500" fill="#9b4019">3D LATENT + FILTER</text>
-        <text x="236" y="174" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#211a16">CLOSED-LOOP CONTROL</text>
-      </svg>
-      <figcaption>Why compact 3D latent state and live sensor resets beat pixel video generation</figcaption>
-    </figure>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="brand-dot"></span>UPenn CIS 6280 · World Models</a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a class="nav-link" href="index.html">Portal</a>
+        <a class="nav-link" href="deck.html">Keynote Deck</a>
+        <a class="nav-link" href="lectures.html">Lectures</a>
+        <a class="nav-link" href="labs.html">Verification Labs</a>
+        <button class="btn-print" type="button" onclick="window.print()">Print / PDF</button>
+      </nav>
     </div>
   </header>
-<figure class="s2s-iso-fig" style="margin:18px 0 22px;padding:16px;background:#fbf8f2;border:1.5px solid #dccfba;border-radius:8px;">
-<svg viewBox="0 0 760 230" width="100%" role="img" aria-label="2.5D isometric diagram of camera pixels entering a JEPA 3D latent core and fast direct action controller" style="display:block;max-width:760px;margin:0 auto;">
-  <defs><marker id="arr-wm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#211a16"/></marker></defs>
-  <g transform="translate(45,42)">
-    <polygon points="80,78 160,118 80,158 0,118" fill="#ece4d5" stroke="#211a16" stroke-width="1.5"/>
-    <polygon points="0,118 80,158 80,168 0,128" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5"/>
-    <polygon points="160,118 80,158 80,168 160,128" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5"/>
-    <polygon points="80,50 124,72 80,94 36,72" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5"/>
-    <polygon points="36,72 80,94 80,122 36,100" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5"/>
-    <polygon points="124,72 80,94 80,122 124,100" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5"/>
-    <text x="80" y="188" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#211a16">1. LIVE SENSOR + PIXELS</text>
-  </g>
-  <line x1="215" y1="125" x2="275" y2="125" stroke="#211a16" stroke-width="2" marker-end="url(#arr-wm)"/>
-  <g transform="translate(290,32)">
-    <polygon points="85,84 170,126 85,168 0,126" fill="#ece4d5" stroke="#211a16" stroke-width="1.5"/>
-    <polygon points="0,126 85,168 85,178 0,136" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5"/>
-    <polygon points="170,126 85,168 85,178 170,136" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5"/>
-    <polygon points="85,34 135,59 85,84 35,59" fill="#fbf8f2" stroke="#9b4019" stroke-width="2"/>
-    <polygon points="35,59 85,84 85,134 35,109" fill="#e3b98f" stroke="#9b4019" stroke-width="2"/>
-    <polygon points="135,59 85,84 85,134 135,109" fill="#9b4019" stroke="#211a16" stroke-width="1.8"/>
-    <text x="85" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#9b4019">2. JEPA 3D LATENT ANCHOR</text>
-  </g>
-  <line x1="470" y1="125" x2="530" y2="125" stroke="#211a16" stroke-width="2" marker-end="url(#arr-wm)"/>
-  <g transform="translate(545,42)">
-    <polygon points="80,78 160,118 80,158 0,118" fill="#ece4d5" stroke="#211a16" stroke-width="1.5"/>
-    <polygon points="0,118 80,158 80,168 0,128" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5"/>
-    <polygon points="160,118 80,158 80,168 160,128" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5"/>
-    <polygon points="80,46 128,70 80,94 32,70" fill="#fbf8f2" stroke="#211a16" stroke-width="1.6"/>
-    <polygon points="32,70 80,94 80,128 32,104" fill="#ebe3d6" stroke="#211a16" stroke-width="1.6"/>
-    <polygon points="128,70 80,94 80,128 128,104" fill="#ddd3c4" stroke="#211a16" stroke-width="1.6"/>
-    <text x="80" y="188" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#211a16">3. FAST-WAM 190ms ACTION</text>
-  </g>
-</svg>
-<figcaption style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#54493f;text-align:center;">Sense-to-Silicon 2.5D Isometric Schematic · Compact 3D latent anchors + closed-loop Kalman filter + 190ms direct action.</figcaption>
-</figure>
-  <section class="s2s-act-band" aria-label="Key Domain Insights">
-      <div class="s2s-kicker">FOUR PHYSICAL LAWS THAT SEPARATE VIDEO DEMOS FROM ROBOT CONTROL</div>
-      <h2>Photorealistic Video Generators Fail Real Robots Because Pixels Waste Capacity and Stalls Break Control</h2>
-      <p>Why action-conditioned 3D latent predictors beat 2D video models by 61 percentage points on closed-loop physical tasks.</p>
-      <div class="s2s-act-grid"><div class="s2s-act-tile"><span class="big">0/2 → 2/2 Control</span><span class="lbl">IGNORE DISTRACTORS</span><small>Pixel losses chase background motion; JEPA latents cut planning error 10,000×.</small></div><div class="s2s-act-tile"><span class="big">11× Less 360° Drift</span><span class="lbl">PERSISTENT 3D</span><small>Unanchored 2D video drifts 11.2 px around a loop; 3D anchors hold 1.0 px.</small></div><div class="s2s-act-tile"><span class="big">810 ms → 190 ms</span><span class="lbl">LATENCY IS STABILITY</span><small>Pausing 3 ticks to imagine video spikes error 127×; direct Fast-WAM holds 0.016.</small></div><div class="s2s-act-tile"><span class="big">31% → 92% Success</span><span class="lbl">VISUAL PROXY GAP</span><small>Picking world models by video beauty forfeits 61 points of real control success.</small></div></div>
-    </section>
-  <div class="vz-flow" role="group" aria-label="Core Mechanism Flow"><div class="vz-node"><b>01 · Compact State</b><span class="v">JEPA Latents</span><small>Drop irrelevant textures and predict only action-conditioned physical state.</small></div><span class="vz-arrow" aria-hidden="true">&rarr;</span><div class="vz-node"><b>02 · Stable Rollout</b><span class="v">Self Forcing + 3D</span><small>Train on self-rollouts and anchor scenes in persistent 3D coordinates.</small></div><span class="vz-arrow" aria-hidden="true">&rarr;</span><div class="vz-node dashed"><b>03 · Control Wall</b><span class="v">Slow Imagination</span><small>Waiting 810 ms for video frames or blurring multimodal paths breaks control.</small></div><span class="vz-arrow" aria-hidden="true">&rarr;</span><div class="vz-node hot"><b>04 · Closed Loop</b><span class="v">Filter + Fast-WAM</span><small>Kalman sensor resets and 190 ms direct decoding reach 92% task success.</small></div></div>
-  <section class="s2s-plates-grid"><figure class="s2s-plate"><img src="assets/wm_interactive_sim_25d.jpg" alt="Architectural Plate 1" loading="eager"/><figcaption>Figure 1 · System architecture overview</figcaption></figure><figure class="s2s-plate"><img src="assets/wm_jepa_latent_25d.jpg" alt="Architectural Plate 2" loading="eager"/><figcaption>Figure 2 · System architecture overview</figcaption></figure><figure class="s2s-plate"><img src="assets/wm_sim2real_planning_25d.jpg" alt="Architectural Plate 3" loading="eager"/><figcaption>Figure 3 · System architecture overview</figcaption></figure></section>
-  <figure class="vz-fig">
-      <div class="vz-fig-head">
-        <span class="s2s-kicker">WHICH PHYSICAL LIMITS BREAK SYSTEMS IN THIS FIELD</span>
-        <span class="vz-res vz-res-meets"><i></i>Measured in Local Simulations</span>
-      </div>
-      <div class="vz-row"><div class="vz-row-top"><b>Waiting or Data Movement (Bandwidth, Latency, Grid Lag)</b><span>1 mechanism</span></div><div class="vz-bar-track"><div class="vz-bar-fill vz-bar-rust" style="width:50%"></div></div></div><div class="vz-row"><div class="vz-row-top"><b>Proxy Gap (Reward Hacking, Sycophancy, Shortcut Gaming)</b><span>2 mechanisms</span></div><div class="vz-bar-track"><div class="vz-bar-fill vz-bar-esp" style="width:100%"></div></div></div><div class="vz-row"><div class="vz-row-top"><b>Feedback Delay (Rollout Drift, Slow Simulators, Noisy Jitter)</b><span>1 mechanism</span></div><div class="vz-bar-track"><div class="vz-bar-fill vz-bar-esp" style="width:50%"></div></div></div><div class="vz-row"><div class="vz-row-top"><b>Hard Physical Boundary (SRAM Ceilings, 3D Geometry, Water Physics)</b><span>2 mechanisms</span></div><div class="vz-bar-track"><div class="vz-bar-fill vz-bar-peach" style="width:100%"></div></div></div><div class="vz-row"><div class="vz-row-top"><b>Missing Information (Aliased State, Hidden Constraints, Low SNR)</b><span>2 mechanisms</span></div><div class="vz-bar-track"><div class="vz-bar-fill vz-bar-peach" style="width:100%"></div></div></div>
-      <div class="vz-tab-wrap"><table class="vz-tab"><thead><tr><th>Mechanism Tested</th><th>Limiting Wall</th><th>Key Measured Finding</th></tr></thead><tbody><tr><td><b>latent-world-models-and-jepa</b></td><td>incentive or proxy gap</td><td>With 18.6x distractor variance, pixel reconstruction captures 0/2 controllable dimensions (MSE 1.0) while action-conditioned latent prediction captures 2/2 (MSE 0.0001).</td></tr><tr><td><b>autoregressive-video-forcing-and-flow-maps</b></td><td>feedback or delay</td><td>Self Forcing cuts 50-step autoregressive drift from 4.2374 to 0.3806, while a 2-step Flow Map reaches 0.0064 error (25x fewer steps than 50-step Euler).</td></tr><tr><td><b>spatial-3d-4d-pointworld-and-geometry</b></td><td>boundary constraint</td><td>Persistent 3D point anchors cut 360-degree loop-closure reprojection error by ~11x compared to unanchored 2D frame-by-frame rollouts.</td></tr><tr><td><b>world-action-models-and-executable-code-wms</b></td><td>waiting or movement</td><td>Adding 3 control ticks of synchronous imagination delay degrades WAM tracking cost severely, whereas decoupling test-time direct decoding (Fast-WAM) keeps cost at 0.0162 under 0.45x friction shift.</td></tr><tr><td><b>foundations-simulators-and-belief-inference</b></td><td>information</td><td>Closed-loop Kalman belief filtering cuts position RMSE to 0.2208 vs. 0.4507 raw sensing and 3.3985 open-loop rollout.</td></tr><tr><td><b>latent-planning-vs-imagined-policy-learning</b></td><td>boundary constraint</td><td>Without terminal value bootstrapping, H=2 planning picks myopic Plan A (5.0 vs 0.0); adding V_psi(x_H) flips the decision to Plan B (8.1 vs 5.0) while amortized Dreamer cuts test-time search from 45,000 rollout steps to 1.</td></tr><tr><td><b>normalizing-flows-for-world-models</b></td><td>information</td><td>Exact log-likelihood separates valid multimodal branches (-0.563) from impossible mode-averaged middles (-16.889) and OOD teleports (-65.87), blocking planner hallucination exploits.</td></tr><tr><td><b>evaluating-world-models-and-systems-taxonomy</b></td><td>incentive or proxy gap</td><td>Picking a world model by visual aesthetics selects a glossy 2D renderer (31% closed-loop success) instead of a physically grounded 3D WAM (92%), losing 61 percentage points to the visual-proxy gap.</td></tr></tbody></table></div>
-      <figcaption>Every finding above is reproducible locally on a standard laptop CPU so any reader can toggle one guard off and watch the exact failure appear.</figcaption>
-    </figure>
-  <article class="s2s-chapter" id="sec-01"><div class="s2s-ch-head"><div class="s2s-ch-icon"><svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
-      <polygon points="24,8 40,17 24,26 8,17" fill="#f5e6d3" stroke="#9b4019" stroke-width="1.5"/>
-      <line x1="24" y1="26" x2="24" y2="40" stroke="#211a16" stroke-width="2"/>
-      <polygon points="14,39 34,39 24,33" fill="#3a2e26"/>
-      <circle cx="17" cy="17" r="3" fill="#9b4019"/>
-      <circle cx="31" cy="17" r="3" fill="#3a2e26"/>
-    </svg></div><div><div class="s2s-kicker">CONCEPT 01</div><h2>Five Plain Steps Explain How World Models Predict Action and Physics</h2></div></div><p class="s2s-sub"><em>Physical world models succeed when they predict compact controllable states, anchor geometry in 3D, run fast enough for real control ticks, and pass closed-loop physics tests.</em></p><div class="s2s-why-box"><span class="s2s-why-label">THE CORE WHY-QUESTION</span><p>Why does generating photorealistic video frames often fail completely when a robot tries to use that video model to control physical objects?</p></div><div class="s2s-essay"><p class='s2s-prose'>A video generator trained to match every pixel spends most of its capacity predicting leaves blowing in the wind, moving shadows, and surface textures. None of those background details help a robot grip a cup or avoid a wall. Meanwhile, tiny errors in object contact or position compound rapidly across long rollouts.</p><p class='s2s-prose'>This course builds physical world models in five plain steps. Step 1 strips away background distractors by predicting compact action-conditioned latent states. Step 2 prevents autoregressive rollout drift with self-forcing and few-step flow maps. Step 3 anchors scenes in persistent 3D geometry and closed-loop sensor filters. Step 4 decouples fast direct control from slow planning and checks exact transition likelihoods. Step 5 evaluates every world model on closed-loop task success rather than visual beauty.</p></div><div class="s2s-grid-2"><div class="s2s-card"><h3>What Happens</h3><p>An action-conditioned world model maps sensory observations and robot actions into compact physical state transitions verified by real sensor feedback.</p></div><div class="s2s-card"><h3>Why It Works</h3><p>Focusing capacity on controllable physical geometry rather than irrelevant pixel textures yields fast, accurate predictions for real-time control.</p></div><div class="s2s-card s2s-card-rust"><h3>Why It Breaks</h3><p>Incentive or proxy gap: judging a world model by glossy video aesthetics rewards pretty textures while hiding severe physical control errors.</p></div><div class="s2s-card"><h3>How To Prove It Wrong</h3><p>Ask a newcomer to read these five steps and predict why a model with gorgeous 2D video frames loses badly to a compact 3D model on robot control.</p></div></div><div class="s2s-proof"><strong>Evidence:</strong> [Lab Check] All 8 deterministic zero-GPU simulations in this repository quantify JEPA latents, Self Forcing, 3D loop closure, Fast-WAM latency, Kalman filtering, horizon bootstrapping, flow likelihoods, and visual-proxy gaps.</div><div class="s2s-takeaway"><strong>Takeaway:</strong> Predict controllable physical state—not raw pixels—and grade every world model strictly on closed-loop physical control.</div></article><article class="s2s-chapter" id="sec-02"><div class="s2s-ch-head"><div class="s2s-ch-icon"><svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
-      <polygon points="24,8 40,17 24,26 8,17" fill="#f5e6d3" stroke="#9b4019" stroke-width="1.5"/>
-      <line x1="24" y1="26" x2="24" y2="40" stroke="#211a16" stroke-width="2"/>
-      <polygon points="14,39 34,39 24,33" fill="#3a2e26"/>
-      <circle cx="17" cy="17" r="3" fill="#9b4019"/>
-      <circle cx="31" cy="17" r="3" fill="#3a2e26"/>
-    </svg></div><div><div class="s2s-kicker">CONCEPT 02</div><h2>Action-Conditioned Latent Prediction Ignores Distractors That Break Pixel Reconstruction</h2></div></div><p class="s2s-sub"><em>With 18.6x background distractor variance, pixel reconstruction captured 0 of 2 controllable state dimensions (MSE 1.0), while JEPA latent prediction captured 2 of 2 (MSE 0.0001).</em></p><div class="s2s-why-box"><span class="s2s-why-label">THE CORE WHY-QUESTION</span><p>Why does forcing a world model to reconstruct every camera pixel cause it to ignore the exact physical variables a robot needs to control?</p></div><div class="s2s-essay"><p class='s2s-prose'>In any real room or street, background motion—flickering lights, swaying trees, passing shadows—creates far more pixel variance than the small robot hand or target object. A pixel-reconstruction loss scores every pixel equally, so the model devotes all its capacity to reconstructing noisy background distractors and drops the controllable object completely.</p><p class='s2s-prose'>Joint-Embedding Predictive Architectures (JEPA) discard pixel reconstruction entirely. Instead, they encode observations into a compact latent state and predict how the next latent state shifts in response to a chosen action. Ignoring uncontrollable pixel noise recovers exact physical dynamics with ten-thousand-times lower planning error.</p></div><div class="s2s-grid-2"><div class="s2s-card"><h3>What Happens</h3><p>An action-conditioned encoder predicts future latent representations directly rather than reconstructing raw high-dimensional pixel frames.</p></div><div class="s2s-card"><h3>Why It Works</h3><p>Predicting in latent space strips away uncontrollable background variance and concentrates model capacity on action-relevant physics.</p></div><div class="s2s-card s2s-card-rust"><h3>Why It Breaks</h3><p>Incentive or proxy gap: pixel reconstruction optimizes visual similarity across every background pixel instead of controllable state accuracy.</p></div><div class="s2s-card"><h3>How To Prove It Wrong</h3><p>Inject 18.6x background distractor variance into a controllable two-dimensional system and compare planning MSE for pixel reconstruction versus JEPA latent prediction.</p></div></div><div class="s2s-proof"><strong>Evidence:</strong> [Lab Check] `lab01_latent_jepa` showed pixel reconstruction captured 0/2 controllable dimensions (MSE 1.0) while action-conditioned JEPA captured 2/2 (MSE 0.0001).</div><div class="s2s-takeaway"><strong>Takeaway:</strong> Train physical world models to predict action-conditioned latent transitions, never raw pixel reconstruction.</div></article><article class="s2s-chapter" id="sec-03"><div class="s2s-ch-head"><div class="s2s-ch-icon"><svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
-      <ellipse cx="24" cy="28" rx="16" ry="9" fill="#ece4d5" stroke="#211a16" stroke-width="1.4"/>
-      <path d="M12 24 A13 13 0 1 1 36 24" fill="none" stroke="#3a2e26" stroke-width="2.4" stroke-linecap="round"/>
-      <polygon points="36,26 32,20 39,20" fill="#9b4019"/>
-      <circle cx="24" cy="24" r="4" fill="#e3b98f" stroke="#9b4019" stroke-width="1.5"/>
-    </svg></div><div><div class="s2s-kicker">CONCEPT 03</div><h2>Self Forcing and Two-Step Flow Maps Stop Long-Horizon Rollout Drift</h2></div></div><p class="s2s-sub"><em>Self Forcing cut 50-step autoregressive error from 4.2374 down to 0.3806, while a 2-step Flow Map reached 0.0064 error—25x fewer steps than 50-step Euler sampling.</em></p><div class="s2s-why-box"><span class="s2s-why-label">THE CORE WHY-QUESTION</span><p>Why do autoregressive video world models look crisp on frame three and then melt into distorted chaos by frame fifty?</p></div><div class="s2s-essay"><p class='s2s-prose'>Standard teacher-forcing training always feeds the model clean ground-truth previous frames when predicting the next frame. At test time, no ground truth exists—the model must feed its own slightly imperfect predictions back into itself step after step. That exposure mismatch causes small frame errors to snowball rapidly over fifty steps.</p><p class='s2s-prose'>Self Forcing fixes the mismatch by training the model directly on its own autoregressive rollouts, cutting fifty-step drift more than elevenfold. Pairing that stability with a two-step Flow Map replaces slow fifty-step iterative diffusion sampling with two straight jumps, achieving even lower error at twenty-five times higher speed.</p></div><div class="s2s-grid-2"><div class="s2s-card"><h3>What Happens</h3><p>Training on self-generated rollouts eliminates teacher-forcing mismatch, while Flow Maps compress multi-step continuous trajectories into two direct steps.</p></div><div class="s2s-card"><h3>Why It Works</h3><p>Matching training rollouts to test-time self-feedback prevents compounding drift, and direct flow maps eliminate slow iterative sampling loops.</p></div><div class="s2s-card s2s-card-rust"><h3>Why It Breaks</h3><p>Feedback or delay limit: training only on clean ground-truth histories leaves autoregressive models helpless once their own predictions drift slightly.</p></div><div class="s2s-card"><h3>How To Prove It Wrong</h3><p>Measure 50-step rollout error for teacher forcing versus Self Forcing, and compare 50-step Euler sampling against a 2-step Flow Map.</p></div></div><div class="s2s-proof"><strong>Evidence:</strong> [Lab Check] `lab02_video_self_forcing` cut 50-step error from 4.2374 to 0.3806, and a 2-step Flow Map hit 0.0064 error (vs 0.5183 for 2-step Euler and 0.02 for 50-step Euler).</div><div class="s2s-takeaway"><strong>Takeaway:</strong> Train autoregressive world models on their own rollouts with Self Forcing, and distill slow sampling into few-step Flow Maps.</div></article><article class="s2s-chapter" id="sec-04"><div class="s2s-ch-head"><div class="s2s-ch-icon"><svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
-      <ellipse cx="24" cy="28" rx="16" ry="9" fill="#ece4d5" stroke="#211a16" stroke-width="1.4"/>
-      <path d="M12 24 A13 13 0 1 1 36 24" fill="none" stroke="#3a2e26" stroke-width="2.4" stroke-linecap="round"/>
-      <polygon points="36,26 32,20 39,20" fill="#9b4019"/>
-      <circle cx="24" cy="24" r="4" fill="#e3b98f" stroke="#9b4019" stroke-width="1.5"/>
-    </svg></div><div><div class="s2s-kicker">CONCEPT 04</div><h2>Persistent 3D Point Anchors Cut 360-Degree Spatial Drift Nearly Eleven Times</h2></div></div><p class="s2s-sub"><em>Turning a full 360-degree circle drifted 11.21 pixels in unanchored 2D frame rollouts, whereas persistent 3D point anchors held loop-closure error to 1.02 pixels (10.96x better).</em></p><div class="s2s-why-box"><span class="s2s-why-label">THE CORE WHY-QUESTION</span><p>Why does a 2D video world model forget what a room looked like the moment a camera turns in a full circle and looks back?</p></div><div class="s2s-essay"><p class='s2s-prose'>A pure 2D frame-by-frame video predictor has no explicit 3D memory of where walls, tables, and objects sit in physical space. As the camera rotates 360 degrees, tiny pixel shifts accumulate on every frame. When the view returns to the starting doorway, the furniture has shifted or morphed completely.</p><p class='s2s-prose'>Maintaining persistent 3D point anchors grounds every generated view in one shared geometric coordinate frame. Because objects live at fixed 3D coordinates rather than drifting 2D screen pixels, returning to the starting angle snaps cleanly back into alignment with nearly eleven times lower reprojection error.</p></div><div class="s2s-grid-2"><div class="s2s-card"><h3>What Happens</h3><p>The world model stores persistent 3D geometric point anchors and projects views from shared 3D structure rather than chaining unanchored 2D frames.</p></div><div class="s2s-card"><h3>Why It Works</h3><p>Explicit 3D coordinate permanence enforces rigid geometric consistency across arbitrary camera rotations and long revisits.</p></div><div class="s2s-card s2s-card-rust"><h3>Why It Breaks</h3><p>Boundary constraint: unanchored 2D rollouts violate Euclidean 3D geometry and cannot preserve object permanence across full 360-degree loops.</p></div><div class="s2s-card"><h3>How To Prove It Wrong</h3><p>Rotate a virtual camera 360 degrees back to its origin and measure pixel loop-closure error for 2D frame rollout versus persistent 3D point anchors.</p></div></div><div class="s2s-proof"><strong>Evidence:</strong> [Lab Check] `lab03_spatial_3d_loop_closure` cut 360-degree loop-closure reprojection error 10.96x from 11.21 pixels (2D rollout) down to 1.02 pixels (persistent 3D).</div><div class="s2s-takeaway"><strong>Takeaway:</strong> Anchor spatial world models in persistent 3D geometry so scenes stay physically consistent when cameras move and return.</div></article><article class="s2s-chapter" id="sec-05"><div class="s2s-ch-head"><div class="s2s-ch-icon"><svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
-      <polygon points="24,6 42,15 24,24 6,15" fill="#e3b98f" stroke="#211a16" stroke-width="1.4"/>
-      <polygon points="6,15 24,24 24,38 6,29" fill="#d3a273" stroke="#211a16" stroke-width="1.4"/>
-      <polygon points="42,15 24,24 24,38 42,29" fill="#3a2e26" stroke="#211a16" stroke-width="1.4"/>
-      <path d="M14 15 L34 15" stroke="#9b4019" stroke-width="2.2" stroke-linecap="round"/>
-      <polygon points="35,15 30,12 30,18" fill="#9b4019"/>
-    </svg></div><div><div class="s2s-kicker">CONCEPT 05</div><h2>Fast Direct Action Decoding Beats Slow Synchronous Imagination in Real-Time Control</h2></div></div><p class="s2s-sub"><em>Waiting 810 ms for synchronous imagination spiked tracking cost to 2.062, whereas decoupling fast 190 ms direct decoding (Fast-WAM) held cost to 0.0162 under a 0.45x friction shift.</em></p><div class="s2s-why-box"><span class="s2s-why-label">THE CORE WHY-QUESTION</span><p>Why does pausing a physical robot for nearly a second to simulate future video frames make its real-world control dramatically worse?</p></div><div class="s2s-essay"><p class='s2s-prose'>Physical objects do not freeze while a neural network imagines future video clips. Suppose a World-Action Model (WAM) pauses 810 milliseconds—three full control ticks—to roll out future frames before sending a command. The robot then reacts to an outdated world and oscillates wildly when friction shifts.</p><p class='s2s-prose'>Fast-WAM architectures decouple slow world-model learning from fast real-time execution. The world model trains rich physical representations offline, while test-time control runs direct 190-millisecond action decoding cleanly inside the control tick—slashing tracking error more than a hundredfold even under sudden friction changes.</p></div><div class="s2s-grid-2"><div class="s2s-card"><h3>What Happens</h3><p>Rich world-model dynamics shape representations during training, while test-time control executes fast direct action decoding inside real-time tick budgets.</p></div><div class="s2s-card"><h3>Why It Works</h3><p>Eliminating multi-tick imagination stalls keeps closed-loop robot commands synchronized with fast physical contact and friction shifts.</p></div><div class="s2s-card s2s-card-rust"><h3>Why It Breaks</h3><p>Waiting or movement limit: any synchronous imagination latency longer than the physical dynamics timescale destabilizes closed-loop control.</p></div><div class="s2s-card"><h3>How To Prove It Wrong</h3><p>Compare tracking cost under a 0.45x surface friction shift for nominal VLA, 810 ms synchronous-imagination WAM, and 190 ms direct Fast-WAM.</p></div></div><div class="s2s-proof"><strong>Evidence:</strong> [Lab Check] `lab04_wam_latency_sim2real` showed 810 ms imagination spiked cost to 2.062 (vs 0.1452 VLA), whereas 190 ms Fast-WAM held cost to 0.0162.</div><div class="s2s-takeaway"><strong>Takeaway:</strong> Never stall a real-time robot control loop for slow synchronous video imagination; use world models to train fast direct controllers.</div></article><article class="s2s-chapter" id="sec-06"><div class="s2s-ch-head"><div class="s2s-ch-icon"><svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
-      <ellipse cx="24" cy="28" rx="16" ry="9" fill="#ece4d5" stroke="#211a16" stroke-width="1.4"/>
-      <path d="M12 24 A13 13 0 1 1 36 24" fill="none" stroke="#3a2e26" stroke-width="2.4" stroke-linecap="round"/>
-      <polygon points="36,26 32,20 39,20" fill="#9b4019"/>
-      <circle cx="24" cy="24" r="4" fill="#e3b98f" stroke="#9b4019" stroke-width="1.5"/>
-    </svg></div><div><div class="s2s-kicker">CONCEPT 06</div><h2>Closed-Loop Kalman Belief Filtering Beats Both Raw Sensors and Open-Loop Rollouts</h2></div></div><p class="s2s-sub"><em>Open-loop rollout drifted to 3.3985 RMSE and raw noisy sensors sat at 0.4507 RMSE, while closed-loop Kalman belief filtering cut position error cleanly to 0.2208 RMSE.</em></p><div class="s2s-why-box"><span class="s2s-why-label">THE CORE WHY-QUESTION</span><p>Why does combining an imperfect physical model with noisy live sensors outperform trusting either the simulator or the sensors alone?</p></div><div class="s2s-essay"><p class='s2s-prose'>Running a physics simulator open-loop without live sensor corrections lets tiny velocity and force errors accumulate unchecked until the predicted position drifts far away from reality. Conversely, trusting raw sensor readings frame by frame injects jitter and breaks completely whenever a sensor momentarily drops out or gets occluded.</p><p class='s2s-prose'>Closed-loop belief filtering—epitomized by the Kalman filter—fuses both sources optimally at every tick. The dynamics model predicts where the object should be next, and each live sensor reading pulls that prediction back toward physical reality weighted by exact measurement uncertainty.</p></div><div class="s2s-grid-2"><div class="s2s-card"><h3>What Happens</h3><p>A belief filter alternates dynamics prediction with live sensor correction, weighting each update by its exact noise variance.</p></div><div class="s2s-card"><h3>Why It Works</h3><p>Sensor updates eliminate open-loop drift while dynamics predictions smooth away raw sensor noise in one unified estimate.</p></div><div class="s2s-card s2s-card-rust"><h3>Why It Breaks</h3><p>Information limit: dropping live sensor feedback causes unbounded open-loop drift, while ignoring dynamics leaves raw measurement noise unfiltered.</p></div><div class="s2s-card"><h3>How To Prove It Wrong</h3><p>Measure position tracking RMSE across open-loop rollout, raw noisy sensor readings, and closed-loop Kalman belief filtering on the same trajectory.</p></div></div><div class="s2s-proof"><strong>Evidence:</strong> [Lab Check] `lab05_kalman_belief_filter` cut position RMSE to 0.2208 versus 0.4507 for raw sensing and 3.3985 for open-loop rollout.</div><div class="s2s-takeaway"><strong>Takeaway:</strong> Always run world models inside a closed-loop belief filter anchored continuously by live physical sensor updates.</div></article><article class="s2s-chapter" id="sec-07"><div class="s2s-ch-head"><div class="s2s-ch-icon"><svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
-      <polygon points="24,8 40,17 24,26 8,17" fill="#f5e6d3" stroke="#9b4019" stroke-width="1.5"/>
-      <line x1="24" y1="26" x2="24" y2="40" stroke="#211a16" stroke-width="2"/>
-      <polygon points="14,39 34,39 24,33" fill="#3a2e26"/>
-      <circle cx="17" cy="17" r="3" fill="#9b4019"/>
-      <circle cx="31" cy="17" r="3" fill="#3a2e26"/>
-    </svg></div><div><div class="s2s-kicker">CONCEPT 07</div><h2>Terminal Value Bootstrapping and Amortized Policies Cure Short-Horizon Myopia</h2></div></div><p class="s2s-sub"><em>Short 2-step planning picked a myopic trap (5.0 vs 0.0); adding a terminal value function flipped the choice to the true optimum (8.1 vs 5.0), while amortized policies cut test search from 45,000 steps to 1.</em></p><div class="s2s-why-box"><span class="s2s-why-label">THE CORE WHY-QUESTION</span><p>Why does a short-horizon planner pick immediate small rewards over much larger delayed gains, and why is online search too slow for fast robots?</p></div><div class="s2s-essay"><p class='s2s-prose'>If a planner only looks two steps ahead, any reward sitting on step three is completely invisible. Facing a short-term trap paying five points immediately versus a better path paying zero now and nine points on step three, a myopic two-step planner picks the trap every single time.</p><p class='s2s-prose'>Adding a learned terminal value function at the horizon boundary fixes myopia by summarizing all future value beyond step two, immediately flipping the choice to the optimal path. Meanwhile, amortizing planning into a Dreamer-style policy network trained offline inside the world model collapses test-time compute from 45,000 online rollout steps down to a single fast forward pass.</p></div><div class="s2s-grid-2"><div class="s2s-card"><h3>What Happens</h3><p>A terminal value function estimates returns beyond the finite planning horizon, and offline imagined policy training amortizes test-time search into one forward pass.</p></div><div class="s2s-card"><h3>Why It Works</h3><p>Bootstrapping restores long-horizon foresight without long rollouts, while policy amortization removes massive test-time search latency.</p></div><div class="s2s-card s2s-card-rust"><h3>Why It Breaks</h3><p>Boundary constraint: cutting off a finite planning horizon without a terminal value estimate blinds the planner to delayed rewards and cliff hazards.</p></div><div class="s2s-card"><h3>How To Prove It Wrong</h3><p>Compare 2-step planning with and without terminal value bootstrapping on a delayed-reward task, and compare online CEM rollout steps against amortized policy steps.</p></div></div><div class="s2s-proof"><strong>Evidence:</strong> [Lab Check] `lab06_horizon_myopia_dreamer` flipped selection from myopic Plan A (5.0) to optimal Plan B (8.1) with terminal value bootstrapping, cutting test search from 45,000 steps to 1.</div><div class="s2s-takeaway"><strong>Takeaway:</strong> Always attach a terminal value estimate to finite-horizon planning and amortize heavy search into fast test-time policies.</div></article><article class="s2s-chapter" id="sec-08"><div class="s2s-ch-head"><div class="s2s-ch-icon"><svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
-      <polygon points="8,34 24,42 40,34 24,26" fill="#ece4d5" stroke="#8f7d69" stroke-width="1.3" stroke-dasharray="3 2"/>
-      <rect x="13" y="20" width="6" height="14" rx="1" fill="#3a2e26"/>
-      <rect x="21" y="12" width="6" height="22" rx="1" fill="#9b4019"/>
-      <rect x="29" y="25" width="6" height="9" rx="1" fill="#d3a273" stroke="#211a16" stroke-width="1"/>
-    </svg></div><div><div class="s2s-kicker">CONCEPT 08</div><h2>Exact Flow Likelihoods Block Blurred Averages and Impossible Planner Hallucinations</h2></div></div><p class="s2s-sub"><em>Exact normalizing-flow log-likelihood separated valid physical branches (-0.56) from blurred impossible middles (-16.20) and out-of-distribution teleports (-65.87).</em></p><div class="s2s-why-box"><span class="s2s-why-label">THE CORE WHY-QUESTION</span><p>Why do mean-squared-error predictors blur two valid physical futures into an impossible average, and how do exact likelihood models block hallucinated plans?</p></div><div class="s2s-essay"><p class='s2s-prose'>Suppose a bouncing ball can validly go either left or right around a post. A model trained with mean-squared error minimizes average distance by predicting the ball goes straight through the solid post—a blurry average that has zero physical probability. Worse, an aggressive planner can exploit blind spots in approximate world models by inventing physically impossible teleports that yield fake high rewards.</p><p class='s2s-prose'>Normalizing flows compute exact probability density for every candidate transition. Valid left or right branches receive high log-likelihood near -0.56, whereas impossible blurred middles drop to -16.20 and out-of-distribution teleports plunge to -65.87—allowing the planner to reject hallucinated physics immediately.</p></div><div class="s2s-grid-2"><div class="s2s-card"><h3>What Happens</h3><p>Normalizing-flow world models assign exact probability densities to future states, cleanly distinguishing multimodal physical branches from impossible transitions.</p></div><div class="s2s-card"><h3>Why It Works</h3><p>Exact likelihoods preserve sharp multimodal futures and supply a reliable score to veto physically impossible planner exploits.</p></div><div class="s2s-card s2s-card-rust"><h3>Why It Breaks</h3><p>Information limit: unimodal regression averages collapse multimodal physics into invalid states and cannot flag out-of-distribution hallucinations.</p></div><div class="s2s-card"><h3>How To Prove It Wrong</h3><p>Score valid multimodal branches, blurred mode averages, and out-of-distribution teleports under an exact normalizing-flow world model.</p></div></div><div class="s2s-proof"><strong>Evidence:</strong> [Lab Check] `lab07_normalizing_flow_ood_likelihood` separated valid branches (-0.562) from blurred middles (-16.196, margin 15.63) and teleports (-65.868).</div><div class="s2s-takeaway"><strong>Takeaway:</strong> Use exact likelihood or multimodal density models so planners preserve real branches and reject impossible physics hallucinations.</div></article><article class="s2s-chapter" id="sec-09"><div class="s2s-ch-head"><div class="s2s-ch-icon"><svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
-      <polygon points="24,8 40,17 24,26 8,17" fill="#f5e6d3" stroke="#9b4019" stroke-width="1.5"/>
-      <line x1="24" y1="26" x2="24" y2="40" stroke="#211a16" stroke-width="2"/>
-      <polygon points="14,39 34,39 24,33" fill="#3a2e26"/>
-      <circle cx="17" cy="17" r="3" fill="#9b4019"/>
-      <circle cx="31" cy="17" r="3" fill="#3a2e26"/>
-    </svg></div><div><div class="s2s-kicker">CONCEPT 09</div><h2>Evaluating World Models by Visual Beauty Loses 61 Points on Real Closed-Loop Control</h2></div></div><p class="s2s-sub"><em>Picking the top visual-aesthetic model chose a glossy 2D renderer with 31.0% closed-loop control success instead of a physically grounded 3D WAM at 92.0%—a 61.0-point utility loss.</em></p><div class="s2s-why-box"><span class="s2s-why-label">THE CORE WHY-QUESTION</span><p>Why do video quality metrics like FVD or human visual preference scores routinely pick the wrong world model for robotics and physical AI?</p></div><div class="s2s-essay"><p class='s2s-prose'>Human eyes judge video clips by sharp textures, smooth lighting, and cinematic motion. A glossy 2D video generator can win every visual beauty contest while quietly violating gravity, drifting 11 pixels around a loop, and stalling 810 milliseconds per control tick.</p><p class='s2s-prose'>When you plug that visually top-ranked model into a closed-loop physical robot task, success collapses to 31%. Meanwhile, a compact, 3D-anchored, fast-decoding World-Action Model built for physical utility reaches 92% closed-loop success. Grading world models by aesthetics instead of control utility forfeits sixty-one percentage points of real capability.</p></div><div class="s2s-grid-2"><div class="s2s-card"><h3>What Happens</h3><p>World models are benchmarked directly inside closed-loop physical control tasks rather than ranked by passive visual fidelity metrics.</p></div><div class="s2s-card"><h3>Why It Works</h3><p>Closed-loop control tests geometry, latency, contact physics, and action causality simultaneously under real feedback.</p></div><div class="s2s-card s2s-card-rust"><h3>Why It Breaks</h3><p>Incentive or proxy gap: optimizing visual-aesthetic benchmarks rewards cinematic rendering while ignoring the physics and speed needed for real action.</p></div><div class="s2s-card"><h3>How To Prove It Wrong</h3><p>Rank candidate world models by visual quality scores versus closed-loop physical control success and measure the utility loss from proxy selection.</p></div></div><div class="s2s-proof"><strong>Evidence:</strong> [Lab Check] `lab08_visual_proxy_vs_physics_eval` showed visual-proxy selection yielded 31.0% closed-loop success versus 92.0% for the utility-ranked 3D WAM (61.0-point loss).</div><div class="s2s-takeaway"><strong>Takeaway:</strong> Never select a physical world model from visual video scores alone—benchmark strictly on closed-loop physical task success.</div></article><article class="s2s-chapter" id="sec-10"><div class="s2s-ch-head"><div class="s2s-ch-icon"><svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
-      <polygon points="24,6 42,15 24,24 6,15" fill="#e3b98f" stroke="#211a16" stroke-width="1.4"/>
-      <polygon points="6,15 24,24 24,38 6,29" fill="#d3a273" stroke="#211a16" stroke-width="1.4"/>
-      <polygon points="42,15 24,24 24,38 42,29" fill="#3a2e26" stroke="#211a16" stroke-width="1.4"/>
-      <path d="M14 15 L34 15" stroke="#9b4019" stroke-width="2.2" stroke-linecap="round"/>
-      <polygon points="35,15 30,12 30,18" fill="#9b4019"/>
-    </svg></div><div><div class="s2s-kicker">CONCEPT 10</div><h2>Compact 3D Latent Predictors Anchored to Real Sensors Will Power Physical AI Through 2031</h2></div></div><p class="s2s-sub"><em>[3-5 Year Outlook] Between 2027 and 2031, real-world robotics and industrial autonomy will run on compact 3D latent predictors with fast direct decoding rather than pixel-heavy video generators.</em></p><div class="s2s-why-box"><span class="s2s-why-label">THE CORE WHY-QUESTION</span><p>Why will compact 3D latent world models beat giant pixel-generating video models for real physical robotics over the next five years?</p></div><div class="s2s-essay"><p class='s2s-prose'>Robot arms, warehouse vehicles, and autonomous field machines face hard onboard power, latency, and safety limits. Generating high-definition video pixels at 800 milliseconds per tick burns battery and destabilizes closed-loop control, while pixel losses waste capacity on irrelevant lighting and background motion.</p><p class='s2s-prose'>Over the next three to five years, winning physical AI stacks will separate visual simulation from onboard control. Compact JEPA-style 3D latent predictors will learn physical dynamics from broad video and robot data, reset continuously via live sensor belief filters, and execute fast direct action policies inside strict millisecond budgets.</p></div><div class="s2s-grid-2"><div class="s2s-card"><h3>What Happens</h3><p>Production physical AI combines 3D-anchored latent predictors, Self-Forcing training, closed-loop sensor filtering, and fast amortized action decoding.</p></div><div class="s2s-card"><h3>Why It Works</h3><p>Predicting compact physical state inside real-time control ticks satisfies both geometric permanence and hardware latency limits simultaneously.</p></div><div class="s2s-card s2s-card-rust"><h3>Why It Breaks</h3><p>Waiting or movement limit: any world model too slow for real physical tick rates or unanchored from live sensors fails on real hardware.</p></div><div class="s2s-card"><h3>How To Prove It Wrong</h3><p>Compare real-robot closed-loop task success, control latency, and watt draw over twelve months between pixel video planners and 3D latent Fast-WAM controllers.</p></div></div><div class="s2s-proof"><strong>Evidence:</strong> [3-5 Year Outlook] Grounded in 8 audited CIS 6280 world-model labs spanning JEPA latents, Self Forcing, 3D loop closure, Fast-WAM latency, Kalman filtering, Dreamer bootstrapping, flow likelihoods, and closed-loop evaluation.</div><div class="s2s-takeaway"><strong>Takeaway:</strong> Build world models around compact 3D state, live sensor resets, and millisecond direct control—leave pixel movies for visual demos.</div></article>
-  <footer>Provenance note: review_status = draft_awaiting_meaning_review · claims_allowed = false · Local lab simulations, published papers, and 3-to-5-year outlooks are tagged separately throughout.</footer>
-</div>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="kicker">UPenn CIS 6280 · First-Principles Whitepaper · Fall 2026</div>
+      <h1>A Good World Model Does Not Paint Prettier Video — It Predicts What Happens When You Push Something</h1>
+      <p class="hero-sub">An accessible, first-principles guide to how physical machines build internal predictors, why impressive video demos fail on real hardware, and what actually makes control work.</p>
+    </div>
+  </section>
+
+  <div class="shell">
+    <aside class="toc" aria-label="Table of contents">
+      <div class="toc-title">Reading Map</div>
+      <ul>
+        <li><a href="#sec-start">Cause-and-Effect Control Loop</a></li>
+        <li><a href="#sec-limits">Why World Models Actually Fail</a></li>
+        <li><a href="#sec-belief">Sensors vs. Memory Drift</a></li>
+        <li><a href="#sec-compact">Moving Leaves vs. Robot Arm</a></li>
+        <li><a href="#sec-planning">Dead Ends &amp; Live Search Lag</a></li>
+        <li><a href="#sec-video">Self-Fed Mistakes &amp; Shortcuts</a></li>
+        <li><a href="#sec-3d">Flat Pixels vs. 3D Memory</a></li>
+        <li><a href="#sec-robot">Video Wait vs. Slippery Tables</a></li>
+        <li><a href="#sec-eval">Blurry Middles &amp; Picking Up Mugs</a></li>
+        <li><a href="#sec-outlook">2027–2031 Outlook &amp; Products</a></li>
+        <li><a href="#sec-table">Lab Demo vs. Safe Hardware</a></li>
+      </ul>
+    </aside>
+
+    <main class="article">
+      <section class="section" id="sec-start">
+        <div class="sec-kicker">Physical Control Architecture</div>
+        <h2>A Machine Cannot Control the Physical World Without Simulating Cause and Effect First</h2>
+        <p>You need no prior training in machine learning, robotics, or probability to read this paper. A world model is a computer program that predicts how a physical scene changes when a machine acts. Every physical controller studied in this course runs the same repeating loop.</p>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-role">Sensing</div>
+            <div class="step-title">Sense the scene</div>
+            <p>Cameras, joint encoders, or touch sensors capture an incomplete, jittery snapshot of the room.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-role">Estimation</div>
+            <div class="step-title">Infer hidden state</div>
+            <p>Blend the new reading with what the machine already knew to recover speed, direction, and mass.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-role">Prediction</div>
+            <div class="step-title">Forecast action effects</div>
+            <p>Given a proposed motor command, predict where the robot and surrounding objects move next.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-role">Planning</div>
+            <div class="step-title">Compare plans first</div>
+            <p>Test candidate action sequences inside the predictor to avoid collisions and dead ends before moving.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-role">Correction</div>
+            <div class="step-title">Act and correct live</div>
+            <p>Execute the chosen move, check the fresh sensor reading, and cancel any prediction drift.</p>
+          </div>
+        </div>
+
+        <figure>
+          <img src="assets/world_models_overview_25d.jpg" alt="Closed physical loop from camera sensors through compact state estimation and persistent three-dimensional geometry to robotic action." />
+          <figcaption><strong>Plate 1:</strong> Closed physical loop from camera sensors through compact state estimation and persistent three-dimensional scene geometry to robotic action.</figcaption>
+        </figure>
+
+        <p>Why does a single weak link break the whole loop? Because physical control is unforgiving. Noisy sensors shake the motors. Cluttered representations waste memory on irrelevant background motion. Slow video rendering delays commands until the object has already slipped away.</p>
+      </section>
+
+      <section class="section" id="sec-limits">
+        <div class="sec-kicker">Root Causes of Failure</div>
+        <h2>Every World Model Fails for a Concrete Physical Reason, Not Because It Needs More Data</h2>
+        <p>When a world model breaks in the real world, the temptation is to blame dataset size. In practice, every failure across this course traces back to a concrete physical or information limit.</p>
+
+        <div class="limits-grid">
+          <div class="limit-card">
+            <strong>Hidden physical state</strong>
+            <p>A single photo hides velocity, weight, and split future paths. Resolved by recursive belief filtering (<code>lab05</code>) and exact probability scoring (<code>lab07</code>).</p>
+          </div>
+          <div class="limit-card">
+            <strong>Rewarding looks over control</strong>
+            <p>Training or grading on sharp pixels optimizes surface texture instead of physics. Resolved by action-predictive compact states (<code>lab01</code>) and task evaluation (<code>lab08</code>).</p>
+          </div>
+          <div class="limit-card">
+            <strong>Short horizons and flat frames</strong>
+            <p>Looking only a few steps ahead misses traps; flat frames forget off-screen geometry. Resolved by terminal value estimates (<code>lab06</code>) and persistent 3D anchors (<code>lab03</code>).</p>
+          </div>
+          <div class="limit-card">
+            <strong>Compounding self-fed errors</strong>
+            <p>A predictor trained only on clean clips unravels once it feeds on its own mistakes. Resolved by training on self-generated rollouts (<code>lab02</code>).</p>
+          </div>
+          <div class="limit-card">
+            <strong>Control-loop waiting</strong>
+            <p>Pausing to render full video leaves hardware acting on stale commands. Resolved by curved flow shortcuts (<code>lab02</code>) and fast direct action decoding (<code>lab04</code>).</p>
+          </div>
+          <div class="limit-card">
+            <strong>Unseen surface friction shifts</strong>
+            <p>Real floors, tables, and grippers change grip outside recorded training runs. Addressed by fast closed-loop feedback and friction-shift stress testing (<code>lab04</code>).</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-belief">
+        <div class="sec-kicker">Lectures 01–04 · State Estimation</div>
+        <h2>A Robot That Trusts Only Its Sensors Gets Fooled by Noise; One That Trusts Only Memory Drifts Off Course</h2>
+        <p>A single camera frame shows where an object sits right now. It cannot directly show how fast the object is moving or how heavy it feels. Both naive ways of tracking motion fail immediately.</p>
+        <p>If a robot trusts raw sensor readings directly, every flicker of measurement noise gets sent straight to the motors as jerky, unstable motion. If the robot ignores sensors and relies only on its internal physics forecast, tiny rounding and motion errors stack up step after step until its mental map drifts completely off course.</p>
+
+        <h3>Blending What Physics Expects With What Sensors Just Saw Beats Either Signal Alone</h3>
+        <p>A Kalman belief filter solves this by running a continuous two-part check at every tick (<code>lab05_kalman_belief_filter</code>). First, it predicts where the object should be next using its prior state and motor force. Second, it compares that prediction against the fresh sensor reading and nudges its estimate toward whichever signal is currently more reliable.</p>
+
+        <div class="insight-strip">
+          <div class="insight-card trap">
+            <div class="insight-tag">Sensor-Only Trap</div>
+            <div class="insight-title">Chases Every Flicker of Noise</div>
+            <div class="insight-body">Raw readings jump randomly frame to frame, shaking motors and hiding true velocity.</div>
+          </div>
+          <div class="insight-card trap">
+            <div class="insight-tag">Memory-Only Trap</div>
+            <div class="insight-title">Small Errors Compound Forever</div>
+            <div class="insight-body">Without live sensor checks, tiny forecast mistakes stack up until the robot loses the object.</div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-tag">Blended Belief Fix</div>
+            <div class="insight-title">Smooth Forecast Meets Live Anchor</div>
+            <div class="insight-body">Fresh readings cancel accumulated drift while physics forecasts smooth out sensor jitter.</div>
+          </div>
+        </div>
+
+        <figure>
+          <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram comparing jagged raw sensor readings, drifting memory-only forecasts, and a smooth Kalman belief track.">
+            <rect x="0" y="0" width="760" height="250" fill="#FBF8F2" />
+            <text x="28" y="32" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3A2E26">HOW BELIEF FILTERING CANCELS BOTH SENSOR JITTER AND MEMORY DRIFT</text>
+            <line x1="40" y1="205" x2="720" y2="205" stroke="#B9A88E" stroke-width="1.5" />
+            <line x1="40" y1="55" x2="40" y2="205" stroke="#B9A88E" stroke-width="1.5" />
+
+            <path d="M 55 155 Q 240 140 420 120 T 700 95" fill="none" stroke="#8C735B" stroke-width="2" stroke-dasharray="6,5" />
+            <path d="M 55 155 Q 230 132 410 100 T 700 58" fill="none" stroke="#9A4A22" stroke-width="2.5" />
+            <polyline points="55,168 110,136 165,162 220,124 275,152 330,114 385,146 440,104 495,134 550,92 605,124 660,82 700,112" fill="none" stroke="#B9A88E" stroke-width="2" />
+            <path d="M 55 157 Q 240 141 420 121 T 700 96" fill="none" stroke="#3A2E26" stroke-width="3.5" />
+
+            <rect x="58" y="54" width="225" height="78" rx="4" fill="#F4EDE1" stroke="#DCCFBA" />
+            <line x1="72" y1="73" x2="100" y2="73" stroke="#9A4A22" stroke-width="2.5" />
+            <text x="108" y="77" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#7A391A">Memory only (drifts off course)</text>
+            <line x1="72" y1="95" x2="100" y2="95" stroke="#B9A88E" stroke-width="2.5" />
+            <text x="108" y="99" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#5C5046">Raw sensor only (jagged jitter)</text>
+            <line x1="72" y1="117" x2="100" y2="117" stroke="#3A2E26" stroke-width="3.5" />
+            <text x="108" y="121" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#3A2E26">Blended belief (tracks true path)</text>
+
+            <text x="40" y="232" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#5C5046">Dashed line = true object path · Disproof test: with zero noise, blending adds no gain over raw sensing</text>
+          </svg>
+          <figcaption><strong>Figure 1:</strong> Blending motion forecasts with live readings tracks the true trajectory cleanly, avoiding both raw-sensor jitter and open-loop memory drift (<code>lab05_kalman_belief_filter</code>).</figcaption>
+        </figure>
+      </section>
+
+      <section class="section" id="sec-compact">
+        <div class="sec-kicker">Lectures 05–08 · Visual State Encoding</div>
+        <h2>Trying to Predict Every Moving Leaf in the Background Makes a Model Forget Where the Robot Arm Is</h2>
+        <p>High-resolution video packs millions of pixels into every frame. Most of those pixels have nothing to do with the robot: swaying leaves outside a window, shifting shadows, flickering lights, or people walking past.</p>
+        <p>When a model is trained to reconstruct every single pixel, the largest source of visual change dominates its learning budget. Uncontrollable background motion swamps the much smaller signal of the robot arm itself. The model becomes great at painting background clutter while losing track of the exact variables it needs to control.</p>
+
+        <h3>Ignoring Uncontrollable Background Pixels Lets a Model Focus Only on What Its Own Actions Can Change</h3>
+        <p>Action-predictive compact state models — known in the course as joint-embedding predictive architectures — remove the pixel decoder altogether during state learning (<code>lab01_latent_jepa</code>). An encoder compresses each camera frame into a small summary vector, and a forward predictor forecasts the next summary vector from the current vector and the chosen action.</p>
+
+        <div class="insight-strip">
+          <div class="insight-card trap">
+            <div class="insight-tag">Pixel Reconstruction Trap</div>
+            <div class="insight-title">Background Clutter Hijacks Capacity</div>
+            <div class="insight-body">Predicting every pixel forces the network to spend its budget on swaying leaves and shadows it cannot control.</div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-tag">Compact State Fix</div>
+            <div class="insight-title">Keep Only What Actions Move</div>
+            <div class="insight-body">Predicting compact state from actions automatically discards background noise and locks onto controllable joints and objects.</div>
+          </div>
+        </div>
+
+        <figure>
+          <svg viewBox="0 0 760 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram comparing pixel reconstruction swamped by background clutter against action-predictive compact state focusing on controllable robot motion.">
+            <rect x="0" y="0" width="760" height="240" fill="#FBF8F2" />
+            <text x="28" y="32" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3A2E26">WHY DROPPING PIXEL DECODING PROTECTS CONTROLLABLE ROBOT STATE</text>
+
+            <rect x="28" y="52" width="335" height="148" rx="6" fill="#F5E8DF" stroke="#9A4A22" stroke-width="1.5" />
+            <text x="48" y="78" font-family="Barlow Condensed, sans-serif" font-size="15.5" font-weight="700" fill="#7A391A">FULL PIXEL RECONSTRUCTION</text>
+            <text x="48" y="106" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#231C17">Tries to repaint the entire frame</text>
+            <text x="48" y="132" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#5C5046">- Background motion dominates pixel error</text>
+            <text x="48" y="154" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#5C5046">- Network capacity gets spent on clutter</text>
+            <text x="48" y="176" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="600" fill="#7A391A">- Loses track of controllable robot arm</text>
+
+            <rect x="395" y="52" width="335" height="148" rx="6" fill="#EBE2D2" stroke="#3A2E26" stroke-width="1.5" />
+            <text x="415" y="78" font-family="Barlow Condensed, sans-serif" font-size="15.5" font-weight="700" fill="#3A2E26">ACTION-PREDICTIVE COMPACT STATE</text>
+            <text x="415" y="106" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#231C17">Predicts next state from motor action</text>
+            <text x="415" y="132" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#5C5046">- No pixel decoder during state learning</text>
+            <text x="415" y="154" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#5C5046">- Uncontrollable leaves add zero signal</text>
+            <text x="415" y="176" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="600" fill="#3A2E26">- Retains clean controllable robot state</text>
+
+            <text x="28" y="224" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#5C5046">Disproof test: remove all background clutter so every pixel moves with the robot; pixel decoding recovers control</text>
+          </svg>
+          <figcaption><strong>Figure 2:</strong> Removing pixel reconstruction prevents high-variance background clutter from overwriting the compact variables a robot actually controls (<code>lab01_latent_jepa</code>).</figcaption>
+        </figure>
+      </section>
+
+      <section class="section" id="sec-planning">
+        <div class="sec-kicker">Lectures 09–10 · Planning &amp; Policy Compilation</div>
+        <h2>A Robot That Only Looks Ahead a Few Steps Drives Straight Into a Dead End</h2>
+        <p>Even with an accurate predictor, the robot still has to choose what to do next. Looking only a short distance into the future creates a classic trap: a short-sighted planner grabs a small immediate reward and walks straight into a dead end, missing a much better outcome waiting just past its planning window (<code>lab06_horizon_myopia_dreamer</code>).</p>
+        <p>Attaching a learned terminal value estimate to the end of the planning window fixes this blind spot. Instead of unrolling trajectories forever, the terminal value summarizes what the future is worth beyond the cutoff, allowing the planner to pass up a small immediate payoff in favor of a stronger long-term path.</p>
+
+        <h3>Searching Every Possible Move Live Is Too Slow to Catch a Falling Cup</h3>
+        <p>Even with good foresight, simulating thousands of candidate action sequences on the fly at every control tick burns far too much compute. By the time live search finishes comparing paths, a falling cup has already hit the floor.</p>
+        <p>The practical fix is to move that heavy search offline. A pre-trained action policy practices inside the learned world model before deployment, distilling repeated search into fast network weights. During live operation, the robot selects its next move in a single forward pass instead of running a slow search loop.</p>
+
+        <figure>
+          <svg viewBox="0 0 760 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram showing short-horizon dead-end trap versus terminal-value foresight and slow live search versus fast pre-trained policy.">
+            <rect x="0" y="0" width="760" height="245" fill="#FBF8F2" />
+            <text x="28" y="32" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3A2E26">TWO PLANNING BOTTLENECKS: SHORT-HORIZON BLIND SPOTS AND LIVE SEARCH DELAY</text>
+
+            <rect x="28" y="50" width="346" height="154" rx="6" fill="#F4EDE1" stroke="#DCCFBA" />
+            <text x="46" y="74" font-family="Barlow Condensed, sans-serif" font-size="14.5" font-weight="700" fill="#3A2E26">FIXING SHORT-HORIZON DEAD ENDS</text>
+            <rect x="46" y="88" width="310" height="44" rx="4" fill="#F5E8DF" stroke="#9A4A22" />
+            <text x="58" y="106" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="700" fill="#7A391A">Cutoff Only: Grabs early bait, hits dead end</text>
+            <text x="58" y="123" font-family="Source Sans 3, sans-serif" font-size="12" fill="#5C5046">Cannot see larger payoff waiting past the window</text>
+            <rect x="46" y="144" width="310" height="44" rx="4" fill="#EBE2D2" stroke="#3A2E26" />
+            <text x="58" y="162" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="700" fill="#3A2E26">+ Terminal Value: Sees value past the cutoff</text>
+            <text x="58" y="179" font-family="Source Sans 3, sans-serif" font-size="12" fill="#5C5046">Skips early trap and takes the winning long-term path</text>
+
+            <rect x="392" y="50" width="340" height="154" rx="6" fill="#F4EDE1" stroke="#DCCFBA" />
+            <text x="410" y="74" font-family="Barlow Condensed, sans-serif" font-size="14.5" font-weight="700" fill="#3A2E26">REPLACING SLOW LIVE SEARCH</text>
+            <rect x="410" y="88" width="304" height="44" rx="4" fill="#F5E8DF" stroke="#9A4A22" />
+            <text x="422" y="106" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="700" fill="#7A391A">Live Search: Tests thousands of moves per tick</text>
+            <text x="422" y="123" font-family="Source Sans 3, sans-serif" font-size="12" fill="#5C5046">Too slow when hardware needs instant reflexes</text>
+            <rect x="410" y="144" width="304" height="44" rx="4" fill="#EBE2D2" stroke="#3A2E26" />
+            <text x="422" y="162" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="700" fill="#3A2E26">Compiled Policy: One direct pass per tick</text>
+            <text x="422" y="179" font-family="Source Sans 3, sans-serif" font-size="12" fill="#5C5046">Practices offline in the world model for instant action</text>
+
+            <text x="28" y="228" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#5C5046">Disproof test: remove all rewards after the cutoff; terminal value then leaves the chosen plan unchanged</text>
+          </svg>
+          <figcaption><strong>Figure 3:</strong> Learned terminal values prevent short-horizon traps while offline policy compilation removes live search bottlenecks (<code>lab06_horizon_myopia_dreamer</code>).</figcaption>
+        </figure>
+      </section>
+
+      <section class="section" id="sec-video">
+        <div class="sec-kicker">Lectures 11–14 · Autoregressive Video &amp; Flow Distillation</div>
+        <h2>A Video Model Trained Only on Perfect Clips Panics the Moment It Makes One Small Mistake</h2>
+        <p>Video world models generate the future one frame at a time. Standard training always feeds clean, recorded ground-truth frames as history. At deployment time, no recorded future exists: the model must feed its own slightly imperfect generated frames back into itself as the next input.</p>
+        <p>Because the model never practiced recovering from its own small blemishes, each tiny error pushes the next frame slightly further from anything it saw during training. Within seconds, objects warp, melt, or drift away (<code>lab02_video_self_forcing</code>). Self-fed training (self-forcing) closes this gap by unrolling the model on its own generated frames during training so it learns self-correcting habits.</p>
+
+        <h3>Learning Direct Curved Shortcuts Lets Video Models Jump Ahead Without Crawling Frame by Frame</h3>
+        <p>A second bottleneck makes standard video generators too slow for interactive use. Conventional diffusion and flow samplers take dozens of tiny straight steps to turn noise into a single frame, requiring a full neural network pass at every step. Trying to force those plain straight steps to take huge jumps wrecks image quality because real trajectories curve. Flow-map shortcuts train the model to predict the curved jump directly, landing cleanly on the target frame in a tiny fraction of the compute.</p>
+
+        <figure>
+          <svg viewBox="0 0 760 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram illustrating clean-history rollout collapse versus self-fed stabilization and multi-step crawling versus curved flow shortcuts.">
+            <rect x="0" y="0" width="760" height="245" fill="#FBF8F2" />
+            <text x="28" y="32" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3A2E26">STOPPING SELF-FED ROLLOUT DRIFT AND REPLACING SLOW SAMPLING STEPS</text>
+
+            <rect x="28" y="50" width="346" height="154" rx="6" fill="#F4EDE1" stroke="#DCCFBA" />
+            <text x="46" y="74" font-family="Barlow Condensed, sans-serif" font-size="14.5" font-weight="700" fill="#3A2E26">ROLLOUT STABILITY OVER TIME</text>
+            <path d="M 52 174 C 130 172, 220 155, 348 88" fill="none" stroke="#9A4A22" stroke-width="2.8" />
+            <text x="155" y="102" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#7A391A">Clean-clip training unravels</text>
+            <path d="M 52 174 C 140 170, 240 166, 348 164" fill="none" stroke="#3A2E26" stroke-width="3.2" />
+            <text x="135" y="191" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#3A2E26">Self-fed training stays bounded</text>
+
+            <rect x="392" y="50" width="340" height="154" rx="6" fill="#F4EDE1" stroke="#DCCFBA" />
+            <text x="410" y="74" font-family="Barlow Condensed, sans-serif" font-size="14.5" font-weight="700" fill="#3A2E26">FROM CRAWLING STEPS TO CURVED JUMPS</text>
+            <path d="M 420 175 Q 530 168 690 94" fill="none" stroke="#B9A88E" stroke-width="2" stroke-dasharray="4,4" />
+            <line x1="420" y1="175" x2="555" y2="164" stroke="#9A4A22" stroke-width="2.2" />
+            <line x1="555" y1="164" x2="675" y2="146" stroke="#9A4A22" stroke-width="2.2" />
+            <text x="495" y="189" font-family="Source Sans 3, sans-serif" font-size="12" fill="#7A391A">Naive big straight jump misses curve</text>
+            <path d="M 420 175 Q 520 158 575 130 Q 635 104 690 94" fill="none" stroke="#3A2E26" stroke-width="3.2" />
+            <circle cx="575" cy="130" r="4.5" fill="#3A2E26" />
+            <circle cx="690" cy="94" r="4.5" fill="#3A2E26" />
+            <text x="425" y="114" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#3A2E26">Curved flow shortcut lands on target fast</text>
+
+            <text x="28" y="228" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#5C5046">Disproof test: test only single-step prediction from clean clips; without feedback, self-fed training adds no gain</text>
+          </svg>
+          <figcaption><strong>Figure 4:</strong> Practicing on its own generated frames teaches a video model to recover from drift, while curved flow shortcuts eliminate slow step-by-step crawling (<code>lab02_video_self_forcing</code>).</figcaption>
+        </figure>
+      </section>
+
+      <section class="section" id="sec-3d">
+        <div class="sec-kicker">Lectures 15–16 · Spatial Memory</div>
+        <h2>A Model That Predicts Flat Pixels Forgets What Was Behind the Camera When It Turns Around</h2>
+        <p>A pure two-dimensional video generator has no shared map of three-dimensional space. When a camera pans smoothly around a room in a full circle, furniture behind the camera leaves the frame and fades from pixel memory. When the camera returns to its starting angle, the model has to repaint the room from scratch. Small frame-by-frame discrepancies accumulate until walls shift, doorways move, or objects vanish (<code>lab03_spatial_3d_loop_closure</code>).</p>
+
+        <h3>Anchoring Every View to Shared Three-Dimensional Coordinates Keeps the Room Solid</h3>
+        <p>Persistent three-dimensional point anchors fix spatial amnesia by storing scene geometry in one shared coordinate system. Rather than hallucinating each new view from fading flat pixels, every camera angle projects from the same fixed three-dimensional points. Turning all the way around brings the room back into exact alignment.</p>
+
+        <div class="insight-strip">
+          <div class="insight-card trap">
+            <div class="insight-tag">Flat-Pixel Amnesia</div>
+            <div class="insight-title">Rooms Warp After a Full Turn</div>
+            <div class="insight-body">Without shared 3D coordinates, revisiting an earlier camera angle forces the model to repaint walls from fading pixel memory.</div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-tag">Persistent 3D Anchor Fix</div>
+            <div class="insight-title">Every View Projects From One Map</div>
+            <div class="insight-body">Shared three-dimensional points hold furniture and walls locked in place even after turning completely around.</div>
+          </div>
+        </div>
+
+        <figure>
+          <img src="assets/world_models_self_forcing_3d_25d.jpg" alt="Comparison showing drift from two-dimensional frame rollouts versus tight alignment from persistent three-dimensional point anchors on a full camera orbit." />
+          <figcaption><strong>Plate 2:</strong> Persistent three-dimensional point anchors hold room geometry steady across a full camera turn, preventing the drift caused by unanchored flat-pixel rollouts (<code>lab03_spatial_3d_loop_closure</code>).</figcaption>
+        </figure>
+      </section>
+
+      <section class="section" id="sec-robot">
+        <div class="sec-kicker">Lectures 17–19 · Real-Time Robotics</div>
+        <h2>Waiting for a Full Video Frame to Render Makes a Robot Slip Before It Can React</h2>
+        <p>Physical robots operate under unforgiving real-time clocks. Imagine a robotic arm sliding an object across a table that is suddenly much slicker than the surface it trained on. The object accelerates faster than expected and requires an immediate mid-motion correction.</p>
+        <p>Architectures that pause at every control tick to render a full future video before deciding the next motor torque inject fatal dead time into the control loop (<code>lab04_wam_latency_sim2real</code>). While the computer is busy painting pixels, the sliding object moves right past the target.</p>
+
+        <h3>Learning Physics From Video Offline While Decoding Actions Directly Keeps Hardware Responsive</h3>
+        <p>A robot does not need to watch its own movie while catching a sliding object. The breakthrough design decouples training from deployment: the system uses video prediction offline to absorb rich physical dynamics, then strips away video rendering at runtime so a lightweight head decodes motor actions directly inside the robot's live control budget.</p>
+
+        <div class="insight-strip">
+          <div class="insight-card trap">
+            <div class="insight-tag">Video-Wait Trap</div>
+            <div class="insight-title">Stale Commands Miss Sliding Objects</div>
+            <div class="insight-body">Pausing live control to render full future video frames leaves the arm reacting to where the object used to be.</div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-tag">Decoupled Action Fix</div>
+            <div class="insight-title">Train on Video, Act Directly Live</div>
+            <div class="insight-body">Absorbing dynamics from video offline and decoding motor commands directly keeps tracking tight even when surfaces turn slick.</div>
+          </div>
+        </div>
+
+        <figure>
+          <img src="assets/world_models_wam_sim2real_25d.jpg" alt="Robotic arm tracking a sliding object under a sudden surface friction drop using fast direct action decoding." />
+          <figcaption><strong>Plate 3:</strong> When table friction drops unexpectedly, fast direct action decoding stabilizes the robotic arm where waiting for full video rendering breaks down (<code>lab04_wam_latency_sim2real</code>).</figcaption>
+        </figure>
+      </section>
+
+      <section class="section" id="sec-eval">
+        <div class="sec-kicker">Special Topic &amp; Evaluation · Safety &amp; Utility</div>
+        <h2>When Two Futures Are Possible, Averaging Them Creates an Impossible Blurry Middle</h2>
+        <p>Suppose a moving object approaches a solid barrier and can validly pass either to the left or to the right. Predictors trained with simple squared-error loss try to hedge their bets by averaging both valid futures together. The average of "go left" and "go right" is a blurred, physically impossible path straight through the solid wall.</p>
+        <p>Exact probability density models — such as normalizing flows built from invertible transformations — avoid this trap (<code>lab07_normalizing_flow_ood_likelihood</code>). Instead of outputting one blurred mean, they assign a sharp probability score to every candidate next state. Both valid paths around the barrier score high, while the blurred wall-crossing middle and impossible teleport jumps receive starkly lower scores.</p>
+
+        <h3>A Model Can Generate Cinema-Quality Video and Still Fail to Pick Up a Mug</h3>
+        <p>A similar proxy trap distorts how world models are judged. Many benchmarks rank models by visual sharpness, crisp textures, and aesthetic appeal. None of those scores test whether a robot guided by the model can actually grasp an object or finish a task in a closed loop (<code>lab08_visual_proxy_vs_physics_eval</code>). A visually stunning flat renderer can top aesthetics leaderboards while failing physical manipulation, whereas a grounded three-dimensional action model completes the task reliably.</p>
+
+        <figure>
+          <svg viewBox="0 0 760 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram showing split obstacle paths where averaging hits the wall versus exact probability scoring, and visual sharpness failing physical mug grasping.">
+            <rect x="0" y="0" width="760" height="245" fill="#FBF8F2" />
+            <text x="28" y="32" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3A2E26">TWO SILENT FAILURE MODES: IMPOSSIBLE AVERAGES AND BEAUTY-OVER-PHYSICS BENCHMARKS</text>
+
+            <rect x="28" y="50" width="346" height="154" rx="6" fill="#F4EDE1" stroke="#DCCFBA" />
+            <text x="46" y="74" font-family="Barlow Condensed, sans-serif" font-size="14.5" font-weight="700" fill="#3A2E26">SPLIT FUTURES AROUND A SOLID BARRIER</text>
+            <rect x="195" y="114" width="36" height="36" rx="4" fill="#3A2E26" />
+            <text x="213" y="136" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#FBF8F2">WALL</text>
+            <path d="M 60 132 Q 140 76 340 94" fill="none" stroke="#3A2E26" stroke-width="2.5" />
+            <path d="M 60 132 Q 140 188 340 170" fill="none" stroke="#3A2E26" stroke-width="2.5" />
+            <line x1="60" y1="132" x2="340" y2="132" stroke="#9A4A22" stroke-width="2.5" stroke-dasharray="5,4" />
+            <text x="242" y="128" font-family="Source Sans 3, sans-serif" font-size="11.5" font-weight="700" fill="#7A391A">Blurred mean hits wall</text>
+            <text x="242" y="90" font-family="Source Sans 3, sans-serif" font-size="11.5" font-weight="700" fill="#3A2E26">Valid branches score high</text>
+
+            <rect x="392" y="50" width="340" height="154" rx="6" fill="#F4EDE1" stroke="#DCCFBA" />
+            <text x="410" y="74" font-family="Barlow Condensed, sans-serif" font-size="14.5" font-weight="700" fill="#3A2E26">SHARP VIDEO VS. PICKING UP A MUG</text>
+            <rect x="410" y="88" width="304" height="44" rx="4" fill="#F5E8DF" stroke="#9A4A22" />
+            <text x="422" y="106" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="700" fill="#7A391A">Ranked by Video Sharpness</text>
+            <text x="422" y="123" font-family="Source Sans 3, sans-serif" font-size="12" fill="#5C5046">Cinema-grade pixels, yet fails real contact tasks</text>
+            <rect x="410" y="144" width="304" height="44" rx="4" fill="#EBE2D2" stroke="#3A2E26" />
+            <text x="422" y="162" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="700" fill="#3A2E26">Ranked by Closed-Loop Task Success</text>
+            <text x="422" y="179" font-family="Source Sans 3, sans-serif" font-size="12" fill="#5C5046">Grounded 3D action model completes grasps reliably</text>
+
+            <text x="28" y="228" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#5C5046">Sources: lab07_normalizing_flow_ood_likelihood &amp; lab08_visual_proxy_vs_physics_eval</text>
+          </svg>
+          <figcaption><strong>Figure 5:</strong> Exact probability scoring blocks impossible wall-crossing averages, while closed-loop task evaluation exposes models that look sharp on screen but fail real hardware control.</figcaption>
+        </figure>
+      </section>
+
+      <section class="section" id="sec-outlook">
+        <div class="sec-kicker">2027–2031 Engineering &amp; Commercial Horizon</div>
+        <h2>Faster Chips Will Make Real-Time Control Common, Yet Physics Still Refuses to Be Negotiated With</h2>
+        <p>The forward-looking outlook below covers 2027 through 2031 and is separated clearly from the verified course experiments and published readings above.</p>
+        <p>Over the coming years, world models will cross from offline video demonstrations into live physical hardware. Curved flow shortcuts will replace slow multi-step samplers, persistent three-dimensional memory will hold room geometry steady across full camera turns, and direct action heads will fit comfortably inside real-time robot control budgets.</p>
+        <p>Even with faster chips and vastly larger datasets, core physical realities will not disappear:</p>
+        <ul>
+          <li><strong>Cameras never see everything at once:</strong> Single views still hide mass, occluded backsides, and instantaneous speed. Live belief filtering remains mandatory.</li>
+          <li><strong>Real surfaces keep changing:</strong> Wet floors, worn tires, and dusty conveyor belts will always drift outside recorded training clips. Fast closed-loop feedback remains essential.</li>
+          <li><strong>Pretty video still does not prove physical control:</strong> Crisp textures never guarantee accurate contact forces. Teams will still have to test models on closed-loop task completion.</li>
+        </ul>
+
+        <figure>
+          <svg viewBox="0 0 920 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2026 to 2031 Deployment Horizon and Commercial Opportunity Map for World Models">
+            <rect width="920" height="420" fill="#FBF8F2" rx="4"/>
+            <text x="24" y="30" font-family="Barlow Condensed, sans-serif" font-size="16" font-weight="700" fill="#3A2E26" letter-spacing="0.06em">2026 TO 2031 DEPLOYMENT HORIZON AND COMMERCIAL OPPORTUNITY MAP</text>
+            <line x1="24" y1="40" x2="896" y2="40" stroke="#DCCFBA" stroke-width="1"/>
+
+            <rect x="24" y="52" width="272" height="122" rx="5" fill="#F4EDE1" stroke="#5C5046" stroke-width="1.5"/>
+            <rect x="24" y="52" width="272" height="26" rx="4" fill="#5C5046"/>
+            <text x="160" y="69" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#FBF8F2">2026 · BASELINE</text>
+            <text x="38" y="99" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231C17">- Slow step-by-step video generators</text>
+            <text x="38" y="119" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231C17">- Flat-frame drift on camera turns</text>
+            <text x="38" y="139" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231C17">- Video-rendering lag breaks control</text>
+            <text x="38" y="162" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5C5046">Mostly offline video demos</text>
+
+            <line x1="296" y1="113" x2="316" y2="113" stroke="#3A2E26" stroke-width="2"/>
+            <polygon points="322,113 313,107 313,119" fill="#3A2E26"/>
+
+            <rect x="324" y="52" width="272" height="122" rx="5" fill="#F4EDE1" stroke="#9A4A22" stroke-width="1.5"/>
+            <rect x="324" y="52" width="272" height="26" rx="4" fill="#9A4A22"/>
+            <text x="460" y="69" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#FBF8F2">2028 · NEAR TERM</text>
+            <text x="338" y="99" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231C17">- Direct curved flow shortcuts</text>
+            <text x="338" y="119" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231C17">- Persistent 3D point memory</text>
+            <text x="338" y="139" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231C17">- Fast direct action decoders</text>
+            <text x="338" y="162" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5C5046">Pilot factory &amp; warehouse loops</text>
+
+            <line x1="596" y1="113" x2="616" y2="113" stroke="#3A2E26" stroke-width="2"/>
+            <polygon points="622,113 613,107 613,119" fill="#3A2E26"/>
+
+            <rect x="624" y="52" width="272" height="122" rx="5" fill="#F4EDE1" stroke="#3A2E26" stroke-width="1.5"/>
+            <rect x="624" y="52" width="272" height="26" rx="4" fill="#3A2E26"/>
+            <text x="760" y="69" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#E3B98F">2031 · MATURE</text>
+            <text x="638" y="99" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231C17">- Real-time 3D robot fleet control</text>
+            <text x="638" y="119" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231C17">- Closed-loop task sign-off gates</text>
+            <text x="638" y="139" font-family="Source Sans 3, sans-serif" font-size="12" fill="#231C17">- Exact-likelihood safety guards</text>
+            <text x="638" y="162" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5C5046">Certified physical deployments</text>
+
+            <rect x="24" y="190" width="872" height="54" rx="5" fill="#F5E8DF" stroke="#9A4A22" stroke-width="1.5"/>
+            <rect x="24" y="190" width="7" height="54" rx="2" fill="#9A4A22"/>
+            <text x="44" y="211" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#7A391A">PERMANENT PHYSICAL REALITIES THROUGH 2031</text>
+            <text x="44" y="232" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#231C17">Partial sensor visibility · Changing surface friction · Gap between pretty video and physical task success</text>
+
+            <rect x="24" y="260" width="208" height="142" rx="5" fill="#F4EDE1" stroke="#3A2E26" stroke-width="1.5"/>
+            <rect x="24" y="260" width="208" height="6" rx="2" fill="#3A2E26"/>
+            <text x="36" y="286" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#231C17">Friction-Shift Eval Suite</text>
+            <text x="36" y="309" font-family="Source Sans 3, sans-serif" font-size="11" fill="#5C5046">Buyer: Robot &amp; vehicle teams</text>
+            <text x="36" y="330" font-family="Source Sans 3, sans-serif" font-size="11" fill="#231C17">Catches sharp-video proxy traps</text>
+            <rect x="34" y="356" width="188" height="28" rx="4" fill="#3A2E26"/>
+            <text x="128" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#E3B98F">Pre-flight compliance audit</text>
+
+            <rect x="245" y="260" width="208" height="142" rx="5" fill="#F4EDE1" stroke="#5C5046" stroke-width="1.5"/>
+            <rect x="245" y="260" width="208" height="6" rx="2" fill="#5C5046"/>
+            <text x="257" y="286" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#231C17">Edge 3D Point Engine</text>
+            <text x="257" y="309" font-family="Source Sans 3, sans-serif" font-size="11" fill="#5C5046">Buyer: Drone &amp; factory arms</text>
+            <text x="257" y="330" font-family="Source Sans 3, sans-serif" font-size="11" fill="#231C17">Holds 3D layout steady on turns</text>
+            <rect x="255" y="356" width="188" height="28" rx="4" fill="#3A2E26"/>
+            <text x="349" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#E3B98F">Per-cluster software license</text>
+
+            <rect x="466" y="260" width="208" height="142" rx="5" fill="#F4EDE1" stroke="#9A4A22" stroke-width="1.5"/>
+            <rect x="466" y="260" width="208" height="6" rx="2" fill="#9A4A22"/>
+            <text x="478" y="286" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#231C17">Flow-Action Compiler</text>
+            <text x="478" y="309" font-family="Source Sans 3, sans-serif" font-size="11" fill="#5C5046">Buyer: Physical AI labs</text>
+            <text x="478" y="330" font-family="Source Sans 3, sans-serif" font-size="11" fill="#231C17">Removes video-wait control lag</text>
+            <rect x="476" y="356" width="188" height="28" rx="4" fill="#3A2E26"/>
+            <text x="570" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#E3B98F">Per-cluster software license</text>
+
+            <rect x="687" y="260" width="208" height="142" rx="5" fill="#F4EDE1" stroke="#3A2E26" stroke-width="1.5"/>
+            <rect x="687" y="260" width="208" height="6" rx="2" fill="#3A2E26"/>
+            <text x="699" y="286" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#231C17">Exact-Odds Safety Gate</text>
+            <text x="699" y="309" font-family="Source Sans 3, sans-serif" font-size="11" fill="#5C5046">Buyer: Vehicle &amp; surgical safety</text>
+            <text x="699" y="330" font-family="Source Sans 3, sans-serif" font-size="11" fill="#231C17">Blocks blurred &amp; jump paths</text>
+            <rect x="697" y="356" width="188" height="28" rx="4" fill="#3A2E26"/>
+            <text x="791" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#E3B98F">Managed safety service</text>
+          </svg>
+          <figcaption><strong>Figure 6:</strong> Curved flow shortcuts, persistent three-dimensional memory, and direct action decoders bring world models to live hardware, while partial visibility, friction shifts, and the video-versus-physics gap remain permanent physical constraints.</figcaption>
+        </figure>
+
+        <h3>Where Practical Engineering Products Are Emerging Around Spatial Memory, Speed, and Safety</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Product Category</th><th>Primary Buyer</th><th>Physical Risk Removed</th><th>Why Generic Tools Miss It</th><th>Business Model</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Closed-Loop Physical Evaluation &amp; Friction-Shift Suite</strong></td><td>Robot makers, warehouse operators, and vehicle safety groups</td><td>Stops teams from shipping sharp-video models that fail real grasping and tracking</td><td>Visual aesthetics scores and static logs miss closed-loop collapse under friction shifts</td><td>Pre-flight compliance audit</td></tr>
+              <tr><td><strong>Persistent 3D Scene-Memory Engine for Edge Hardware</strong></td><td>Drone, factory-arm, and mobile-robot platform teams</td><td>Prevents rooms and objects from drifting when cameras revisit earlier viewpoints</td><td>Flat two-dimensional video buffers drift and overflow embedded memory caps</td><td>Per-cluster software license</td></tr>
+              <tr><td><strong>Flow Distillation &amp; Direct Action-Decoder Compiler</strong></td><td>Physical AI labs and embedded robotics teams</td><td>Eliminates video-rendering wait time from live motor control loops</td><td>Generic profilers measure lag without decoupling offline video training from action decoding</td><td>Per-cluster software license</td></tr>
+              <tr><td><strong>Exact-Likelihood Physical Safety Gate</strong></td><td>Vehicle, surgical-robot, and industrial safety teams</td><td>Blocks impossible averaged obstacle crossings and sudden teleport jumps before actuation</td><td>Simple error alerts blur split futures into false alarms instead of scoring exact validity</td><td>Managed verification service</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="sec-table">
+        <div class="sec-kicker">Complete Evidence &amp; Falsification Map</div>
+        <h2>What Separates a Lab Demo From a System Safe Enough to Run on Real Hardware</h2>
+        <p>Every mechanism discussed in this paper is backed by a deterministic verification script recorded in <code>data/exports/lab-verification-results.json</code> (inspectable interactively in <a href="labs.html">labs.html</a>). Rather than relying on cherry-picked video clips, each script isolates one physical limit and defines an exact condition that would falsify the fix.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Verification Script</th>
+                <th>Physical Limit Tested</th>
+                <th>Why the Baseline Fails</th>
+                <th>What the Fix Changes</th>
+                <th>What Would Disprove the Fix</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>lab05_kalman_belief_filter</code></td>
+                <td>Hidden physical state</td>
+                <td>Raw sensors inject jitter; blind forecasts drift unboundedly</td>
+                <td>Blends dynamics forecasts with live readings at every tick</td>
+                <td>Zero sensor and motion noise removes any gain over raw sensing</td>
+              </tr>
+              <tr>
+                <td><code>lab01_latent_jepa</code></td>
+                <td>Rewarding looks over control</td>
+                <td>Pixel decoding spends capacity on uncontrollable background motion</td>
+                <td>Predicts compact action-driven states without decoding pixels</td>
+                <td>Removing all background clutter lets pixel decoding recover control</td>
+              </tr>
+              <tr>
+                <td><code>lab06_horizon_myopia_dreamer</code></td>
+                <td>Short horizons &amp; live search lag</td>
+                <td>Short cutoffs miss delayed payoffs; live search stalls control</td>
+                <td>Adds terminal value foresight and compiles search into a direct policy</td>
+                <td>Zero delayed reward beyond the cutoff makes terminal value unnecessary</td>
+              </tr>
+              <tr>
+                <td><code>lab02_video_self_forcing</code></td>
+                <td>Compounding errors &amp; slow sampling</td>
+                <td>Clean-history training unravels on self-fed frames; plain stepping crawls</td>
+                <td>Trains on self-generated rollouts and learns direct curved flow jumps</td>
+                <td>Single-step clean-frame tests hide self-fed rollout instability</td>
+              </tr>
+              <tr>
+                <td><code>lab03_spatial_3d_loop_closure</code></td>
+                <td>Flat-frame spatial amnesia</td>
+                <td>Two-dimensional rollouts forget earlier room layout after a full turn</td>
+                <td>Anchors every camera view to shared persistent 3D point coordinates</td>
+                <td>Straight-line camera paths never trigger loop-closure drift</td>
+              </tr>
+              <tr>
+                <td><code>lab04_wam_latency_sim2real</code></td>
+                <td>Control-loop waiting under friction shift</td>
+                <td>Rendering full video delays motor response while objects slide away</td>
+                <td>Keeps video learning offline and decodes robot actions directly live</td>
+                <td>Near-static tasks hide the cost of slow video-rendering wait time</td>
+              </tr>
+              <tr>
+                <td><code>lab07_normalizing_flow_ood_likelihood</code></td>
+                <td>Split futures &amp; impossible shortcuts</td>
+                <td>Squared-error loss averages left and right paths through solid obstacles</td>
+                <td>Scores exact probability density to reject blurred middles and jumps</td>
+                <td>Single-path unimodal scenes never expose averaging through barriers</td>
+              </tr>
+              <tr>
+                <td><code>lab08_visual_proxy_vs_physics_eval</code></td>
+                <td>Visual beauty proxy trap</td>
+                <td>Sharpness leaderboards select models that fail physical contact tasks</td>
+                <td>Ranks candidate models by closed-loop physical task completion</td>
+                <td>Tasks where visual fidelity perfectly tracks contact physics</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Why Theory, Research Labs, and Production Hardware Judge World Models by Different Rules</h3>
+        <ul>
+          <li><strong>Academic theory</strong> isolates exact filtering laws, probability bounds, and horizon value rules on clean mathematical systems.</li>
+          <li><strong>Industrial research labs</strong> scale compact visual predictors, self-fed video rollouts, persistent three-dimensional memory, and curved flow shortcuts across massive datasets.</li>
+          <li><strong>Production hardware</strong> enforces strict real-time control budgets, closed-loop task completion, and recovery under sudden surface friction shifts where impressive video demos still break.</li>
+        </ul>
+
+        <div class="ladder-box">
+          <h4>Observable Stress Tests That Expose Fragile World Models Before They Touch Hardware</h4>
+          <ul>
+            <li><strong>The sensor-dropout check:</strong> Cut live sensor updates briefly and verify that error diverges when blind, then stabilizes immediately once closed-loop feedback returns.</li>
+            <li><strong>The moving-background check:</strong> Inject strong uncontrollable background motion and confirm the model still tracks the robot's controllable state cleanly.</li>
+            <li><strong>The full-turn room check:</strong> Orbit the camera a full circle and verify that returning to the starting view aligns walls and objects without warping.</li>
+            <li><strong>The sudden-slip check:</strong> Drop surface friction sharply mid-task and confirm the controller responds fast enough to prevent oscillation or missed grasps.</li>
+            <li><strong>The closed-loop mug check:</strong> Rank candidate models by real physical task completion rather than video sharpness before any model reaches hardware.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="colophon">
+    <span>UPenn CIS 6280 · World Models Whitepaper · Evidence ledger: <code>data/exports/lab-verification-results.json</code></span>
+    <span><code>review_status: "draft_awaiting_meaning_review"</code> · <code>claims_allowed: false</code></span>
+  </footer>
+
+  <script>
+    (function () {
+      const links = Array.from(document.querySelectorAll('.toc a'));
+      const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + entry.target.id));
+          }
+        });
+      }, { rootMargin: '-20% 0px -65% 0px' });
+      sections.forEach(s => observer.observe(s));
+    })();
+  </script>
 </body>
 </html>

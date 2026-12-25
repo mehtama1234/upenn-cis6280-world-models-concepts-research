@@ -1,60 +1,91 @@
-# upenn-cis6280-world-models-concepts-research — How an Agent Tracks Hidden Reality From Noisy Clues and Imperfect Simulators
-
-# Deep Survey: Foundations, Executable Simulators & State-Space Belief Inference
-
-> **Evidence Scope:** Grounded strictly in verified local sources inside `upenn-cis6280-world-models-concepts-research`:
-> - `raw-material/extracted/lecture-01-world-models-overview.txt` (63 slides)
-> - `raw-material/extracted/lecture-02-world-models-history-foundations-probabilistic-formulation.txt` (81 slides)
-> - `raw-material/extracted/lecture-03-environments-simulators-rollouts.txt` (64 slides)
-> - `raw-material/extracted/lecture-04-state-space-models.txt` (56 slides)
-> - `raw-material/extracted/lecture-04-lgssm-handwritten-notes.txt` (3 pages)
-
-## 1. Why Agents Need an Internal Simulator (Lectures 1–2)
-Lecture 1 contrasts reversible digital software environments (where edits can be rolled back and checked with unit tests) against physical robotics (partial camera views, irreversible contact, and loop delay). Using the cup-and-tower failure (`reach -> contact -> collapse -> feedback`), it bounds purely reactive control (Rodney Brooks) and organizes world modeling around **Representation**, **Prediction**, and **Interaction**.
-Lecture 2 traces five historical lineages (Craik 1943, Tolman 1948, Wiener 1948, Bellman 1957, Kalman 1960, Conant & Ashby 1970, Shakey/STRIPS, System ID, MPC, Dyna, Schmidhuber 1990, SLAM, PILCO, World Models 2018, PlaNet/Dreamer, MuZero, JEPA, Genie 3, Marble) into one unified probabilistic formulation: encode history $h_t = (o_{\le t}, a_{<t})$ into latent state $z_t = E_\theta(h_t)$ and predict conditional future distributions $p_\theta(Y_{t+1:t+H} \mid z_t, a_{t:t+H-1})$.
-
-## 2. Inside Executable Physics Simulators & the Sim-to-Real Gap (Lecture 3)
-Lecture 3 dissects a single PushT `env.step(action)` in Gymnasium + Pymunk:
-- Relative target $p^\star = p_t + 100 a_t$ on a `10 Hz` control clock divided into $K=10$ physics substeps of $dt = 10\text{ ms}$, driven by PD feedback $a_{\text{cmd}} = k_p(p^\star - p) - k_d v$.
-- Semi-implicit Euler integration, broad/narrow contact detection, off-center impulses $J \to (\Delta v, \Delta \omega)$, Coulomb friction $|j_t| \le \mu j_n$, and 10 multi-contact solver iterations.
-- Diagnoses five structural sources of the **sim-to-real gap**: sensing noise, parameter non-identifiability, rigid-vs-compliant model form mismatch, `50–100 ms` loop delay, and discontinuous contact-mode boundaries.
-
-## 3. State-Space Models & Exact Belief-State Inference (Lecture 4 + Handwritten Notes)
-Lecture 4 formalizes State-Space Models (SSMs) with Markov state $s_t$ vs. contextualized representation $z_t$:
-- Proves noise-free observability ($\text{rank}(\mathcal{O}_H) = n$, e.g., two position measurements recover hidden velocity).
-- Derives the exact Kalman predict-correct recursion for Linear-Gaussian SSMs (LGSSMs), illustrated by the worked 1D cross-covariance example ($P_{vp}^- = 1 \implies K_1 = [3/4, 1/4]^T$, updating hidden velocity from a position-only measurement).
-- Names five explicit LGSSM limits: Markov sufficiency, nonlinear dynamics, nonlinear image observations, unimodal Gaussian collapse over multimodal branches, and time-varying drift.
-
-## 4. What Evidence Does Not Establish
-Local lecture decks establish exact belief filtering for Linear-Gaussian and discrete HMM systems, while explicitly bounding them away from high-dimensional nonlinear image observations where approximate variational or neural latent inference is required.
-
+---
+title: "How an Agent Tracks Hidden Reality From Noisy Clues and Imperfect Simulators"
+topic: "foundations-simulators-and-belief-inference"
+review_status: "draft_awaiting_meaning_review"
+claims_allowed: false
 ---
 
 # How an Agent Tracks Hidden Reality From Noisy Clues and Imperfect Simulators
 
-> **Status:** `draft_awaiting_meaning_review` · `claims_allowed: false` · **Everyday words:** clue, guess, hidden, blend, drift
+Digital software agents work in reversible worlds with unit tests and clean rollbacks.
+Physical robots face partial camera views, irreversible contact, and real-time loop delay.
+CIS 6280 Lectures 1 through 4 explain why agents need internal simulators and belief inference.
 
-## Layer 1 — Everyday Puzzle & Plain Answer
-**Puzzle:** How can a robot know how fast an object is moving when its camera only shows shaky single snapshots?
+## Why does purely reactive control fail on physical contact tasks?
 
-A single camera snapshot never shows hidden speed or friction, and waiting to bump into a tower before reacting causes irreversible collapse. Guessing purely from a physics model without fresh readings lets tiny errors build into huge drift. Blending each predicted step with every new noisy clue tracks hidden motion cleanly. This clean blend breaks down when real contact jumps sharply or when two very different futures could both happen.
+Lecture 1 contrasts reversible code edits against the cup-and-tower failure: reach, contact, collapse, feedback.
+Purely reactive control (Rodney Brooks) maps each current reading directly to an action.
+Once a robot hand strikes an unstable tower, feedback arrives only after collapse.
+Preventing irreversible failure requires an internal world model covering Representation, Prediction, and Interaction.
 
-## 5-Rung Why-Ladder (Fundamental Limit: `information`)
-1. **What changed:** Instead of acting purely on the latest noisy observation or rolling out an open-loop physics simulator blindly, state-space belief filters (such as the Kalman filter for LGSSMs) maintain a running probability belief over hidden state variables, predicting forward through dynamics and correcting via cross-covariance gain on every measurement.
-2. **Why it helps:** Tracking cross-covariance between observed position and hidden velocity lets a position-only measurement update velocity automatically (e.g., K1 = [3/4, 1/4]^T in Lecture 4), bounding drift far below both raw sensor noise and open-loop simulation.
-3. **Why that matters:** Partial observability creates an information limit: raw snapshots omit hidden state (velocity, contact friction), while unanchored open-loop simulators drift away from reality under process noise and the five sim-to-real gap sources.
-4. **Simple picture:** Picture tracking a submarine using occasional fuzzy sonar pings: between pings you project its last known speed forward, and each new ping nudges both your estimated spot and your estimated heading.
-5. **What would disprove it:** If an open-loop physics rollout with zero sensor feedback matches or beats a closed-loop Kalman belief filter on position and velocity RMSE under realistic process noise and drag mismatch, then closed-loop belief updating is unnecessary.
+## Why do five historical lineages converge on one probabilistic formulation?
 
-## Layer 2 — Familiar Example, Break Point & Transfer Check
-- **Familiar situation:** Catching a fly ball in twilight by blending your mental guess of its arc with every brief glimpse against the sky.
-- **Where the analogy breaks:** A human outfielder relies on intuitive eye-hand tracking, whereas an LGSSM Kalman filter assumes linear transitions, additive Gaussian noise, and one unimodal bell curve—failing on sharp discontinuous contacts or multimodal image observations.
-- **Boundary / counterexample:** Exact LGSSM belief filtering fails when transitions are nonlinear, observations are raw images, contact modes switch discontinuously, or future uncertainty splits into multiple distinct modes.
-- **Transfer puzzle:** A warehouse rover measures only its wheel-odometry position with noisy 0.45 m jitter while carrying shifting loads that change true drag. One team runs open-loop dead reckoning from motor commands; another blends motor predictions with noisy position pings. *Which team bounds position error over a 60-step run, and what happens if the rover suddenly hits an icy patch that splits its motion into two sharp slip regimes?*
-  - *Strong answer:* Selects the closed-loop belief filter because open-loop dead reckoning accumulates drag/process drift (information limit) while filtering beats both raw noise and open-loop drift; warns that sudden discontinuous slip regimes violate linear unimodal Gaussian assumptions.
-  - *Common misconception:* Claims knowing the exact motor commands makes open-loop rollout more accurate than blending in noisy sensor readings.
+Lecture 2 traces Craik (1943), Tolman (1948), Wiener (1948), Bellman (1957), Kalman (1960), and Conant and Ashby (1970).
+It links them to Shakey/STRIPS, System ID, MPC, Dyna, Schmidhuber (1990), SLAM, PILCO, World Models (2018), PlaNet/Dreamer, MuZero, JEPA, Genie 3, and Marble.
+All of these systems solve one shared probabilistic problem.
+An encoder compresses history h_t = (o_{<=t}, a_{<t}) into a state z_t = E_theta(h_t).
+A predictor then forecasts conditional futures p_theta(Y_{t+1:t+H} | z_t, a_{t:t+H-1}).
 
-## Layer 3 — Technical Names & Provenance
-- **Technical names:** **State-Space Model (SSM) & Observability** (Linking hidden physical state to noisy clues so multi-step readings recover what is unseen), **Kalman Predict-Correct Recursion** (Blending a forward motion guess with each fresh clue to update hidden speed and position), **Five Sim-to-Real Gap Sources** (Sensing noise, unknown parameters, rigid-body approximations, 50-100 ms lag, and sharp contact jumps)
-- **Source:** `research/deep-surveys/foundations-simulators-and-belief-inference.md` (SHA-256: `0b7bce7652699768…`)
-- **What proof does not establish:** Grounded in CIS 6280 Lectures 1–4 and handwritten LGSSM notes; exact closed-form belief inference does not extend directly to raw high-dimensional video without learned neural encoders.
+## Why do executable physics engines still produce a sim-to-real gap?
+
+Lecture 3 dissects one PushT `env.step(action)` inside Gymnasium and Pymunk.
+A 10 Hz control loop sets target p* = p_t + 100 a_t.
+Each step divides into K = 10 physics substeps of dt = 10 ms.
+PD feedback drives motion via a_cmd = k_p(p* - p) - k_d v.
+The solver runs semi-implicit Euler integration, broad and narrow contact checks, off-center impulses, Coulomb friction |j_t| <= mu j_n, and 10 contact iterations.
+
+Even with this detail, five structural gaps separate simulation from real hardware.
+Sensing noise corrupts every real measurement.
+Physical parameters such as mass and friction remain hard to identify from outside views.
+Rigid-body math misses compliant, deformable real surfaces.
+Hardware pipelines add 50 to 100 ms of closed-loop delay.
+Contact modes also jump discontinuously between sticking, sliding, and free motion.
+
+## Why can sequences of partial readings recover hidden physical state?
+
+A single position measurement hides velocity, creating an information limit.
+Lecture 4 proves noise-free observability using the observability matrix O_H.
+When rank(O_H) equals the state dimension n, stacked partial readings recover all hidden variables.
+In a noise-free linear system, two position readings suffice to recover hidden velocity.
+
+## Why does differentiating noisy readings fail while Kalman filtering succeeds?
+
+On real hardware, subtracting two noisy position readings amplifies sensor noise sharply.
+The Linear-Gaussian State-Space Model (LGSSM) Kalman filter avoids this via predict-correct recursion.
+First, it projects state mean and uncertainty covariance forward using known dynamics.
+Second, it computes the innovation between the predicted observation and the noisy measurement.
+Third, it updates observed and hidden states with the uncertainty-weighted Kalman gain.
+
+In Lecture 4's worked 1D example, prior cross-covariance P_{vp}^- = 1 yields gain K1 = [3/4, 1/4]^T.
+That non-zero second entry updates hidden velocity directly from a position-only reading.
+
+## Why does open-loop simulation drift faster than closed-loop belief filtering?
+
+Without fresh sensor updates, process noise and parameter mismatch accumulate on every step.
+Each step begins from a slightly wrong state and adds more error.
+Even known motor commands cannot stop drift when true friction or load shifts.
+Closed-loop filtering continuously pulls the drifting estimate back toward measured reality.
+
+## What did the deterministic verification lab measure?
+
+Lab 05 (`lab05_kalman_belief_filter`) tested position tracking under noisy sensing and imperfect dynamics.
+Raw noisy observations alone produced an RMSE of 0.4507.
+Open-loop physics rollout without sensor corrections drifted to an RMSE of 3.3985.
+Closed-loop Kalman belief filtering blended both sources and cut RMSE to 0.2208.
+
+## Why do exact LGSSM filters break on images, and what disproves this model?
+
+Lecture 4 distinguishes a true Markov state s_t from a learned contextualized representation z_t.
+Exact LGSSM filtering hits five explicit mathematical boundaries.
+First, real observations often violate exact Markov sufficiency.
+Second, contact and collisions create sharply nonlinear dynamics.
+Third, raw camera images are high-dimensional nonlinear observations.
+Fourth, a single unimodal Gaussian collapses across multimodal slip or bounce branches.
+Fifth, time-varying physical drift shifts parameters during long runs.
+
+Raw camera video therefore requires neural encoders and approximate variational or latent inference.
+Closed-form Kalman updates alone cannot process high-dimensional pixels directly.
+
+One direct experiment can disprove this explanation.
+Compare an open-loop physics rollout against a closed-loop Kalman filter under process noise and drag mismatch.
+If open-loop rollout matches or beats the filter on position and velocity RMSE, belief updating is unnecessary.
