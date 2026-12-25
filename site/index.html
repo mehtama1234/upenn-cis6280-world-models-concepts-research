@@ -54,7 +54,7 @@
   .s2s-act-band p { color:var(--p2c-on-dark-mute); margin:0 0 16px; font-size:15px; line-height:1.5; }
   .s2s-act-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
   .s2s-act-tile { background:var(--p2c-esp-2); border:1px solid rgba(227,185,143,0.3); border-radius:8px; padding:14px 16px; }
-  .s2s-act-tile .big { font-family:"Fraunces",Georgia,serif; font-size:23px; color:var(--p2c-peach); line-height:1.15; display:block; margin-bottom:6px; }
+  .s2s-act-tile .big { font-family:"Fraunces",Georgia,serif; font-size:19.5px; color:var(--p2c-peach); line-height:1.15; display:block; margin-bottom:6px; }
   .s2s-act-tile .lbl { font-family:"JetBrains Mono",monospace; font-size:10px; color:var(--p2c-on-dark); text-transform:uppercase; letter-spacing:0.06em; display:block; }
   .s2s-act-tile small { display:block; margin-top:6px; font-size:13px; color:var(--p2c-on-dark-mute); line-height:1.4; }
 
@@ -116,7 +116,7 @@
         </div>
       </div>
       <figure class="s2s-iso-stage">
-      <svg viewBox="0 0 320 205" width="100%" role="img" aria-label="Why compact 3D latent state and live sensor resets beat pixel video generation">
+      <svg viewBox="0 0 320 205" width="100%" role="img" aria-label="Why compact 3D latent predictors and live sensor resets beat pixel video generation">
         <defs>
           <pattern id="s2sHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <line x1="0" y1="0" x2="0" y2="6" stroke="#d3a273" stroke-width="1.4"/>
@@ -135,25 +135,25 @@
         <polygon points="276,90 236,110 236,140 276,120" fill="#3a2e26" stroke="#211a16" stroke-width="1.4"/>
         <path d="M106 80 L132 67" stroke="#9b4019" stroke-width="2.2" stroke-linecap="round"/>
         <path d="M188 67 L214 80" stroke="#211a16" stroke-width="2.2" stroke-linecap="round"/>
-        <text x="84" y="174" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#54493f">SENSOR + ACTION</text>
+        <text x="84" y="174" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#54493f">LIVE SENSORS</text>
         <text x="160" y="190" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="500" fill="#9b4019">3D LATENT + FILTER</text>
-        <text x="236" y="174" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#211a16">CLOSED-LOOP CONTROL</text>
+        <text x="236" y="174" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#211a16">PHYSICAL CONTROL</text>
       </svg>
-      <figcaption>Why compact 3D latent state and live sensor resets beat pixel video generation</figcaption>
+      <figcaption>Why compact 3D latent predictors and live sensor resets beat pixel video generation</figcaption>
     </figure>
     </div>
   </header>
   <section class="s2s-act-band" aria-label="Key Domain Insights">
       <div class="s2s-kicker">FOUR PHYSICAL LAWS THAT SEPARATE VIDEO DEMOS FROM ROBOT CONTROL</div>
-      <h2>Photorealistic Video Generators Fail Real Robots Because Pixels Waste Capacity and Stalls Break Control</h2>
-      <p>Why action-conditioned 3D latent predictors beat 2D video models by 61 percentage points on closed-loop physical tasks.</p>
-      <div class="s2s-act-grid"><div class="s2s-act-tile"><span class="big">0/2 → 2/2 Control</span><span class="lbl">IGNORE DISTRACTORS</span><small>Pixel losses chase background motion; JEPA latents cut planning error 10,000×.</small></div><div class="s2s-act-tile"><span class="big">11× Less 360° Drift</span><span class="lbl">PERSISTENT 3D</span><small>Unanchored 2D video drifts 11.2 px around a loop; 3D anchors hold 1.0 px.</small></div><div class="s2s-act-tile"><span class="big">810 ms → 190 ms</span><span class="lbl">LATENCY IS STABILITY</span><small>Pausing 3 ticks to imagine video spikes error 127×; direct Fast-WAM holds 0.016.</small></div><div class="s2s-act-tile"><span class="big">31% → 92% Success</span><span class="lbl">VISUAL PROXY GAP</span><small>Picking world models by video beauty forfeits 61 points of real control success.</small></div></div>
+      <h2>Photorealistic Video Generators Fail Real Robots Because Pixels Waste Capacity and Latency Breaks Control</h2>
+      <p>Why predicting compact action-conditioned 3D state — anchored continuously to live sensors — outperforms glossy video prediction.</p>
+      <div class="s2s-act-grid"><div class="s2s-act-tile"><span class="big">Predict State, Not Blowing Leaves</span><span class="lbl">WHY PIXEL LOSSES FAIL CONTROL</span><small>Reconstructing every background shadow wastes capacity; latent predictors focus strictly on controllable physical objects.</small></div><div class="s2s-act-tile"><span class="big">Unanchored 2D Video Forgets the Room</span><span class="lbl">WHY 3D GEOMETRY MATTERS</span><small>Without persistent 3D anchors, turning a camera in a full circle causes walls and objects to drift out of place.</small></div><div class="s2s-act-tile"><span class="big">Waiting to Imagine Breaks Physical Control</span><span class="lbl">WHY LATENCY IS STABILITY</span><small>Objects keep moving while a model renders video; world models should train fast direct controllers, not stall live ticks.</small></div><div class="s2s-act-tile"><span class="big">Pretty Video Hides Broken Physics</span><span class="lbl">WHY VISUAL BENCHMARKS MISLEAD</span><small>A glossy renderer can win visual beauty contests while failing gravity, contact forces, and closed-loop robot tasks.</small></div></div>
     </section>
   <section class="s2s-primer">
     <div class="s2s-kicker">START HERE · NO BACKGROUND REQUIRED</div>
     <h2>Five Plain Steps Explain How World Models Predict Action and Physics</h2>
     <p>A video generator trained to match every pixel spends most of its capacity predicting leaves blowing in the wind, moving shadows, and surface textures. None of those background details help a robot grip a cup or avoid a wall. Meanwhile, tiny errors in object contact or position compound rapidly across long rollouts.</p><p>This course builds physical world models in five plain steps. Step 1 strips away background distractors by predicting compact action-conditioned latent states. Step 2 prevents autoregressive rollout drift with self-forcing and few-step flow maps. Step 3 anchors scenes in persistent 3D geometry and closed-loop sensor filters. Step 4 decouples fast direct control from slow planning and checks exact transition likelihoods. Step 5 evaluates every world model on closed-loop task success rather than visual beauty.</p>
-    <div class="vz-flow" role="group" aria-label="Core Mechanism Flow"><div class="vz-node"><b>01 · Compact State</b><span class="v">JEPA Latents</span><small>Drop irrelevant textures and predict only action-conditioned physical state.</small></div><span class="vz-arrow" aria-hidden="true">&rarr;</span><div class="vz-node"><b>02 · Stable Rollout</b><span class="v">Self Forcing + 3D</span><small>Train on self-rollouts and anchor scenes in persistent 3D coordinates.</small></div><span class="vz-arrow" aria-hidden="true">&rarr;</span><div class="vz-node dashed"><b>03 · Control Wall</b><span class="v">Slow Imagination</span><small>Waiting 810 ms for video frames or blurring multimodal paths breaks control.</small></div><span class="vz-arrow" aria-hidden="true">&rarr;</span><div class="vz-node hot"><b>04 · Closed Loop</b><span class="v">Filter + Fast-WAM</span><small>Kalman sensor resets and 190 ms direct decoding reach 92% task success.</small></div></div>
+    <div class="vz-flow" role="group" aria-label="Core Mechanism Flow"><div class="vz-node"><b>01 · Latent State</b><span class="v">Ignore Distractors</span><small>Strip away irrelevant textures and track only action-relevant physical variables.</small></div><span class="vz-arrow" aria-hidden="true">&rarr;</span><div class="vz-node"><b>02 · Stable Rollout</b><span class="v">Self Forcing + 3D</span><small>Train on self-generated rollouts and anchor geometry in persistent 3D coordinates.</small></div><span class="vz-arrow" aria-hidden="true">&rarr;</span><div class="vz-node dashed"><b>03 · Control Wall</b><span class="v">Slow or Blurred</span><small>Multi-tick video stalls and mode-averaged blurs destabilize real hardware.</small></div><span class="vz-arrow" aria-hidden="true">&rarr;</span><div class="vz-node hot"><b>04 · Closed Loop</b><span class="v">Sensors + Fast Action</span><small>Reset state continuously with live sensor filters and execute direct millisecond control.</small></div></div>
   </section>
   <section class="s2s-plates-grid"><figure class="s2s-plate"><img src="assets/wm_interactive_sim_25d.jpg" alt="Architectural Plate 1" loading="eager"/><figcaption>Figure 1 · System architecture overview</figcaption></figure><figure class="s2s-plate"><img src="assets/wm_jepa_latent_25d.jpg" alt="Architectural Plate 2" loading="eager"/><figcaption>Figure 2 · System architecture overview</figcaption></figure><figure class="s2s-plate"><img src="assets/wm_sim2real_planning_25d.jpg" alt="Architectural Plate 3" loading="eager"/><figcaption>Figure 3 · System architecture overview</figcaption></figure></section>
   <figure class="vz-fig">

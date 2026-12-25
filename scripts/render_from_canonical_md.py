@@ -25,62 +25,61 @@ SLUG = "upenn-cis6280-world-models"
 AHA = {
   "eyebrow": "WORLD MODELS & PHYSICAL AI CONTROL",
   "band_kicker": "FOUR PHYSICAL LAWS THAT SEPARATE VIDEO DEMOS FROM ROBOT CONTROL",
-  "band_head": "Photorealistic Video Generators Fail Real Robots Because Pixels Waste Capacity and Stalls Break Control",
-  "band_sub": "Why action-conditioned 3D latent predictors beat 2D video models by 61 percentage points on closed-loop physical tasks.",
+  "band_head": "Photorealistic Video Generators Fail Real Robots Because Pixels Waste Capacity and Latency Breaks Control",
+  "band_sub": "Why predicting compact action-conditioned 3D state — anchored continuously to live sensors — outperforms glossy video prediction.",
   "tiles": [
     [
-      "0/2 → 2/2 Control",
-      "IGNORE DISTRACTORS",
-      "Pixel losses chase background motion; JEPA latents cut planning error 10,000×."
+      "Predict State, Not Blowing Leaves",
+      "WHY PIXEL LOSSES FAIL CONTROL",
+      "Reconstructing every background shadow wastes capacity; latent predictors focus strictly on controllable physical objects."
     ],
     [
-      "11× Less 360° Drift",
-      "PERSISTENT 3D",
-      "Unanchored 2D video drifts 11.2 px around a loop; 3D anchors hold 1.0 px."
+      "Unanchored 2D Video Forgets the Room",
+      "WHY 3D GEOMETRY MATTERS",
+      "Without persistent 3D anchors, turning a camera in a full circle causes walls and objects to drift out of place."
     ],
     [
-      "810 ms → 190 ms",
-      "LATENCY IS STABILITY",
-      "Pausing 3 ticks to imagine video spikes error 127×; direct Fast-WAM holds 0.016."
+      "Waiting to Imagine Breaks Physical Control",
+      "WHY LATENCY IS STABILITY",
+      "Objects keep moving while a model renders video; world models should train fast direct controllers, not stall live ticks."
     ],
     [
-      "31% → 92% Success",
-      "VISUAL PROXY GAP",
-      "Picking world models by video beauty forfeits 61 points of real control success."
+      "Pretty Video Hides Broken Physics",
+      "WHY VISUAL BENCHMARKS MISLEAD",
+      "A glossy renderer can win visual beauty contests while failing gravity, contact forces, and closed-loop robot tasks."
     ]
   ],
   "flow": [
     [
-      "01 · Compact State",
-      "JEPA Latents",
-      "Drop irrelevant textures and predict only action-conditioned physical state."
+      "01 · Latent State",
+      "Ignore Distractors",
+      "Strip away irrelevant textures and track only action-relevant physical variables."
     ],
     [
       "02 · Stable Rollout",
       "Self Forcing + 3D",
-      "Train on self-rollouts and anchor scenes in persistent 3D coordinates."
+      "Train on self-generated rollouts and anchor geometry in persistent 3D coordinates."
     ],
     [
       "03 · Control Wall",
-      "Slow Imagination",
-      "Waiting 810 ms for video frames or blurring multimodal paths breaks control.",
+      "Slow or Blurred",
+      "Multi-tick video stalls and mode-averaged blurs destabilize real hardware.",
       "dashed"
     ],
     [
       "04 · Closed Loop",
-      "Filter + Fast-WAM",
-      "Kalman sensor resets and 190 ms direct decoding reach 92% task success.",
+      "Sensors + Fast Action",
+      "Reset state continuously with live sensor filters and execute direct millisecond control.",
       "hot"
     ]
   ],
   "iso_labels": [
-    "SENSOR + ACTION",
+    "LIVE SENSORS",
     "3D LATENT + FILTER",
-    "CLOSED-LOOP CONTROL"
+    "PHYSICAL CONTROL"
   ],
-  "iso_caption": "Why compact 3D latent state and live sensor resets beat pixel video generation"
+  "iso_caption": "Why compact 3D latent predictors and live sensor resets beat pixel video generation"
 }
-
 
 def parse_canonical_md(path: Path):
     txt = path.read_text(encoding="utf-8")
