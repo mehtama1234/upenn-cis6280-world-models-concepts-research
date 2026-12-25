@@ -1,10 +1,10 @@
-# UPenn CIS 6280 World Models and Physical AI — Keynote Slide Deck
+# World Models and Physical AI from First Principles — Keynote Slide Deck
 
-> **Review Gate:** `review_status: "draft_awaiting_meaning_review"` | `claims_allowed: false` | **Anchor:** UPenn CIS 6280 + V-JEPA 2 + NVIDIA Cosmos + DeepMind Genie
+> **Review Gate:** `review_status: "draft_awaiting_meaning_review"` | `claims_allowed: false` | **Anchor:** UPenn CIS 6280 + Meta Video Prediction + NVIDIA Cosmos + DeepMind Genie
 
 ---
 
-## Slide 01 · UPenn CIS 6280 World Models and Physical AI
+## Slide 01 · World Models and Physical AI from First Principles
 
 *Photorealistic Video Generators Fail Real Robots Because Pixels Waste Capacity and Latency Breaks Control*
 
@@ -12,168 +12,168 @@
 
 ## Slide 02 · Five Plain Steps Explain How World Models Predict Action and Physics
 
-*Physical world models succeed when they predict compact controllable states, anchor geometry in 3D, run inside real control ticks, and pass closed-loop physics tests.*
+*Physical world models succeed when they track compact movable objects, anchor scenes in 3D space, run fast enough for real control, and pass live physical tests.*
 
-**Why-Question:** Why does generating photorealistic video frames often fail completely when a robot tries to use that video model to control physical objects?
+**Why-Question:** Why does generating lifelike video clips often fail completely when a robot tries to use that video model to move real objects?
 
-- **What happens:** An action-conditioned world model maps sensory observations and robot actions into compact physical state transitions verified by real sensor feedback.
-- **Why it works:** Focusing capacity on controllable physical geometry rather than irrelevant pixel textures yields fast, accurate predictions for real-time control.
-- **Why it breaks:** Incentive or proxy gap: judging a world model by glossy video aesthetics rewards pretty textures while hiding severe physical control errors.
-- **Disproof test:** Ask a newcomer to read these five steps and predict why a glossy 2D video generator loses badly to a compact 3D latent model on robot control.
-- **Evidence:** Robotics and world-model research across V-JEPA 2, NVIDIA Cosmos, and DeepMind Genie separates visual rendering quality from closed-loop physical control utility.
-- **Takeaway:** Predict controllable physical state — not raw pixels — and grade every world model strictly on closed-loop physical control.
+- **What happens:** An action-aware world model maps camera views and robot actions into compact physical next states checked by live sensors.
+- **Why it works:** Spending model capacity on movable physical objects instead of background pixels yields fast, accurate predictions for real control.
+- **Why it breaks:** Grading a world model by glossy video beauty rewards sharp textures while hiding severe physical control mistakes.
+- **Disproof test:** Ask a beginner to read these five steps and predict why a glossy 2D video generator loses badly to a compact 3D model on robot tasks.
+- **Evidence:** Robotics and world-model studies consistently separate video rendering beauty from real closed-loop physical control success.
+- **Takeaway:** Predict compact movable physical states — not raw pixels — and grade every world model strictly on real closed-loop control.
 
-<!-- Speaker Notes: Separate movie-making from physical intelligence right away — world models for robotics are judged by closed-loop action success, never frame beauty. -->
-
----
-
-## Slide 03 · Action-Conditioned Latent Prediction Ignores Distractors That Break Pixel Reconstruction
-
-*Reconstructing every camera pixel wastes model capacity on irrelevant background motion; JEPA latent predictors track only the physical variables actions actually change.*
-
-**Why-Question:** Why does forcing a world model to reconstruct every camera pixel cause it to ignore the exact physical variables a robot needs to control?
-
-- **What happens:** An action-conditioned encoder predicts future latent representations directly rather than reconstructing raw high-dimensional pixel frames.
-- **Why it works:** Predicting in latent space strips away uncontrollable background variance and concentrates model capacity on action-relevant physics.
-- **Why it breaks:** Incentive or proxy gap: pixel reconstruction optimizes visual similarity across every background pixel instead of controllable state accuracy.
-- **Disproof test:** Inject strong background distractor motion into a controllable environment and compare planning accuracy for pixel reconstruction versus JEPA latent prediction.
-- **Evidence:** V-JEPA and V-JEPA 2 (Meta FAIR) demonstrated that latent-space action-conditioned prediction outperforms pixel-reconstruction video models on physical planning under visual noise.
-- **Takeaway:** Train physical world models to predict action-conditioned latent transitions, never raw pixel reconstruction.
-
-<!-- Speaker Notes: That single insight — stop reconstructing blowing leaves, predict controllable latent state — is why V-JEPA 2 exists. -->
+<!-- Speaker Notes: Separate movie-making from physical intelligence right away — robot world models are judged by real action success, never frame beauty. -->
 
 ---
 
-## Slide 04 · Self Forcing and Few-Step Flow Maps Stop Long-Horizon Rollout Drift
+## Slide 03 · Predicting Compact Object States Beats Reconstructing Every Background Pixel
 
-*Training only on clean ground-truth frames leaves video predictors helpless when their own outputs drift; Self Forcing and distilled flow maps stabilize long rollouts at real-time speed.*
+*Matching every camera pixel wastes model capacity on irrelevant background motion; compact predictive models track only the physical objects actions actually move.*
 
-**Why-Question:** Why do autoregressive video world models look crisp on frame three and then melt into distorted chaos fifty frames later?
+**Why-Question:** Why does forcing a world model to redraw every camera pixel cause it to ignore the exact physical objects a robot needs to control?
 
-- **What happens:** Training on self-generated rollouts eliminates teacher-forcing mismatch, while Flow Maps compress multi-step continuous trajectories into few direct steps.
-- **Why it works:** Matching training rollouts to test-time self-feedback prevents compounding drift, and direct flow maps eliminate slow iterative sampling loops.
-- **Why it breaks:** Feedback or delay limit: training only on clean ground-truth histories leaves autoregressive models helpless once their own predictions drift slightly.
-- **Disproof test:** Compare long-horizon rollout stability under teacher forcing versus Self Forcing, and compare multi-step Euler diffusion against few-step Flow Maps.
-- **Evidence:** Self Forcing and Flow Map distillation studies demonstrate dramatic reductions in long-horizon autoregressive video drift alongside real-time interactive generation.
-- **Takeaway:** Train autoregressive world models on their own rollouts with Self Forcing, and distill slow sampling into few-step Flow Maps.
+- **What happens:** An action-aware encoder predicts future compact object summaries directly instead of redrawing raw high-detail camera pixels.
+- **Why it works:** Predicting in compact state space drops uncontrollable background clutter and concentrates capacity on action-driven physics.
+- **Why it breaks:** Pixel redrawing scores visual similarity across every background pixel instead of tracking controllable object accuracy.
+- **Disproof test:** Add heavy moving background clutter to a controllable robot task and compare planning accuracy for pixel redrawing versus compact state prediction.
+- **Evidence:** Meta's video-prediction studies proved compact action-aware state prediction beats pixel redrawing on physical planning under visual clutter.
+- **Takeaway:** Train physical world models to predict action-driven compact object states, never raw pixel redrawing.
 
-<!-- Speaker Notes: Real-time interactive world models require both halves: Self Forcing for stability and Flow Maps for speed. -->
+<!-- Speaker Notes: Stop redrawing blowing leaves — track only the movable physical state your actions actually change. -->
 
 ---
 
-## Slide 05 · Persistent 3D Point Anchors Preserve Room Geometry Across Full 360-Degree Turns
+## Slide 04 · Training on Self-Generated Frames and Few-Step Jumps Stops Long Video Drift
 
-*Unanchored 2D frame predictors forget furniture and walls the moment a camera turns away; grounding scenes in persistent 3D point anchors enforces geometric permanence.*
+*Training only on clean real frames leaves video predictors helpless once their own frames drift slightly; self-fed training and straight few-step maps stabilize long runs at real-time speed.*
+
+**Why-Question:** Why do step-by-step video world models look sharp on frame three and then melt into blurry chaos fifty frames later?
+
+- **What happens:** Training on self-generated frames removes exposure mismatch, while straight flow maps compress slow multi-step generation into a few direct jumps.
+- **Why it works:** Matching training rollouts to real test-time self-feedback stops snowballed drift, and direct jumps remove slow sampling loops.
+- **Why it breaks:** Training only on clean real histories leaves step-by-step models helpless once their own outputs drift slightly.
+- **Disproof test:** Compare fifty-frame rollout steadiness under clean-history training versus self-fed training, and compare fifty-step generation against two-step flow maps.
+- **Evidence:** Self-forcing rollout training and flow-map distillation studies show sharp drops in long-video drift alongside real-time interactive frame rates.
+- **Takeaway:** Train step-by-step world models on their own rollouts, and compress slow sampling into few-step straight jumps.
+
+<!-- Speaker Notes: Real-time interactive world models need both halves: self-fed training for steadiness and few-step jumps for speed. -->
+
+---
+
+## Slide 05 · Persistent 3D Point Anchors Keep Room Geometry Steady Across Full Circle Turns
+
+*Unanchored 2D video predictors forget furniture and walls the instant a camera turns away; pinning scenes to shared 3D coordinates keeps every object in place.*
 
 **Why-Question:** Why does a 2D video world model forget what a room looked like the moment a camera turns in a full circle and looks back?
 
-- **What happens:** The world model stores persistent 3D geometric point anchors and projects views from shared 3D structure rather than chaining unanchored 2D frames.
-- **Why it works:** Explicit 3D coordinate permanence enforces rigid geometric consistency across arbitrary camera rotations and long revisits.
-- **Why it breaks:** Boundary constraint: unanchored 2D rollouts violate Euclidean 3D geometry and cannot preserve object permanence across full 360-degree loops.
-- **Disproof test:** Rotate a camera 360 degrees back to its origin and measure loop-closure reprojection drift for unanchored 2D frame rollout versus persistent 3D anchors.
-- **Evidence:** Spatial 3D/4D world models (such as PointWorld and 3D-grounded SLAM predictors) confirm explicit 3D point memory eliminates 2D loop-closure drift.
-- **Takeaway:** Anchor spatial world models in persistent 3D geometry so scenes stay physically consistent when cameras move and return.
+- **What happens:** The world model keeps persistent 3D point anchors and draws views from shared 3D geometry instead of chaining unanchored 2D frames.
+- **Why it works:** Fixed 3D coordinates enforce solid geometric permanence across full camera turns and long revisits.
+- **Why it breaks:** Unanchored 2D frame chains break real 3D geometry and cannot keep objects steady across full circle turns.
+- **Disproof test:** Pan a camera 360 degrees back to its start and measure alignment drift for unanchored 2D video versus persistent 3D anchors.
+- **Evidence:** 3D-grounded spatial world models confirm explicit 3D point memory eliminates the full-circle room drift seen in 2D video predictors.
+- **Takeaway:** Anchor spatial world models in persistent 3D geometry so rooms stay steady whenever cameras turn and return.
 
-<!-- Speaker Notes: Without persistent 3D anchors, a world model forgets the room right behind its back. -->
-
----
-
-## Slide 06 · Fast Direct Action Decoding Beats Slow Synchronous Imagination in Real-Time Control
-
-*Physical objects keep moving while a model renders video; decoupling rich world-model training from fast direct action decoding keeps real-time robot control stable under friction shifts.*
-
-**Why-Question:** Why does pausing a physical robot for nearly a second to simulate future video frames make its real-world control dramatically worse?
-
-- **What happens:** Rich world-model dynamics shape representations during training, while test-time control executes fast direct action decoding inside real-time tick budgets.
-- **Why it works:** Eliminating multi-tick imagination stalls keeps closed-loop robot commands synchronized with fast physical contact and friction shifts.
-- **Why it breaks:** Waiting or movement limit: any synchronous imagination latency longer than the physical dynamics timescale destabilizes closed-loop control.
-- **Disproof test:** Compare robot tracking stability under sudden surface friction shifts for slow synchronous-imagination WAM versus fast direct action decoding.
-- **Evidence:** Real-time World-Action Model studies (such as Fast-WAM) show synchronous video imagination degrades tracking under contact shifts unless test-time decoding is decoupled.
-- **Takeaway:** Never stall a real-time robot control loop for slow synchronous video imagination; use world models to train fast direct controllers.
-
-<!-- Speaker Notes: In physical robotics, latency is stability — never pause a live control loop to watch an imagined movie. -->
+<!-- Speaker Notes: Without shared 3D anchors, a video world model forgets the room right behind its back. -->
 
 ---
 
-## Slide 07 · Closed-Loop Kalman Belief Filtering Beats Both Raw Sensors and Open-Loop Rollouts
+## Slide 06 · Fast Direct Action Decoding Beats Slow Video Imagination in Live Robot Control
 
-*Open-loop physics rollouts drift away unchecked while raw sensors jitter; closed-loop belief filtering fuses dynamics predictions with live measurements weighted by exact uncertainty.*
+*Physical objects keep moving while a model renders video; using world models offline during training while running fast direct motor commands keeps live robots steady.*
 
-**Why-Question:** Why does combining an imperfect physical model with noisy live sensors outperform trusting either the simulator or the sensors alone?
+**Why-Question:** Why does pausing a physical robot for nearly a second to imagine future video clips make its real-world control much worse?
 
-- **What happens:** A belief filter alternates dynamics prediction with live sensor correction, weighting each update by its exact noise variance.
-- **Why it works:** Sensor updates eliminate open-loop drift while dynamics predictions smooth away raw sensor noise in one unified estimate.
-- **Why it breaks:** Information limit: dropping live sensor feedback causes unbounded open-loop drift, while ignoring dynamics leaves raw measurement noise unfiltered.
-- **Disproof test:** Compare tracking accuracy across open-loop rollout, raw noisy sensor readings, and closed-loop Kalman belief filtering on the same physical trajectory.
-- **Evidence:** Six decades of aerospace and robotics state estimation prove closed-loop Kalman and particle belief filters strictly dominate both open-loop rollout and raw sensing.
-- **Takeaway:** Always run world models inside a closed-loop belief filter anchored continuously by live physical sensor updates.
+- **What happens:** World-model dynamics shape representations during training, while live control runs fast direct motor commands inside tight control ticks.
+- **Why it works:** Removing slow imagination pauses keeps live robot commands lined up with fast physical contact and friction shifts.
+- **Why it breaks:** Any imagination pause slower than real physical motion destabilizes closed-loop robot control.
+- **Disproof test:** Compare robot tracking steadiness under sudden surface friction changes for slow video-imagination control versus fast direct decoding.
+- **Evidence:** Fast world-action robotics studies show pausing live ticks to render imagined video hurts tracking under contact shifts unless direct decoding is decoupled.
+- **Takeaway:** Never stall a live robot control loop for slow video imagination; use world models to train fast direct controllers.
 
-<!-- Speaker Notes: Neither model alone nor sensor alone beats closed-loop belief fusion. -->
-
----
-
-## Slide 08 · Terminal Value Bootstrapping and Amortized Policies Cure Short-Horizon Myopia
-
-*Finite planning windows miss delayed rewards and cliffs right past the horizon; terminal value functions restore foresight, and Dreamer-style policy amortization removes online search lag.*
-
-**Why-Question:** Why does a short-horizon planner pick immediate small rewards over much larger delayed gains, and why is online search too slow for fast robots?
-
-- **What happens:** A terminal value function estimates returns beyond the finite planning horizon, and offline imagined policy training amortizes test-time search into one forward pass.
-- **Why it works:** Bootstrapping restores long-horizon foresight without long rollouts, while policy amortization removes massive test-time search latency.
-- **Why it breaks:** Boundary constraint: cutting off a finite planning horizon without a terminal value estimate blinds the planner to delayed rewards and cliff hazards.
-- **Disproof test:** Compare short-horizon planning with and without terminal value bootstrapping on a delayed-reward task, and compare online search latency against an amortized policy.
-- **Evidence:** TD-MPC2 and DreamerV3 established terminal value bootstrapping and amortized imagined policy learning as the standard solution to horizon myopia and test-time search lag.
-- **Takeaway:** Always attach a terminal value estimate to finite-horizon planning and amortize heavy search into fast test-time policies.
-
-<!-- Speaker Notes: Terminal values cure myopia, and policy amortization turns heavy test-time search into one millisecond forward pass. -->
+<!-- Speaker Notes: In physical robotics, speed is stability — never pause a live motor loop to watch an imagined movie. -->
 
 ---
 
-## Slide 09 · Exact Flow Likelihoods Block Blurred Averages and Impossible Planner Hallucinations
+## Slide 07 · Closed-Loop Sensor Filtering Beats Both Raw Noisy Sensors and Open-Loop Simulators
 
-*Mean-squared-error predictors blur two valid physical futures into an impossible middle; exact normalizing-flow likelihoods preserve sharp branches and veto hallucinated teleports.*
+*Running a physics model open-loop drifts away unchecked while raw sensors jitter; closed-loop filtering blends dynamics predictions with live measurements weighted by real noise.*
 
-**Why-Question:** Why do mean-squared-error predictors blur two valid physical futures into an impossible average, and how do exact likelihood models block hallucinated plans?
+**Why-Question:** Why does blending an imperfect physical model with noisy live sensors beat trusting either the simulator or the sensors alone?
 
-- **What happens:** Normalizing-flow world models assign exact probability densities to future states, cleanly distinguishing multimodal physical branches from impossible transitions.
-- **Why it works:** Exact likelihoods preserve sharp multimodal futures and supply a reliable score to veto physically impossible planner exploits.
-- **Why it breaks:** Information limit: unimodal regression averages collapse multimodal physics into invalid states and cannot flag out-of-distribution hallucinations.
-- **Disproof test:** Compare transition likelihoods assigned to valid multimodal branches, blurred mode averages, and out-of-distribution teleports under a normalizing-flow model.
-- **Evidence:** Exact-likelihood normalizing-flow and energy-based world models prevent planner exploitation by penalizing out-of-distribution transitions explicitly.
-- **Takeaway:** Use exact likelihood or multimodal density models so planners preserve real branches and reject impossible physics hallucinations.
+- **What happens:** A closed-loop filter alternates dynamics prediction with live sensor correction, weighting each update by its measured noise level.
+- **Why it works:** Live sensor resets cancel open-loop drift while dynamics predictions smooth away raw sensor jitter together.
+- **Why it breaks:** Dropping live sensor updates causes unbounded open-loop drift, while ignoring dynamics leaves raw sensor noise unfiltered.
+- **Disproof test:** Compare position tracking error across open-loop rollout, raw noisy sensors, and closed-loop Kalman filtering on the same motion path.
+- **Evidence:** Six decades of aerospace and robotics tracking prove closed-loop Kalman filtering strictly beats both open-loop rollout and raw sensing alone.
+- **Takeaway:** Always run world models inside a closed-loop sensor filter anchored nonstop by live physical readings.
 
-<!-- Speaker Notes: Exact likelihood gives a planner a mathematical veto against impossible blurred middles and teleporting exploits. -->
-
----
-
-## Slide 10 · Evaluating World Models by Visual Beauty Misleads Robotics and Physical AI Teams
-
-*Video quality metrics reward sharp textures and cinematic lighting while ignoring gravity, 3D permanence, and control latency — selecting glossy renderers that fail closed-loop tasks.*
-
-**Why-Question:** Why do video quality metrics like FVD or human visual preference scores routinely pick the wrong world model for robotics and physical AI?
-
-- **What happens:** World models are benchmarked directly inside closed-loop physical control tasks rather than ranked by passive visual fidelity metrics.
-- **Why it works:** Closed-loop control tests geometry, latency, contact physics, and action causality simultaneously under real feedback.
-- **Why it breaks:** Incentive or proxy gap: optimizing visual-aesthetic benchmarks rewards cinematic rendering while ignoring the physics and speed needed for real action.
-- **Disproof test:** Rank candidate world models by passive visual quality scores versus closed-loop physical control success and compare the resulting selections.
-- **Evidence:** Embodied AI and CIS 6280 evaluation frameworks show passive video fidelity scores correlate poorly with closed-loop manipulation and navigation success.
-- **Takeaway:** Never select a physical world model from visual video scores alone — benchmark strictly on closed-loop physical task success.
-
-<!-- Speaker Notes: Pretty video demos hide broken physics — always evaluate a world model inside a closed control loop. -->
+<!-- Speaker Notes: Neither the model alone nor the raw sensor alone beats closed-loop fusion. -->
 
 ---
 
-## Slide 11 · Compact 3D Latent Predictors Anchored to Real Sensors Will Power Physical AI Through 2031
+## Slide 08 · Terminal Value Estimates and Pre-Trained Policies Cure Short-Sighted Planning
 
-*[3-5 Year Outlook] Between 2027 and 2031, real-world robotics and industrial autonomy will run on compact 3D latent predictors with fast direct decoding rather than pixel-heavy video generators.*
+*Short look-ahead windows miss big rewards and cliffs right past the cutoff; terminal value estimates restore foresight, and pre-trained imagined policies remove slow test-time search.*
 
-**Why-Question:** Why will compact 3D latent world models beat giant pixel-generating video models for real physical robotics over the next five years?
+**Why-Question:** Why does a short-horizon planner pick small immediate rewards over bigger delayed gains, and why is live search too slow for fast robots?
 
-- **What happens:** Production physical AI combines 3D-anchored latent predictors, Self-Forcing training, closed-loop sensor filtering, and fast amortized action decoding.
-- **Why it works:** Predicting compact physical state inside real-time control ticks satisfies both geometric permanence and hardware latency limits simultaneously.
-- **Why it breaks:** Waiting or movement limit: any world model too slow for real physical tick rates or unanchored from live sensors fails on real hardware.
-- **Disproof test:** Compare real-robot closed-loop task success, control latency, and watt draw over twelve months between pixel video planners and 3D latent Fast-WAM controllers.
-- **Evidence:** [3-5 Year Outlook] Grounded in V-JEPA 2, Fast-WAM, PointWorld, and DreamerV3 architectural trajectories across physical AI labs.
-- **Takeaway:** Build world models around compact 3D state, live sensor resets, and millisecond direct control — leave pixel movies for visual demos.
+- **What happens:** A terminal value estimate scores future payoffs past the planning cutoff, and offline imagined policy training replaces heavy live search with one fast pass.
+- **Why it works:** Terminal value restores long-range foresight without long rollouts, while pre-trained policies eliminate massive test-time search lag.
+- **Why it breaks:** Cutting off a finite planning window with no terminal value estimate blinds the planner to delayed rewards and hazards.
+- **Disproof test:** Compare short-window planning with and without terminal value estimates on a delayed-reward task, and compare live search time against a pre-trained policy.
+- **Evidence:** Modern model-based control methods (such as Dreamer) established terminal value estimates and pre-trained imagined policies as the standard fix for short-sightedness and search lag.
+- **Takeaway:** Always attach a terminal value estimate to short-horizon planning and bake heavy search into fast test-time policies.
 
-<!-- Speaker Notes: Compact 3D latent state, live sensor grounding, and fast direct control will win the physical world from 2027 to 2031. -->
+<!-- Speaker Notes: Terminal values cure short-sightedness, and pre-trained policies turn heavy live search into one fast pass. -->
+
+---
+
+## Slide 09 · Exact Odds Models Block Blurry Averages and Impossible Planner Cheats
+
+*Simple average-error predictors blur two valid physical futures into an impossible middle; exact probability models preserve sharp branches and veto impossible teleports.*
+
+**Why-Question:** Why do simple average-error predictors blur two valid physical futures into an impossible middle, and how do exact odds models block made-up plans?
+
+- **What happens:** Exact likelihood world models score probability density on every next state, separating real split branches from impossible moves.
+- **Why it works:** Exact odds preserve sharp branching futures and give planners a clean score to reject made-up physics exploits.
+- **Why it breaks:** Simple average-error models collapse split physical futures into invalid blurry middles and cannot flag impossible teleports.
+- **Disproof test:** Compare probability scores assigned to valid left-or-right branches, blurry middles, and impossible teleports under an exact odds model.
+- **Evidence:** Exact-likelihood normalizing-flow world models stop planner exploitation by flagging out-of-distribution jumps explicitly.
+- **Takeaway:** Use exact likelihood or branching density models so planners keep real futures sharp and reject impossible physics.
+
+<!-- Speaker Notes: Exact odds give a planner a clean veto against blurry middles and impossible teleporting exploits. -->
+
+---
+
+## Slide 10 · Grading World Models by Video Beauty Picks the Wrong Model for Real Robots
+
+*Video beauty scores reward crisp textures and smooth lighting while ignoring gravity, 3D permanence, and control speed — picking glossy video renderers that fail live robot tasks.*
+
+**Why-Question:** Why do visual video-quality scores routinely pick the wrong world model for real robotics and physical AI?
+
+- **What happens:** World models are tested directly inside closed-loop physical control tasks instead of ranked by passive video beauty scores.
+- **Why it works:** Closed-loop control checks geometry, speed, contact forces, and action cause-and-effect all at once under live feedback.
+- **Why it breaks:** Chasing visual beauty scores rewards movie rendering while ignoring the physics and speed needed for real action.
+- **Disproof test:** Rank candidate world models by passive video beauty versus closed-loop robot task success and compare which model wins.
+- **Evidence:** Embodied robotics benchmarks consistently show passive video beauty scores correlate poorly with closed-loop physical manipulation success.
+- **Takeaway:** Never pick a physical world model from video beauty scores alone — test strictly on closed-loop physical task success.
+
+<!-- Speaker Notes: Pretty video demos hide broken physics — always grade a world model inside a live closed control loop. -->
+
+---
+
+## Slide 11 · Compact 3D State Predictors Grounded in Live Sensors Will Power Physical AI Through 2031
+
+*[3-5 Year Outlook] Between 2027 and 2031, real robots and factory machines will run on compact 3D state predictors with fast direct control rather than heavy pixel video generators.*
+
+**Why-Question:** Why will compact 3D state world models beat giant pixel-generating video models for real physical robotics over the next five years?
+
+- **What happens:** Production physical AI pairs 3D-anchored state predictors, self-fed rollout training, live sensor filters, and fast direct motor decoding.
+- **Why it works:** Predicting compact physical state inside live control ticks satisfies both geometric permanence and hardware speed limits together.
+- **Why it breaks:** Any world model slower than real physical motion or cut off from live sensors breaks on real hardware.
+- **Disproof test:** Compare live robot task success, control speed, and battery draw over a year between pixel video planners and 3D state fast controllers.
+- **Evidence:** [3-5 Year Outlook] Grounded in compact video-prediction, 3D spatial grounding, and fast direct world-action robotics trends.
+- **Takeaway:** Build physical world models around compact 3D state, live sensor resets, and fast direct control — leave pixel movies for demos.
+
+<!-- Speaker Notes: Compact 3D state, live sensor grounding, and fast direct control will win the physical world through 2031. -->
