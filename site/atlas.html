@@ -10,7 +10,7 @@
     .topbar { background:var(--espresso); color:var(--cream); padding:14px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
     .topbar nav { display:flex; flex-wrap:wrap; gap:14px; font-size:0.9rem; }
     .topbar nav a { color:var(--crema); text-decoration:none; font-weight:600; }
-    .topbar nav a.active { color:#fff; text-decoration:underline; }
+    .topbar nav a.active { color:#fbf8f2; text-decoration:underline; }
     .wrap { max-width:1160px; margin:0 auto; padding:28px 20px 64px; }
     .hero { background:var(--sheet); border:1px solid var(--border); border-top:5px solid var(--rust); border-radius:10px; padding:24px; margin-bottom:20px; }
     h1 { margin:0 0 10px; font-size:clamp(1.55rem,3vw,2.2rem); color:var(--espresso); }
@@ -21,7 +21,7 @@
     .card { background:var(--sheet); border:1px solid var(--border); border-left:4px solid var(--forest); border-radius:10px; padding:16px; }
     .c-head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; }
     .badge { font-size:0.73rem; font-weight:700; padding:2px 8px; border-radius:999px; }
-    .badge.rust { background:var(--rust); color:#fff; }
+    .badge.rust { background:var(--rust); color:#fbf8f2; }
     .badge.forest { font-family:Consolas,monospace; background:#e6f2ea; color:var(--forest); border:1px solid #b5d5c1; }
     .trend-line { background:#efe6d7; padding:7px 10px; border-radius:6px; font-size:0.9rem; }
     .card p { margin:0 0 8px; font-size:0.9rem; }
@@ -34,6 +34,22 @@
     .site-footer { background:var(--espresso); color:var(--crema); padding:18px 24px; font-size:0.84rem; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
     @media (max-width:640px) { .grid { grid-template-columns:1fr; } }
   </style>
+<style id="s2s-house-kit">
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); }
+:root {
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Inter Tight', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --bg: #f4ede1; --surface: #fbf8f2; --sand: #ece4d5; --line: #dccfba;
+  --ink: #211a16; --muted: #54493f; --control: #8f7d69;
+  --espresso: #3a2e26; --peach: #e3b98f; --rust: #9b4019;
+}
+</style>
 </head>
 <body>
   <header class="topbar">

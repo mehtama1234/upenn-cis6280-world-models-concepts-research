@@ -15,8 +15,24 @@
     table { width:100%; border-collapse:collapse; font-size:0.82rem; }
     th, td { border-bottom:1px solid var(--border); padding:6px; text-align:left; vertical-align:top; }
     th { background:var(--cream); color:var(--espresso); }
-    @media print { body { background:#fff; } .topbar { display:none; } .sheet { margin:0; max-width:none; border:none; padding:10px 14px; } }
+    @media print { body { background:#fbf8f2; } .topbar { display:none; } .sheet { margin:0; max-width:none; border:none; padding:10px 14px; } }
   </style>
+<style id="s2s-house-kit">
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); }
+:root {
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Inter Tight', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --bg: #f4ede1; --surface: #fbf8f2; --sand: #ece4d5; --line: #dccfba;
+  --ink: #211a16; --muted: #54493f; --control: #8f7d69;
+  --espresso: #3a2e26; --peach: #e3b98f; --rust: #9b4019;
+}
+</style>
 </head>
 <body>
   <header class="topbar"><div><strong>UPenn CIS 6280 World Models · 2-Page Handout</strong></div><div style="display:flex;gap:8px;"><a href="index.html">Portal</a><a href="atlas.html">Trends Atlas</a><a href="deck.html">Stage Deck</a><button type="button" onclick="window.print()">Print PDF</button></div></header>

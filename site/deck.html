@@ -95,6 +95,22 @@
   @media (max-width:760px) { .s2s-hero-grid { grid-template-columns:1fr; } .vz-arrow { transform:rotate(90deg); flex-basis:100%; text-align:center; } }
 
 </style>
+<style id="s2s-house-kit">
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); }
+:root {
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Inter Tight', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --bg: #f4ede1; --surface: #fbf8f2; --sand: #ece4d5; --line: #dccfba;
+  --ink: #211a16; --muted: #54493f; --control: #8f7d69;
+  --espresso: #3a2e26; --peach: #e3b98f; --rust: #9b4019;
+}
+</style>
 </head>
 <body>
 <div class="deck-bar">
@@ -132,7 +148,42 @@
         <text x="236" y="174" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#211a16">CLOSED-LOOP CONTROL</text>
       </svg>
       <figcaption>Why compact 3D latent state and live sensor resets beat pixel video generation</figcaption>
-    </figure></div></div><img src="assets/wm_interactive_sim_25d.jpg" alt="Cover Plate" class="s2s-cover-img"/><div class="slide-footer-bar">Why action-conditioned 3D latent predictors beat 2D video models by 61 percentage points on closed-loop physical tasks.</div></section><section class="slide" data-title="Four Core Realities"><section class="s2s-act-band" aria-label="Key Domain Insights">
+    </figure></div></div><img src="assets/wm_interactive_sim_25d.jpg" alt="Cover Plate" class="s2s-cover-img"/><figure class="s2s-iso-fig" style="margin:18px 0 22px;padding:16px;background:#fbf8f2;border:1.5px solid #dccfba;border-radius:8px;">
+<svg viewBox="0 0 760 230" width="100%" role="img" aria-label="2.5D isometric diagram of camera pixels entering a JEPA 3D latent core and fast direct action controller" style="display:block;max-width:760px;margin:0 auto;">
+  <defs><marker id="arr-wm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#211a16"/></marker></defs>
+  <g transform="translate(45,42)">
+    <polygon points="80,78 160,118 80,158 0,118" fill="#ece4d5" stroke="#211a16" stroke-width="1.5"/>
+    <polygon points="0,118 80,158 80,168 0,128" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5"/>
+    <polygon points="160,118 80,158 80,168 160,128" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5"/>
+    <polygon points="80,50 124,72 80,94 36,72" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5"/>
+    <polygon points="36,72 80,94 80,122 36,100" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5"/>
+    <polygon points="124,72 80,94 80,122 124,100" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5"/>
+    <text x="80" y="188" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#211a16">1. LIVE SENSOR + PIXELS</text>
+  </g>
+  <line x1="215" y1="125" x2="275" y2="125" stroke="#211a16" stroke-width="2" marker-end="url(#arr-wm)"/>
+  <g transform="translate(290,32)">
+    <polygon points="85,84 170,126 85,168 0,126" fill="#ece4d5" stroke="#211a16" stroke-width="1.5"/>
+    <polygon points="0,126 85,168 85,178 0,136" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5"/>
+    <polygon points="170,126 85,168 85,178 170,136" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5"/>
+    <polygon points="85,34 135,59 85,84 35,59" fill="#fbf8f2" stroke="#9b4019" stroke-width="2"/>
+    <polygon points="35,59 85,84 85,134 35,109" fill="#e3b98f" stroke="#9b4019" stroke-width="2"/>
+    <polygon points="135,59 85,84 85,134 135,109" fill="#9b4019" stroke="#211a16" stroke-width="1.8"/>
+    <text x="85" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#9b4019">2. JEPA 3D LATENT ANCHOR</text>
+  </g>
+  <line x1="470" y1="125" x2="530" y2="125" stroke="#211a16" stroke-width="2" marker-end="url(#arr-wm)"/>
+  <g transform="translate(545,42)">
+    <polygon points="80,78 160,118 80,158 0,118" fill="#ece4d5" stroke="#211a16" stroke-width="1.5"/>
+    <polygon points="0,118 80,158 80,168 0,128" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5"/>
+    <polygon points="160,118 80,158 80,168 160,128" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5"/>
+    <polygon points="80,46 128,70 80,94 32,70" fill="#fbf8f2" stroke="#211a16" stroke-width="1.6"/>
+    <polygon points="32,70 80,94 80,128 32,104" fill="#ebe3d6" stroke="#211a16" stroke-width="1.6"/>
+    <polygon points="128,70 80,94 80,128 128,104" fill="#ddd3c4" stroke="#211a16" stroke-width="1.6"/>
+    <text x="80" y="188" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#211a16">3. FAST-WAM 190ms ACTION</text>
+  </g>
+</svg>
+<figcaption style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#54493f;text-align:center;">Sense-to-Silicon 2.5D Isometric Schematic · Compact 3D latent anchors + closed-loop Kalman filter + 190ms direct action.</figcaption>
+</figure>
+<div class="slide-footer-bar">Why action-conditioned 3D latent predictors beat 2D video models by 61 percentage points on closed-loop physical tasks.</div></section><section class="slide" data-title="Four Core Realities"><section class="s2s-act-band" aria-label="Key Domain Insights">
       <div class="s2s-kicker">FOUR PHYSICAL LAWS THAT SEPARATE VIDEO DEMOS FROM ROBOT CONTROL</div>
       <h2>Photorealistic Video Generators Fail Real Robots Because Pixels Waste Capacity and Stalls Break Control</h2>
       <p>Why action-conditioned 3D latent predictors beat 2D video models by 61 percentage points on closed-loop physical tasks.</p>
