@@ -1,11 +1,11 @@
 ---
-title: "Latent World Models, JEPA, and Imagined Rollouts"
+title: "Trying to Predict Every Moving Leaf in the Background Makes a Model Forget Where the Robot Arm Is"
 slug: "latent-world-models-and-jepa"
 review_status: "draft_awaiting_meaning_review"
 claims_allowed: false
 ---
 
-# Latent World Models, JEPA, and Imagined Rollouts
+# Trying to Predict Every Moving Leaf in the Background Makes a Model Forget Where the Robot Arm Is
 
 Predicting every pixel of a future video frame wastes effort on shifting shadows and busy backgrounds. Latent world models compress frames into compact numerical states. They then predict how actions change those compact states. This survey traces Lectures 6, 8, 9, and 10 across latent predictors and imagined control.
 
@@ -19,7 +19,7 @@ Verified local sources:
 - `raw-material/resources/fetched/dreamerv3-hafner-et-al.txt`
 - `data/exports/lab-verification-results.json` (`lab01_latent_jepa`)
 
-## Why does predicting every pixel waste capacity on background noise?
+## Reconstructing Every Pixel Lets Uncontrollable Background Motion Crowd Out the Robot
 
 A pixel-reconstruction loss adds up the squared error at every pixel in an image. Large background areas hold far more pixels than a tiny robot tip touching a block. In the PushT task from Lecture 6, noisy background regions weigh up to `90x` more heavily than the contact zone between the pusher and the T-block.
 
@@ -31,7 +31,7 @@ In that lab, a pixel-reconstruction model captures `0` of the `2` controllable d
 
 It captures `2` of the `2` controllable dimensions and cuts planning error to `0.0001`. This claim would be disproved if pixel reconstruction kept full control accuracy as background variance grew inside the same compact code size.
 
-## Why do latent predictors collapse without explicit anti-collapse rules?
+## Without Anti-Collapse Rules, a Compact Predictor Cheats by Outputting a Constant Vector
 
 A Joint-Embedding Predictive Architecture, or JEPA, drops the pixel decoder completely. Lecture 6 traces Yann LeCun's JEPA design alongside DINO, BYOL, I-JEPA, V-JEPA, V-JEPA 2.1, and LeWorldModel. An encoder maps a current frame and a future target frame into compact vectors. A predictor then forecasts the future vector from the current vector.
 
@@ -43,7 +43,7 @@ VICReg adds direct penalties that keep feature variance high and cross-feature c
 
 That projection check costs $O(BMK)$ compute instead of the quadratic $O(BM^2)$ cost of full covariance matrices. If turning off these guards did not send feature variance to zero, the collapse diagnosis would be false.
 
-## Why do action-conditioned latent models plan without decoding images?
+## Action-Predictive Compact States Let a Robot Plan Without Ever Painting Video Frames
 
 Once an encoder preserves task-relevant features, planning no longer needs synthetic video frames. Action-conditioned models such as V-JEPA 2-AC, DINO-WM, and LeWorldModel feed the robot action vector directly into the latent predictor. DINO-WM trains its transition model on frozen DINOv2 spatial patch features instead of learning an encoder from scratch.
 
@@ -53,7 +53,7 @@ At decision time, the planner rolls out candidate action sequences inside the co
 
 Skipping pixel decoding saves compute and removes background noise at every planning step. However, frozen encoders carry a clear failure boundary. If a task depends on fine force cues or tiny contact edges dropped by the frozen encoder, latent planning cannot see them.
 
-## Why do recurrent latent models split state into deterministic and stochastic parts?
+## Splitting State Into Deterministic Memory and Stochastic Jumps Tracks Both History and Surprise
 
 Single-frame encoders fail when objects pass behind barriers or sensors drop frames. Lecture 8 studies Recurrent State-Space Models, or RSSMs, used in PlaNet and Dreamer V1 through V4. An RSSM splits its hidden state into two linked pieces.
 
@@ -63,7 +63,7 @@ That stochastic piece captures real uncertainty when more than one future outcom
 
 During imagined rollouts, no new image exists. A prior network instead predicts $u_t$ using only $h_t$ and the chosen action. Training pushes the prior to stay close to the posterior. This split addresses partial observability while still allowing multi-step lookahead.
 
-## Why do tiny one-step latent errors grow rapidly over long rollouts?
+## Small One-Step Prediction Errors Compound Rapidly Over Long Imagined Rollouts
 
 Even an accurate latent transition model makes small errors at each step. When the model feeds its own predicted state back in as the next input, those small errors compound. Lecture 8 shows a worked numerical calculation using an error growth factor of $g = 1.08$ per step.
 
@@ -71,7 +71,7 @@ Under that growth factor, the one-step error at step `12` stays small at `0.160`
 
 This compounding drift reflects a feedback limit. Without real sensor corrections, small transition mistakes grow unchecked. Shortening the rollout horizon bounds drift. Yet cutting the horizon too short creates greedy short-sighted plans.
 
-## Why does online latent search hit a compute limit that imagined policies bypass?
+## Live Search Over Latent Rollouts Hits a Compute Wall That Compiled Policies Bypass
 
 Lecture 9 explains how online sampling planners search in latent space. The Cross-Entropy Method, or CEM, samples $N$ candidate action sequences at every tick. It simulates each sequence over horizon $H$ across $M$ stochastic draws.
 
@@ -81,7 +81,7 @@ Lecture 10 introduces Dreamer to amortize that repeated search into learned acto
 
 In the Lecture 10 worked example, horizon $H = 2$ and discount $\gamma = 0.9$. Plan A gives immediate rewards `(5, 0)` and terminal value `0`, scoring `5.0`. Plan B gives immediate rewards `(0, 0)` and terminal value `10`, scoring $0.9^2 \times 10 = 8.1$. Without the terminal critic, short-horizon search picks Plan A and misses the larger return.
 
-## Why do latent world models still fall short when human visual audits are required?
+## Compact Latent Models Save Capacity for Control Yet Cannot Be Audited Visually by Humans
 
 Local lecture sources verify large proxy savings and anti-collapse gains on PushT, Reacher, Atari, and Minecraft in DreamerV3. They do not establish that latent predictors alone can replace visual simulators everywhere.
 

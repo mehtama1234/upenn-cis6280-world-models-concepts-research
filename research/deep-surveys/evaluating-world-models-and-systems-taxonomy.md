@@ -1,13 +1,13 @@
 ---
-title: "Evaluating World Models and the 35-Resource Systems Taxonomy"
+title: "A Model Can Generate Cinema-Quality Video and Still Fail to Pick Up a Mug"
 slug: "evaluating-world-models-and-systems-taxonomy"
 review_status: "draft_awaiting_meaning_review"
 claims_allowed: false
 ---
 
-# Evaluating World Models and the 35-Resource Systems Taxonomy
+# A Model Can Generate Cinema-Quality Video and Still Fail to Pick Up a Mug
 
-A world model can produce glossy video while breaking basic physics and misguiding every robot decision. Picking the right model requires separating visual appeal from physical accuracy and closed-loop control utility. This survey synthesizes the 35-resource CIS 6280 syllabus, the World Labs taxonomy, and four modern benchmarks.
+A world model can produce glossy video while breaking basic physics and misguiding every robot decision. Picking the right model requires separating visual appeal from physical accuracy and closed-loop control utility. This survey synthesizes the CIS 6280 syllabus readings, the World Labs taxonomy, and modern world-model benchmarks.
 
 Verified local sources:
 - `analysis/survey/syllabus-and-resources-survey.md`
@@ -22,7 +22,7 @@ Verified local sources:
 - `papers/CATALOG.md`
 - `data/exports/lab-verification-results.json` (`lab08_visual_proxy_vs_physics_eval`)
 
-## Why do Renderers, Simulators, and Planners solve different engineering jobs?
+## Renderers Paint Pixels, Simulators Hold Geometry, and Planners Choose Actions
 
 Reviewing all `35` syllabus resources reveals one clear split from World Labs' *A Functional Taxonomy of World Models*. First, Renderers such as Genie train on abundant 2D internet video to synthesize interactive visual rollouts.
 
@@ -34,7 +34,7 @@ Third, Planners and latent control models include DreamerV3, DayDreamer, V-JEPA 
 
 Planners give up photorealistic video output and risk simulator exploits during optimization. No single class wins every task because each handles a different data or physical constraint.
 
-## Why do visual quality scores fail to measure world-model utility?
+## Grading a World Model by Visual Sharpness Selects Systems That Fail Real Control
 
 CIS 6280 reserves its capstone session for evaluating world-model utility, reliability, and open problems. Standard video metrics such as `FID` and aesthetic preference check whether frames look sharp and smooth.
 
@@ -48,7 +48,7 @@ Picking by physical utility selects a grounded 3D World-Action Model at `92.0%` 
 
 A direct disproof test ranks candidate world models by aesthetic score and by closed-loop task success on the same benchmark. If visual rank tracked control rank reliably, that `61.0`-point gap would vanish.
 
-## Why must benchmarks test counterfactual interventions instead of passive replay?
+## Passive Video Replay Never Tests What Happens When an Agent Changes Course
 
 Testing a world model on recorded open-loop videos only checks whether it repeats past footage. As GAIA-4 notes in autonomous driving, a passive *world-on-rails* replay never shows how other drivers react when the ego car swerves.
 
@@ -58,7 +58,7 @@ WorldModelBench (NeurIPS 2025) evaluates `14` models with `67K` human labels to 
 
 WorldScore (ICCV 2025) compares `19` 3D, 4D, and video models across `3,000` scenes. It scores controllability, visual quality, and dynamics together.
 
-## Why can benchmark flaws scramble model rankings by themselves?
+## Flawed Benchmark Protocols Scramble Model Rankings Even Before Physics Changes
 
 Even a physics benchmark can mislead engineers when its prompts or clips hold hidden confounders. Physics-IQ Verified (2026) audited an existing filmed physics suite.
 
@@ -66,7 +66,7 @@ The authors refined `57.6%` of its samples and `34.8%` of its prompts using bala
 
 That large rank reversal proves that benchmark hygiene is mandatory. When prompts leak answers or score unevenly, leaderboard gains measure prompt quirks rather than real physics.
 
-## Why does WorldMark separate action purity, latency, and world memory?
+## Useful Evaluation Separates Action Fidelity, Control Speed, and Spatial Memory
 
 Collapsing an interactive world model into one summary number hides why a system fails. WorldMark (2026) tests `10` different world models across `500` standardized cases.
 
@@ -76,7 +76,7 @@ Those scores are direction accuracy, direction purity, response latency, motion 
 
 It shows whether a model ignores left turns, reacts two seconds late, or forgets a hallway after turning around. Engineers can then fix the exact failing part instead of guessing from one blurred average.
 
-## Why has no single landmark system solved all three axes at once?
+## No Single World Model Delivers Visual Detail, Persistent Geometry, and Real-Time Control Together
 
 The CIS 6280 syllabus highlights `8` landmark systems: DreamerV3, V-JEPA 2, Genie, Marble, GAIA-4, AIDO Cell Simulator, DayDreamer, and DINO-WM. None of them achieves visual realism, 3D physical persistence, and millisecond closed-loop control at the same time.
 
@@ -84,7 +84,7 @@ Video models hold broad visual knowledge but drift in 3D space. Persistent 3D si
 
 Latent planners run fast on real robots but omit human-auditable pixels. That three-way tension explains why frontier work converges toward hybrid 3D, latent, and action-conditioned designs.
 
-## Why do current evaluation suites still leave major evidence gaps?
+## Existing Benchmarks Still Leave Real Contact and Closed-Loop Gaps Unmeasured
 
 Our local resource audit directly verifies `28` public web and PDF sources from the `35`-resource syllabus. It marks `7` gated talks and blocked links as metadata only.
 

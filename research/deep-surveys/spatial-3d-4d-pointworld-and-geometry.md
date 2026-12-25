@@ -1,11 +1,11 @@
 ---
-title: "3D and 4D Spatial World Representations and PointWorld"
+title: "A Model That Predicts Flat Pixels Forgets What Was Behind the Camera When It Turns Around"
 slug: "spatial-3d-4d-pointworld-and-geometry"
 review_status: "draft_awaiting_meaning_review"
 claims_allowed: false
 ---
 
-# 3D and 4D Spatial World Representations and PointWorld
+# A Model That Predicts Flat Pixels Forgets What Was Behind the Camera When It Turns Around
 
 A camera image is only a flat 2D projection of a 3D physical scene. When a world model predicts only 2D pixels, turning the camera around makes rooms drift out of place. This survey traces Lectures 15 and 16 and the World Labs taxonomy from static 3D geometry to 4D point forecasting.
 
@@ -16,7 +16,7 @@ Verified local sources:
 - `raw-material/resources/fetched/a-functional-taxonomy-of-world-models-world-labs.txt`
 - `data/exports/lab-verification-results.json` (`lab03_spatial_3d_loop_closure`)
 
-## Why does predicting only 2D video frames break 360-degree loop closure?
+## Flat Pixel Predictors Lose Room Alignment the Moment a Camera Orbits Back to Where It Started
 
 Lecture 15 starts with a strict geometric boundary. Every 2D image frame is a camera projection $P_{\text{cam}} = K[R \mid t]$ of a 3D scene. That flat projection mixes camera movement, occlusion, lighting, and true shape into one pixel grid.
 
@@ -28,7 +28,7 @@ An unanchored 2D frame-by-frame rollout ends a `360`-degree orbit with `11.21` p
 
 This claim would be disproved if a purely 2D causal video model kept sub-pixel loop closure across arbitrary `360`-degree orbits without 3D coordinates or infinite frame history.
 
-## Why do 3D representations trade rendering speed against explicit surface geometry?
+## Every 3D Format Trades Fast View Rendering Against Exact Collision Geometry
 
 Lecture 15 compares five static 3D formats used to store scene structure. Depth maps and pointmaps store 3D coordinates directly per pixel. That layout makes them easy to predict from camera frames.
 
@@ -38,7 +38,7 @@ Neural Radiance Fields, or NeRFs, model a scene as a continuous function rendere
 
 Each format faces a direct engineering trade-off. Fast rasterization renders novel camera views at high frame rates. Meshes and signed distance fields instead support exact collision checks directly.
 
-## Why is a static 3D map not enough to model moving physical scenes?
+## Static 3D Maps Freeze Moving Scenes and Still Hide Mass and Friction
 
 Real rooms do not stay frozen while a robot acts. Lecture 15 extends static 3D maps into dynamic 4D formats that track how geometry changes over time.
 
@@ -48,7 +48,7 @@ Even exact 4D surface motion leaves key physical properties hidden. Two identica
 
 Lecture 15 lists six physical variables that geometry alone does not reveal: mass, inertia, friction, restitution, elasticity, and viscosity. The root limit here is missing information. Visual geometry shows where surfaces move after contact, not the hidden mass or friction that governs future force responses.
 
-## Why did feed-forward 3D regressors replace per-scene optimization?
+## Feed-Forward 3D Regressors Recover Room Geometry in One Pass Instead of Slow Per-Scene Fitting
 
 Early 3D methods such as classic NeRF and 3DGS needed minutes or hours of per-scene gradient fitting for every new room. That waiting limit made them too slow for live robot perception and online world modeling.
 
@@ -58,7 +58,7 @@ Removing per-scene fitting drops geometry recovery time from minutes to fraction
 
 If per-scene optimization already finished inside one robot control tick, feed-forward regressors would offer no speed gain. Their benefit comes directly from removing iterative test-time fitting.
 
-## Why is hindsight 4D tracking different from action-conditioned future forecasting?
+## Tracking Past 4D Motion in Hindsight Does Not Predict How a New Action Will Move an Object
 
 Lecture 16 draws a clear boundary between reconstructing past motion and forecasting future motion. Hindsight 4D trackers include St4RTrack, SpatialTrackerV2, and D4RT.
 
@@ -68,7 +68,7 @@ Action-conditioned 3D and 4D world models solve that forward control task. Examp
 
 Given current 3D scene points and a planned action sequence, they forecast future 3D point trajectories before the arm moves. That turns passive 4D perception into an interactive simulator for planning.
 
-## Why does PointWorld put robot kinematics and scene points in one shared 3D frame?
+## Putting Robot Joints and Scene Points in One Shared 3D Frame Keeps Contact Grounded
 
 PointWorld addresses two practical limits in 3D manipulation planning. First, robot commands often live in joint-angle space while the scene lives in camera pixels. Learning a cross-space map between them takes huge amounts of robot data.
 
@@ -80,7 +80,7 @@ PointWorld trains with a movement-weighted loss that focuses capacity on moving 
 
 A direct disproof test removes movement weighting and checks whether static points hurt object-motion accuracy.
 
-## Why do persistent 3D simulators still face acute data and physics limits?
+## Persistent 3D World Models Remain Bottlenecked by Scarce 3D Data and Hidden Contact Physics
 
 The World Labs functional taxonomy separates 2D video Renderers from persistent 3D Simulators such as Marble and from Planners. Renderers benefit from huge internet video sets.
 

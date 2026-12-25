@@ -1,13 +1,13 @@
 ---
-title: "Exact-Likelihood Normalizing Flows for World Models"
+title: "When Two Futures Are Possible, Averaging Them Creates an Impossible Blurry Middle"
 slug: "normalizing-flows-for-world-models"
 review_status: "draft_awaiting_meaning_review"
 claims_allowed: false
 ---
 
-# Exact-Likelihood Normalizing Flows for World Models
+# When Two Futures Are Possible, Averaging Them Creates an Impossible Blurry Middle
 
-Diffusion and flow-matching models draw sharp images and clips. Yet they cannot cheaply tell a planner how probable one candidate state really is. Normalizing flows restore exact one-pass probability density by keeping every layer invertible. This survey traces the 90-slide CIS 6280 special topic from triangular Jacobians to STARFlow and NFWM.
+Diffusion and flow-matching models draw sharp images and clips. Yet they cannot cheaply tell a planner how probable one candidate state really is. Normalizing flows restore exact one-pass probability density by keeping every layer invertible. This survey traces the CIS 6280 normalizing-flows special topic from triangular Jacobians to STARFlow and NFWM.
 
 Verified local sources:
 - `raw-material/extracted/special-topic-normalizing-flows-world-models.txt`
@@ -15,7 +15,7 @@ Verified local sources:
 - `papers/findings-ledger.json`
 - `data/exports/lab-verification-results.json` (`lab07_normalizing_flow_ood_likelihood`)
 
-## Why do diffusion models struggle to score whether a planned state is real?
+## Iterative Diffusion Models Draw Sharp Frames Yet Cannot Cheaply Score Whether a Planned State Is Real
 
 A world model inside a planner must do more than draw crisp pictures. Suppose an optimizer proposes a candidate next state $x_{t+1}$ given history $h_t$ and action $a_t$. The planner needs its exact log-likelihood $\log p_\theta(x_{t+1} \mid h_t, a_t)$.
 
@@ -25,7 +25,7 @@ Computing an exact continuous log-likelihood through those models requires costl
 
 The root limit is information access. The model holds an implicit density over future states, yet cannot read out exact probabilities in one pass.
 
-## Why do triangular Jacobians make exact continuous likelihood fast to compute?
+## Triangular Jacobians Turn Exact Continuous Probability Scoring Into a Single Fast Pass
 
 Normalizing flows map complex data directly to a simple Gaussian base distribution through a stack of invertible functions. By the change-of-variables rule, exact log-likelihood equals the base Gaussian log-density plus the log absolute determinant of the Jacobian matrix.
 
@@ -37,7 +37,7 @@ The determinant of any triangular matrix is simply the product of its diagonal e
 
 That design gives exact continuous log-likelihood without iterative trace estimation. It also preserves an exact two-way map between data frames and Gaussian noise.
 
-## Why did early continuous flows fail on sharp image data before noise augmentation?
+## Sharp Natural Images Sit on Thin Manifolds That Cause Naive Continuous Flows to Blow Up
 
 Natural images do not fill the full high-dimensional pixel space. They sit on thin, low-dimensional manifolds inside it. When an exact continuous flow fits sharp data directly, it tries to pack infinite probability density onto those thin surfaces.
 
@@ -49,7 +49,7 @@ Second, at generation time, the model runs a Tweedie denoising step at the outpu
 
 This pairing stabilizes likelihood training while keeping exact invertible density evaluation on the noise-augmented space. A disproof test removes calibrated noise augmentation on high-resolution images and checks whether training log-likelihood diverges.
 
-## Why did STARFlow and STARFlow-V close the visual quality gap with diffusion?
+## Autoregressive Transformer Flows Match Diffusion Visual Quality Without Giving Up Exact Density
 
 For years, normalizing flows trailed diffusion models in visual quality. Simple coupling layers had weak expressive capacity. TARFlow and STARFlow replace small convolutional couplings with autoregressive Transformer blocks.
 
@@ -59,7 +59,7 @@ The empirical milestones in the 90-slide special topic show that invertible mode
 
 Extending the method to video under compute-optimal scaling, STARFlow-V reaches `VBench` scores of `78.67` and `79.70`. STARFlow2 further refines these invertible blocks.
 
-## Why does exact likelihood stop planners from picking impossible averaged states?
+## Exact Probability Density Keeps Split Valid Paths Sharp and Rejects Blurred Obstacle Crossings
 
 Some physical tasks have two valid future branches, such as dodging left or dodging right around a barrier. A mean-squared-error predictor averages the two valid branches together. That average lands straight inside the barrier, which is physically impossible.
 
@@ -73,7 +73,7 @@ An out-of-distribution teleport state drops even further to `-65.868`. By thresh
 
 This claim would be disproved if an impossible teleport scored higher log-likelihood than a valid branch.
 
-## Why does NFWM need inverse-dynamics geometry shaping to plan well?
+## Exact Likelihood Needs Inverse-Dynamics Shaping So Actions Steer Cleanly Through Latent Space
 
 Exact likelihood guarantees that a flow assigns high probability to real frames. It does not guarantee that its latent directions line up cleanly with robot actions. The special topic proves this in Normalizing Flow World Models, or NFWM.
 
@@ -83,7 +83,7 @@ On Push-T control, that single geometric change lifts planning success from `34%
 
 It achieves a 6-step Flappy Bird collision readout of `0.97`, compared to `0.05` to `0.07` for baseline world models. Removing inverse-dynamics shaping drops Push-T success right back toward `34%`, which directly tests its role.
 
-## Why do normalizing flows still face compute and robotics deployment limits?
+## Invertible Flows Still Carry Tight Architecture and Robotics Compute Constraints
 
 The 90-slide special topic verifies strong visual quality alongside major control gains. STARFlow hits `FID 2.40`, and STARFlow-V hits `VBench 78.67` and `79.70`. NFWM lifts Push-T from `34%` to `86%` and reaches `0.97` collision readout on Flappy Bird.
 

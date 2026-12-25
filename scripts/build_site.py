@@ -154,7 +154,7 @@ def nav_html(prefix: str = "") -> str:
       <a href="{prefix}themes.html">Themes &amp; Subthemes</a>
       <a href="{prefix}lectures.html">20 Lecture Briefs</a>
       <a href="{prefix}survey.html">35-Resource Survey</a>
-      <a href="{prefix}labs.html">Zero-GPU Labs</a>
+      <a href="{prefix}labs.html">Simulation Checks</a>
     </div>
   </nav>
 """
@@ -165,7 +165,7 @@ def footer_html() -> str:
   <footer>
     <div class="wm-wrap">
       <strong>UPenn CIS 6280 · World Models (Fall 2026)</strong> — First-Principles Research Desk (5-Rung Why-Ladder + MML 3-Layer Plain Language + SHA-256 Evidence Pinning).
-      All draft packets remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
+      All draft briefs remain <code>draft_awaiting_meaning_review</code> until human Meaning Review.
     </div>
   </footer>
 """
@@ -411,7 +411,7 @@ def build_lectures_index(packets: list[tuple[str, dict]]) -> str:
       <div class="wm-wrap">
         <div class="wm-kicker">20 Source-Pinned Course Briefs</div>
         <h1>Lectures 01–19 + Special Topic: Normalizing Flows</h1>
-        <p class="lead">Every packet passed <code>scripts/why_ladder.py validate</code> with zero Layer-1 jargon, zero circular result-words, and SHA-256 provenance pinned to the extracted lecture text.</p>
+        <p class="lead">Every lecture brief passed validation with zero Layer-1 jargon, zero circular result-words, and SHA-256 provenance pinned to the extracted lecture text.</p>
       </div>
     </header>
     <main class="wm-wrap wm-section">
@@ -586,14 +586,14 @@ def build_labs(exp: dict) -> str:
     body = f"""
     <header class="wm-hero">
       <div class="wm-wrap">
-        <div class="wm-kicker">Zero-GPU Deterministic Verification Labs</div>
+        <div class="wm-kicker">Hands-On Simulation Checks</div>
         <h1>Simulated Local Reruns Across All 5 Themes</h1>
         <p class="lead">Reproducible pure-Python simulations in <code>experiments/run_all.py</code> testing each theme's core causal claim without GPUs or external packages.</p>
       </div>
     </header>
     <main class="wm-wrap wm-section">{''.join(cards)}</main>
     """
-    return page_shell("Zero-GPU Labs", body)
+    return page_shell("Simulation Checks", body)
 
 
 def main() -> int:
