@@ -1,6 +1,6 @@
 # UPenn CIS 6280 World Models and Physical AI — Keynote Slide Deck
 
-> **Review Gate:** `review_status: "draft_awaiting_meaning_review"` | `claims_allowed: false` | **Anchor:** UPenn CIS 6280 + V-JEPA 2 + NVIDIA Cosmos + DeepMind Genie
+> **Review Gate:** `review_status: "draft_awaiting_meaning_review"` | `claims_allowed: false` | **Anchor:** UPenn CIS 6280 + Joint-Embedding Video Predictors + NVIDIA Cosmos + DeepMind Genie
 
 ---
 
@@ -20,7 +20,7 @@
 - **Why it works:** Focusing capacity on controllable physical geometry rather than irrelevant pixel textures yields fast, accurate predictions for real-time control.
 - **Why it breaks:** Incentive or proxy gap: judging a world model by glossy video aesthetics rewards pretty textures while hiding severe physical control errors.
 - **Disproof test:** Ask a newcomer to read these five steps and predict why a glossy 2D video generator loses badly to a compact 3D latent model on robot control.
-- **Evidence:** Robotics and world-model research across V-JEPA 2, NVIDIA Cosmos, and DeepMind Genie separates visual rendering quality from closed-loop physical control utility.
+- **Evidence:** Robotics and world-model research across joint-embedding video predictors, NVIDIA Cosmos, and DeepMind Genie separates visual rendering quality from closed-loop physical control utility.
 - **Takeaway:** Predict controllable physical state — not raw pixels — and grade every world model strictly on closed-loop physical control.
 
 <!-- Speaker Notes: Separate movie-making from physical intelligence right away — world models for robotics are judged by closed-loop action success, never frame beauty. -->
@@ -29,18 +29,18 @@
 
 ## Slide 03 · Action-Conditioned Latent Prediction Ignores Distractors That Break Pixel Reconstruction
 
-*Reconstructing every camera pixel wastes model capacity on irrelevant background motion; JEPA latent predictors track only the physical variables actions actually change.*
+*Reconstructing every camera pixel wastes model capacity on irrelevant background motion; joint-embedding latent predictors track only the physical variables actions actually change.*
 
 **Why-Question:** Why does forcing a world model to reconstruct every camera pixel cause it to ignore the exact physical variables a robot needs to control?
 
 - **What happens:** An action-conditioned encoder predicts future latent representations directly rather than reconstructing raw high-dimensional pixel frames.
 - **Why it works:** Predicting in latent space strips away uncontrollable background variance and concentrates model capacity on action-relevant physics.
 - **Why it breaks:** Incentive or proxy gap: pixel reconstruction optimizes visual similarity across every background pixel instead of controllable state accuracy.
-- **Disproof test:** Inject strong background distractor motion into a controllable environment and compare planning accuracy for pixel reconstruction versus JEPA latent prediction.
-- **Evidence:** V-JEPA and V-JEPA 2 (Meta FAIR) demonstrated that latent-space action-conditioned prediction outperforms pixel-reconstruction video models on physical planning under visual noise.
+- **Disproof test:** Inject strong background distractor motion into a controllable environment and compare planning accuracy for pixel reconstruction versus joint-embedding latent prediction.
+- **Evidence:** Meta FAIR's joint-embedding video predictors demonstrated that latent-space action-conditioned prediction outperforms pixel-reconstruction video models on physical planning under visual noise.
 - **Takeaway:** Train physical world models to predict action-conditioned latent transitions, never raw pixel reconstruction.
 
-<!-- Speaker Notes: That single insight — stop reconstructing blowing leaves, predict controllable latent state — is why V-JEPA 2 exists. -->
+<!-- Speaker Notes: That single insight — stop reconstructing blowing leaves, predict controllable latent state — is why joint-embedding video predictors exist. -->
 
 ---
 
@@ -48,14 +48,14 @@
 
 *Training only on clean ground-truth frames leaves video predictors helpless when their own outputs drift; Self Forcing and distilled flow maps stabilize long rollouts at real-time speed.*
 
-**Why-Question:** Why do autoregressive video world models look crisp on frame three and then melt into distorted chaos fifty frames later?
+**Why-Question:** Why do sequential video world models look crisp on frame three and then melt into distorted chaos fifty frames later?
 
 - **What happens:** Training on self-generated rollouts eliminates teacher-forcing mismatch, while Flow Maps compress multi-step continuous trajectories into few direct steps.
 - **Why it works:** Matching training rollouts to test-time self-feedback prevents compounding drift, and direct flow maps eliminate slow iterative sampling loops.
-- **Why it breaks:** Feedback or delay limit: training only on clean ground-truth histories leaves autoregressive models helpless once their own predictions drift slightly.
+- **Why it breaks:** Feedback or delay limit: training only on clean ground-truth histories leaves sequential models helpless once their own predictions drift slightly.
 - **Disproof test:** Compare long-horizon rollout stability under teacher forcing versus Self Forcing, and compare multi-step Euler diffusion against few-step Flow Maps.
-- **Evidence:** Self Forcing and Flow Map distillation studies demonstrate dramatic reductions in long-horizon autoregressive video drift alongside real-time interactive generation.
-- **Takeaway:** Train autoregressive world models on their own rollouts with Self Forcing, and distill slow sampling into few-step Flow Maps.
+- **Evidence:** Self Forcing and Flow Map step-compression studies demonstrate dramatic reductions in long-horizon sequential video drift alongside real-time interactive generation.
+- **Takeaway:** Train sequential world models on their own rollouts with Self Forcing, and distill slow sampling into few-step Flow Maps.
 
 <!-- Speaker Notes: Real-time interactive world models require both halves: Self Forcing for stability and Flow Maps for speed. -->
 
@@ -173,7 +173,7 @@
 - **Why it works:** Predicting compact physical state inside real-time control ticks satisfies both geometric permanence and hardware latency limits simultaneously.
 - **Why it breaks:** Waiting or movement limit: any world model too slow for real physical tick rates or unanchored from live sensors fails on real hardware.
 - **Disproof test:** Compare real-robot closed-loop task success, control latency, and watt draw over twelve months between pixel video planners and 3D latent Fast-WAM controllers.
-- **Evidence:** [3-5 Year Outlook] Grounded in V-JEPA 2, Fast-WAM, PointWorld, and DreamerV3 architectural trajectories across physical AI labs.
+- **Evidence:** [3-5 Year Outlook] Grounded in joint-embedding video predictors, Fast-WAM, PointWorld, and DreamerV3 architectural trajectories across physical AI labs.
 - **Takeaway:** Build world models around compact 3D state, live sensor resets, and millisecond direct control — leave pixel movies for visual demos.
 
 <!-- Speaker Notes: Compact 3D latent state, live sensor grounding, and fast direct control will win the physical world from 2027 to 2031. -->

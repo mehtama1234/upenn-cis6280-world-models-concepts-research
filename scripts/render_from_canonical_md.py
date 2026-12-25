@@ -157,7 +157,7 @@ def render_landing_page(doc_title, doc_meta, sections, plates, labs):
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>{html.escape(clean_title)}</title>
-<link rel="stylesheet" href="s2s/kit/s2s-tokens.css"/>
+<link rel="stylesheet" href="s2s/kit/s2s-palette.css"/>
 <style>
   * {{ box-sizing:border-box; }}
   body {{ margin:0; background:var(--p2c-page,#f4ede1); color:var(--p2c-ink,#211a16); font-family:"Inter Tight",system-ui,sans-serif; line-height:1.58; overflow-x:hidden; }}
@@ -268,7 +268,7 @@ def render_whitepaper(doc_title, doc_meta, sections, plates, labs):
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>{html.escape(clean_title)} — Whitepaper</title>
-<link rel="stylesheet" href="s2s/kit/s2s-tokens.css"/>
+<link rel="stylesheet" href="s2s/kit/s2s-palette.css"/>
 <style>
   * {{ box-sizing:border-box; }}
   body {{ margin:0; background:var(--p2c-page,#f4ede1); color:var(--p2c-ink,#211a16); font-family:"Inter Tight",system-ui,sans-serif; line-height:1.62; overflow-x:hidden; }}
@@ -387,7 +387,7 @@ def render_deck(doc_title, doc_meta, sections, plates, labs):
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>{html.escape(clean_title)} — Keynote Deck</title>
-<link rel="stylesheet" href="s2s/kit/s2s-tokens.css"/>
+<link rel="stylesheet" href="s2s/kit/s2s-palette.css"/>
 <style>
   * {{ box-sizing:border-box; }}
   body {{ margin:0; background:var(--p2c-page,#f4ede1); color:var(--p2c-ink,#211a16); font-family:"Inter Tight",system-ui,sans-serif; overflow-x:hidden; }}

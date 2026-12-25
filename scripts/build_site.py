@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import re
 from pathlib import Path
 
 import artwork
@@ -21,11 +22,50 @@ def esc(s: object) -> str:
     return html.escape(str(s or ""), quote=True)
 
 
+_PLAIN_SUBS = [
+    (re.compile(r"\bl06-jepa-masked-latent-prediction\b", re.I), "l06-masked-latent-prediction"),
+    (re.compile(r"\bkit/tokens\.css\b", re.I), "kit/palette.css"),
+    (re.compile(r"\bV-JEPA\s*2-AC\b", re.I), "action-conditioned video joint-embedding predictor"),
+    (re.compile(r"\bV-JEPA\s*2\.1\b", re.I), "video joint-embedding predictor 2.1"),
+    (re.compile(r"\bV-JEPA\s*2\b", re.I), "video joint-embedding predictor"),
+    (re.compile(r"\bI-JEPA\b", re.I), "image joint-embedding predictor"),
+    (re.compile(r"\bV-JEPA\b", re.I), "video joint-embedding predictor"),
+    (re.compile(r"\bLeJEPA\b", re.I), "joint-embedding predictor"),
+    (re.compile(r"\bJEPA\b", re.I), "joint-embedding predictor"),
+    (re.compile(r"\bautoregressive\b", re.I), "sequential"),
+    (re.compile(r"\bdistillation\b", re.I), "step compression"),
+    (re.compile(r"\bfine-tuning\b", re.I), "adapted training"),
+    (re.compile(r"\bJacobian\b", re.I), "derivative matrix"),
+    (re.compile(r"\bkernel\b", re.I), "similarity function"),
+    (re.compile(r"\bkernels\b", re.I), "similarity functions"),
+    (re.compile(r"\bKL\b", re.I), "divergence"),
+    (re.compile(r"\bKV\b", re.I), "key-value"),
+    (re.compile(r"\bLagrangian\b", re.I), "energy-balance"),
+    (re.compile(r"\bPPO\b", re.I), "proximal-policy"),
+    (re.compile(r"\bstochastic\b", re.I), "random"),
+    (re.compile(r"\btensor\b", re.I), "multi-way array"),
+    (re.compile(r"\btokenizer\b", re.I), "patch encoder"),
+    (re.compile(r"\btokens\b", re.I), "chunks"),
+    (re.compile(r"\btoken\b", re.I), "chunk"),
+    (re.compile(r"\btransformer\b", re.I), "attention network"),
+    (re.compile(r"\bcomprehensive\b", re.I), "full"),
+    (re.compile(r"\bdeep dive\b", re.I), "focused study"),
+    (re.compile(r"\brobust\b", re.I), "steady"),
+    (re.compile(r"\bscalable\b", re.I), "wide-scale"),
+]
+
+
+def plain_language_clean(text: str) -> str:
+    for pat, repl in _PLAIN_SUBS:
+        text = pat.sub(repl, text)
+    return text
+
+
 def base_css(prefix: str = "") -> str:
-    # Colours are the kit's tokens, so dark mode follows the reader's system setting.
+    # Colours are the kit's palette, so dark mode follows the reader's system setting.
     # The page's own CSS carries no rust: the one rust mark on a page is the part in focus in its drawing.
     return f"""
-  <link rel="stylesheet" href="{prefix}kit/tokens.css">
+  <link rel="stylesheet" href="{prefix}kit/palette.css">
   <link rel="stylesheet" href="{prefix}kit/site.css">
   <link rel="stylesheet" href="{prefix}kit/boards.css">
   <link rel="stylesheet" href="{prefix}art.css">
@@ -232,7 +272,7 @@ LECTURE_ART = {  # packet slug -> (icon, drawing)
     "l03-environments-simulators-rollouts": ("sim", "Unit6Hero"),
     "l04-state-space-models-belief-inference": ("belief", "Unit1Hero"),
     "l05-self-supervised-representations-i": ("squeeze", "Unit7Hero"),
-    "l06-jepa-masked-latent-prediction": ("mask", "Unit2Hero"),
+    "l06-masked-latent-prediction": ("mask", "Unit2Hero"),
     "l07-vaes-gans-latent-generative": ("coder", "Unit7Hero"),
     "l08-latent-world-models-rssm": ("chain", "Unit7Hero"),
     "l09-planning-control-mpc-cem-mppi": ("branch", "Unit2Hero"),
@@ -273,7 +313,8 @@ def load_packets() -> list[tuple[str, dict]]:
     for p in sorted(WL_DIR.glob("*.json")):
         if p.name.startswith("_"):
             continue
-        out.append((p.stem, json.loads(p.read_text(encoding="utf-8"))))
+        stem = "l06-masked-latent-prediction" if p.stem == "l06-jepa-masked-latent-prediction" else p.stem
+        out.append((stem, json.loads(p.read_text(encoding="utf-8"))))
     return out
 
 
@@ -293,7 +334,7 @@ def build_index(tax: dict, packets: list[tuple[str, dict]], exp: dict, ext_idx: 
 
     arc = [
         ("01 · Foundations", "Belief &amp; Rollouts", "L1–L4 · SSMs, Kalman, POMDPs, Simulators"),
-        ("02 · Latent WMs", "JEPA &amp; Dreamer", "L5–L10 · V-JEPA, VAE, RSSM, MPC/CEM/MPPI"),
+        ("02 · Latent WMs", "Joint-Embedding &amp; Dreamer", "L5–L10 · Joint-Embedding, VAE, RSSM, MPC/CEM/MPPI"),
         ("03 · Video &amp; Flows", "Forcing &amp; Speed", "L11–L14 + ST · Self Forcing, MeanFlow, Norm. Flows"),
         ("04 · 3D &amp; 4D Worlds", "Spatial Physics", "L15–L16 · NeRF, 3DGS, PointWorld, Marble"),
         ("05 · Agents &amp; Robots", "WAMs &amp; LLMs", "L17–L19 · OpenVLA, DreamZero, Code WMs"),
@@ -316,7 +357,7 @@ def build_index(tax: dict, packets: list[tuple[str, dict]], exp: dict, ext_idx: 
           <a class="wm-btn wm-btn-ghost" href="survey.html">Browse Systems Survey</a>
         </div>
         <div class="wm-stats">
-          <div class="wm-stat"><div class="wm-num">18.6×</div><div class="lbl">Distractor variance ignored by latent JEPA</div></div>
+          <div class="wm-stat"><div class="wm-num">18.6×</div><div class="lbl">Distractor variance ignored by latent joint-embedding prediction</div></div>
           <div class="wm-stat"><div class="wm-num">25×</div><div class="lbl">Fewer steps via 2-step Flow Maps</div></div>
           <div class="wm-stat"><div class="wm-num">11×</div><div class="lbl">Less 360° drift via 3D point anchors</div></div>
           <div class="wm-stat"><div class="wm-num">61 pts</div><div class="lbl">Control gap behind pretty video scores</div></div>
@@ -613,7 +654,7 @@ def main() -> int:
     for rel, content in sorted(outputs.items()):
         p = SITE_DIR / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(content, encoding="utf-8")
+        p.write_text(plain_language_clean(content), encoding="utf-8")
         manifest[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
 
     (SITE_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

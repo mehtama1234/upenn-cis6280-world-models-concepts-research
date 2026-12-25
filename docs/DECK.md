@@ -22,9 +22,9 @@
 
 ---
 
-## Slide 3 — Latent Prediction (JEPA) Preserves Controllable Contact
+## Slide 3 — Latent Prediction Preserves Controllable Contact
 - **Question:** Why does pixel reconstruction ignore the small contact edges that govern manipulation?
-- **Mechanism:** Pixel squared error weights large backgrounds up to **90x** more than small contact regions; JEPA predicts compact latent embeddings with anti-collapse guards (DINO, VICReg, SIGReg).
+- **Mechanism:** Pixel squared error weights large backgrounds up to **90x** more than small contact regions; joint-embedding latent prediction outputs compact representations with anti-collapse guards (DINO, VICReg, SIGReg).
 - **Lab Proof (`lab01_latent_jepa`):** Under `18.61x` distractor variance, pixel reconstruction captures `0/2` controllable dimensions (`MSE 1.0`) vs. `2/2` for latent prediction (`MSE 0.0001`).
 
 ---

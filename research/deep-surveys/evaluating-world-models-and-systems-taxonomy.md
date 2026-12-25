@@ -30,7 +30,7 @@ However, Renderers lack persistent 3D state and physical conservation rules. Sec
 
 They preserve spatial geometry, reactive driving counterfactuals, or cellular perturbation dynamics. Yet they face severe scarcity of 3D and scientific training data.
 
-Third, Planners and latent control models include DreamerV3, DayDreamer, V-JEPA 2, and DINO-WM. They predict compact task-relevant states for fast hardware control.
+Third, Planners and latent control models include DreamerV3, DayDreamer, joint-embedding video predictors, and DINO-WM. They predict compact task-relevant states for fast hardware control.
 
 Planners give up photorealistic video output and risk simulator exploits during optimization. No single class wins every task because each handles a different data or physical constraint.
 
@@ -78,7 +78,7 @@ It shows whether a model ignores left turns, reacts two seconds late, or forgets
 
 ## No Single World Model Delivers Visual Detail, Persistent Geometry, and Real-Time Control Together
 
-The CIS 6280 syllabus highlights `8` landmark systems: DreamerV3, V-JEPA 2, Genie, Marble, GAIA-4, AIDO Cell Simulator, DayDreamer, and DINO-WM. None of them achieves visual realism, 3D physical persistence, and millisecond closed-loop control at the same time.
+The CIS 6280 syllabus highlights `8` landmark systems: DreamerV3, joint-embedding video predictors, Genie, Marble, GAIA-4, AIDO Cell Simulator, DayDreamer, and DINO-WM. None of them achieves visual realism, 3D physical persistence, and millisecond closed-loop control at the same time.
 
 Video models hold broad visual knowledge but drift in 3D space. Persistent 3D simulators hold spatial memory but lack abundant dynamic interaction data.
 

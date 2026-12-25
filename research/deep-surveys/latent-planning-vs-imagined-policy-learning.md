@@ -21,7 +21,7 @@ Verified local sources:
 
 Lecture 7 links single-step state-space models ($T = 0$) to Variational Autoencoders, or VAEs. A VAE trains an encoder $q_\phi(z \mid x)$ to map an image $x$ into a compact latent code $z$. A decoder then rebuilds $x$ from $z$. Training maximizes the evidence lower bound, or ELBO, using the reparameterization trick so gradients pass through sampling.
 
-Lecture 7 splits the regularization penalty into two terms: mutual information plus marginal mismatch, written $I_q(X; Z) + D_{\text{KL}}(q_\phi(z)\,\|\,p(z))$. That split exposes a rate-distortion trade-off between compressing the code and keeping image detail.
+Lecture 7 splits the regularization penalty into two terms: mutual information plus marginal mismatch, written $I_q(X; Z) + D_{\text{div}}(q_\phi(z)\,\|\,p(z))$. That split exposes a rate-distortion trade-off between compressing the code and keeping image detail.
 
 When the decoder is very expressive, it can rebuild images on its own while ignoring $z$ completely. That failure is called posterior collapse. The encoder outputs pure prior noise so the penalty drops to zero, leaving zero useful state inside $z$.
 
@@ -51,9 +51,9 @@ Re-observing reality resets accumulated prediction drift on every cycle. If a le
 
 ## Searching Thousands of Candidate Moves Live Is Too Slow to Catch a Falling Cup
 
-Gradient-based action search inside a nonlinear neural simulator often gets stuck in poor local minima. Lecture 9 also notes that averaging over stochastic transitions creates Jensen's inequality gaps in action gradients. Many latent world models therefore use derivative-free sampling planners.
+Gradient-based action search inside a nonlinear neural simulator often gets stuck in poor local minima. Lecture 9 also notes that averaging over random transitions creates Jensen's inequality gaps in action gradients. Many latent world models therefore use derivative-free sampling planners.
 
-The Cross-Entropy Method, or CEM, samples $N$ random action sequences. It rolls each sequence out over horizon $H$ across $M$ ensemble or stochastic draws. CEM ranks their returns, keeps the top $N_e$ elite sequences, and refits its sampling distribution for $I$ rounds.
+The Cross-Entropy Method, or CEM, samples $N$ random action sequences. It rolls each sequence out over horizon $H$ across $M$ ensemble or random draws. CEM ranks their returns, keeps the top $N_e$ elite sequences, and refits its sampling distribution for $I$ rounds.
 
 Model Predictive Path Integral control, or MPPI, similarly reweights sampled perturbations using exponential cost weights. Every single decision tick pays a compute bill of $I \times N \times M \times H$ world-model steps.
 

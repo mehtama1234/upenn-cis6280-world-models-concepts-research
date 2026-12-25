@@ -42,7 +42,7 @@ Each format faces a direct engineering trade-off. Fast rasterization renders nov
 
 Real rooms do not stay frozen while a robot acts. Lecture 15 extends static 3D maps into dynamic 4D formats that track how geometry changes over time.
 
-Common dynamic forms include persistent 3D point trajectories, dense 3D scene flow, and canonical deformation fields. Systems using these forms include D-NeRF, 4DGS, MoSE3, and Neural Jacobian Fields.
+Common dynamic forms include persistent 3D point trajectories, dense 3D scene flow, and canonical deformation fields. Systems using these forms include D-NeRF, 4DGS, MoSE3, and neural deformation-gradient fields.
 
 Even exact 4D surface motion leaves key physical properties hidden. Two identical-looking boxes can behave very differently when pushed because their interiors differ.
 
