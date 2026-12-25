@@ -1,6 +1,6 @@
 ---
 title: "Trying to Predict Every Moving Leaf in the Background Makes a Model Forget Where the Robot Arm Is"
-slug: "latent-world-models-and-jepa"
+slug: "latent-world-models-and-joint-embedding"
 review_status: "draft_awaiting_meaning_review"
 claims_allowed: false
 ---
@@ -14,7 +14,7 @@ Verified local sources:
 - `raw-material/extracted/lecture-08-latent-world-models.txt`
 - `raw-material/extracted/lecture-09-planning-control-world-models.txt`
 - `raw-material/extracted/lecture-10-policy-value-world-models.txt`
-- `raw-material/resources/fetched/v-jepa-2-meta-ai.txt`
+- `raw-material/resources/fetched/` (Meta AI video joint-embedding technical note)
 - `raw-material/resources/fetched/dino-wm-world-models-on-pre-trained-visual-features-zhou-et-.txt`
 - `raw-material/resources/fetched/dreamerv3-hafner-et-al.txt`
 - `data/exports/lab-verification-results.json` (`lab01_latent_jepa`)
@@ -33,7 +33,7 @@ It captures `2` of the `2` controllable dimensions and cuts planning error to `0
 
 ## Without Anti-Collapse Rules, a Compact Predictor Cheats by Outputting a Constant Vector
 
-A Joint-Embedding Predictive Architecture, or JEPA, drops the pixel decoder completely. Lecture 6 traces Yann LeCun's JEPA design alongside DINO, BYOL, I-JEPA, V-JEPA, V-JEPA 2.1, and LeWorldModel. An encoder maps a current frame and a future target frame into compact vectors. A predictor then forecasts the future vector from the current vector.
+A joint-embedding predictive design drops the pixel decoder completely. Lecture 6 traces Yann LeCun's joint-embedding design alongside DINO, BYOL, image and video joint-embedding predictors, and LeWorldModel. An encoder maps a current frame and a future target frame into compact vectors. A predictor then forecasts the future vector from the current vector.
 
 That setup admits a trivial shortcut. If the encoder outputs the exact same constant vector for every image, the predictor hits zero error immediately. The network satisfies the loss while carrying zero information about the world.
 
@@ -45,7 +45,7 @@ That projection check costs $O(BMK)$ compute instead of the quadratic $O(BM^2)$ 
 
 ## Action-Predictive Compact States Let a Robot Plan Without Ever Painting Video Frames
 
-Once an encoder preserves task-relevant features, planning no longer needs synthetic video frames. Action-conditioned models such as V-JEPA 2-AC, DINO-WM, and LeWorldModel feed the robot action vector directly into the latent predictor. DINO-WM trains its transition model on frozen DINOv2 spatial patch features instead of learning an encoder from scratch.
+Once an encoder preserves task-relevant features, planning no longer needs synthetic video frames. Action-conditioned models such as action-conditioned video joint-embedding predictors, DINO-WM, and LeWorldModel feed the robot action vector directly into the latent predictor. DINO-WM trains its transition model on frozen DINOv2 spatial patch features instead of learning an encoder from scratch.
 
 Freezing pretrained visual patches directly addresses sample scarcity in robotics. Robot action logs are slow and costly to gather. General visual features can be learned once from broad image sets.
 
@@ -53,13 +53,13 @@ At decision time, the planner rolls out candidate action sequences inside the co
 
 Skipping pixel decoding saves compute and removes background noise at every planning step. However, frozen encoders carry a clear failure boundary. If a task depends on fine force cues or tiny contact edges dropped by the frozen encoder, latent planning cannot see them.
 
-## Splitting State Into Deterministic Memory and Stochastic Jumps Tracks Both History and Surprise
+## Splitting State Into Deterministic Memory and Random Jumps Tracks Both History and Surprise
 
 Single-frame encoders fail when objects pass behind barriers or sensors drop frames. Lecture 8 studies Recurrent State-Space Models, or RSSMs, used in PlaNet and Dreamer V1 through V4. An RSSM splits its hidden state into two linked pieces.
 
-The first piece is a deterministic recurrent memory $h_t$. It carries smooth history forward across many steps without losing older context. The second piece is a stochastic latent variable $u_t$.
+The first piece is a deterministic recurrent memory $h_t$. It carries smooth history forward across many steps without losing older context. The second piece is a random latent variable $u_t$.
 
-That stochastic piece captures real uncertainty when more than one future outcome remains possible. During training on recorded data, a posterior encoder updates $u_t$ using the actual new image.
+That random piece captures real uncertainty when more than one future outcome remains possible. During training on recorded data, a posterior encoder updates $u_t$ using the actual new image.
 
 During imagined rollouts, no new image exists. A prior network instead predicts $u_t$ using only $h_t$ and the chosen action. Training pushes the prior to stay close to the posterior. This split addresses partial observability while still allowing multi-step lookahead.
 
@@ -73,7 +73,7 @@ This compounding drift reflects a feedback limit. Without real sensor correction
 
 ## Live Search Over Latent Rollouts Hits a Compute Wall That Compiled Policies Bypass
 
-Lecture 9 explains how online sampling planners search in latent space. The Cross-Entropy Method, or CEM, samples $N$ candidate action sequences at every tick. It simulates each sequence over horizon $H$ across $M$ stochastic draws.
+Lecture 9 explains how online sampling planners search in latent space. The Cross-Entropy Method, or CEM, samples $N$ candidate action sequences at every tick. It simulates each sequence over horizon $H$ across $M$ random draws.
 
 CEM then refits its search distribution to the top $N_e$ elites for $I$ rounds. Every decision tick pays $I \times N \times M \times H$ rollout steps. In LeWorldModel, CEM uses $N = 300$, $N_e = 30$, $H = 5$, and `30` rounds. That costs `45,000` rollout steps per tick when $M = 1$.
 
@@ -85,6 +85,6 @@ In the Lecture 10 worked example, horizon $H = 2$ and discount $\gamma = 0.9$. P
 
 Local lecture sources verify large proxy savings and anti-collapse gains on PushT, Reacher, Atari, and Minecraft in DreamerV3. They do not establish that latent predictors alone can replace visual simulators everywhere.
 
-Because a JEPA or RSSM never renders full images during planning, human reviewers cannot inspect what the model expects next. Attaching a separate decoder restores visual previews. Yet that decoder may not faithfully reflect what the planner uses internally.
+Because a joint-embedding predictor or RSSM never renders full images during planning, human reviewers cannot inspect what the model expects next. Attaching a separate decoder restores visual previews. Yet that decoder may not faithfully reflect what the planner uses internally.
 
 Any contact edge or rare hazard discarded by the encoder also stays invisible to the predictor. Latent world models therefore trade human-readable pixels for compact, controllable state dynamics.

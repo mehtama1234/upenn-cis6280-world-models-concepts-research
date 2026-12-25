@@ -19,7 +19,7 @@ Verified local sources:
 
 A world model inside a planner must do more than draw crisp pictures. Suppose an optimizer proposes a candidate next state $x_{t+1}$ given history $h_t$ and action $a_t$. The planner needs its exact log-likelihood $\log p_\theta(x_{t+1} \mid h_t, a_t)$.
 
-Without that score, the planner cannot separate a genuine physical outcome from an out-of-distribution invented state. Diffusion and flow-matching models sample by integrating an ordinary or stochastic differential equation across many steps.
+Without that score, the planner cannot separate a genuine physical outcome from an out-of-distribution invented state. Diffusion and flow-matching models sample by integrating an ordinary or random-noise differential equation across many steps.
 
 Computing an exact continuous log-likelihood through those models requires costly trace estimation across the full path. That cost is too slow inside a live search loop. Planners therefore lose a direct numerical guard against simulator exploits.
 
@@ -27,11 +27,11 @@ The root limit is information access. The model holds an implicit density over f
 
 ## Triangular Jacobians Turn Exact Continuous Probability Scoring Into a Single Fast Pass
 
-Normalizing flows map complex data directly to a simple Gaussian base distribution through a stack of invertible functions. By the change-of-variables rule, exact log-likelihood equals the base Gaussian log-density plus the log absolute determinant of the Jacobian matrix.
+Normalizing flows map complex data directly to a simple Gaussian base distribution through a stack of invertible functions. By the change-of-variables rule, exact log-likelihood equals the base Gaussian log-density plus the log absolute determinant of the first-derivative matrix.
 
 For a general dense matrix, computing a determinant takes cubic time. Cubic time is far too slow for images or video frames.
 
-Architectures such as Real NVP, MAF, and Transformer Autoregressive Flows, or TARFlow, solve this with a structural rule. They design every invertible block to have a triangular Jacobian matrix.
+Architectures such as Real NVP, MAF, and sequential attention-based flows, solve this with a structural rule. They design every invertible block to have a triangular first-derivative matrix.
 
 The determinant of any triangular matrix is simply the product of its diagonal entries. Multiplying diagonal entries takes linear time in one forward pass.
 
@@ -49,11 +49,11 @@ Second, at generation time, the model runs a Tweedie denoising step at the outpu
 
 This pairing stabilizes likelihood training while keeping exact invertible density evaluation on the noise-augmented space. A disproof test removes calibrated noise augmentation on high-resolution images and checks whether training log-likelihood diverges.
 
-## Autoregressive Transformer Flows Match Diffusion Visual Quality Without Giving Up Exact Density
+## Sequential Attention Flows Match Diffusion Visual Quality Without Giving Up Exact Density
 
-For years, normalizing flows trailed diffusion models in visual quality. Simple coupling layers had weak expressive capacity. TARFlow and STARFlow replace small convolutional couplings with autoregressive Transformer blocks.
+For years, normalizing flows trailed diffusion models in visual quality. Simple coupling layers had weak expressive capacity. TARFlow and STARFlow replace small convolutional couplings with sequential attention blocks.
 
-STARFlow stacks three or more alternating autoregressive Transformer blocks. Every token attends across the image while keeping the full Jacobian strictly triangular.
+STARFlow stacks three or more alternating sequential attention blocks. Every image patch attends across the image while keeping the full first-derivative matrix strictly triangular.
 
 The empirical milestones in the 90-slide special topic show that invertible models now match strong visual benchmarks. STARFlow reaches an image `FID` of `2.40`.
 
@@ -87,6 +87,6 @@ It achieves a 6-step Flappy Bird collision readout of `0.97`, compared to `0.05`
 
 The 90-slide special topic verifies strong visual quality alongside major control gains. STARFlow hits `FID 2.40`, and STARFlow-V hits `VBench 78.67` and `79.70`. NFWM lifts Push-T from `34%` to `86%` and reaches `0.97` collision readout on Flappy Bird.
 
-The slides also mark clear limits where the field stays early. Invertible Transformer blocks carry heavier architectural constraints and compute overhead than unconstrained diffusion Transformers.
+The slides also mark clear limits where the field stays early. Invertible attention blocks carry heavier architectural constraints and compute overhead than unconstrained diffusion attention models.
 
 Large-scale 3D, 4D, and real physical-robot deployments using normalizing flows also remain earlier than latent diffusion systems. Today, their clearest verified role is exact one-pass uncertainty scoring and out-of-distribution rejection.

@@ -7,10 +7,10 @@
 **Why do world models that look sharpest on single video frames often fail hardest when an agent uses them to act in the physical world, and how do eight core mechanisms close the gap between passive rendering and real-time control?**
 
 ## 1. Executive Thesis: The Three-Axis Fault Line
-Across 19 lectures, a 90-slide special topic, and 35 syllabus resources in CIS 6280, world modeling splits along three competing axes:
+Across UPenn CIS 6280, physical world modeling splits along three competing axes:
 1. **Visual Realism (Renderers such as Genie):** Abundant 2D internet video produces crisp frames, yet lacks 3D object permanence and physical conservation.
 2. **Spatial and Physical Persistence (Simulators such as Marble, GAIA-4, PointWorld, AIDO Cell Simulator):** Persistent 3D coordinates and physical laws preserve geometry across viewpoints, yet face acute 3D and scientific data scarcity.
-3. **Closed-Loop Control Speed (Planners and Latent Control Models such as DreamerV3, DayDreamer, V-JEPA 2, DINO-WM, Fast-WAM):** Compact state representations enable millisecond decisions, yet risk discarding small contact edges or exploiting simulator blind spots.
+3. **Closed-Loop Control Speed (Planners and Latent Control Models such as DreamerV3, DayDreamer, latent video predictors, DINO-WM, Fast-WAM):** Compact state representations enable millisecond decisions, yet risk discarding small contact edges or exploiting simulator blind spots.
 
 No single system in the syllabus solves all three axes at once. Every architectural advance in the course removes a specific bottleneck—information loss, feedback delay, waiting time, or proxy mismatch—measured directly in our eight deterministic verification labs.
 
@@ -19,8 +19,8 @@ No single system in the syllabus solves all three axes at once. Every architectu
 ### 2.1 Closed-Loop Belief Filtering vs. Open-Loop Rollouts (`lab05_kalman_belief_filter`)
 Physical agents face partial camera views, irreversible contact, and `50–100 ms` loop delays (Lectures 1–4). Open-loop physics rollouts drift rapidly when parameters or contact modes shift. Exact Linear-Gaussian State-Space Model (LGSSM) belief filtering recovers hidden velocity from position-only measurements ($P_{vp}^- = 1 \implies K_1 = [3/4, 1/4]^T$). In `lab05_kalman_belief_filter`, closed-loop Kalman filtering cuts position RMSE to `0.2208`, compared to `0.4507` for raw noisy sensing and `3.3985` for open-loop rollout.
 
-### 2.2 Latent Prediction (JEPA) vs. Pixel Reconstruction (`lab01_latent_jepa`)
-Raw pixel squared error weights large high-variance backgrounds up to **90x** more heavily than small contact boundaries in tasks such as PushT (Lecture 6). Joint-Embedding Predictive Architectures (JEPA, DINO, VICReg, SIGReg/LeJEPA) predict compact representations instead of pixels while guarding against constant-output collapse. In `lab01_latent_jepa`, under `18.61x` distractor variance, pixel reconstruction captures `0/2` controllable dimensions (`MSE = 1.0`), while action-conditioned latent prediction captures `2/2` (`MSE = 0.0001`).
+### 2.2 Latent Prediction vs. Pixel Reconstruction (`lab01_latent_jepa`)
+Raw pixel squared error weights large high-variance backgrounds up to **90x** more heavily than small contact boundaries in tasks such as PushT (Lecture 6). Joint-embedding predictive architectures (DINO, VICReg, SIGReg) predict compact representations instead of pixels while guarding against constant-output collapse. In `lab01_latent_jepa`, under `18.61x` distractor variance, pixel reconstruction captures `0/2` controllable dimensions (`MSE = 1.0`), while action-conditioned latent prediction captures `2/2` (`MSE = 0.0001`).
 
 ### 2.3 Amortized Imagined Policy Learning vs. Online Latent Search (`lab06_horizon_myopia_dreamer`)
 Online sampling planners such as Cross-Entropy Method (CEM) and MPPI pay $I \times N \times M \times H$ world-model rollouts at every control tick (`45,000` rollout steps per tick in `lab06_horizon_myopia_dreamer`), while short horizons miss delayed rewards (Lectures 7, 9, 10). Dreamer escapes both walls by training actor and critic networks inside imagined RSSM trajectories with terminal tail-value bootstrapping $V_\psi(x_H)$. In `lab06_horizon_myopia_dreamer` ($H=2, \gamma=0.9$), short-horizon search without a tail value picks myopic Plan A (`5.0` vs. `0.0`); adding $V_\psi(x_H)$ flips the choice to Plan B (`8.1` vs. `5.0`) while cutting test-time search from `45,000` steps to `1`.

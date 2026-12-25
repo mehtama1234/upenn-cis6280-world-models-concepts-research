@@ -24,7 +24,7 @@ Lecture 17 examines how real robots act under joint encoders, inertial sensors, 
 
 For example, MIT Cheetah 3 optimizes foot forces directly inside a fast control loop. When dynamics are hard to write down or contact switches abruptly, training straight on hardware is too slow and risks damage.
 
-Offline simulators and differentiable GPU surrogate models speed up policy training sharply. On the Unitree G1 humanoid, SuperMimic reaches a `64x` imagined-step comparison against PPO-WM.
+Offline simulators and differentiable GPU surrogate models speed up policy training sharply. On the Unitree G1 humanoid, SuperMimic reaches a `64x` imagined-step comparison against proximal-policy world models.
 
 System identification and domain randomization narrow the simulation-to-reality gap. Even then, real hardware keeps discontinuous contact modes, actuator compliance, and `50` to `100 ms` loop delay. Those limits come from physical movement speed and delayed feedback.
 

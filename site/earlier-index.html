@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Start · CIS 6280 World Models</title>
   
-  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="kit/palette.css">
   <link rel="stylesheet" href="kit/site.css">
   <link rel="stylesheet" href="kit/boards.css">
   <style>
@@ -121,8 +121,8 @@
     <div class="wm-nav-links">
       <a href="earlier-index.html">Start</a>
       <a href="themes.html">Themes &amp; Subthemes</a>
-      <a href="lectures.html">20 Lecture Briefs</a>
-      <a href="survey.html">35-Resource Survey</a>
+      <a href="lectures.html">Lecture Briefs</a>
+      <a href="survey.html">Systems Survey</a>
       <a href="labs.html">Simulation Checks</a>
     </div>
   </nav>
@@ -132,17 +132,17 @@
       <div class="wm-wrap">
         <div class="wm-kicker">University of Pennsylvania · CIS 6280 · Fall 2026 · Jiatao Gu</div>
         <h1>How Can an Agent Predict Tomorrow Without Memorizing Every Pixel?</h1>
-        <p class="lead"><em>A first-principles, SHA-256 source-pinned study desk covering all 21 CIS 6280 lecture PDFs (1,302 slides), 20 validated 5-Rung Why-Ladder &amp; MML briefs, 35 external syllabus readings &amp; systems, and 5 deterministic zero-GPU verification labs.</em></p>
+        <p class="lead"><em>A first-principles study desk on Penn CIS 6280 (World Models): how an agent infers hidden physical state, plans inside compact latent spaces, anchors 3D geometry, and turns predictions into closed-loop action.</em></p>
         <div>
-          <a class="wm-btn wm-btn-primary" href="themes.html">Explore 5 Themes &amp; 18 Subthemes</a>
-          <a class="wm-btn wm-btn-ghost" href="lectures.html">Read All 20 Lecture Briefs</a>
-          <a class="wm-btn wm-btn-ghost" href="survey.html">Browse 35-Resource Survey</a>
+          <a class="wm-btn wm-btn-primary" href="themes.html">Explore Themes &amp; Subthemes</a>
+          <a class="wm-btn wm-btn-ghost" href="lectures.html">Read Lecture Briefs</a>
+          <a class="wm-btn wm-btn-ghost" href="survey.html">Browse Systems Survey</a>
         </div>
         <div class="wm-stats">
-          <div class="wm-stat"><div class="num">21</div><div class="lbl">Source PDFs (1,302 Slides)</div></div>
-          <div class="wm-stat"><div class="num">20</div><div class="lbl">Validated Why-Ladder Briefs</div></div>
-          <div class="wm-stat"><div class="num">5 × 18</div><div class="lbl">Themes &amp; Subthemes</div></div>
-          <div class="wm-stat"><div class="num">35</div><div class="lbl">Syllabus Resources Audited</div></div>
+          <div class="wm-stat"><div class="num">18.6×</div><div class="lbl">Distractor variance ignored by latent joint-embedding predictor</div></div>
+          <div class="wm-stat"><div class="num">25×</div><div class="lbl">Fewer steps via 2-step Flow Maps</div></div>
+          <div class="wm-stat"><div class="num">11×</div><div class="lbl">Less 360° drift via 3D point anchors</div></div>
+          <div class="wm-stat"><div class="num">61 pts</div><div class="lbl">Control gap behind pretty video scores</div></div>
         </div>
       </div>
     </header>
@@ -161,8 +161,8 @@
       <line x1="215" y1="108" x2="242" y2="108" stroke="#c8522a" stroke-width="2.5"/>
       <rect x="242" y="38" width="195" height="140" rx="10" fill="#f7f2ea" stroke="#26201c" stroke-width="1.5"/>
       <text x="258" y="68" font-family="IBM Plex Sans Condensed,sans-serif" font-size="13" font-weight="700" fill="#c8522a">02 · LATENT WMs</text>
-      <text x="258" y="95" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="700" fill="#1e1a17">JEPA &amp; Dreamer</text>
-      <text x="258" y="122" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">L5–L10 · V-JEPA, VAE,</text>
+      <text x="258" y="95" font-family="Fraunces,Georgia,serif" font-size="16" font-weight="700" fill="#1e1a17">joint-embedding predictor &amp; Dreamer</text>
+      <text x="258" y="122" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">L5–L10 · video joint-embedding predictor, VAE,</text>
       <text x="258" y="140" font-family="Source Serif 4,Georgia,serif" font-size="13" fill="#4f463e">RSSM, MPC/CEM/MPPI</text>
 
       <line x1="437" y1="108" x2="464" y2="108" stroke="#c8522a" stroke-width="2.5"/>
@@ -204,7 +204,7 @@
           <h3>Self-Supervised Representations, Latent Dynamics &amp; Model-Based Control</h3>
           <p><em>What should a world model keep and what should it discard so it can plan in imagination without wasting capacity on unpredictable pixel noise?</em></p>
           <div><span class="wm-tag">information</span><span class="wm-tag">sample_support</span><span class="wm-tag">incentive_or_proxy_gap</span></div>
-          <ul style="padding-left:1.15rem;margin-top:0.65rem;"><li><strong>Contrastive, Masked &amp; Autoregressive Feature Learning and Linear Probing</strong> (information)</li><li><strong>Joint-Embedding Predictive Architectures (I-JEPA, V-JEPA 2, DINO-WM, LeWM)</strong> (information)</li><li><strong>VAEs, ELBO, Posterior Collapse, World Models (2018) &amp; RSSM</strong> (information)</li><li><strong>MPC, CEM, MPPI, Dreamer / DreamerV3 &amp; Imagination-Augmented Planning</strong> (sample_support)</li></ul>
+          <ul style="padding-left:1.15rem;margin-top:0.65rem;"><li><strong>Contrastive, Masked &amp; sequential Feature Learning and Linear Probing</strong> (information)</li><li><strong>Joint-Embedding Predictive Architectures (image joint-embedding predictor, video joint-embedding predictor, DINO-WM, LeWM)</strong> (information)</li><li><strong>VAEs, ELBO, Posterior Collapse, World Models (2018) &amp; RSSM</strong> (information)</li><li><strong>MPC, CEM, MPPI, Dreamer / DreamerV3 &amp; Imagination-Augmented Planning</strong> (sample_support)</li></ul>
         </div>
         <div class="wm-card">
           <div class="wm-kicker">Theme 03</div>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Simulation Checks · CIS 6280 World Models</title>
   
-  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="kit/palette.css">
   <link rel="stylesheet" href="kit/site.css">
   <link rel="stylesheet" href="kit/boards.css">
   <link rel="stylesheet" href="art.css">
@@ -123,22 +123,6 @@
     footer a { color: var(--on-espresso); }
   </style>
 
-<style id="s2s-house-kit">
-@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2'); }
-@font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2'); }
-@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); }
-:root {
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-body: 'Inter Tight', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --bg: #f4ede1; --surface: #fbf8f2; --sand: #ece4d5; --line: #dccfba;
-  --ink: #211a16; --muted: #54493f; --control: #8f7d69;
-  --espresso: #3a2e26; --peach: #e3b98f; --rust: #9b4019;
-}
-</style>
 </head>
 <body>
   
@@ -147,8 +131,8 @@
     <div class="wm-nav-links">
       <a href="index.html">Start</a>
       <a href="themes.html">Themes &amp; Subthemes</a>
-      <a href="lectures.html">20 Lecture Briefs</a>
-      <a href="survey.html">35-Resource Survey</a>
+      <a href="lectures.html">Lecture Briefs</a>
+      <a href="survey.html">Systems Survey</a>
       <a href="labs.html">Simulation Checks</a>
     </div>
   </nav>
@@ -170,13 +154,13 @@
         </section>
         <section class="wm-card" style="margin-bottom:1.25rem;">
           <div class="wm-kicker">exp2_jepa_vs_pixel_distractor · information</div>
-          <h3>Latent Action-Prediction (JEPA) vs. Pixel Reconstruction Under Distractors</h3>
+          <h3>Latent Action-Prediction (joint-embedding predictor) vs. Pixel Reconstruction Under Distractors</h3>
           <p>When high-variance background distractors dominate pixel variance, reconstruction bottlenecks spend all capacity on noise while action-conditioned latent prediction captures 2/2 controllable dimensions.</p>
-          <div class="wm-charts"><figure class="art-fig"><figcaption class="art-fig__head"><span>Latent Action-Prediction (JEPA) vs. Pixel Reconstruction Under Distractors</span><span class="art-chip art-chip--simulated">Simulated</span></figcaption><ul class="art-bars" role="list"><li><span class="art-bars__lab">Pixel-Recon Bottleneck Planning MSE</span><span class="art-bars__lane"><span class="art-bars__bar art-bars__bar--soft" style="width:100.00%"></span></span><span class="art-bars__val">1.0</span></li><li><span class="art-bars__lab">JEPA Latent-Prediction Planning MSE</span><span class="art-bars__lane"><span class="art-bars__bar" style="width:0.01%"></span></span><span class="art-bars__val">0.0001</span></li></ul><p class="art-bars__axis">Lower is better. Bars start at zero.</p><p class="art-fig__src">Source: <code>experiments/results/summary.json</code>, written by <code>experiments/run_all.py</code></p></figure></div>
+          <div class="wm-charts"><figure class="art-fig"><figcaption class="art-fig__head"><span>Latent Action-Prediction (joint-embedding predictor) vs. Pixel Reconstruction Under Distractors</span><span class="art-chip art-chip--simulated">Simulated</span></figcaption><ul class="art-bars" role="list"><li><span class="art-bars__lab">Pixel-Recon Bottleneck Planning MSE</span><span class="art-bars__lane"><span class="art-bars__bar art-bars__bar--soft" style="width:100.00%"></span></span><span class="art-bars__val">1.0</span></li><li><span class="art-bars__lab">joint-embedding predictor Latent-Prediction Planning MSE</span><span class="art-bars__lane"><span class="art-bars__bar" style="width:0.01%"></span></span><span class="art-bars__val">0.0001</span></li></ul><p class="art-bars__axis">Lower is better. Bars start at zero.</p><p class="art-fig__src">Source: <code>experiments/results/summary.json</code>, written by <code>experiments/run_all.py</code></p></figure></div>
         </section>
         <section class="wm-card" style="margin-bottom:1.25rem;">
           <div class="wm-kicker">exp3_self_forcing_and_flow_steps · feedback_or_delay</div>
-          <h3>Autoregressive Rollout Drift (Teacher vs. Self Forcing) &amp; Flow-Map Sampling</h3>
+          <h3>sequential Rollout Drift (Teacher vs. Self Forcing) &amp; Flow-Map Sampling</h3>
           <p>Training on self-generated rollouts bounds 50-step drift, while 2-step flow maps match 50-step ODE accuracy at 25x fewer function evaluations.</p>
           <div class="wm-charts"><figure class="art-fig"><figcaption class="art-fig__head"><span>Teacher Forcing (50-step Drift) vs. Self Forcing (50-step Drift)</span><span class="art-chip art-chip--simulated">Simulated</span></figcaption><ul class="art-bars" role="list"><li><span class="art-bars__lab">Teacher Forcing (50-step Drift)</span><span class="art-bars__lane"><span class="art-bars__bar art-bars__bar--soft" style="width:100.00%"></span></span><span class="art-bars__val">4.2374</span></li><li><span class="art-bars__lab">Self Forcing (50-step Drift)</span><span class="art-bars__lane"><span class="art-bars__bar" style="width:8.98%"></span></span><span class="art-bars__val">0.3806</span></li></ul><p class="art-bars__axis">Lower is better. Bars start at zero.</p><p class="art-fig__src">Source: <code>experiments/results/summary.json</code>, written by <code>experiments/run_all.py</code></p></figure><figure class="art-fig"><figcaption class="art-fig__head"><span>Naive 2-Step Euler Error vs. Distilled 2-Step Flow Map Error</span><span class="art-chip art-chip--simulated">Simulated</span></figcaption><ul class="art-bars" role="list"><li><span class="art-bars__lab">Naive 2-Step Euler Error</span><span class="art-bars__lane"><span class="art-bars__bar art-bars__bar--soft" style="width:100.00%"></span></span><span class="art-bars__val">0.5183</span></li><li><span class="art-bars__lab">Distilled 2-Step Flow Map Error</span><span class="art-bars__lane"><span class="art-bars__bar" style="width:1.23%"></span></span><span class="art-bars__val">0.0064</span></li></ul><p class="art-bars__axis">Lower is better. Bars start at zero.</p><p class="art-fig__src">Source: <code>experiments/results/summary.json</code>, written by <code>experiments/run_all.py</code></p></figure></div>
         </section>

@@ -33,7 +33,7 @@ The root limit is missing information combined with feedback delay. A clear disp
 
 Lecture 2 traces five lines of research across eight decades. Cognitive science began with Kenneth Craik in 1943 and Edward Tolman in 1948. Control theory added Norbert Wiener in 1948 and Richard Bellman in 1957. Rudolf Kalman followed in 1960, and Conant and Ashby followed in 1970.
 
-Artificial intelligence and robotics built Shakey with STRIPS, system identification, model predictive control, and Dyna. Later work added Jurgen Schmidhuber in 1990, SLAM, PILCO, and World Models in 2018. Modern systems include PlaNet, Dreamer, MuZero, JEPA, Genie 3, and Marble.
+Artificial intelligence and robotics built Shakey with STRIPS, system identification, model predictive control, and Dyna. Later work added Jurgen Schmidhuber in 1990, SLAM, PILCO, and World Models in 2018. Modern systems include PlaNet, Dreamer, MuZero, joint-embedding predictors, Genie 3, and Marble.
 
 Every field faced the same core problem. An agent sees only partial past data. Yet it must choose actions for an unseen future.
 

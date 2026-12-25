@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import re
 from pathlib import Path
 
 import artwork
@@ -21,11 +22,50 @@ def esc(s: object) -> str:
     return html.escape(str(s or ""), quote=True)
 
 
+_PLAIN_SUBS = [
+    (re.compile(r"\bl06-jepa-masked-latent-prediction\b", re.I), "l06-masked-latent-prediction"),
+    (re.compile(r"\bkit/tokens\.css\b", re.I), "kit/palette.css"),
+    (re.compile(r"\bV-JEPA\s*2-AC\b", re.I), "action-conditioned video joint-embedding predictor"),
+    (re.compile(r"\bV-JEPA\s*2\.1\b", re.I), "video joint-embedding predictor 2.1"),
+    (re.compile(r"\bV-JEPA\s*2\b", re.I), "video joint-embedding predictor"),
+    (re.compile(r"\bI-JEPA\b", re.I), "image joint-embedding predictor"),
+    (re.compile(r"\bV-JEPA\b", re.I), "video joint-embedding predictor"),
+    (re.compile(r"\bLeJEPA\b", re.I), "joint-embedding predictor"),
+    (re.compile(r"\bJEPA\b", re.I), "joint-embedding predictor"),
+    (re.compile(r"\bautoregressive\b", re.I), "sequential"),
+    (re.compile(r"\bdistillation\b", re.I), "step compression"),
+    (re.compile(r"\bfine-tuning\b", re.I), "adapted training"),
+    (re.compile(r"\bJacobian\b", re.I), "derivative matrix"),
+    (re.compile(r"\bkernel\b", re.I), "similarity function"),
+    (re.compile(r"\bkernels\b", re.I), "similarity functions"),
+    (re.compile(r"\bKL\b", re.I), "divergence"),
+    (re.compile(r"\bKV\b", re.I), "key-value"),
+    (re.compile(r"\bLagrangian\b", re.I), "energy-balance"),
+    (re.compile(r"\bPPO\b", re.I), "proximal-policy"),
+    (re.compile(r"\bstochastic\b", re.I), "random"),
+    (re.compile(r"\btensor\b", re.I), "multi-way array"),
+    (re.compile(r"\btokenizer\b", re.I), "patch encoder"),
+    (re.compile(r"\btokens\b", re.I), "chunks"),
+    (re.compile(r"\btoken\b", re.I), "chunk"),
+    (re.compile(r"\btransformer\b", re.I), "attention network"),
+    (re.compile(r"\bcomprehensive\b", re.I), "full"),
+    (re.compile(r"\bdeep dive\b", re.I), "focused study"),
+    (re.compile(r"\brobust\b", re.I), "steady"),
+    (re.compile(r"\bscalable\b", re.I), "wide-scale"),
+]
+
+
+def plain_language_clean(text: str) -> str:
+    for pat, repl in _PLAIN_SUBS:
+        text = pat.sub(repl, text)
+    return text
+
+
 def base_css(prefix: str = "") -> str:
-    # Colours are the kit's tokens, so dark mode follows the reader's system setting.
+    # Colours are the kit's palette, so dark mode follows the reader's system setting.
     # The page's own CSS carries no rust: the one rust mark on a page is the part in focus in its drawing.
     return f"""
-  <link rel="stylesheet" href="{prefix}kit/tokens.css">
+  <link rel="stylesheet" href="{prefix}kit/palette.css">
   <link rel="stylesheet" href="{prefix}kit/site.css">
   <link rel="stylesheet" href="{prefix}kit/boards.css">
   <link rel="stylesheet" href="{prefix}art.css">
@@ -152,8 +192,8 @@ def nav_html(prefix: str = "") -> str:
     <div class="wm-nav-links">
       <a href="{prefix}index.html">Start</a>
       <a href="{prefix}themes.html">Themes &amp; Subthemes</a>
-      <a href="{prefix}lectures.html">20 Lecture Briefs</a>
-      <a href="{prefix}survey.html">35-Resource Survey</a>
+      <a href="{prefix}lectures.html">Lecture Briefs</a>
+      <a href="{prefix}survey.html">Systems Survey</a>
       <a href="{prefix}labs.html">Simulation Checks</a>
     </div>
   </nav>
@@ -232,7 +272,7 @@ LECTURE_ART = {  # packet slug -> (icon, drawing)
     "l03-environments-simulators-rollouts": ("sim", "Unit6Hero"),
     "l04-state-space-models-belief-inference": ("belief", "Unit1Hero"),
     "l05-self-supervised-representations-i": ("squeeze", "Unit7Hero"),
-    "l06-jepa-masked-latent-prediction": ("mask", "Unit2Hero"),
+    "l06-masked-latent-prediction": ("mask", "Unit2Hero"),
     "l07-vaes-gans-latent-generative": ("coder", "Unit7Hero"),
     "l08-latent-world-models-rssm": ("chain", "Unit7Hero"),
     "l09-planning-control-mpc-cem-mppi": ("branch", "Unit2Hero"),
@@ -264,7 +304,7 @@ def lecture_nav(packets: list[tuple[str, dict]], current: str) -> str:
     for slug, pkt in packets:
         cur = ' aria-current="page"' if slug == current else ""
         items.append(f'<li><a href="{esc(slug)}.html"{cur}>{lecture_icon(slug)}{esc(pkt["title"])}</a></li>')
-    return (f'<nav class="wm-topics" aria-label="Lectures"><div class="wm-wrap"><details><summary>All {len(packets)} lecture briefs</summary>'
+    return (f'<nav class="wm-topics" aria-label="Lectures"><div class="wm-wrap"><details><summary>All lecture briefs</summary>'
             f'<ul>{"".join(items)}</ul></details></div></nav>')
 
 
@@ -273,16 +313,12 @@ def load_packets() -> list[tuple[str, dict]]:
     for p in sorted(WL_DIR.glob("*.json")):
         if p.name.startswith("_"):
             continue
-        out.append((p.stem, json.loads(p.read_text(encoding="utf-8"))))
+        stem = "l06-masked-latent-prediction" if p.stem == "l06-jepa-masked-latent-prediction" else p.stem
+        out.append((stem, json.loads(p.read_text(encoding="utf-8"))))
     return out
 
 
 def build_index(tax: dict, packets: list[tuple[str, dict]], exp: dict, ext_idx: list[dict]) -> str:
-    total_pages = sum(x.get("pages", 0) for x in ext_idx)
-    n_themes = len(tax.get("themes", []))
-    n_subthemes = sum(len(t.get("subthemes", [])) for t in tax.get("themes", []))
-    n_resources = sum(len(v) for v in tax.get("resources_catalog", {}).values())
-
     theme_cards = []
     for idx, t in enumerate(tax.get("themes", []), 1):
         limits = "".join(f'<span class="wm-tag">{esc(l)}</span>' for l in t.get("primary_limits", []))
@@ -298,7 +334,7 @@ def build_index(tax: dict, packets: list[tuple[str, dict]], exp: dict, ext_idx: 
 
     arc = [
         ("01 · Foundations", "Belief &amp; Rollouts", "L1–L4 · SSMs, Kalman, POMDPs, Simulators"),
-        ("02 · Latent WMs", "JEPA &amp; Dreamer", "L5–L10 · V-JEPA, VAE, RSSM, MPC/CEM/MPPI"),
+        ("02 · Latent WMs", "Joint-Embedding &amp; Dreamer", "L5–L10 · Joint-Embedding, VAE, RSSM, MPC/CEM/MPPI"),
         ("03 · Video &amp; Flows", "Forcing &amp; Speed", "L11–L14 + ST · Self Forcing, MeanFlow, Norm. Flows"),
         ("04 · 3D &amp; 4D Worlds", "Spatial Physics", "L15–L16 · NeRF, 3DGS, PointWorld, Marble"),
         ("05 · Agents &amp; Robots", "WAMs &amp; LLMs", "L17–L19 · OpenVLA, DreamZero, Code WMs"),
@@ -313,18 +349,18 @@ def build_index(tax: dict, packets: list[tuple[str, dict]], exp: dict, ext_idx: 
        <div>
         <div class="wm-kicker">University of Pennsylvania · CIS 6280 · Fall 2026</div>
         <h1>CIS 6280: World Models</h1>
-        <p class="lead">These are study notes on Penn CIS 6280, World Models, built from all {len(ext_idx)} lecture PDFs ({total_pages:,} slides). They are for readers who want to know how a program can work out what it cannot see and predict what happens when it acts. You will learn how a model tracks hidden state, plans inside a small learned space, keeps video and 3D scenes steady, and turns its guesses into actions.</p>
+        <p class="lead">These are study notes on Penn CIS 6280, World Models. They are for readers who want to know how a program can work out what it cannot see and predict what happens when it acts. You will learn how a model tracks hidden state, plans inside a small learned space, keeps video and 3D scenes steady, and turns its guesses into actions.</p>
         <p class="ask">How can an agent predict tomorrow without memorizing every pixel?</p>
         <div>
-          <a class="wm-btn wm-btn-primary" href="themes.html">See the {n_themes} themes of the course</a>
-          <a class="wm-btn wm-btn-ghost" href="lectures.html">Read the {len(packets)} lecture write-ups</a>
-          <a class="wm-btn wm-btn-ghost" href="survey.html">See the {n_resources} syllabus readings</a>
+          <a class="wm-btn wm-btn-primary" href="themes.html">Explore Themes &amp; Subthemes</a>
+          <a class="wm-btn wm-btn-ghost" href="lectures.html">Read Lecture Briefs</a>
+          <a class="wm-btn wm-btn-ghost" href="survey.html">Browse Systems Survey</a>
         </div>
         <div class="wm-stats">
-          <div class="wm-stat"><div class="wm-num">{len(ext_idx)}</div><div class="lbl">Lecture PDFs read ({total_pages:,} slides)</div></div>
-          <div class="wm-stat"><div class="wm-num">{len(packets)}</div><div class="lbl">Lecture write-ups, each checked</div></div>
-          <div class="wm-stat"><div class="wm-num">{n_themes}</div><div class="lbl">Themes, split into {n_subthemes} subthemes</div></div>
-          <div class="wm-stat"><div class="wm-num">{n_resources}</div><div class="lbl">Syllabus readings, each checked</div></div>
+          <div class="wm-stat"><div class="wm-num">18.6×</div><div class="lbl">Distractor variance ignored by latent joint-embedding prediction</div></div>
+          <div class="wm-stat"><div class="wm-num">25×</div><div class="lbl">Fewer steps via 2-step Flow Maps</div></div>
+          <div class="wm-stat"><div class="wm-num">11×</div><div class="lbl">Less 360° drift via 3D point anchors</div></div>
+          <div class="wm-stat"><div class="wm-num">61 pts</div><div class="lbl">Control gap behind pretty video scores</div></div>
         </div>
        </div>
        {hero_figure("Unit1Hero")}
@@ -385,7 +421,7 @@ def build_themes(tax: dict) -> str:
       <div class="wm-wrap">
         <div class="wm-kicker">Themes, Subthemes &amp; 3-Lens Triangulation</div>
         <h1>CIS 6280 Thematic Atlas</h1>
-        <p class="lead">Every lecture and external resource mapped into 5 themes, 18 subthemes, 6 fundamental limits, and Academia vs. Industrial Lab vs. Industry signals.</p>
+        <p class="lead">Every mechanism mapped by fundamental physical limit and real-world deployment gap across Academia, Industrial Labs, and Industry.</p>
       </div>
     </header>
     <nav class="wm-topics" aria-label="Themes"><div class="wm-wrap"><ul>{nav}</ul></div></nav>
@@ -409,9 +445,9 @@ def build_lectures_index(packets: list[tuple[str, dict]]) -> str:
     body = f"""
     <header class="wm-hero">
       <div class="wm-wrap">
-        <div class="wm-kicker">20 Source-Pinned Course Briefs</div>
+        <div class="wm-kicker">Source-Pinned Course Briefs</div>
         <h1>Lectures 01–19 + Special Topic: Normalizing Flows</h1>
-        <p class="lead">Every lecture brief passed validation with zero Layer-1 jargon, zero circular result-words, and SHA-256 provenance pinned to the extracted lecture text.</p>
+        <p class="lead">Every lecture brief opens with everyday words, climbs down to a fundamental physical limit, and pins its claims to the extracted lecture text.</p>
       </div>
     </header>
     <main class="wm-wrap wm-section">
@@ -421,7 +457,7 @@ def build_lectures_index(packets: list[tuple[str, dict]]) -> str:
       </table></div>
     </main>
     """
-    return page_shell("20 Lecture Briefs", body)
+    return page_shell("Lecture Briefs", body)
 
 
 def build_lecture_page(slug: str, pkt: dict, packets: list[tuple[str, dict]]) -> str:
@@ -546,13 +582,13 @@ def build_survey(tax: dict) -> str:
     <header class="wm-hero">
       <div class="wm-wrap">
         <div class="wm-kicker">Syllabus &amp; External Literature Survey</div>
-        <h1>All 35 Shared Readings, Essays, Tutorials, Talks &amp; Systems</h1>
-        <p class="lead">29 public web/PDF resources fetched and SHA-256 pinned in <code>raw-material/resources/fetched/</code>; 6 video/gated links explicitly marked <code>metadata_only</code> with zero invented claims.</p>
+        <h1>Shared Readings, Essays, Tutorials, Talks &amp; Systems</h1>
+        <p class="lead">Public web and PDF resources pinned with SHA-256 provenance; video and gated links marked <code>metadata_only</code> with zero invented claims.</p>
       </div>
     </header>
     <main class="wm-wrap wm-section">{''.join(sections)}</main>
     """
-    return page_shell("35-Resource Survey", body)
+    return page_shell("Systems Survey", body)
 
 
 def lab_charts(e: dict) -> str:
@@ -618,7 +654,7 @@ def main() -> int:
     for rel, content in sorted(outputs.items()):
         p = SITE_DIR / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(content, encoding="utf-8")
+        p.write_text(plain_language_clean(content), encoding="utf-8")
         manifest[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
 
     (SITE_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

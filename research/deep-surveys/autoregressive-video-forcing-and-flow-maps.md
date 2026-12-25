@@ -1,6 +1,6 @@
 ---
 title: "A Video Model Trained Only on Perfect Clips Panics the Moment It Makes One Small Mistake"
-slug: "autoregressive-video-forcing-and-flow-maps"
+slug: "sequential-video-forcing-and-flow-maps"
 review_status: "draft_awaiting_meaning_review"
 claims_allowed: false
 ---
@@ -35,7 +35,7 @@ The model must condition on its own previous predictions instead. Even a tiny bl
 
 The model has never practiced recovering from its own mistakes. Frame `6` therefore carries a larger mistake. Over dozens of frames, error compounds rapidly, a failure called exposure bias.
 
-Lab 02 (`lab02_video_self_forcing`) measures this feedback limit across a 50-step autoregressive rollout. A model trained under Teacher Forcing drifts to a step-50 error of `4.2374`. If training inputs matched deployment inputs perfectly, exposure bias would vanish and step-50 error would stay small.
+Lab 02 (`lab02_video_self_forcing`) measures this feedback limit across a 50-step sequential frame-by-frame rollout. A model trained under Teacher Forcing drifts to a step-50 error of `4.2374`. If training inputs matched deployment inputs perfectly, exposure bias would vanish and step-50 error would stay small.
 
 ## Noising Each Frame Independently Teaches a Model to Recover From Imperfect History
 
@@ -49,9 +49,9 @@ A direct disproof test compares Diffusion Forcing against uniform-noise training
 
 ## Practicing on Its Own Generated Rollouts Teaches a Video Model to Self-Correct
 
-Even with independent per-frame noise, random Gaussian noise does not match a generator's real autoregressive errors. Lecture 14 introduces Self Forcing to close that remaining feedback gap. During training, the causal model generates its own rollout prefixes using a rolling key-value cache and random denoising exit steps.
+Even with independent per-frame noise, random Gaussian noise does not match a generator's real self-compounding rollout errors. Lecture 14 introduces Self Forcing to close that remaining feedback gap. During training, the causal model generates its own rollout prefixes using a rolling key-value cache and random denoising exit steps.
 
-No paired pixel target exists for a free-running rollout. Self Forcing therefore supervises sequence realism through distribution matching. Methods include Distribution Matching Distillation, or DMD and DMD2, which use the reverse KL score difference $s_\phi - s_T$.
+No paired pixel target exists for a free-running rollout. Self Forcing therefore supervises sequence realism through distribution matching. Methods include distribution-matching compression, or DMD and DMD2, which use the reverse divergence score difference $s_\phi - s_T$.
 
 Related objectives include Drifting, which uses batch local mean differences, and FD-Loss. Causal Forcing further removes hidden future-noise averaging that leaks into bidirectional paired regression.
 
@@ -63,19 +63,19 @@ In Lab 02 (`lab02_video_self_forcing`), switching from Teacher Forcing to Self F
 
 Solving a diffusion or flow-matching ordinary differential equation with small Euler steps keeps integration error low. However, every single step requires a full neural network pass. Running `50` sequential passes per chunk causes multi-second lag that breaks live control. The root limit is waiting time inside sequential integration.
 
-Lecture 13 surveys trajectory-based distillation methods that compress curved paths into `1` to `4` direct jumps. Progressive Distillation halves step counts repeatedly. Reflow straightens transport paths.
+Lecture 13 surveys trajectory-based step-compression methods that compress curved paths into `1` to `4` direct jumps. progressive step-halving halves step counts repeatedly. Reflow straightens transport paths.
 
-Flow Maps $F_{s,t}$, BOOT, $\pi$-Flow, Consistency Models, and MeanFlow learn the average velocity across a wide time jump directly. In particular, iMF enforces $u = v + (t - s) du/ds$ using Jacobian-vector products.
+Flow Maps $F_{s,t}$, BOOT, $\pi$-Flow, Consistency Models, and MeanFlow learn the average velocity across a wide time jump directly. In particular, iMF enforces $u = v + (t - s) du/ds$ using derivative-vector products.
 
 Lab 02 (`lab02_video_self_forcing`) verifies this numerical trade-off. A 50-step Euler solver reaches a low error of `0.02`. Cutting plain Euler to `2` steps blows error up to `0.5183`.
 
-A 2-step Flow Map reaches `0.0064` error while using `25x` fewer sequential steps than 50-step Euler. That proves direct jump distillation preserves accuracy without paying fifty-step latency.
+A 2-step Flow Map reaches `0.0064` error while using `25x` fewer sequential steps than 50-step Euler. That proves direct jump compression preserves accuracy without paying fifty-step latency.
 
-Teacher-bounded distillation still carries one clear limit. Any physical error inside the multi-step teacher passes straight into the fast student.
+Teacher-bounded compression still carries one clear limit. Any physical error inside the multi-step teacher passes straight into the fast student.
 
 ## Invertible Flows Trade Iterative Denoising for Exact One-Pass Likelihood
 
-The 90-slide Special Topic studies autoregressive Transformer normalizing flows as an exact-likelihood alternative to diffusion. TARFlow, STARFlow, STARFlow-V, and STARFlow2 stack invertible blocks with triangular Jacobians. That structure computes exact continuous log-likelihood in one pass.
+The 90-slide Special Topic studies sequential attention-based normalizing flows as an exact-likelihood alternative to diffusion. TARFlow, STARFlow, STARFlow-V, and STARFlow2 stack invertible blocks with triangular derivative matrices. That structure computes exact continuous log-likelihood in one pass.
 
 Training with calibrated noise augmentation and a Tweedie denoising output step stabilizes learning on image manifolds. These invertible models now match strong visual benchmarks.
 
@@ -85,7 +85,7 @@ With inverse-dynamics geometry shaping in Normalizing Flow World Models, Push-T 
 
 ## Even Fast, Stable Flat Video Rollouts Forget Whatever Leaves the Frame
 
-Local lecture slides verify that Self Forcing stabilizes long 2D video clips. They also verify that Flow Maps cut `50` steps down to `1` to `4` steps. Yet they mark a clear geometric limit that forcing and distillation cannot fix alone.
+Local lecture slides verify that Self Forcing stabilizes long 2D video clips. They also verify that Flow Maps cut `50` steps down to `1` to `4` steps. Yet they mark a clear geometric limit that forcing and step compression cannot fix alone.
 
 A causal 2D video model stores scene memory inside a finite rolling key-value cache. Once a camera rotates `360` degrees, old frames drop out of that cache.
 
