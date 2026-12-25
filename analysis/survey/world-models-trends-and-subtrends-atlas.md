@@ -7,11 +7,11 @@ review_status: "draft_awaiting_meaning_review"
 claims_allowed: false
 ---
 
-# Why Four Active Research Frontiers Define Modern World Models
+# Every Frontier in World Models Solves One Physical Bottleneck While Exposing Another
 
-Modern world-model research splits across four active fronts: latent predictive embeddings, interactive video simulators, model-based imagination policies, and physical verification. Each front solves one bottleneck while exposing a distinct failure mode. This atlas maps the verified 2025–2026 frontier and emerging 2027–2029 directions across UPenn CIS 6280.
+Modern world-model research pushes across compact predictive embeddings, interactive video simulators, imagined policy learning, and physical verification. Each direction removes one concrete bottleneck while exposing a distinct failure mode. This atlas maps the verified 2025–2026 frontier and emerging 2027–2029 directions across UPenn CIS 6280.
 
-## Why are latent predictive models replacing pixel reconstruction for control?
+## Dropping Pixel Reconstruction Lets Compact Predictors Track What Actions Actually Change
 
 Raw pixel losses waste finite network capacity on uncontrollable lighting, shadows, and background clutter. Joint-embedding architectures predict abstract state features directly instead.
 
@@ -39,7 +39,7 @@ In the CIS 6280 syllabus, stacked predictors run at millisecond clocks for conta
 
 Misaligned clock boundaries cause brittle subgoal handoffs. Comparing 60-second navigation drift between 30-Hz rollouts and two-level hierarchical rollouts tests this design.
 
-## Why are interactive video simulators adding action conditioning and 3D memory?
+## Passive Video Generators Cannot Steer or Remember a Room Without Action Conditioning and 3D Memory
 
 Passive video diffusion produces fluent clips yet cannot respond to steering or remember rooms after a turn. Four research lines convert video generators into interactive simulators.
 
@@ -67,7 +67,7 @@ Spatial world models in CIS 6280 pair video generators with explicit 3D Gaussian
 
 Updating 3D caches for moving objects requires fast segmentation and tracking. Measuring reprojection error after a 50-meter loop return in a generated building tests loop closure.
 
-## Why does model-based reinforcement learning rely on short imagined horizons?
+## Imagined Rollouts Save Real Hardware Wear Only When Stopped Before Simulator Errors Compound
 
 Training policies inside learned dynamics cuts physical hardware interactions sharply. Imperfect simulators still enforce tight limits on rollout length.
 
@@ -91,11 +91,11 @@ Rare failure modes stay under-represented in routine highway logs. Measuring col
 
 ### Uncertainty-Aware Horizon Truncation (`feedback_or_delay`, Active 2025–2026)
 
-Building on Ha & Schmidhuber (`arXiv:1803.10122`) and Labs 01–02, dynamics ensembles halt rollouts when prediction disagreement spikes. Stopping early blocks RL policies from farming imaginary reward bugs.
+Building on Ha & Schmidhuber (`arXiv:1803.10122`) and local verification labs, dynamics ensembles halt rollouts when prediction disagreement spikes. Stopping early blocks RL policies from farming imaginary reward bugs.
 
 Overly conservative truncation limits lookahead on multi-step tasks. Comparing policy return under fixed 30-step rollouts versus uncertainty-truncated rollouts tests that trade-off.
 
-## Why do production deployments demand physics audits and hybrid engines?
+## Sharp Video Demos Fail Real Deployment Unless Physics Audits and Rigid Contact Engines Guard Them
 
 Photorealistic video demos fail engineering deployment when Newtonian mechanics break or contact forces drift.
 
@@ -111,7 +111,7 @@ Hybrid stacks pair rigid-body engines such as MuJoCo with neural renderers such 
 
 Deformable cloth, fluids, and soft tissues still challenge rigid-body engines. Comparing real-robot grasp transfer from pure video models versus hybrid renders isolates the contact gain.
 
-## Why do real-time robotics and synthetic loops hit latency and drift ceilings?
+## Live Robots Hit Hard Latency and Synthetic-Drift Ceilings Without Distillation and Real-World Anchors
 
 Interactive deployment faces two operational walls: per-frame inference latency and compounding bias across self-training generations.
 

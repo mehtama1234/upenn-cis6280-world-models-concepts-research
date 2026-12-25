@@ -1,11 +1,11 @@
 ---
-title: "Autoregressive Video Forcing and Fast Flow Maps"
+title: "A Video Model Trained Only on Perfect Clips Panics the Moment It Makes One Small Mistake"
 slug: "autoregressive-video-forcing-and-flow-maps"
 review_status: "draft_awaiting_meaning_review"
 claims_allowed: false
 ---
 
-# Autoregressive Video Forcing and Fast Flow Maps
+# A Video Model Trained Only on Perfect Clips Panics the Moment It Makes One Small Mistake
 
 Offline video generators create crisp short clips, yet they fail when steered as live interactive world simulators. Two linked limits break them. Small frame errors compound over time, and multi-step denoising takes too long per frame. This survey traces Lectures 11 through 14 and the normalizing-flows special topic.
 
@@ -17,7 +17,7 @@ Verified local sources:
 - `raw-material/extracted/special-topic-normalizing-flows-world-models.txt`
 - `data/exports/lab-verification-results.json` (`lab02_video_self_forcing`)
 
-## Why do offline video diffusion models break when steered interactively?
+## An Offline Video Model Breaks the Moment a User Steers It Live
 
 Lecture 12 explains how standard video diffusion models process an entire clip at once. They use U-Nets or Diffusion Transformers across space and time. Full space-time attention links every patch in every frame at $O(T'^2 S^2)$ cost.
 
@@ -27,7 +27,7 @@ It must generate frames causally, one chunk at a time, as new commands arrive. S
 
 First, training always showed spotless ground-truth past frames. The model fails when fed its own slightly flawed outputs. Second, standard diffusion or flow ordinary differential equations need dozens of sequential passes per chunk. Those twin limits are feedback drift and waiting delay.
 
-## Why does Teacher Forcing cause compounding drift during long rollouts?
+## Training Only on Spotless Past Frames Guarantees Drift on Self-Generated Rollouts
 
 Under Teacher Forcing, a causal model predicts frame $t+1$ from spotless ground-truth frames $1$ through $t$. Training runs fast and looks stable because every input prefix is exact. At inference time, however, no ground-truth future exists.
 
@@ -37,7 +37,7 @@ The model has never practiced recovering from its own mistakes. Frame `6` theref
 
 Lab 02 (`lab02_video_self_forcing`) measures this feedback limit across a 50-step autoregressive rollout. A model trained under Teacher Forcing drifts to a step-50 error of `4.2374`. If training inputs matched deployment inputs perfectly, exposure bias would vanish and step-50 error would stay small.
 
-## Why does Diffusion Forcing add independent noise to every frame position?
+## Noising Each Frame Independently Teaches a Model to Recover From Imperfect History
 
 Lecture 13 introduces Diffusion Forcing as a structural fix for exposure bias. Standard training gives every frame in a clip the same noise level. Diffusion Forcing instead assigns an independent noise level to each time position.
 
@@ -47,7 +47,7 @@ When deployed autoregressively, the model handles its own slightly flawed past f
 
 A direct disproof test compares Diffusion Forcing against uniform-noise training on 50-step rollouts. If independent per-position noise did not teach error recovery, both models would drift at the same rate.
 
-## Why do Self Forcing and Self-Forcing++ train on cached self-rollouts?
+## Practicing on Its Own Generated Rollouts Teaches a Video Model to Self-Correct
 
 Even with independent per-frame noise, random Gaussian noise does not match a generator's real autoregressive errors. Lecture 14 introduces Self Forcing to close that remaining feedback gap. During training, the causal model generates its own rollout prefixes using a rolling key-value cache and random denoising exit steps.
 
@@ -59,7 +59,7 @@ Self-Forcing++ extends stability well past the teacher's short clip length $K$. 
 
 In Lab 02 (`lab02_video_self_forcing`), switching from Teacher Forcing to Self Forcing cuts step-50 rollout error from `4.2374` down to `0.3806`. That is an eleven-fold reduction in compounding drift.
 
-## Why do 50-step ODE samplers miss live frame budgets, and how do Flow Maps help?
+## Learning Direct Curved Shortcuts Lets Video Models Jump Ahead Without Crawling Step by Step
 
 Solving a diffusion or flow-matching ordinary differential equation with small Euler steps keeps integration error low. However, every single step requires a full neural network pass. Running `50` sequential passes per chunk causes multi-second lag that breaks live control. The root limit is waiting time inside sequential integration.
 
@@ -73,7 +73,7 @@ A 2-step Flow Map reaches `0.0064` error while using `25x` fewer sequential step
 
 Teacher-bounded distillation still carries one clear limit. Any physical error inside the multi-step teacher passes straight into the fast student.
 
-## Why do normalizing flows offer an alternative path for video world models?
+## Invertible Flows Trade Iterative Denoising for Exact One-Pass Likelihood
 
 The 90-slide Special Topic studies autoregressive Transformer normalizing flows as an exact-likelihood alternative to diffusion. TARFlow, STARFlow, STARFlow-V, and STARFlow2 stack invertible blocks with triangular Jacobians. That structure computes exact continuous log-likelihood in one pass.
 
@@ -83,7 +83,7 @@ STARFlow reaches an image `FID` of `2.40`. STARFlow-V reaches `VBench` scores of
 
 With inverse-dynamics geometry shaping in Normalizing Flow World Models, Push-T success climbs from `34%` to `86%`. On Flappy Bird, 6-step collision readout hits `0.97` compared to `0.05` to `0.07` for baselines.
 
-## Why do fast, stable 2D video rollouts still forget objects outside their cache?
+## Even Fast, Stable Flat Video Rollouts Forget Whatever Leaves the Frame
 
 Local lecture slides verify that Self Forcing stabilizes long 2D video clips. They also verify that Flow Maps cut `50` steps down to `1` to `4` steps. Yet they mark a clear geometric limit that forcing and distillation cannot fix alone.
 

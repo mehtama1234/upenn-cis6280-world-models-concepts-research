@@ -1,11 +1,11 @@
 ---
-title: "Foundations, Executable Simulators, and Belief Inference"
+title: "A Robot That Trusts Only Its Sensors Gets Fooled by Noise; One That Trusts Only Memory Drifts Off Course"
 slug: "foundations-simulators-and-belief-inference"
 review_status: "draft_awaiting_meaning_review"
 claims_allowed: false
 ---
 
-# Foundations, Executable Simulators, and Belief Inference
+# A Robot That Trusts Only Its Sensors Gets Fooled by Noise; One That Trusts Only Memory Drifts Off Course
 
 A robot in a real room cannot undo a mistake after it knocks over a stack of blocks. Before it moves, it must estimate hidden physical state and test future outcomes. This survey traces Lectures 1 through 4 from reactive control to exact belief updates.
 
@@ -17,7 +17,7 @@ Verified local sources:
 - `raw-material/extracted/lecture-04-lgssm-handwritten-notes.txt`
 - `data/exports/lab-verification-results.json` (`lab05_kalman_belief_filter`)
 
-## Why does reactive control fail when actions cannot be undone?
+## Reacting Only to the Current Frame Fails Whenever a Physical Mistake Cannot Be Undone
 
 Software tools let a program edit code, run a test, and undo any mistake. Physical robots have no free reset button. A camera sees only one side of an object. Sensor signals also arrive late.
 
@@ -29,7 +29,7 @@ When contact cannot be undone, a robot must predict outcomes before it moves. Le
 
 The root limit is missing information combined with feedback delay. A clear disproof test checks a memoryless reactive controller on irreversible contact tasks under `50` to `100 ms` loop delay. If it matched a lookahead planner, internal prediction would not be needed.
 
-## Why did five research fields converge on one probabilistic rule?
+## Independent Research Fields Converged on Predicting Distributions Over Hidden State
 
 Lecture 2 traces five lines of research across eight decades. Cognitive science began with Kenneth Craik in 1943 and Edward Tolman in 1948. Control theory added Norbert Wiener in 1948 and Richard Bellman in 1957. Rudolf Kalman followed in 1960, and Conant and Ashby followed in 1970.
 
@@ -41,7 +41,7 @@ Lecture 2 writes all of these systems in one shared probabilistic form. An encod
 
 Using a probability distribution tracks multiple possible futures instead of guessing one fixed path. If a task were fully observable and noise-free, a plain lookup table would work. In that case, probabilistic encoding would add no gain.
 
-## Why does one simulator step need ten hidden physics substeps?
+## Coarse Control Ticks Let Solid Objects Tunnel Through Each Other Without Fine Physics Substeps
 
 Lecture 3 inspects one PushT `env.step(action)` call inside Gymnasium and Pymunk. The agent sends commands on a `10 Hz` control clock. That means ten commands each second. Each command sets a relative target $p^\star = p_t + 100 a_t$.
 
@@ -53,7 +53,7 @@ Off-center hits create an impulse $J$ that changes both straight-line speed $\De
 
 Large time steps let solid shapes pass straight through each other before contact fires. Splitting one `100 ms` control tick into ten `10 ms` substeps enforces physical boundary constraints. Removing those substeps lets the pusher tunnel through the T-block, which tests why substepping is required.
 
-## Why do exact physics simulators still miss real-world contact?
+## Even Detailed Physics Engines Miss Hidden Friction, Bending, and Sensor Noise
 
 Even with ten substeps per tick, a simulator does not match a real robot table. Lecture 3 lists five structural causes of this simulation-to-reality gap. First, real cameras and joint sensors always carry measurement noise.
 
@@ -63,7 +63,7 @@ Fourth, real hardware suffers `50` to `100 ms` of sensing and motor loop delay. 
 
 These five limits stem from missing parameter information and sharp boundary constraints at contact. A test comparing simulated and real pushes immediately exposes whether unmodeled friction or delay causes divergence.
 
-## Why can two position readings uncover a hidden speed?
+## Comparing Consecutive Position Readings Recovers Speed That a Single Frame Hides
 
 Lecture 4 defines State-Space Models, which track a hidden physical state $s_t$ over time. A state is Markov when it holds every fact needed to predict the next step without older history. By contrast, a learned vector $z_t$ summarizes recent frames when the true Markov state is unknown.
 
@@ -75,7 +75,7 @@ One position reading leaves speed unknown. Two consecutive position readings giv
 
 If sensors had zero noise and measured every coordinate and speed directly, one frame would already be Markov. Comparing a one-frame controller against a two-frame estimator on a moving puck tests whether hidden speed drives tracking error.
 
-## Why does closed-loop belief filtering beat raw sensors and pure rollout?
+## Blending What Physics Expects With What Sensors Just Saw Beats Either Signal Alone
 
 Real sensors carry noise, so subtracting two noisy positions makes speed error worse. Lecture 4 and the handwritten notes derive the exact Kalman filter for Linear-Gaussian State-Space Models. A Kalman filter repeats two steps. It predicts the next state from motion equations, then corrects that guess with the new sensor reading.
 
@@ -87,7 +87,7 @@ Lab 05 (`lab05_kalman_belief_filter`) tests this information limit directly. Tru
 
 Combining prediction and correction in a closed-loop Kalman filter cuts the error to `0.2208`. That beats raw sensing by more than half. It beats open-loop rollout by more than fifteen times. If process noise were zero and starting speed were exact, open-loop rollout would not drift.
 
-## Why do exact linear filters break down on real camera images?
+## Exact Linear Filters Break Down Once Observations Become Raw Camera Pixels
 
 The Kalman filter is exact only inside five strict assumptions listed in Lecture 4. First, the chosen state vector must truly satisfy the Markov rule. Second, real robot contact and rotation follow nonlinear equations rather than straight-line matrix updates.
 

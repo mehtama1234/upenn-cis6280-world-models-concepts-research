@@ -9,13 +9,13 @@ review_status: "draft_awaiting_meaning_review"
 claims_allowed: false
 ---
 
-# Why World Models Split Into Five Competing Architectures in CIS 6280
+# Video Generators, 3D Engines, and Robot Planners Share One Label Because They Solve Different Parts of the Same Physical Loop
 
-UPenn CIS 6280 (World Models, Fall 2026, Jiatao Gu) studies physical state tracking and action-conditioned prediction. Today, video generators, 3D engines, robot planners, and code agents all share the same label.
+UPenn CIS 6280 (World Models, Fall 2026, Jiatao Gu) studies how machines track hidden physical state and predict the effect of actions. Today, video generators, three-dimensional engines, robot planners, and code agents all call themselves world models while solving very different engineering problems.
 
-This survey covers 19 lectures, 2 normalizing-flow topics, the evaluation capstone, and 35 external resources. Exactly `28` resources were inspected directly in `raw-material/resources/fetched/*.txt`. Seven items remain tracked as `metadata_only` with zero invented claims.
+This survey synthesizes the course lectures, normalizing-flow special topics, evaluation capstone, and external syllabus readings inspected directly in `raw-material/resources/fetched/*.txt` (with gated or video-only links tracked honestly as `metadata_only` and zero invented claims).
 
-## Why does the phrase "world model" mean incompatible things across research communities?
+## Renderers Paint Pixels, Simulators Hold Geometry, and Planners Choose Actions
 
 The CIS 6280 homepage treats representation, prediction, and interaction as recurring questions rather than separate phases. Every architecture makes a distinct bet on hidden state, rollout dynamics, and control.
 
@@ -27,9 +27,9 @@ World Labs' *A Functional Taxonomy of World Models* maps systems onto the POMDP 
 
 Fei-Fei Li (*From Words to Worlds*) notes that text models fail at distance, orientation, and mental rotation. She defines spatial world models as generative, multimodal, and interactive, bottlenecked by 3D/4D objectives and data scarcity.
 
-## Why do the 19 lectures organize into five themes and 18 subthemes?
+## Every Part of the Course Targets One Specific Failure Mode in Physical Prediction
 
-The syllabus divides into five themes recorded in `analysis/survey/taxonomy.json`. Each theme bottoms out in concrete physical or mathematical limits.
+The syllabus divides into five themes recorded in `analysis/survey/taxonomy.json`. Each theme bottoms out in a concrete physical or mathematical limit.
 
 ### Theme 1: State-Space Foundations and Belief Inference (`L1–L4`)
 
@@ -94,15 +94,15 @@ Robot control spans classical physics MPC (MIT Cheetah 3), sensorimotor self-sup
 | 17 | VLA Policies (OpenVLA) vs. World-Action Models (DreamZero) | L18 | `feedback_or_delay` | Balancing dense video dynamics against real-time control clocks. |
 | 18 | Executable Code World Models, Agentic RL & Evaluation | L19, TBD | `incentive_or_proxy_gap` | Proving downstream control utility rather than proxy pixel scores. |
 
-## Why do tutorials and talks converge on six shared bottlenecks?
+## Separate Research Communities Keep Running Into the Exact Same Bottlenecks
 
-Six inspected tutorials connect five siloed communities: CVPR 2025, Mila 2026, Dong et al. (*Awesome World Models*), Zhang et al. (*From World Models to World Action Models*), CMU 10-x23, and Stanford CS234 (Shane Gu, 2026). Stanford CS234 links prediction to Solomonoff induction, three levels of predictability maximization, and Contact Invariant Optimization.
+Inspected tutorials connect previously siloed communities: CVPR 2025, Mila 2026, Dong et al. (*Awesome World Models*), Zhang et al. (*From World Models to World Action Models*), CMU 10-x23, and Stanford CS234 (Shane Gu, 2026). Stanford CS234 links prediction to Solomonoff induction, three levels of predictability maximization, and Contact Invariant Optimization.
 
-Seven syllabus links stay marked `metadata_only` with zero fetched text. These are Richard Sutton's PDF (`error:URLError`), Yann LeCun's OpenReview URL (288-byte verification gate), and five talks: Sutskever/Huang (GTC 2023), Fei-Fei Li (TED 2024), and LeCun (RAISE 2026, AFOSR 2024, IHES 2023).
+Unfetched syllabus links stay marked `metadata_only` with zero invented claims: Richard Sutton's PDF (`error:URLError`), Yann LeCun's OpenReview URL (verification gate), and talks by Sutskever/Huang (GTC 2023), Fei-Fei Li (TED 2024), and LeCun (RAISE 2026, AFOSR 2024, IHES 2023).
 
-## Why do ten flagship systems make such different state and action bets?
+## Every Flagship System Trades State Fidelity Against Data Abundance and Control Speed
 
-Every system in Shelf 04 and Lecture 18 trades state fidelity against data abundance and control latency:
+Every flagship system studied in the course makes an explicit engineering trade-off across state representation, data availability, and live control speed:
 
 | System | Functional Role | State Space | Verified Capability (Inspected Text) | Primary Limit |
 |---|---|---|---|---|
@@ -117,9 +117,9 @@ Every system in Shelf 04 and Lecture 18 trades state fidelity against data abund
 | **OpenVLA** | Planner (VLA Policy) | 7B action policy | Generalist manipulation pretrained on 970k Open X-Embodiment episodes. | `sample_support` |
 | **DreamZero** | Joint WAM | 14B video + action backbone | 7 Hz control; >2x generalization over VLAs; adapts in 30 min play. | `feedback_or_delay` |
 
-## Why does every subtheme bottom out in six fundamental limits?
+## Every Obstacle in the Syllabus Bottoms Out in a Concrete Physical or Information Limit
 
-Every technical obstacle in CIS 6280 maps to one of six hard limits:
+Every technical failure across the syllabus traces back to one of the underlying physical or information limits:
 
 | Fundamental Limit | Subthemes | Core Physical or Mathematical Bottleneck |
 |---|---|---|
@@ -132,9 +132,9 @@ Every technical obstacle in CIS 6280 maps to one of six hard limits:
 
 The TBD evaluation capstone targets `incentive_or_proxy_gap` directly. Visual beauty never guarantees physical utility. Open-loop replay also hides closed-loop failure, while planners actively exploit simulator errors under shift.
 
-## Why does CIS 6280 connect directly to six sibling course repositories?
+## World Models Sit at the Intersection of Optimal Control, RL, Geometry, and Verifier-Grounded Agents
 
-World models draw directly on optimal control, reinforcement learning, geometric deep learning, and self-improving agents:
+World models draw directly on optimal control, reinforcement learning, geometric deep learning, and self-improving agents across sibling course repositories:
 
 | Sibling Repository | CIS 6280 Lectures | Concrete Anchors | Conceptual Connection |
 |---|---|---|---|
