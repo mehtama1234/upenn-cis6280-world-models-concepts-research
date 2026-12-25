@@ -128,7 +128,7 @@ Persistent three-dimensional point anchors fix spatial amnesia by storing scene 
 
 ## Waiting for a Full Video Frame to Render Makes a Robot Slip Before It Can React
 
-Physical robots operate under unforgiving real-time clocks. Imagine a robotic arm sliding an object across a table that is suddenly much slicker than the surface it trained on. The object accelerates faster than expected and requires an immediate mid-motion correction.
+Physical robots operate under unforgiving real-time clocks. Consider a robotic arm sliding an object across a table that is suddenly much slicker than the surface it trained on. The object accelerates faster than expected and requires an immediate mid-motion correction.
 
 Architectures that pause at every control tick to render a full future video before deciding the next motor torque inject fatal dead time into the control loop (`lab04_wam_latency_sim2real`). While the computer is busy painting pixels, the sliding object moves right past the target.
 

@@ -396,7 +396,7 @@ def render_packet_markdown(p: dict) -> str:
         "",
         f"1. **What changed:** {wl['what_changed']}",
         f"2. **Why it helps:** {wl['why_it_helps']}",
-        f"3. **Why that matters (`{wl['fundamental_limit']}` limit):** {wl['why_that_matters']}",
+        f"3. **Why that matters ({wl['fundamental_limit'].replace('_', ' ')} limit):** {wl['why_that_matters']}",
         f"4. **Simple picture:** {wl['simple_picture']}",
         f"5. **Disproof test:** {wl['disproof_test']}",
         "",

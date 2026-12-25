@@ -165,7 +165,7 @@ evidence_ledger: "data/exports/lab-verification-results.json"
 
 ## When Two Futures Are Possible, Averaging Them Creates an Impossible Blurry Middle
 
-- Imagine an object approaching a solid barrier with valid paths to the left and to the right.
+- An object approaches a solid barrier with valid paths to the left and to the right.
 - Predictors trained with squared-error loss hedge by averaging both valid futures together.
 - The average of "go left" and "go right" is a blurred, impossible path straight through the wall.
 - Exact probability scoring (normalizing flows) scores every candidate state sharply.

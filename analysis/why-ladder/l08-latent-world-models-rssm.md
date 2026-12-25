@@ -1,78 +1,60 @@
----
-id: "course_concept:cis6280-l08-latent-world-models-rssm"
-title: "Latent World Models: RSSM, PlaNet, and Compact Imagined Rollouts"
-source: "raw-material/extracted/lecture-08-latent-world-models.txt"
-sha256: "e20fdfc95a17c014a2b9f3c531e8ec66290bef56bae46dd4c5bb6b5186a2b9ad"
-inspection_scope: "complete_source_read"
-review_status: "draft_awaiting_meaning_review"
-claims_allowed: false
----
-
 # Latent World Models: RSSM, PlaNet, and Compact Imagined Rollouts
 
-A latent world model predicts the future inside a compact numerical code. It skips generating full camera pixels at every step, making imagined rollouts fast. Yet rolling forward blind without fresh camera views hits a sharp feedback limit. Tiny one-step errors compound rapidly across multi-step rollouts.
+> **Review status:** `draft_awaiting_meaning_review` | **Claims allowed:** `false`
 
-## Why Is a Single-Frame Image Code Not Enough to Predict Motion?
+## Provenance
 
-An observation code compresses one camera frame `o_t` into compact numbers. It can use continuous patch vectors or discrete codebook entries. A VQ-VAE picks the nearest codebook vector `k* = argmin ||v - e_k||^2`.
+- **Packet ID:** `course_concept:cis6280-l08-latent-world-models-rssm`
+- **Kind:** `course_concept`
+- **Source:** `raw-material/extracted/lecture-08-latent-world-models.txt`
+- **SHA-256:** `e20fdfc95a17c014a2b9f3c531e8ec66290bef56bae46dd4c5bb6b5186a2b9ad`
+- **Inspection scope:** `complete_source_read`
 
-One still image cannot tell which way an object moves. Two video clips can end in the exact same frame while arriving from opposite directions. A predictive state must therefore carry temporal memory from earlier frames and actions.
+## 5-Rung Why-Ladder
 
-## Why Does the RSSM Split Deterministic Memory from a Stochastic State?
+1. **What changed:** Latent world models extend static observation encoders into action-conditioned temporal predictors that roll forward in compact code space—spanning deterministic latent dynamics (TD-MPC, V-JEPA 2-AC, LeWorldModel), probabilistic recurrent state-space models (World Models MDN-RNN and PlaNet/Dreamer RSSM splitting deterministic memory h_t from stochastic state u_t with history-conditioned posterior q(u_t | h_t, e_t) and prior p(u_t | h_t)), and discrete-token autoregressive Transformers (IRIS, Photon-1)—trained with multi-step rollout losses and updated by real observations when available.
+2. **Why it helps:** Separating recurrent memory from a stochastic latent state lets a model track hidden velocity and represent multiple plausible futures without decoding full images at every step, while training with multi-step rollout targets and updating the state via the posterior when real observations arrive curbs error growth between teacher-forced training and open-loop imagination.
+3. **Why that matters (feedback or delay limit):** During an imagined rollout, real sensor feedback is absent and the model must feed its own generated predictions back as inputs; even a tiny one-step bias (g = 1.08, one-step error 0.160) compounds exponentially into a 5.823 error by step 12 (e_{t+1} = g e_t + (g - 1) x_t) unless bounded by multi-step consistency, validated horizons, and fresh observation updates.
+4. **Simple picture:** Walking across a room with your eyes shut: each blind step starts from where you think your last foot landed, so a small drift on step one snowballs by step twelve until you open your eyes and reset your position from what you actually see.
+5. **Disproof test:** Hold out entire episodes (not adjacent frames) and compare one-step teacher-forced error against open-loop H-step rollout error starting from the same initial prefix and actions: if multi-step rollout training or RSSM posterior resets fail to reduce H-step drift compared with single-step teacher forcing, or if a model with a single-frame encoder cannot separate two clips that end in the exact same image from opposite motion directions, the latent state is missing essential temporal feedback.
 
-In Lecture 4, linear-Gaussian models allowed exact Kalman updates. Real camera images and contact physics are nonlinear, making exact belief updates intractable.
+## MML Layer 1 — Everyday Words First
 
-PlaNet (2019) and Dreamer V1–V3 solve this with a Recurrent State-Space Model (RSSM). An RSSM divides its latent state into two linked parts:
+- **Everyday words:** `memory`, `drift`, `blind`, `reset`, `step`
+- **Question & purpose:** Why can a model that predicts one step ahead accurately still drift wildly when it imagines twelve steps into the future without looking at the real world?
+- **Plain answer:** Predicting one step ahead during practice is easy because the learner gets the true past at every step. When imagining ahead blind, however, no real pictures arrive. Each predicted step feeds back into the next guess, so small mistakes pile up and cause rapid drift. A strong internal model keeps a running memory of past motion alongside uncertain branches for what might happen next. Whenever a real picture finally arrives, it uses that clue to reset its belief and erase the accumulated drift.
+- **Answer-changing condition:** If the initial code drops motion clues from earlier frames, or if the model is queried on actions outside its training experience, even a multi-step memory and reset rule cannot predict the right future.
 
-- Deterministic memory `h_t = f_theta(h_{t-1}, u_{t-1}, a_{t-1})`: carries smooth motion history across many steps.
-- Stochastic state `u_t`: captures real uncertainty when several futures are plausible.
+## MML Layer 2 — Analogy, Boundary & Transfer
 
-This split runs cleanly in both real interaction and blind imagination. When a real frame `e_t` arrives, the model samples from posterior `q_phi(u_t | h_t, e_t)` to reset drift. When imagining blind without real frames, it samples from prior `p_theta(u_t | h_t)`. Joint ELBO training minimizes observation reconstruction NLL plus `beta D_KL(q || p)`.
+- **Familiar situation:** Dead reckoning on a boat in thick fog: you estimate each minute's position by adding your speed to your last estimate, so a tiny compass bias builds into miles of drift until a lighthouse sighting lets you reset your map.
+- **What the analogy does NOT preserve:** A boat navigator already knows the exact state variables (latitude, longitude, heading) and the physics of compass drift, whereas a latent world model must simultaneously invent the compressed code space, prevent that code from collapsing to a constant during joint training, and pay serial computation cost when generating discrete tokens inside each frame.
+- **Unfamiliar transfer puzzle:** A warehouse team trains a neural simulator to forecast robot arm positions one step ahead using true sensor readings at every training step. On held-out single steps the error is tiny, yet when rolled out for 15 steps to test a pick-and-place move, the simulated arm flies off the table. Why did single-step training fail, and what two changes fix it?
+- **Same mechanism:** Teacher forcing always feeds ground-truth states during training, hiding the distribution shift of free-running open-loop rollout where each step's error feeds back into the next step; adding multi-step rollout training (as in V-JEPA 2-AC's two-step rollout loss) and resetting the inferred state whenever real sensor readings arrive directly address this feedback gap.
 
-Across Dreamer versions, this core evolved steadily:
+### Transfer Rubric
 
-- Dreamer V1 used continuous Gaussian stochastic states.
-- Dreamer V2 and V3 switched to discrete categorical latents with KL balancing.
-- Dreamer 4 adopted a block-causal Transformer, a causal video tokenizer, and shortcut forcing for fewer denoising steps.
+- **Strong:** Identifies the training-rollout mismatch (teacher forcing vs. free-running rollout) and compounding error when predictions feed back without real sensor resets; recommends multi-step rollout consistency during training plus periodic state resets from real observations and validating on held-out full episodes.
+- **Partial:** Notes that errors accumulate over 15 steps, but does not distinguish teacher-forced training from open-loop rollout or explain how observation resets and multi-step rollout losses mitigate drift.
+- **Misconception:** Assumes the single-step model simply needs a bigger neural network or more random sampling noise to stop open-loop drift.
 
-## Why Do Latent World Models Choose Deterministic, Mixture, or Discrete Dynamics?
+## MML Layer 3 — Precise Terms & Evidence
 
-Three design families trade off speed, simplicity, and multi-outcome coverage:
+| Formal term | Everyday anchor |
+|---|---|
+| **RSSM (Recurrent State-Space Model: PlaNet / Dreamer V1–V3)** | A latent dynamics model that pairs deterministic recurrent memory h_t = f_theta(h_{t-1}, u_{t-1}, a_{t-1}) with a stochastic state u_t, sampling from posterior q_phi(u_t | h_t, e_t) when observations arrive and from prior p_theta(u_t | h_t) during blind imagination. |
+| **Teacher Forcing vs. Autoregressive Rollout** | Teacher forcing feeds recorded ground-truth codes at every training step, whereas free-running rollout feeds the model's own generated codes back as inputs without future observations. |
+| **Deterministic vs. Probabilistic Latent World Models (TD-MPC, V-JEPA 2-AC, LeWorldModel, MDN-RNN)** | TD-MPC (L2 EMA consistency + reward/value), V-JEPA 2-AC (frozen encoder + L1 teacher-forcing and 2-step rollout), and LeWorldModel (joint MSE + SIGReg) predict deterministic point futures, whereas MDN-RNN and RSSM predict distributions over multiple possible futures. |
+| **Discrete-Token World Models (VQ-VAE, IRIS, Photon-1)** | Models that quantize frames (IRIS via VQ codebook) or frame differences (Photon-1 via differential FSQ, 960 tokens/frame) into discrete tokens and predict categorical next-token probabilities across H frames x K serial codes (HK steps). |
+| **Dreamer 4 Block-Causal Shortcut Forcing** | A Transformer world model using a causal video tokenizer and block-causal dynamics trained with shortcut forcing to denoise future representations in fewer generation steps. |
 
-- Deterministic latent dynamics: TD-MPC uses L2 EMA consistency plus reward and value heads. V-JEPA 2-AC freezes its encoder and uses L1 teacher forcing plus a two-step rollout loss. LeWorldModel trains jointly with MSE plus SIGReg.
-- Probabilistic continuous dynamics: World Models (2018) pairs a VAE with an MDN-RNN predicting Gaussian mixtures `p(y | c) = sum pi_k N(y; mu_k, Sigma_k)`. RSSM adds recurrent memory and posterior resets.
-- Discrete-token Transformers: IRIS quantizes frames via VQ-VAE. Photon-1 (106B total, 5B active parameters, 575M frames) uses 960 differential FSQ tokens per frame.
+### Evidence Boundaries
 
-Discrete autoregressive models capture sharp multi-modal futures cleanly. However, generating `H` frames of `K` serial tokens requires `H * K` sequential steps.
-
-## Why Do Tiny One-Step Errors Explode During Blind Multi-Step Rollouts?
-
-During teacher forcing, training feeds recorded ground-truth codes at every step. That hides the distribution shift of free-running imagination, where no real frames arrive. Each predicted code feeds back into the next prediction.
-
-This missing feedback is the root limit of blind rollouts. Lecture 8 proves it with an exact calculation. True motion obeys `x_{t+1} = x_t + a_t`, while a slightly biased model uses gain `g = 1.08` and predicts `x_hat_{t+1} = g x_hat_t + a_t`. Error grows as `e_{t+1} = g e_t + (g - 1) x_t`.
-
-By step 12, one-step teacher-forced error is only `0.160`. Open-loop 12-step rollout error explodes to `5.823`, more than 36 times higher. Multi-step rollout losses, bounded horizons, and real observation resets keep this drift bounded.
-
-## Why Can You Never Compare Raw Latent MSE Across Different Encoders?
-
-Latent MSE depends entirely on the coordinate scale of the encoder. Dividing every feature vector by 10 cuts latent MSE by 100 without improving physical prediction.
-
-Adding random sampling noise also never fixes systematic bias. A richer output distribution cannot recover details that the encoder already dropped. Honest tests must hold out full episodes and measure open-loop multi-step rollouts.
-
-## A Concrete Worked Example
-
-A robotics team trains a latent predictor on arm motions using one-step teacher forcing. Held-out single-step error stays near `0.160`, so logs look clean.
-
-When rolled out blind for 12 steps, an 8 percent scale bias (`g = 1.08`) compounds every step. By step 12, predicted arm position drifts by `5.823` off the table. Adding multi-step rollout loss during training and running posterior resets `q_phi(u_t | h_t, e_t)` on real frames stops the runaway drift.
-
-## What Would Prove This Explanation Wrong?
-
-Hold out full unseen episodes and compare one-step teacher-forced error with `H`-step open-loop error from the same prefix. If multi-step rollout training and RSSM posterior resets fail to cut `H`-step drift, this explanation fails.
-
-Also test a single-frame encoder with no memory on two clips ending in the same image from opposite motion directions. If it predicts both diverging futures accurately, temporal state is unnecessary.
-
-## Source Notes and Boundaries
-
-- Primary source: `raw-material/extracted/lecture-08-latent-world-models.txt` (pages 3–67, complete read).
-- Key sections: observation codes, VQ-VAE, and opposite-motion ambiguity (pages 3–24), TD-MPC, V-JEPA 2-AC, LeWorldModel, and MDN-RNN (pages 27–44), RSSM, Dreamer V1–V4, IRIS, and Photon-1 (pages 45–59), and the `g = 1.08` step-12 error derivation (pages 60–67).
-- Boundary: raw latent MSE is not comparable across encoders, and a latent world model needs a planner or policy to choose actions (Lectures 9 and 10).
+- **Boundaries:** The lecture notes that raw latent MSE cannot be compared across different encoders, that adding sampling noise does not fix model bias, and that a richer output distribution cannot recover information discarded by the observation encoder.
+- **Verification script:** `none`
+- **Source spans:**
+  - Pages 3–10: Observation code vs. predictive state; VQGAN adversarial decoder; continuous patch tokens vs. VQ-VAE nearest codebook k* = argmin ||v - e_k||^2; LGSSM Kalman prediction/update recap vs. intractable nonlinear belief updates.
+  - Pages 11–24: Same-frame opposite-motion ambiguity; explicit model state vs. history-conditioned prediction; teacher forcing vs. autoregressive rollout; categorical, Gaussian (NLL -> MSE when variance fixed), and MDN mixture p(y|c) = sum pi_k N(y; mu_k, Sigma_k).
+  - Pages 27–44: TD-MPC (Hansen et al., 2022) L2 EMA consistency; V-JEPA 2-AC (Assran et al., 2025) frozen encoder + L1 teacher-forcing + two-step rollout loss; LeWorldModel (Maes et al., 2026) joint MSE + SIGReg; World Models (Ha & Schmidhuber, 2018) staged VAE + MDN-RNN.
+  - Pages 45–59: RSSM (Hafner et al., PlaNet 2019 / Dreamer V1–V4) posterior q_phi(u_t | h_t, e_t), prior p_theta(u_t | h_t), joint ELBO L_t = E_q[-log p_theta(o_t | h_t, u_t)] + beta D_KL(q || p); Dreamer V1 (Gaussian) -> V2/V3 (categorical + KL balancing) -> V4 (Transformer + causal tokenizer + shortcut forcing); IRIS (Micheli et al., ICLR 2023) VQ + AR Transformer; Photon-1 (Li & Li, 2026) 106B/5B active, 575M frames, 960 differential FSQ tokens/frame.
+  - Pages 60–67: Model structure & learning comparison tables; compounding error calculation x_{t+1} = x_t + a_t, x_hat_{t+1} = g x_hat_t + a_t (g=1.08: step 12 one-step error 0.160 vs. rollout error 5.823); missing history vs. OOD; sequential generation cost HK; episode-level evaluation checklist.

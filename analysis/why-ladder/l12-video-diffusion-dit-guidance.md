@@ -1,87 +1,60 @@
----
-title: "Video Diffusion Models, Diffusion Transformers, and Guidance"
-review_status: "draft_awaiting_meaning_review"
-claims_allowed: false
-source: "raw-material/extracted/lecture-12-video-diffusion-models.txt"
-sha256: "ddfc27b6ee3ab00ab7553f9d297fe73c1440eae78ebd22d5fc83278cee9d0fa8"
-inspection_scope: "complete_source_read"
----
-
 # Video Diffusion Models, Diffusion Transformers, and Guidance
 
-Painting one video frame alone breaks motion because later frames ignore earlier ones. Cleaning every raw pixel of every frame together overflows memory fast. Video generators stay inside this boundary by compressing space and time, switching backbones, and steering samples with guidance.
+> **Review status:** `draft_awaiting_meaning_review` | **Claims allowed:** `false`
 
-## Why Does Refining Raw Video Pixels Together Hit a Hard Memory Ceiling?
+## Provenance
 
-Coherent motion requires every spot in a frame to check other frames. A Diffusion Transformer (DiT) chops noisy video frames into small patches called tokens. Self-attention then compares every token against every other token across the clip.
+- **Packet ID:** `course_concept:cis6280-l12-video-diffusion-dit-guidance`
+- **Kind:** `course_concept`
+- **Source:** `raw-material/extracted/lecture-12-video-diffusion-models.txt`
+- **SHA-256:** `ddfc27b6ee3ab00ab7553f9d297fe73c1440eae78ebd22d5fc83278cee9d0fa8`
+- **Inspection scope:** `complete_source_read`
 
-That all-to-all check grows quadratically with token count. Suppose a clip has $T'$ time steps and $S$ spatial patches per frame. Full space-time attention costs $O(T'^2 S^2)$ on every single cleanup pass.
+## 5-Rung Why-Ladder
 
-Running that cost on raw high-resolution pixels quickly exhausts GPU memory. Even a short clip can hold hundreds of thousands of raw pixel patches. Without shrinking tokens or factoring attention, iterative cleanup cannot fit in hardware.
+1. **What changed:** Video diffusion scales image generators to full clips by separating video time from generation time, compressing pixels into space-time autoencoder latents (or pretrained representation features), replacing convolutional U-Nets with patchified Diffusion Transformers (DiT) using full or factorized space-time attention, and steering outputs toward text or reference images with Classifier-Free Guidance (CFG).
+2. **Why it helps:** Compressing spatial and temporal dimensions shrinks the token count processed at every sampling step, factorized or compressed space-time attention avoids paying the full quadratic interaction cost on raw pixels, and CFG extrapolates the difference between conditional and unconditional predictions from a single dropout-trained network to push samples toward condition-aligned regions without training a separate noisy-image classifier.
+3. **Why that matters (boundary constraint limit):** Jointly refining all frames of a video clip hits a hard memory and compute ceiling because full space-time attention grows quadratically with total space-time tokens O(T'^2 S^2) across every sampling step, while prompt conditioning faces a hard fidelity-versus-diversity boundary when guidance is pushed too high.
+4. **Simple picture:** A film studio editing a whole scene at once cannot hand-paint every pixel on every frame simultaneously, so it sketches a compact storyboard, lets every frame check the script and neighboring frames, and dials up the director's notes while watching out for stiff, unnatural colors.
+5. **Disproof test:** If full raw-pixel space-time attention scaled to long high-resolution clips at the same per-step cost as compressed latent or factorized attention, or if raising the CFG scale w arbitrarily increased both prompt alignment and sample variety without color saturation or physical errors, this explanation would be disproved.
 
-## Why Do Video Models Compress Clips Before Iterative Cleanup?
+## MML Layer 1 — Everyday Words First
 
-Cleaning raw pixels wastes compute on fine textures during every early pass. Latent Diffusion Models (Rombach et al. 2022) shrink inputs first. Space-time autoencoders such as Wan-VAE compress height, width, and frame count into a compact latent draft.
+- **Everyday words:** `draft`, `clues`, `frames`, `budget`, `details`
+- **Question & purpose:** How can one system paint an entire moving clip that follows a written prompt without running out of memory or losing motion across frames?
+- **Plain answer:** Drawing each video picture separately breaks motion, because later frames ignore earlier ones. Refining all frames together fixes that, yet raw pixels blow past any practical compute budget when every spot checks every other spot. To stay inside the budget, the system first shrinks the clip into a compact draft, cleans the whole draft together, and expands the fine details only once at the end. Written clues steer each clean-up pass, and leaning harder on those clues sharpens prompt match at the cost of variety.
+- **Answer-changing condition:** If the shrinking step throws away small moving details, the final expansion cannot restore them; and if the steering weight is turned too high, scenes look oversaturated and lose natural variety.
 
-The generator cleans that compact draft across all frames at once. A decoder then expands fine pixel details in one final pass. Factorized attention cuts cost further to $O(T' S^2 + S T'^2)$ by alternating spatial and temporal passes.
+## MML Layer 2 — Analogy, Boundary & Transfer
 
-Backbone choice and generation space stay separate decisions. A DiT backbone works on compressed autoencoder drafts (LDM). It also works on frozen pretrained features (RAE, Zheng et al. 2025) or raw pixels directly (JiT, Li and He 2025).
+- **Familiar situation:** Imagine animating a five-second cartoon under a strict studio deadline. Instead of painting full-resolution frames from scratch over and over, animators work on small rough thumbnail strips so every frame can stay consistent with every other frame, check the script on each pass, and ink the full-size artwork once at the very end.
+- **What the analogy does NOT preserve:** The analogy does not capture that CFG evaluates the same network twice per step (once with the prompt and once with a blank prompt) to extrapolate beyond ordinary conditional sampling, nor that guidance only amplifies learned statistical preferences and cannot certify real physical dynamics.
+- **Unfamiliar transfer puzzle:** A weather-forecast team wants to generate a coherent 24-hour radar movie conditioned on coastal wind readings, but running full all-to-all comparisons across every pixel and hour exhausts GPU memory, and standard conditional samples look too blurry and varied to match sharp storm warnings. What two design changes address these limits, and what trade-off must they monitor?
+- **Same mechanism:** Both problems hit the same space-time compute boundary and conditional ambiguity trade-off: compressing the radar sequence into a compact space-time grid (or alternating spatial and temporal passes) brings repeated refinement inside memory limits, while guidance trades forecast diversity for sharper adherence to the wind readings.
 
-Compression carries one clear risk. If the encoder discards small moving objects, the decoder cannot bring them back later. Every space-time compressor trades token budget against fine detail preservation.
+### Transfer Rubric
 
-## Why Must Video Time and Generation Time Stay Separate?
+- **Strong:** Recommends compressing space and time (or factorizing spatial and temporal attention) to stay within the quadratic token budget, plus classifier-free guidance with a tuned scale while warning that excessive guidance collapses diversity and does not guarantee physical conservation.
+- **Partial:** Suggests downsampling frames or increasing conditioning weight, but omits the decoder reconstruction bottleneck or the diversity-vs-fidelity collapse at high guidance scales.
+- **Misconception:** Claims that stronger prompt or sensor guidance forces the model to obey physical laws, or that backbone choice (U-Net vs. patch network) dictates whether generation must occur in pixel or latent space.
 
-Every video generator runs two different clocks at once. Video time $t$ marks where a frame sits inside the movie clip. Generation time $j$ or $\tau$ marks how far the whole draft has moved from static to clean.
+## MML Layer 3 — Precise Terms & Evidence
 
-Joint bidirectional models (Ho et al. 2022; Sora 2024; Wan 2025) refine all frames together. Frame 1 reads clues from Frame 50 while both remain partly noisy. That shared view keeps lighting and shapes steady across the clip. However, it only works offline because the whole clip must finish together.
+| Formal term | Everyday anchor |
+|---|---|
+| **Classifier-Free Guidance (CFG)** | Running one network both with and without the prompt clues, then extrapolating along their difference (w > 1) to trade variety for stronger prompt adherence. |
+| **Diffusion Transformer (DiT)** | A backbone that chops a noisy image or video grid into patches, exchanges information across them with self-attention, and injects noise level and condition via adaptive normalization. |
+| **Generation Space (LDM, RAE, JiT)** | The separate choice of whether iterative clean-up updates compressed autoencoder drafts (LDM), frozen pretrained encoder features (RAE), or raw pixels directly (JiT). |
+| **Space-Time Attention Cost O(T'^2 S^2) vs. Factorized O(T' S^2 + S T'^2)** | The quadratic compute budget of comparing all patches across all frames at once versus alternating within-frame and across-frame passes. |
+| **Video Time vs. Generation Time (t vs. j or tau)** | The distinction between where a frame sits in the movie clip and how far the whole draft has moved from noise to a finished scene. |
 
-## Why Does Classifier-Free Guidance Sharpen Prompts Without a Separate Classifier?
+### Evidence Boundaries
 
-A short text prompt fits many different valid video clips. Plain conditional sampling therefore drifts toward generic or blurry scenes. Early fixes trained a separate classifier on noisy images to steer each step. Maintaining that extra noisy-image classifier was fragile and expensive.
-
-Classifier-Free Guidance (CFG) uses one network in two modes instead. Training randomly drops the text prompt so the network learns both conditional and blank-prompt outputs. At test time, each step runs twice: once with the prompt ($\epsilon_c$) and once blank ($\epsilon_{\text{null}}$).
-
-The sampler pushes along their difference: $\epsilon_{\text{guided}} = \epsilon_{\text{null}} + w(\epsilon_c - \epsilon_{\text{null}})$ with weight $w > 1$. That push moves samples away from generic clips and toward prompt-matched details.
-
-## Why Does Raising Guidance Too High Break Variety and Still Miss Physics?
-
-Guidance trades natural variety for strict prompt match. Turning weight $w$ too high forces samples into a narrow, stiff zone. Colors oversaturate, textures look harsh, and scene diversity collapses.
-
-Guidance also doubles network work on every cleanup step. Each step must evaluate the network once with the prompt and once blank. That extra pass adds directly to generation cost.
-
-More deeply, CFG amplifies learned visual patterns rather than real physical laws. Page 28 of the lecture warns that CFG cannot guarantee physical dynamics. In `lab08_visual_proxy_vs_physics_eval`, choosing a glossy 2D renderer yields 31.0% closed-loop success versus 92.0% for a grounded 3D model. That visual-proxy gap costs 61.0 percentage points.
-
-## Why Does Evaluating Video Need Four Separate Checks?
-
-A clip can look sharp in every still frame yet fail as a world model. Page 60 splits video evaluation into four axes. Those axes are frame plausibility, temporal coherence, condition adherence, and physical dynamics.
-
-Passing the first three checks still leaves room for physical bugs. Objects can float, vanish behind hands, or pass through solid tables. Measuring physics separately prevents visual polish from hiding broken dynamics.
-
-## A Concrete Worked Example
-
-Suppose a weather team wants a 24-hour radar movie conditioned on coastal wind readings. All-to-all checks across raw pixels and 24 hours overflow GPU memory. Plain conditional samples also look too varied to match sharp storm warnings.
-
-Compressing space and time, or alternating spatial and temporal attention, brings each pass inside budget. Adding CFG with a tuned weight $w$ sharpens storm alignment to wind clues.
-
-The team still checks two hard boundaries. Compression must keep small storm cells intact for the final decoder. Meanwhile, high $w$ must not collapse real forecast uncertainty into one overconfident track.
-
-## Plain-Word Glossary
-
-- **Diffusion Transformer (DiT):** A patch backbone using self-attention and `adaLN` to inject noise level and prompts.
-- **Generation Space (LDM, RAE, JiT):** Choosing compressed drafts, frozen encoder features, or raw pixels for cleanup.
-- **Classifier-Free Guidance (CFG):** Running one network with and without a prompt, then extrapolating along their difference.
-- **Factorized Attention:** Alternating within-frame and across-frame passes to cut $O(T'^2 S^2)$ cost to $O(T' S^2 + S T'^2)$.
-- **Video Time vs Generation Time:** Frame order in the movie ($t$) versus cleanup progress from static to clean ($j$ or $\tau$).
-
-## What Would Prove This Explanation Wrong?
-
-First, run full raw-pixel space-time attention on long high-resolution clips at the same cost as compressed or factorized attention. If costs matched, the quadratic token wall would not bind.
-
-Second, raise CFG weight $w$ steadily on a video model. If prompt match and sample variety rose together without color saturation or physical errors, the guidance boundary would fail.
-
-## Sources and Boundaries
-
-- **Source:** `raw-material/extracted/lecture-12-video-diffusion-models.txt` (Ho et al. 2022; Rombach et al. 2022; Sora 2024; Zheng et al. 2025; Li and He 2025; Wan 2025).
-- **Spans:** Pages 8–16 (DDIM, ODEs); pages 21–28 (CFG and limits); pages 29–39 (DiT, LDM, RAE, JiT); pages 44–59 (space-time attention, Wan-VAE); page 60 (evaluation axes).
-- **Labs:** `lab08_visual_proxy_vs_physics_eval` in `data/exports/lab-verification-results.json`.
-- **Boundaries:** Covers offline bidirectional video generation. Causal, action-conditioned online rollouts are deferred to Lecture 13 (p. 61).
+- **Boundaries:** The lecture derives DDIM, CFG, DiT, LDM/RAE/JiT, and joint bidirectional video flow models (Wan 2025, Ho et al. 2022, Sora 2024); it explicitly notes that joint bidirectional video models refine an entire clip offline and leaves causal, action-conditioned online rollouts to Lecture 13 (p. 61).
+- **Verification script:** `none`
+- **Source spans:**
+  - Pages 8-16: Non-Markovian DDIM derivation, deterministic DDIM as an Euler ODE update u_k = u_j + (s_k - s_j) epsilon_theta, and continuous ODE velocity sampling.
+  - Pages 21-28: Bayes-rule conditional score, Classifier Guidance, Classifier-Free Guidance training with condition dropout, combination epsilon_guided = epsilon_null + w(epsilon_c - epsilon_null), flow-sampler CFG, and guidance limits (p. 28: does not guarantee physical dynamics).
+  - Pages 29-39: U-Net vs. DiT (PatchEmbed, adaLN conditioning, Unpatchify), Latent Diffusion (Rombach et al. 2022), Representation Autoencoders (Zheng et al. 2025), and JiT pixel-space flow matching (Li and He 2025).
+  - Pages 44-59: Joint video diffusion/flow objective over V = (y^(1), ..., y^(T)), video time vs. generation time table (p. 45), bidirectional temporal attention (p. 47), spatial vs. temporal attention factorization (p. 50), Wan-VAE space-time compression (p. 51), attention complexity O(T'^2 S^2) vs. O(T' S^2 + S T'^2) (p. 53), and Wan text-to-video / image-to-video pipeline (pp. 54-59).
+  - Page 60: Multi-axis video evaluation (frame plausibility, temporal coherence, condition adherence, and physical dynamics).

@@ -1,88 +1,60 @@
----
-id: "course_concept:cis6280-l01-world-models-overview"
-title: "World Models: Learning an Internal Simulator to Act and Reason"
-source: "raw-material/extracted/lecture-01-world-models-overview.txt"
-sha256: "6dfaecd7ec96dd1a2408e7d245c205f9ef96b026ac6bcbeb580b490a7a0e372e"
-inspection_scope: "complete_source_read"
-review_status: "draft_awaiting_meaning_review"
-claims_allowed: false
----
-
 # World Models: Learning an Internal Simulator to Act and Reason
 
-A world model is an internal simulator inside an agent. It keeps a working picture of the current world. It also predicts how the world changes after a chosen move. Instead of reacting blindly to the current camera view, the agent tests moves internally first.
+> **Review status:** `draft_awaiting_meaning_review` | **Claims allowed:** `false`
 
-## Why Can Pure Reflexes Fail in the Physical World?
+## Provenance
 
-In the 1980s, Rodney Brooks built simple robots with no internal map. They followed a fast reflex loop. They looked, reacted at once, and looked again. That reflex loop works when mistakes are cheap and feedback arrives right away.
+- **Packet ID:** `course_concept:cis6280-l01-world-models-overview`
+- **Kind:** `course_concept`
+- **Source:** `raw-material/extracted/lecture-01-world-models-overview.txt`
+- **SHA-256:** `6dfaecd7ec96dd1a2408e7d245c205f9ef96b026ac6bcbeb580b490a7a0e372e`
+- **Inspection scope:** `complete_source_read`
 
-Physical tasks break that condition when damage happens before feedback returns. Suppose a robot reaches for a cup behind a tall block tower. If the arm moves straight ahead, it hits the tower. The blocks fall over before the robot feels the bump.
+## 5-Rung Why-Ladder
 
-That crash exposes a root limit: delayed and irreversible feedback. Once the tower falls, feedback comes too late for the current try. Digital coding agents such as OpenAI Codex run fast tests and undo edits cleanly. Physical robots such as V-JEPA 2 face blocked views, real contact, delay, and breakage.
+1. **What changed:** Instead of mapping the current scene directly to a fixed reaction through fast trial-and-error feedback (as in Rodney Brooks's reactive robots), a world model separates predicting action consequences from choosing actions, linking learned state representation, action-conditioned future prediction, and closed-loop interaction.
+2. **Why it helps:** Separating consequence prediction from action selection lets an agent test candidate moves internally before touching the world, reusing learned physical cause-and-effect when a goal or constraint changes instead of relearning a brand-new response for every scene-goal-constraint combination.
+3. **Why that matters (feedback or delay limit):** In physical tasks like grabbing a cup behind a block tower, real-world feedback arrives only after contact and collapse; once the tower falls, feedback can inform a later attempt but cannot undo the damage of the current one.
+4. **Simple picture:** Before reaching across a crowded table for a mug behind a tall stack of glasses, you picture your arm bumping the stack and decide to slide the glasses aside first instead of waiting to hear shattering glass.
+5. **Disproof test:** Place an agent in novel arrangements of familiar objects where the goal or safety constraint changes on every trial and mistakes are irreversible; if a purely reactive controller with no internal consequence prediction matches the world-model agent's first-attempt success without extra physical trials, the explanation fails.
 
-## Why Separate Predicting Consequences from Choosing Actions?
+## MML Layer 1 — Everyday Words First
 
-A reactive reflex ties one scene directly to one fixed move. If the goal changes, that fixed reflex breaks. If a new obstacle appears, the reflex fails again. The agent must relearn a brand-new response for every scene and goal pair.
+- **Everyday words:** `picture`, `consequence`, `rehearse`, `feedback`, `mistake`
+- **Question & purpose:** Why does a robot or software helper need an inner picture of what happens next instead of just reacting to what it sees right now?
+- **Plain answer:** Reacting only to what you see right now works when a mistake is cheap and feedback comes back right away. In the real world, feedback often arrives too late. By the time a robot feels a block tower tip over, the crash has already happened. An inner model builds a working picture of the scene from past and present views. It uses that picture to rehearse each possible move and check its consequence before acting. When the goal changes, the helper keeps its picture of cause and effect and simply picks a new move.
+- **Answer-changing condition:** If the task never changes, feedback arrives instantly, and every mistake can be undone for free, fast reaction without inner rehearsal is enough.
 
-A world model splits this job in two. First, it predicts the consequence of each candidate move. Second, a planner uses those predictions to pick the best move.
+## MML Layer 2 — Analogy, Boundary & Transfer
 
-This split lets the agent reuse cause-and-effect knowledge across new goals. Suppose the user now asks the robot to push the blocks instead of grabbing the cup. The physical rules stay the same. Only the action choice changes.
+- **Familiar situation:** A chess player does not need to physically move a queen onto a threatened square and lose it just to learn the move is bad; the player keeps a mental picture of the board, rehearses candidate moves ahead of time, and updates the picture after the opponent replies.
+- **What the analogy does NOT preserve:** In chess, the entire board state is fully visible and every rule is exact and deterministic, whereas a physical world model faces hidden motion, blocked camera views, and uncertain outcomes where the same push can leave a tower standing or knock it left or right.
+- **Unfamiliar transfer puzzle:** A warehouse drone must carry a fragile crate through a newly rearranged aisle where a hanging cable blocks the usual path. Should engineers rely on a fast reactive reflex trained on old aisles, or give the drone an inner model that predicts what happens if it flies under, around, or nudges the cable?
+- **Same mechanism:** Just like the cup-and-tower task, real contact with the cable gives feedback only after the crate is snagged or dropped, so anticipating consequences before committing removes the delayed-feedback bottleneck.
 
-## Why Must an Internal Representation Drop Some Details and Keep History?
+### Transfer Rubric
 
-A representation is a compact summary carried forward from camera views and past moves. Raw camera frames hold millions of pixel numbers. Most of those numbers do not affect what happens next. For a block tower, paint color does not decide whether it falls. Which block supports which other block decides everything.
+- **Strong:** Explains that the rearranged aisle creates a new scene-constraint combination where physical feedback arrives only after an irreversible snag, so predicting action consequences before moving lets the drone reuse known cause-and-effect safely.
+- **Partial:** Recommends using a simulator or planning ahead for safety, but does not explain that delayed, irreversible feedback is what breaks a purely reactive reflex when constraints change.
+- **Misconception:** Claims a world model is always needed simply because it copies every visual pixel of the warehouse, ignoring that fast reactive control already suffices when tasks repeat and errors are cheap to undo.
 
-A single still photo also hides motion. From one frame alone, you cannot tell which way a ball rolls. Keeping a summary of past frames and past commands fills in that hidden motion.
+## MML Layer 3 — Precise Terms & Evidence
 
-Yann LeCun shows this with a falling bottle. Nobody can predict every air swirl or tiny vibration around the bottle. You only need an abstract summary that predicts whether the bottle tips, rolls, or breaks.
+| Formal term | Everyday anchor |
+|---|---|
+| **World model** | An internal system that represents the current world and predicts how it may change, including the consequences of an agent's actions. |
+| **Representation** | The working summary carried forward from camera frames and past history that keeps details affecting future outcomes (like block support) while ignoring irrelevant ones (like block color). |
+| **Action-conditioned prediction** | Answering what may happen next if the agent takes a specific candidate action, rather than merely watching the world unfold passively. |
+| **Rollout** | One multi-step imagined sequence generated by feeding a model's own predicted step back in as the next input, where an early error can compound into later steps. |
+| **Closed-loop interaction** | The cycle of predicting a consequence, executing an action, observing real evidence that confirms or contradicts the proposal, and updating the current state before choosing again. |
 
-## Why Does Action-Conditioned Prediction Matter More Than Passive Video?
+### Evidence Boundaries
 
-Passive prediction only guesses what happens if nobody touches the scene. Action-conditioned prediction asks what happens if the agent takes a specific move. That shift turns a passive observer into a decision maker.
-
-Five foundational ideas from the field point to this link:
-
-- Ilya Sutskever ties strong prediction to deep compression of hidden causes.
-- Jitendra Malik notes that web text lacks physical contact experience.
-- Richard Sutton argues that agents learn by predicting action consequences.
-- Fei-Fei Li emphasizes three-dimensional spatial structure.
-- Yann LeCun argues for abstract prediction over raw pixel copying.
-
-Modern systems apply this idea across six major domains:
-
-- Genie 3 builds interactive video worlds that respond to user actions.
-- Marble creates persistent three-dimensional worlds that users can edit.
-- GAIA-4 simulates driving counterfactuals under different steering moves.
-- GraphCast forecasts 10-day global weather in under one minute.
-- AIDO Cell 1.0 predicts how a virtual cell reacts to perturbations.
-- DayDreamer lets real robots practice moves inside imagined trials.
-
-## Why Do Multi-Step Imagined Rollouts Drift Over Time?
-
-A rollout is a multi-step imagined sequence. The model predicts step one from the current state. It then feeds that predicted step back in to predict step two. This loop repeats across a chosen horizon.
-
-Because each step builds on the previous guess, small errors pile up. Ha and Schmidhuber showed in 2018 that early errors grow into distorted futures. Longer horizons give earlier warning of distant traps. They also give prediction errors more steps to compound.
-
-## Why Must an Agent Still Close the Loop with Real Observations?
-
-No internal simulator is exact. Hidden friction, bumped objects, or blocked views always create surprises. Closed-loop interaction fixes this by pairing imagination with fresh real evidence.
-
-The agent predicts consequences, executes a move, and observes what actually happened. It then updates its internal state before choosing the next move. Within one episode, real readings fix the current belief. Across many episodes, those surprises train a better predictor.
-
-## A Concrete Worked Example
-
-Picture a robot arm facing a mug behind three stacked wooden blocks. A reflex trained on empty tables reaches straight ahead and knocks the stack down.
-
-A world-model agent first builds a summary of block positions and support from recent views. It rolls out two candidate paths internally. Path one moves straight forward and predicts contact followed by collapse. Path two curves around the side and predicts clear space around the mug. The agent picks path two, moves partway, checks the camera for clearance, and grasps the mug cleanly.
-
-## What Would Prove This Explanation Wrong?
-
-Place an agent in new arrangements of familiar objects where the goal changes on every trial. Make mistakes irreversible so fallen objects stay fallen. Give a purely reactive controller no consequence predictor and no extra practice trials. If that reactive controller matches the world-model agent on first-attempt success, this explanation fails.
-
-When the task never changes, feedback is instant, and mistakes undo for free, fast reflexes already suffice.
-
-## Source Notes and Boundaries
-
-- Primary source: `raw-material/extracted/lecture-01-world-models-overview.txt` (pages 8–52, complete read).
-- Key sections: digital versus physical agents (pages 8–9), five hypotheses (pages 10–15), reactive boundary and cup-and-tower failure (pages 17–24), three threads (pages 25–45), and six domains (pages 47–52).
-- Boundary: this overview sets up the core concepts and threads. Probabilistic equations, contact physics, and Bayesian filtering appear in later lectures.
+- **Boundaries:** The lecture establishes the conceptual definition, three organizing threads (representation, prediction, interaction), and motivating examples across digital, robotic, weather, and biological domains; it does not yet derive the mathematical equations for probabilistic transitions, rigid-body contact physics, or Bayesian filtering (deferred to Lectures 2-4).
+- **Verification script:** `none`
+- **Source spans:**
+  - Pages 8-9: Contrast between digital agents (OpenAI Codex: legible state, explicit tools, fast tests, reversible edits) and physical robots (V-JEPA 2: partial views, contact, delay, real consequences).
+  - Pages 10-15: Five foundational hypotheses (Sutskever on prediction as compression, Malik on embodied experience missing from web text, Sutton on learning from action consequences, Fei-Fei Li on 3D spatial structure, LeCun on abstract prediction via the bottle-drop test).
+  - Pages 17-24: Definition of world modeling, Rodney Brooks's reactive robot boundary (observe -> react -> observe again when feedback is rapid and cheap), and the cup-and-tower irreversible feedback failure (reach -> contact -> collapse -> feedback).
+  - Pages 25-45: The three recurring course threads — Representation (history + task-relevant support vs color), Prediction (action-conditioned generative futures, Ha & Schmidhuber 2018 rollout drift, horizon length), and Interaction (immediate episode belief update vs learning better consequences across experience).
+  - Pages 47-52: Six application domains — Genie 3 (interactive video world), Marble (persistent editable 3D world), GAIA-4 (action-conditioned driving counterfactuals), GraphCast (10-day global weather in <1 min), AIDO Cell 1.0 (virtual cell perturbation), and DayDreamer (imagined robot practice).

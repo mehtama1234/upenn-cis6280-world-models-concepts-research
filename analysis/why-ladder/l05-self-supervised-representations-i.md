@@ -1,79 +1,61 @@
----
-id: "course_concept:cis6280-l05-self-supervised-representations-i"
-title: "Self-Supervised Representations I: Learning Visual Structure Without Labels"
-source: "raw-material/extracted/lecture-05-representation-learning-i.txt"
-sha256: "7210f056d916da5d4afedab8a7da824be9ef8bc7713da4b173a053471053c630"
-inspection_scope: "complete_source_read"
-review_status: "draft_awaiting_meaning_review"
-claims_allowed: false
----
-
 # Self-Supervised Representations I: Learning Visual Structure Without Labels
 
-World models need visual features that track object position, angle, and contact points. Hand-labeling every variable across millions of robot frames costs far too much. Self-supervised learning solves this sample-support limit by turning unlabeled images into training quizzes.
+> **Review status:** `draft_awaiting_meaning_review` | **Claims allowed:** `false`
 
-## Why Cannot Hand Labels or Task Rewards Supply Enough Visual Supervision?
+## Provenance
 
-Supervised learning requires human labels for every image. Reinforcement learning rewards often arrive only once at the end of a long task. Neither source supplies dense spatial supervision across raw video streams.
+- **Packet ID:** `course_concept:cis6280-l05-self-supervised-representations-i`
+- **Kind:** `course_concept`
+- **Source:** `raw-material/extracted/lecture-05-representation-learning-i.txt`
+- **SHA-256:** `7210f056d916da5d4afedab8a7da824be9ef8bc7713da4b173a053471053c630`
+- **Inspection scope:** `complete_source_read`
 
-That shortage is a root sample-support limit. In PushT, an encoder `e = E_phi(o)` must extract the pusher, the T-block, and the contact point. Finn et al. showed in 2016 that pushing a T-block stem causes a totally different spin than pushing its crossbar.
+## 5-Rung Why-Ladder
 
-Self-supervised learning generates free targets straight from unlabeled data. Three main families exist: reconstruction, contrastive matching, and learned targets. This lecture covers reconstruction, contrastive matching, and frozen feature evaluation.
+1. **What changed:** Instead of requiring human category labels or task rewards for every video frame, self-supervised representation learning constructs training targets directly from unlabeled data—either by altering or hiding parts of an image and predicting the original content or structure (RotNet, Jigsaw, DAE, MAE, AIM, AIMv2) or by pairing two augmented views of the same example and distinguishing them from competing negatives (SimCLR, CLIP, SigLIP)—then evaluates frozen features with linear or attentive probes.
+2. **Why it helps:** Hiding a large portion of an image or distorting two crops of the same scene removes trivial copying shortcuts (such as matching adjacent tile edges or raw color histograms), forcing the encoder to extract geometric, part-layout, and object-level cues that predict missing regions or identify matching views across distortions.
+3. **Why that matters (sample support limit):** World models need dense spatial details—object pose, contact points, occlusion, and motion—across huge streams of experience where manually labeling every variable in every frame is prohibitively costly and sparse rewards cover only one narrow task. Self-supervised targets turn raw unlabeled observations into abundant training supervision.
+4. **Simple picture:** Imagine learning how a bicycle is built without a textbook: you cover three-quarters of a photo with sticky notes and sketch the missing pieces from the visible wheel and handlebar, or you shuffle two differently lit snapshots of the same bike into a pile of other bikes and practice spotting which two show the same machine.
+5. **Disproof test:** Freeze an encoder trained with a chosen self-supervised task (such as MAE or SimCLR) and fit a matched linear or attentive readout on unseen PushT or robot contact scenes: if removing a shortcut (like adding a gap between Jigsaw tiles or jittering crop colors) lowers downstream detection or pose readout instead of raising it, or if the frozen features cannot separate left-stem from right-crossbar contact any better than raw pixels, the chosen pretext task is not capturing the needed spatial structure.
 
-## Why Does Blocking Easy Shortcuts Decide Whether a Pretext Quiz Works?
+## MML Layer 1 — Everyday Words First
 
-A pretext task is a self-made quiz built from unlabeled pictures. Early quizzes predicted image rotation (RotNet) or unscrambled shuffled tiles (Jigsaw). Later methods rebuilt clean pixels from noisy inputs (Denoising Autoencoders).
+- **Everyday words:** `clues`, `hiding`, `shortcut`, `matching`, `detail`
+- **Question & purpose:** How can a system learn useful visual descriptions of where objects are and how they sit when nobody labels every picture?
+- **Plain answer:** You turn the unlabeled picture itself into a quiz. One way is hiding part of the scene so the learner must use visible clues to fill in the missing detail. Another way is showing two altered views of the same scene and asking which two belong together by matching them against other pictures. Both quizzes only teach useful structure when you block every easy shortcut. If the learner can cheat by copying nearby edges or matching plain color tint, it never learns real shape or layout.
+- **Answer-changing condition:** If the quiz hides too little, simple copying works; if it hides too much, only blind guessing remains. It also fails if the quiz deletes a detail a later job needs, such as color for a traffic light or angle for a robot push.
 
-Masked Autoencoders (MAE) hide 75 to 80 percent of image patches and rebuild only the missing pixels. AIM and AIMv2 predict the next patch in scan order, with AIMv2 combining text and image losses (`L = L_text + alpha L_img`).
+## MML Layer 2 — Analogy, Boundary & Transfer
 
-Every quiz fails if an easy copying shortcut stays open. In Jigsaw, touching tiles let the encoder match raw edge pixels without learning object shape.
+- **Familiar situation:** Studying for a geography test by covering most of a map and naming the hidden towns from the rivers and roads that remain, rather than staring at the full labeled map.
+- **What the analogy does NOT preserve:** A student studying a map already knows which towns and roads matter for the exam, whereas a visual reconstruction loss weights every hidden patch equally and can spend capacity on irrelevant background texture rather than a tiny robot contact point; likewise, view matching can accidentally push apart two nearly identical frames from the same video because they carry different IDs.
+- **Unfamiliar transfer puzzle:** An audio engineer has thousands of hours of unlabeled factory-machine recordings and wants features that spot loose bearings before they break. If the engineer masks out only 1 millisecond of sound at a time and trains a model to fill the gap, why might the learned features fail to detect worn bearings?
+- **Same mechanism:** Masking a 1-millisecond gap leaves a local copying shortcut—simple smooth interpolation from neighboring samples solves the quiz without ever encoding machine rhythm or bearing wear—just as Jigsaw with no gap between tiles achieves 98% puzzle score yet drops VOC detection from 52.6 to 47.7 mAP.
 
-Lecture 5 reports a controlled Jigsaw test that proves this point:
+### Transfer Rubric
 
-- No gap between tiles: 98 percent Jigsaw quiz accuracy, yet only 47.7 VOC detection mAP.
-- Small gap between tiles: 88 percent Jigsaw quiz accuracy, yet 52.6 VOC detection mAP.
+- **Strong:** Identifies that a 1-millisecond mask allows trivial local interpolation (a copying shortcut), so low training error does not force the encoder to capture longer-term bearing vibration patterns; proposes masking longer spans or contrasting shifted clips while testing frozen features on a labeled bearing-fault probe.
+- **Partial:** Notes that 1 millisecond is too short or too easy, but does not explain why solving an easy quiz fails to encode diagnostic structure or how to verify usefulness with a frozen downstream probe.
+- **Misconception:** Claims that lower reconstruction error on the 1-millisecond quiz automatically means a better representation, or assumes more data alone fixes a shortcut-ridden pretext task.
 
-A higher quiz score is worthless when the learner solves it by cheating.
+## MML Layer 3 — Precise Terms & Evidence
 
-## Why Must Contrastive Matching Pair Positive Views with Competing Negatives?
+| Formal term | Everyday anchor |
+|---|---|
+| **Pretext Task & Reconstruction (RotNet, Jigsaw, DAE, MAE, AIM, AIMv2)** | A self-made quiz built from unlabeled data—predicting applied rotation, tile permutation, clean pixels from corrupted inputs, masked patches (MAE, 75%–80% masked), or the next scan-order patch (AIM/AIMv2)—so the encoder must preserve scene clues. |
+| **Contrastive Learning & InfoNCE (SimCLR, CLIP, SigLIP)** | A matching quiz that pulls two views of one example (or an image and its caption) closer in cosine similarity while pushing competing batch negatives apart, using temperature-scaled softmax (InfoNCE) or independent binary pair scores (SigLIP). |
+| **Linear vs. Attentive Probing** | Freezing the pretrained encoder and training either a fixed-pooling linear head or a learned attention-weighted readout on task labels to measure how easily a specific variable (like orientation) can be read out. |
+| **Invariance vs. Equivariance** | Invariance ignores a change (E(To) ≈ E(o), keeping object identity across lighting), while equivariance tracks the change predictably (E(To) ≈ ρ(T)E(o), keeping object orientation readable). |
+| **False Negative & Collapse** | Collapse happens when pulling positives together without negatives maps every input to one constant vector; a false negative happens when the sampler pushes apart two different frames (such as adjacent robot video frames) that share task-relevant structure. |
 
-Contrastive learning creates two altered views of one image and pulls their features together. SimCLR matches two cropped views of one photo. CLIP and SigLIP match an image with its caption.
+### Evidence Boundaries
 
-Pulling matching views together with no negatives causes instant constant collapse. The encoder outputs the exact same constant vector for every picture. Error hits zero while all scene structure vanishes.
-
-InfoNCE prevents collapse by pushing each positive pair away from many batch negatives using temperature-scaled softmax. Even then, shortcuts still sneak in. Two crops from one photo share matching color histograms, so SimCLR needs strong color jitter to force shape learning.
-
-Negative sampling introduces two practical limits:
-
-- Batch scale: SimCLR needs huge negative pools, such as 100-GPU all-gather sharing 51,200 vectors. SigLIP avoids global softmax by scoring pairs independently with a sigmoid loss.
-- False negatives: in robot video, adjacent frames look nearly identical, yet different frame IDs wrongly push similar physical states apart.
-
-## Why Does a Good Representation Need Both Invariance and Equivariance?
-
-What counts as nuisance depends strictly on the downstream job. Invariance ignores a change so `E(To)` stays close to `E(o)`. That helps keep object identity stable under shifting light.
-
-Equivariance tracks a change predictably so `E(To)` transforms cleanly with `T`. For a robot pushing a T-block, dropping orientation destroys control. If a quiz builds invariance to color or rotation, later tasks needing traffic-light color or block angle will fail.
-
-## Why Test Frozen Features with Linear and Attentive Probes?
-
-To test whether features make physical variables readable, researchers freeze the encoder and train a small head on labeled test data. A linear probe fits `y_hat = W e + b`, for example predicting orientation as `(cos alpha, sin alpha)`.
-
-Some variables live in local patches rather than one global average. An attentive probe, as in AIM (2024), learns attention weights over local patch tokens first. A strong probe confirms accessibility. However, a failed linear probe does not prove information is absent; it may sit nonlinearly inside the features.
-
-## A Concrete Worked Example
-
-Suppose an engineer trains an MAE encoder on unlabeled PushT frames by hiding 75 percent of patches. Because most patches are hidden, copying adjacent borders fails. The encoder must infer where the stem and crossbar continue behind the mask.
-
-Next, the engineer freezes the encoder and fits a linear probe for block angle and an attentive probe for contact points. If the quiz worked, probes separate stem contact from crossbar contact cleanly. Yet if the table has busy background texture, equal per-pixel MSE still wastes capacity rebuilding background pixels.
-
-## What Would Prove This Explanation Wrong?
-
-Freeze encoders trained with Jigsaw, MAE, or SimCLR and fit matched probes on unseen PushT scenes. Remove a known shortcut blocker, such as removing the Jigsaw tile gap or SimCLR color jitter. If removing the blocker raises downstream pose and detection scores, the shortcut explanation fails.
-
-If frozen features separate stem from crossbar contact no better than raw pixels, the pretext quiz failed to capture needed spatial structure.
-
-## Source Notes and Boundaries
-
-- Primary source: `raw-material/extracted/lecture-05-representation-learning-i.txt` (pages 3–59, complete read).
-- Key sections: PushT readout and probing (pages 3–9), contact schematic and invariance versus equivariance (pages 11–13), Jigsaw gap table (pages 16–26), DAE, MAE, AIM, and AIMv2 (pages 30–45), and SimCLR, InfoNCE, false negatives, CLIP, and SigLIP (pages 46–59).
-- Boundary: static visual features alone do not learn action-conditioned dynamics, and pixel loss weights background pixels equally with contact pixels.
+- **Boundaries:** The lecture establishes how reconstruction and contrastive objectives shape representations and how frozen probes test accessibility; it explicitly notes that a failed linear probe does not prove information is absent, that pretext accuracy does not guarantee downstream transfer, and that learning static features alone does not yet provide action-conditioned dynamics.
+- **Verification script:** `none`
+- **Source spans:**
+  - Pages 3–5: PushT scene (pusher, T-shaped block, target pose); representation e = E_phi(o) vs. Markov state p(s_{t+1} | s_{0:t}, a_{0:t}) = p(s_{t+1} | s_t, a_t).
+  - Pages 6–9: Polar vs. Cartesian readout; linear probing y_hat = W e + b for orientation y = (cos alpha, sin alpha); global vs. local patch features and attentive probing (El-Nouby et al., AIM 2024, Eq. 4).
+  - Pages 11–13: Finn et al. Deep Spatial Autoencoders (ICRA 2016) contact-point schematic (stem vs. crossbar push); nuisance as task-dependent; invariance E(To) ≈ E(o) vs. equivariance E(To) ≈ rho(T)E(o).
+  - Pages 16–26: Unlabeled experience motivation; three SSL families (Reconstruction, Contrastive, Learned targets); RotNet (2018), Doersch et al. (2015), Jigsaw (2016) controlled table: no gap = 98% Jigsaw / 47.7 VOC mAP vs. gap = 88% Jigsaw / 52.6 VOC mAP.
+  - Pages 30–45: Denoising Autoencoders (Vincent et al., 2008), MAE (He et al., 2022) 75%–80% masking with masked-only MSE loss, AIM (2024) causal prefix S=2 patch scan, AIMv2 (CVPR 2025) L = L_text + alpha L_img, and limits of pixel reconstruction.
+  - Pages 46–59: SimCLR (Chen et al., 2020) color-shortcut demo, InfoNCE loss l_{i,j} = -log(exp(s_{i,j}/tau) / sum_{k!=i} exp(s_{i,k}/tau)) with gradient (p_k - 1[k=+])/tau, constant collapse without negatives, false negatives in robot video, 100-GPU all-gather (51,200 vectors), CLIP (2021), and SigLIP (2023) pairwise sigmoid loss l_{i,j} = -log sigma(y_{i,j}(a s_{i,j} + b)).
