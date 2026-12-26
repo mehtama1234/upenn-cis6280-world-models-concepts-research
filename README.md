@@ -1,77 +1,59 @@
-# A Good World Model Does Not Paint Prettier Video — It Predicts What Happens When You Push Something
+# World Models and Physical AI from First Principles
 
-An accessible, first-principles study of **UPenn CIS 6280: World Models** ([course page](https://www.cis.upenn.edu/~cis6280/) / [course mirror](https://jiataogu.me/cis6280-world-models/)). A physical world model tracks hidden state from noisy sensors and predicts how actions change a scene before a machine moves. Primary course materials are pinned with SHA-256 hashes and paired with reproducible, zero-GPU Python verification scripts.
+> Physical world models succeed when they track compact movable objects, anchor scenes in 3D space, run fast enough for real control, and pass live physical tests.
 
-## A Machine Cannot Control the Physical World Without Simulating Cause and Effect First
+## Live Links
 
-Acting on a single camera frame fails because photographs hide velocity, friction, and objects behind other objects. Every working physical controller in this course links the same repeating loop:
+| Resource | Link |
+| --- | --- |
+| **Live Site** | [https://mehtama1234.github.io/upenn-cis6280-world-models-concepts-research/](https://mehtama1234.github.io/upenn-cis6280-world-models-concepts-research/) |
+| **Whitepaper** | [https://mehtama1234.github.io/upenn-cis6280-world-models-concepts-research/whitepaper.html](https://mehtama1234.github.io/upenn-cis6280-world-models-concepts-research/whitepaper.html) |
+| **Keynote Deck** | [https://mehtama1234.github.io/upenn-cis6280-world-models-concepts-research/deck.html](https://mehtama1234.github.io/upenn-cis6280-world-models-concepts-research/deck.html) |
+| **10-Site Interactive Explorer** | [https://mehtama1234.github.io/frontier-signal-atlas/constellation.html](https://mehtama1234.github.io/frontier-signal-atlas/constellation.html) |
+| **Source Markdown** | [content/first-principles-canonical.md](content/first-principles-canonical.md) |
 
-1. **Sense the scene:** Cameras, joint encoders, and range finders deliver partial, noisy measurements.
-2. **Infer hidden state:** The estimator blends fresh readings with prior motion to track speed, direction, and friction.
-3. **Predict the effect of an action:** Given a proposed motor command, the dynamics model forecasts physical change.
-4. **Compare candidate plans:** Before moving hardware, the controller tests candidate action sequences to avoid collisions and dead ends.
-5. **Act and correct:** The robot executes the immediate move, reads fresh sensors, and cancels prediction drift.
+## Start Here (Zero Background Needed)
 
-![Closed physical loop from camera sensors through compact state estimation and persistent three-dimensional geometry to robotic action.](whitepaper/assets/world_models_overview_25d.jpg)
+**Five Plain Steps Explain How World Models Predict Action and Physics**
 
-*A wall camera feeds a state-estimator unit tracking hidden physical variables, sending checked commands to the arm and correcting on every new reading.*
+- **Core Question:** Why does generating lifelike video clips often fail completely when a robot tries to use that video model to move real objects?
 
-## A Model That Predicts Flat Pixels Forgets What Was Behind the Camera When It Turns Around
+A video generator trained to match every camera pixel spends most of its effort predicting blowing leaves, shifting shadows, and surface textures. None of those background details help a robot grip a cup or steer around a chair. Meanwhile, small errors in object contact or speed pile up fast across long rollouts.
 
-Flat pixel-by-pixel video predictors have no shared map of three-dimensional space. Small frame-by-frame errors compound until walls shift, doorways move, or objects vanish after a full camera orbit. Anchoring every view to shared three-dimensional point coordinates keeps room geometry aligned when the camera returns to where it started.
+This guide builds physical world models in five plain steps. Step 1 ignores background clutter by predicting compact summaries of movable objects. Step 2 stops long-video melting by training models on their own past frames and straight few-step jumps. Step 3 locks rooms into shared 3D geometry and live sensor updates. Step 4 separates fast direct motor control from slow planning and scores exact transition odds. Step 5 grades every world model on real closed-loop physical tasks instead of pretty pictures.
 
-![Comparison showing drift from two-dimensional frame rollouts versus tight alignment from persistent three-dimensional point anchors on a full camera orbit.](whitepaper/assets/world_models_self_forcing_3d_25d.jpg)
+> **Core Takeaway:** Predict compact movable physical states — not raw pixels — and grade every world model strictly on real closed-loop control.
 
-*Left: flat frame-by-frame prediction lets small errors compound. Right: persistent three-dimensional anchors keep room geometry aligned across a full turn.*
+## Chapter Map (First-Principles Questions & Core Takeaways)
 
-## Waiting for a Full Video Frame to Render Makes a Robot Slip Before It Can React
+| # | Chapter | Why-Question | Takeaway |
+| --- | --- | --- | --- |
+| 01 | Five Plain Steps Explain How World Models Predict Action and Physics | Why does generating lifelike video clips often fail completely when a robot tries to use that video model to move real objects? | Predict compact movable physical states — not raw pixels — and grade every world model strictly on real closed-loop control. |
+| 02 | Predicting Compact Object States Beats Reconstructing Every Background Pixel | Why does forcing a world model to redraw every camera pixel cause it to ignore the exact physical objects a robot needs to control? | Train physical world models to predict action-driven compact object states, never raw pixel redrawing. |
+| 03 | Training on Self-Generated Frames and Few-Step Jumps Stops Long Video Drift | Why do step-by-step video world models look sharp on frame three and then melt into blurry chaos fifty frames later? | Train step-by-step world models on their own rollouts, and compress slow sampling into few-step straight jumps. |
+| 04 | Persistent 3D Point Anchors Keep Room Geometry Steady Across Full Circle Turns | Why does a 2D video world model forget what a room looked like the moment a camera turns in a full circle and looks back? | Anchor spatial world models in persistent 3D geometry so rooms stay steady whenever cameras turn and return. |
+| 05 | Fast Direct Action Decoding Beats Slow Video Imagination in Live Robot Control | Why does pausing a physical robot for nearly a second to imagine future video clips make its real-world control much worse? | Never stall a live robot control loop for slow video imagination; use world models to train fast direct controllers. |
+| 06 | Closed-Loop Sensor Filtering Beats Both Raw Noisy Sensors and Open-Loop Simulators | Why does blending an imperfect physical model with noisy live sensors beat trusting either the simulator or the sensors alone? | Always run world models inside a closed-loop sensor filter anchored nonstop by live physical readings. |
+| 07 | Terminal Value Estimates and Pre-Trained Policies Cure Short-Sighted Planning | Why does a short-horizon planner pick small immediate rewards over bigger delayed gains, and why is live search too slow for fast robots? | Always attach a terminal value estimate to short-horizon planning and bake heavy search into fast test-time policies. |
+| 08 | Exact Odds Models Block Blurry Averages and Impossible Planner Cheats | Why do simple average-error predictors blur two valid physical futures into an impossible middle, and how do exact odds models block made-up plans? | Use exact likelihood or branching density models so planners keep real futures sharp and reject impossible physics. |
+| 09 | Grading World Models by Video Beauty Picks the Wrong Model for Real Robots | Why do visual video-quality scores routinely pick the wrong world model for real robotics and physical AI? | Never pick a physical world model from video beauty scores alone — test strictly on closed-loop physical task success. |
+| 10 | Compact 3D State Predictors Grounded in Live Sensors Will Power Physical AI Through 2031 | Why will compact 3D state world models beat giant pixel-generating video models for real physical robotics over the next five years? | Build physical world models around compact 3D state, live sensor resets, and fast direct control — leave pixel movies for demos. |
 
-Co-training future video prediction with robot actions transfers physical dynamics from abundant video into scarce robot policies. Pausing a physical robot to render full video frames before choosing the next motor command injects fatal dead time into the control loop, especially when surface friction shifts mid-motion. Learning physics from video offline while decoding motor actions directly at runtime keeps hardware responsive.
+## Signal-Desk Constellation (All 10 Live Sites)
 
-![Robotic arm tracking a sliding object under a sudden surface friction drop using fast direct action decoding.](whitepaper/assets/world_models_wam_sim2real_25d.jpg)
+| # | Guide | Live Site |
+| --- | --- | --- |
+| 01 | AI for Systems Unified | [https://mehtama1234.github.io/ai-for-systems-unified-concepts-research/](https://mehtama1234.github.io/ai-for-systems-unified-concepts-research/) |
+| 02 | Oxford AI, Cognition and Society | [https://mehtama1234.github.io/oxford-aics-ai-cognition-society-concepts-research/](https://mehtama1234.github.io/oxford-aics-ai-cognition-society-concepts-research/) |
+| 03 | Reinforcement Learning from First Principles | [https://mehtama1234.github.io/rl-first-principles/](https://mehtama1234.github.io/rl-first-principles/) |
+| 04 | Language Model Architecture and Verifiable Reasoning | [https://mehtama1234.github.io/llm-architecture-and-reasoning-concepts-research/](https://mehtama1234.github.io/llm-architecture-and-reasoning-concepts-research/) |
+| 05 | Efficient AI Computing from First Principles | [https://mehtama1234.github.io/mit-65940-efficient-ai-concepts-research/](https://mehtama1234.github.io/mit-65940-efficient-ai-concepts-research/) |
+| 06 | Agentic Engineering and Harness Verification | [https://mehtama1234.github.io/agentic-engineering-and-harness-verification-concepts-research/](https://mehtama1234.github.io/agentic-engineering-and-harness-verification-concepts-research/) |
+| 07 | AI for Biology, Virtual Cells and Drug Discovery | [https://mehtama1234.github.io/ai-for-biology-virtual-cells-and-drug-discovery-concepts-research/](https://mehtama1234.github.io/ai-for-biology-virtual-cells-and-drug-discovery-concepts-research/) |
+| 08 | **World Models and Physical AI from First Principles (this guide)** | [https://mehtama1234.github.io/upenn-cis6280-world-models-concepts-research/](https://mehtama1234.github.io/upenn-cis6280-world-models-concepts-research/) |
+| 09 | 40 AI-for-Science Startups ($23.14B): Plain-English Market Guide | [https://mehtama1234.github.io/ai-for-rd-40-startups/](https://mehtama1234.github.io/ai-for-rd-40-startups/) |
+| 10 | Signal Atlas: Generating Drafts Is Getting Cheap; Outside Checking Now Builds Lasting Value | [https://mehtama1234.github.io/frontier-signal-atlas/](https://mehtama1234.github.io/frontier-signal-atlas/) |
 
-*A control workstation sends planned trajectories to a physical arm, where live sensor feedback and direct action decoding recover from sudden surface slip without waiting on slow video rendering.*
+---
 
-## What Separates a Lab Demo From a System Safe Enough to Run on Real Hardware
-
-Every mechanism studied in this repository is backed by a deterministic zero-GPU verification script recorded in `data/exports/lab-verification-results.json` and inspectable in [site/labs.html](site/labs.html). Each script isolates one physical limit and states the exact condition that would disprove the fix:
-
-| Mechanism Tested | Physical Limit | Why the Baseline Fails | What the Fix Changes |
-|---|---|---|---|
-| **Action-predictive compact states** (`lab01_latent_jepa`) | Rewarding looks over control | Pixel reconstruction spends capacity on uncontrollable background motion. | Drops pixel decoding during state learning so capacity tracks only controllable dynamics. |
-| **Self-fed rollouts and curved flow jumps** (`lab02_video_self_forcing`) | Compounding errors and slow sampling | Clean-history training unravels on self-generated frames; straight stepping crawls. | Trains on self-generated rollouts and learns direct curved flow shortcuts. |
-| **Persistent 3D point anchors** (`lab03_spatial_3d_loop_closure`) | Flat-frame spatial amnesia | Unanchored flat rollouts lose room alignment after a full camera turn. | Projects every view from shared three-dimensional point coordinates. |
-| **Offline video training with direct action decoding** (`lab04_wam_latency_sim2real`) | Control-loop waiting under friction shift | Rendering full video delays motor response while objects slide away. | Keeps video learning offline and decodes motor actions directly inside the live loop. |
-| **Closed-loop Kalman belief filtering** (`lab05_kalman_belief_filter`) | Hidden physical state | Raw sensors inject jitter; blind memory rollouts drift without bound. | Blends dynamics forecasts with live sensor readings at every tick. |
-| **Terminal value foresight and compiled policies** (`lab06_horizon_myopia_dreamer`) | Short horizons and live search lag | Short cutoffs walk into dead ends; live trajectory search stalls control. | Attaches a terminal value estimate and compiles repeated search into fast policy weights. |
-| **Exact-likelihood normalizing flows** (`lab07_normalizing_flow_ood_likelihood`) | Split futures and impossible shortcuts | Squared-error loss blurs valid left and right paths into an impossible wall crossing. | Scores exact probability density to keep valid branches and reject impossible jumps. |
-| **Closed-loop physical evaluation** (`lab08_visual_proxy_vs_physics_eval`) | Visual beauty proxy trap | Sharpness leaderboards select glossy video models that fail physical contact tasks. | Ranks candidate world models by closed-loop physical task completion. |
-
-## How Primary Sources, Study Briefs, Surveys, and Verification Scripts Fit Together
-
-Separating raw evidence from synthesis keeps every claim inspectable back to its source:
-
-- **Primary sources (`raw-material/`):** Course lecture PDFs and extracted text live under `raw-material/lectures/manifest.json` and `raw-material/extracted/`, alongside fetched syllabus readings in `raw-material/resources/manifest.json` (with gated or video-only links marked `metadata_only`).
-- **Concept briefs and deep surveys:** Plain-language synthesis briefs live in `mml/`, lecture-level Why-Ladder packets in `analysis/why-ladder/`, and topic deep dives in `research/deep-surveys/`.
-- **Syllabus and frontier surveys (`analysis/survey/`):** [syllabus-and-resources-survey.md](analysis/survey/syllabus-and-resources-survey.md), [world-models-trends-and-subtrends-atlas.md](analysis/survey/world-models-trends-and-subtrends-atlas.md), and `taxonomy.json`.
-- **Whitepaper, keynote deck, and offline reader:** [whitepaper/world-models-big-picture-whitepaper.md](whitepaper/world-models-big-picture-whitepaper.md), [slides/conference-keynote-deck.md](slides/conference-keynote-deck.md), [site/index.html](site/index.html), [site/whitepaper.html](site/whitepaper.html), [site/deck.html](site/deck.html), [site/themes.html](site/themes.html), [site/lectures.html](site/lectures.html), [site/survey.html](site/survey.html), [site/labs.html](site/labs.html), and [site/learn.html](site/learn.html).
-
-## Running Offline Verification and Meaning Review
-
-All validation checks and local reader assets run offline without network calls:
-
-```bash
-python3 scripts/validate_all.py
-```
-
-Draft packets carry `review_status: "draft_awaiting_meaning_review"` and `claims_allowed: false` until human Meaning Review completes:
-
-```bash
-python3 scripts/why_ladder.py review analysis/why-ladder/<slug>.json --decision accept --note "Verified"
-```
-
-The landing page in `site/index.html` uses local assets in `site/` and makes zero external network requests. To rebuild the kit bundle from a sibling checkout:
-
-```bash
-scripts/build_site_from_kit.sh ../signal-desk-ui
-```
+> **Review Gate:** `review_status: "draft_awaiting_meaning_review"` | `claims_allowed: false` | **Anchor:** UPenn CIS 6280 + Meta Video Prediction + NVIDIA Cosmos + DeepMind Genie
