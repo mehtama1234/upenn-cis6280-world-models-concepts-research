@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>World Models and Physical AI from First Principles — Whitepaper</title>
-<link rel="stylesheet" href="s2s/kit/s2s-tokens.css"/>
+<link rel="stylesheet" href="s2s/kit/s2s-palette.css"/>
 <style>
   * { box-sizing:border-box; }
   body { margin:0; background:var(--p2c-page,#f4ede1); color:var(--p2c-ink,#211a16); font-family:"Inter Tight",system-ui,sans-serif; line-height:1.62; overflow-x:hidden; }
@@ -112,10 +112,10 @@
       <div>
         <div class="s2s-kicker">FIRST-PRINCIPLES WHITEPAPER</div>
         <h1>World Models and Physical AI from First Principles</h1>
-        <p class="s2s-sub"><em>Why predicting compact action-conditioned 3D state — anchored continuously to live sensors — outperforms glossy video prediction.</em></p>
+        <p class="s2s-sub"><em>Why predicting compact action-linked 3D state — anchored continuously to live sensors — beats glossy video prediction.</em></p>
       </div>
       <figure class="s2s-iso-stage">
-      <svg viewBox="0 0 320 205" width="100%" role="img" aria-label="Why compact 3D latent predictors and live sensor resets beat pixel video generation">
+      <svg viewBox="0 0 320 205" width="100%" role="img" aria-label="Why compact 3D state predictors and live sensor resets beat pixel video generation">
         <defs>
           <pattern id="s2sHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <line x1="0" y1="0" x2="0" y2="6" stroke="#d3a273" stroke-width="1.4"/>
@@ -135,20 +135,20 @@
         <path d="M106 80 L132 67" stroke="#9b4019" stroke-width="2.2" stroke-linecap="round"/>
         <path d="M188 67 L214 80" stroke="#211a16" stroke-width="2.2" stroke-linecap="round"/>
         <text x="84" y="174" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#54493f">LIVE SENSORS</text>
-        <text x="160" y="190" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="500" fill="#9b4019">3D LATENT + FILTER</text>
+        <text x="160" y="190" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="500" fill="#9b4019">3D STATE + FILTER</text>
         <text x="236" y="174" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#211a16">PHYSICAL CONTROL</text>
       </svg>
-      <figcaption>Why compact 3D latent predictors and live sensor resets beat pixel video generation</figcaption>
+      <figcaption>Why compact 3D state predictors and live sensor resets beat pixel video generation</figcaption>
     </figure>
     </div>
   </header>
   <section class="s2s-act-band" aria-label="Key Domain Insights">
       <div class="s2s-kicker">FOUR PHYSICAL LAWS THAT SEPARATE VIDEO DEMOS FROM ROBOT CONTROL</div>
-      <h2>Photorealistic Video Generators Fail Real Robots Because Pixels Waste Capacity and Latency Breaks Control</h2>
-      <p>Why predicting compact action-conditioned 3D state — anchored continuously to live sensors — outperforms glossy video prediction.</p>
-      <div class="s2s-act-grid"><div class="s2s-act-tile"><span class="big">Predict State, Not Blowing Leaves</span><span class="lbl">WHY PIXEL LOSSES FAIL CONTROL</span><small>Reconstructing every background shadow wastes capacity; latent predictors focus strictly on controllable physical objects.</small></div><div class="s2s-act-tile"><span class="big">Unanchored 2D Video Forgets the Room</span><span class="lbl">WHY 3D GEOMETRY MATTERS</span><small>Without persistent 3D anchors, turning a camera in a full circle causes walls and objects to drift out of place.</small></div><div class="s2s-act-tile"><span class="big">Waiting to Imagine Breaks Physical Control</span><span class="lbl">WHY LATENCY IS STABILITY</span><small>Objects keep moving while a model renders video; world models should train fast direct controllers, not stall live ticks.</small></div><div class="s2s-act-tile"><span class="big">Pretty Video Hides Broken Physics</span><span class="lbl">WHY VISUAL BENCHMARKS MISLEAD</span><small>A glossy renderer can win visual beauty contests while failing gravity, contact forces, and closed-loop robot tasks.</small></div></div>
+      <h2>Photorealistic Video Generators Fail Real Robots Because Pixels Waste Capacity and Delay Breaks Control</h2>
+      <p>Why predicting compact action-linked 3D state — anchored continuously to live sensors — beats glossy video prediction.</p>
+      <div class="s2s-act-grid"><div class="s2s-act-tile"><span class="big">Predict State, Not Blowing Leaves</span><span class="lbl">WHY PIXEL LOSSES FAIL CONTROL</span><small>Rebuilding every background shadow wastes capacity; compact state predictors focus strictly on movable physical objects.</small></div><div class="s2s-act-tile"><span class="big">Unanchored 2D Video Forgets the Room</span><span class="lbl">WHY 3D GEOMETRY MATTERS</span><small>Without fixed 3D anchors, turning a camera in a full circle causes walls and objects to drift out of place.</small></div><div class="s2s-act-tile"><span class="big">Waiting to Imagine Breaks Physical Control</span><span class="lbl">WHY DELAY BREAKS STABILITY</span><small>Objects keep moving while a model renders video; world models should train fast direct controllers, not stall live control steps.</small></div><div class="s2s-act-tile"><span class="big">Pretty Video Hides Broken Physics</span><span class="lbl">WHY BEAUTY SCORES MISLEAD</span><small>A glossy video generator can win visual beauty contests while failing gravity, contact forces, and live robot tasks.</small></div></div>
     </section>
-  <div class="vz-flow" role="group" aria-label="Core Mechanism Flow"><div class="vz-node"><b>01 · Latent State</b><span class="v">Ignore Distractors</span><small>Strip away irrelevant textures and track only action-relevant physical variables.</small></div><span class="vz-arrow" aria-hidden="true">&rarr;</span><div class="vz-node"><b>02 · Stable Rollout</b><span class="v">Self Forcing + 3D</span><small>Train on self-generated rollouts and anchor geometry in persistent 3D coordinates.</small></div><span class="vz-arrow" aria-hidden="true">&rarr;</span><div class="vz-node dashed"><b>03 · Control Wall</b><span class="v">Slow or Blurred</span><small>Multi-tick video stalls and mode-averaged blurs destabilize real hardware.</small></div><span class="vz-arrow" aria-hidden="true">&rarr;</span><div class="vz-node hot"><b>04 · Closed Loop</b><span class="v">Sensors + Fast Action</span><small>Reset state continuously with live sensor filters and execute direct millisecond control.</small></div></div>
+  <div class="vz-flow" role="group" aria-label="Core Mechanism Flow"><div class="vz-node"><b>01 · Compact State</b><span class="v">Ignore Distractors</span><small>Strip away irrelevant background detail and track only action-relevant physical state.</small></div><span class="vz-arrow" aria-hidden="true">&rarr;</span><div class="vz-node"><b>02 · Stable Rollout</b><span class="v">Self-Check + 3D</span><small>Train on the model&#x27;s own multi-step predictions and anchor shapes in fixed 3D space.</small></div><span class="vz-arrow" aria-hidden="true">&rarr;</span><div class="vz-node dashed"><b>03 · Control Wall</b><span class="v">Slow or Blurred</span><small>Slow multi-step video stalls and averaged-out blurry futures destabilize real hardware.</small></div><span class="vz-arrow" aria-hidden="true">&rarr;</span><div class="vz-node hot"><b>04 · Closed Loop</b><span class="v">Sensors + Fast Action</span><small>Reset state continuously with live sensor readings and run direct millisecond control.</small></div></div>
   <section class="s2s-plates-grid"><figure class="s2s-plate"><img src="assets/wm_interactive_sim_25d.jpg" alt="Architectural Plate 1" loading="eager"/><figcaption>Figure 1 · System architecture overview</figcaption></figure><figure class="s2s-plate"><img src="assets/wm_jepa_latent_25d.jpg" alt="Architectural Plate 2" loading="eager"/><figcaption>Figure 2 · System architecture overview</figcaption></figure><figure class="s2s-plate"><img src="assets/wm_sim2real_planning_25d.jpg" alt="Architectural Plate 3" loading="eager"/><figcaption>Figure 3 · System architecture overview</figcaption></figure></section>
   <figure class="vz-fig">
       <div class="vz-fig-head">
@@ -213,7 +213,7 @@
       <path d="M14 15 L34 15" stroke="#9b4019" stroke-width="2.2" stroke-linecap="round"/>
       <polygon points="35,15 30,12 30,18" fill="#9b4019"/>
     </svg></div><div><div class="s2s-kicker">CONCEPT 10</div><h2>Compact 3D State Predictors Grounded in Live Sensors Will Power Physical AI Through 2031</h2></div></div><p class="s2s-sub"><em>[3-5 Year Outlook] Between 2027 and 2031, real robots and factory machines will run on compact 3D state predictors with fast direct control rather than heavy pixel video generators.</em></p><div class="s2s-why-box"><span class="s2s-why-label">THE CORE WHY-QUESTION</span><p>Why will compact 3D state world models beat giant pixel-generating video models for real physical robotics over the next five years?</p></div><div class="s2s-essay"><p class='s2s-prose'>Robot arms, warehouse carts, and outdoor field machines face strict onboard battery, speed, and safety limits. Rendering crisp video frames at multi-tick delays drains battery and wobbles live control, while pixel losses waste capacity on lighting and background clutter.</p><p class='s2s-prose'>Over the next three to five years, strong physical AI stacks will separate visual movie simulation from onboard control. Compact 3D state predictors will learn physics from broad video and robot data, reset nonstop via live sensor filters, and run fast direct motor policies inside tight millisecond budgets.</p></div><div class="s2s-grid-2"><div class="s2s-card"><h3>What Happens</h3><p>Production physical AI pairs 3D-anchored state predictors, self-fed rollout training, live sensor filters, and fast direct motor decoding.</p></div><div class="s2s-card"><h3>Why It Works</h3><p>Predicting compact physical state inside live control ticks satisfies both geometric permanence and hardware speed limits together.</p></div><div class="s2s-card s2s-card-rust"><h3>Why It Breaks</h3><p>Any world model slower than real physical motion or cut off from live sensors breaks on real hardware.</p></div><div class="s2s-card"><h3>How To Prove It Wrong</h3><p>Compare live robot task success, control speed, and battery draw over a year between pixel video planners and 3D state fast controllers.</p></div></div><div class="s2s-proof"><strong>Evidence:</strong> [3-5 Year Outlook] Grounded in compact video-prediction, 3D spatial grounding, and fast direct world-action robotics trends.</div><div class="s2s-takeaway"><strong>Takeaway:</strong> Build physical world models around compact 3D state, live sensor resets, and fast direct control — leave pixel movies for demos.</div></article>
-  <footer>Provenance note: review_status = draft_awaiting_meaning_review · claims_allowed = false · Local lab simulations, published papers, and 3-to-5-year outlooks are tagged separately throughout.</footer>
+  <footer>Source tracking note: review_status = draft_awaiting_meaning_review · claims_allowed = false · Local lab simulations, published papers, and 3-to-5-year outlooks are tagged separately throughout.</footer>
 </div>
 </body>
 </html>

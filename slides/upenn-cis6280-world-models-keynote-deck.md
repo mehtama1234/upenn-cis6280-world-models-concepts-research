@@ -6,7 +6,7 @@
 
 ## Slide 01 · World Models and Physical AI from First Principles
 
-*Photorealistic Video Generators Fail Real Robots Because Pixels Waste Capacity and Latency Breaks Control*
+*Photorealistic Video Generators Fail Real Robots Because Pixels Waste Capacity and Delay Breaks Control*
 
 ---
 

@@ -25,60 +25,60 @@ SLUG = "upenn-cis6280-world-models"
 AHA = {
   "eyebrow": "WORLD MODELS & PHYSICAL AI CONTROL",
   "band_kicker": "FOUR PHYSICAL LAWS THAT SEPARATE VIDEO DEMOS FROM ROBOT CONTROL",
-  "band_head": "Photorealistic Video Generators Fail Real Robots Because Pixels Waste Capacity and Latency Breaks Control",
-  "band_sub": "Why predicting compact action-conditioned 3D state — anchored continuously to live sensors — outperforms glossy video prediction.",
+  "band_head": "Photorealistic Video Generators Fail Real Robots Because Pixels Waste Capacity and Delay Breaks Control",
+  "band_sub": "Why predicting compact action-linked 3D state — anchored continuously to live sensors — beats glossy video prediction.",
   "tiles": [
     [
       "Predict State, Not Blowing Leaves",
       "WHY PIXEL LOSSES FAIL CONTROL",
-      "Reconstructing every background shadow wastes capacity; latent predictors focus strictly on controllable physical objects."
+      "Rebuilding every background shadow wastes capacity; compact state predictors focus strictly on movable physical objects."
     ],
     [
       "Unanchored 2D Video Forgets the Room",
       "WHY 3D GEOMETRY MATTERS",
-      "Without persistent 3D anchors, turning a camera in a full circle causes walls and objects to drift out of place."
+      "Without fixed 3D anchors, turning a camera in a full circle causes walls and objects to drift out of place."
     ],
     [
       "Waiting to Imagine Breaks Physical Control",
-      "WHY LATENCY IS STABILITY",
-      "Objects keep moving while a model renders video; world models should train fast direct controllers, not stall live ticks."
+      "WHY DELAY BREAKS STABILITY",
+      "Objects keep moving while a model renders video; world models should train fast direct controllers, not stall live control steps."
     ],
     [
       "Pretty Video Hides Broken Physics",
-      "WHY VISUAL BENCHMARKS MISLEAD",
-      "A glossy renderer can win visual beauty contests while failing gravity, contact forces, and closed-loop robot tasks."
+      "WHY BEAUTY SCORES MISLEAD",
+      "A glossy video generator can win visual beauty contests while failing gravity, contact forces, and live robot tasks."
     ]
   ],
   "flow": [
     [
-      "01 · Latent State",
+      "01 · Compact State",
       "Ignore Distractors",
-      "Strip away irrelevant textures and track only action-relevant physical variables."
+      "Strip away irrelevant background detail and track only action-relevant physical state."
     ],
     [
       "02 · Stable Rollout",
-      "Self Forcing + 3D",
-      "Train on self-generated rollouts and anchor geometry in persistent 3D coordinates."
+      "Self-Check + 3D",
+      "Train on the model's own multi-step predictions and anchor shapes in fixed 3D space."
     ],
     [
       "03 · Control Wall",
       "Slow or Blurred",
-      "Multi-tick video stalls and mode-averaged blurs destabilize real hardware.",
+      "Slow multi-step video stalls and averaged-out blurry futures destabilize real hardware.",
       "dashed"
     ],
     [
       "04 · Closed Loop",
       "Sensors + Fast Action",
-      "Reset state continuously with live sensor filters and execute direct millisecond control.",
+      "Reset state continuously with live sensor readings and run direct millisecond control.",
       "hot"
     ]
   ],
   "iso_labels": [
     "LIVE SENSORS",
-    "3D LATENT + FILTER",
+    "3D STATE + FILTER",
     "PHYSICAL CONTROL"
   ],
-  "iso_caption": "Why compact 3D latent predictors and live sensor resets beat pixel video generation"
+  "iso_caption": "Why compact 3D state predictors and live sensor resets beat pixel video generation"
 }
 
 def parse_canonical_md(path: Path):
@@ -222,7 +222,7 @@ def render_landing_page(doc_title, doc_meta, sections, plates, labs):
     <div class="s2s-kicker">DEEP FIRST-PRINCIPLES CONCEPTS · CLICK ANY TOPIC TO READ THE FULL MECHANISM</div>
     <div class="s2s-mod-grid">{"".join(chapter_cards)}</div>
   </section>
-  <footer>Provenance note: review_status = draft_awaiting_meaning_review · claims_allowed = false · Local lab simulations, published papers, and 3-to-5-year outlooks are tagged separately throughout.</footer>
+  <footer>Source tracking note: review_status = draft_awaiting_meaning_review · claims_allowed = false · Local lab simulations, published papers, and 3-to-5-year outlooks are tagged separately throughout.</footer>
 </div>
 </body>
 </html>"""
@@ -324,7 +324,7 @@ def render_whitepaper(doc_title, doc_meta, sections, plates, labs):
   {plate_html}
   {build_lab_scorecard_figure(labs, sections)}
   {"".join(sec_blocks)}
-  <footer>Provenance note: review_status = draft_awaiting_meaning_review · claims_allowed = false · Local lab simulations, published papers, and 3-to-5-year outlooks are tagged separately throughout.</footer>
+  <footer>Source tracking note: review_status = draft_awaiting_meaning_review · claims_allowed = false · Local lab simulations, published papers, and 3-to-5-year outlooks are tagged separately throughout.</footer>
 </div>
 </body>
 </html>"""
