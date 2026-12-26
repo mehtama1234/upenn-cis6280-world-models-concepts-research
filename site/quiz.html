@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Mastery Check — World Models &amp; Physical AI Control</title>
+<link rel="icon" href="data:,"/>
+<link rel="stylesheet" href="s2s/kit/s2s-tokens.css"/>
+<style>
+  @font-face{font-family:'Fraunces';font-style:normal;font-weight:400;font-display:swap;src:url(s2s/fonts/fraunces-latin-400-normal.woff2) format('woff2')}
+  @font-face{font-family:'Fraunces';font-style:italic;font-weight:400;font-display:swap;src:url(s2s/fonts/fraunces-latin-400-italic.woff2) format('woff2')}
+  @font-face{font-family:'Inter Tight';font-style:normal;font-weight:400;font-display:swap;src:url(s2s/fonts/inter-tight-latin-400-normal.woff2) format('woff2')}
+  @font-face{font-family:'Inter Tight';font-style:normal;font-weight:500 600;font-display:swap;src:url(s2s/fonts/inter-tight-latin-500-normal.woff2) format('woff2')}
+  @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url(s2s/fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2')}
+  @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500 600;font-display:swap;src:url(s2s/fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2')}
+
+  :root {
+    --p2c-page: #f4ede1;
+    --p2c-paper: #fbf8f2;
+    --p2c-sand: #ece4d5;
+    --p2c-line: #dccfba;
+    --p2c-ink: #211a16;
+    --p2c-esp: #3a2e26;
+    --p2c-esp-2: #4a3a2f;
+    --p2c-mute: #54493f;
+    --p2c-rust: #9b4019;
+    --p2c-crema: #e3b98f;
+    --p2c-crema-deep: #d3a273;
+    --p2c-tint: #f5e6d3;
+  }
+
+  * { box-sizing: border-box; min-width: 0; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--p2c-page);
+    color: var(--p2c-ink);
+    font-family: "Inter Tight", system-ui, sans-serif;
+    line-height: 1.58;
+    overflow-x: hidden;
+  }
+  .s2s-wrap { max-width: 980px; margin: 0 auto; padding: 28px 24px 56px; }
+
+  .s2s-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--p2c-line);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: var(--p2c-mute);
+  }
+  .s2s-nav-brand { letter-spacing: 0.05em; font-weight: 500; }
+  .s2s-nav-links { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .s2s-nav a {
+    color: var(--p2c-esp);
+    text-decoration: none;
+    font-weight: 500;
+    padding: 4px 2px;
+    border-bottom: 2px solid transparent;
+  }
+  .s2s-nav a:hover { color: var(--p2c-rust); }
+  .s2s-nav a.is-active {
+    color: var(--p2c-rust);
+    border-bottom-color: var(--p2c-rust);
+    font-weight: 600;
+  }
+
+  .s2s-hero { padding: 24px 0 20px; border-bottom: 2px solid var(--p2c-esp); }
+  .s2s-kicker {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--p2c-rust);
+    font-weight: 500;
+  }
+  .s2s-hero h1 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(26px, 3.8vw, 40px);
+    line-height: 1.12;
+    margin: 8px 0 10px;
+    color: var(--p2c-esp);
+  }
+  .s2s-sub {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 17px;
+    color: var(--p2c-mute);
+    margin: 0;
+    line-height: 1.44;
+    max-width: 72ch;
+  }
+
+  /* Progress strip */
+  .q-progress-wrap {
+    margin: 22px 0 18px;
+    background: var(--p2c-paper);
+    border: 1px solid var(--p2c-line);
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .q-progress-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: var(--p2c-esp);
+    margin-bottom: 10px;
+  }
+  .q-progress-score { color: var(--p2c-mute); }
+  .q-progress-track {
+    height: 10px;
+    background: var(--p2c-sand);
+    border: 1px solid var(--p2c-line);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .q-progress-fill {
+    height: 100%;
+    width: 12.5%;
+    background: var(--p2c-esp);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  /* Main Question Card */
+  .q-card {
+    background: var(--p2c-paper);
+    border: 1px solid var(--p2c-line);
+    border-radius: 12px;
+    padding: 26px 28px;
+    box-shadow: 4px 4px 0 rgba(58, 46, 38, 0.06);
+  }
+  .q-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .q-pill {
+    display: inline-block;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--p2c-sand);
+    color: var(--p2c-esp);
+    border: 1px solid var(--p2c-line);
+  }
+  .q-pill-wall {
+    background: var(--p2c-tint);
+    color: var(--p2c-rust);
+    border-color: var(--p2c-crema);
+  }
+  .q-prompt {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(20px, 2.4vw, 25px);
+    line-height: 1.32;
+    color: var(--p2c-esp);
+    margin: 0 0 20px;
+  }
+
+  /* Options */
+  .q-options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+  .q-opt {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--p2c-page);
+    border: 1.5px solid var(--p2c-line);
+    border-radius: 9px;
+    color: var(--p2c-ink);
+    font-family: "Inter Tight", system-ui, sans-serif;
+    font-size: 15.5px;
+    line-height: 1.48;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+  }
+  .q-opt:hover:not(:disabled) {
+    border-color: var(--p2c-esp);
+    background: var(--p2c-sand);
+  }
+  .q-opt:focus-visible {
+    outline: 2px solid var(--p2c-rust);
+    outline-offset: 2px;
+  }
+  .q-opt:disabled { cursor: default; }
+  .q-opt-letter {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--p2c-paper);
+    color: var(--p2c-esp);
+    border: 1px solid var(--p2c-line);
+    margin-top: 1px;
+  }
+  .q-opt-text { flex: 1 1 auto; }
+
+  /* Right = Espresso + Crema */
+  .q-opt.is-right {
+    background: var(--p2c-esp);
+    border-color: var(--p2c-esp);
+    color: var(--p2c-page);
+  }
+  .q-opt.is-right .q-opt-letter {
+    background: var(--p2c-crema);
+    border-color: var(--p2c-crema);
+    color: var(--p2c-esp);
+  }
+
+  /* Wrong = Rust + Warm Tint */
+  .q-opt.is-wrong {
+    background: var(--p2c-tint);
+    border-color: var(--p2c-rust);
+    color: var(--p2c-ink);
+  }
+  .q-opt.is-wrong .q-opt-letter {
+    background: var(--p2c-rust);
+    border-color: var(--p2c-rust);
+    color: var(--p2c-paper);
+  }
+
+  .q-opt.is-muted { opacity: 0.62; }
+
+  /* Feedback panel */
+  .q-feedback {
+    margin-top: 20px;
+    padding: 18px 20px;
+    border-radius: 10px;
+    border: 1px solid var(--p2c-line);
+    background: var(--p2c-sand);
+    border-left: 5px solid var(--p2c-esp);
+  }
+  .q-feedback.fb-right {
+    background: var(--p2c-sand);
+    border-color: var(--p2c-crema-deep);
+    border-left-color: var(--p2c-esp);
+  }
+  .q-feedback.fb-wrong {
+    background: var(--p2c-tint);
+    border-color: var(--p2c-crema);
+    border-left-color: var(--p2c-rust);
+  }
+  .fb-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .fb-badge {
+    display: inline-block;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 4px;
+  }
+  .fb-right .fb-badge {
+    background: var(--p2c-esp);
+    color: var(--p2c-crema);
+  }
+  .fb-wrong .fb-badge {
+    background: var(--p2c-rust);
+    color: var(--p2c-paper);
+  }
+  .fb-wall-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11.5px;
+    color: var(--p2c-mute);
+  }
+  .fb-block { margin: 8px 0 0; font-size: 14.8px; color: var(--p2c-ink); line-height: 1.54; }
+  .fb-block strong { color: var(--p2c-esp); }
+  .fb-wrong .fb-block strong { color: var(--p2c-rust); }
+
+  .fb-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--p2c-line);
+  }
+  .fb-refs { display: flex; flex-wrap: wrap; gap: 10px; }
+  .s2s-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 15px;
+    border-radius: 6px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .s2s-btn-esp {
+    background: var(--p2c-esp);
+    color: var(--p2c-paper);
+    border-color: var(--p2c-esp);
+  }
+  .s2s-btn-esp:hover { background: var(--p2c-esp-2); }
+  .s2s-btn-rust {
+    background: var(--p2c-rust);
+    color: var(--p2c-paper);
+    border-color: var(--p2c-rust);
+  }
+  .s2s-btn-rust:hover { background: #7f3212; }
+  .s2s-btn-outline {
+    background: var(--p2c-paper);
+    color: var(--p2c-esp);
+    border-color: var(--p2c-line);
+  }
+  .s2s-btn-outline:hover {
+    border-color: var(--p2c-rust);
+    color: var(--p2c-rust);
+  }
+
+  /* Scorecard */
+  .score-hero {
+    background: var(--p2c-esp);
+    color: var(--p2c-page);
+    border-radius: 12px;
+    padding: 26px 28px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+  }
+  .score-kicker {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--p2c-crema);
+    margin-bottom: 6px;
+  }
+  .score-hero h2 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(24px, 3.2vw, 34px);
+    line-height: 1.15;
+    margin: 0 0 8px;
+    color: var(--p2c-paper);
+  }
+  .score-hero p {
+    margin: 0;
+    color: #d8c8b4;
+    font-size: 15px;
+    max-width: 54ch;
+  }
+  .score-dial {
+    background: var(--p2c-esp-2);
+    border: 1.5px solid var(--p2c-crema);
+    border-radius: 10px;
+    padding: 16px 22px;
+    text-align: center;
+    min-width: 148px;
+  }
+  .score-big {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 38px;
+    line-height: 1.05;
+    color: var(--p2c-crema);
+    display: block;
+    font-variant-numeric: tabular-nums;
+  }
+  .score-pct {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: var(--p2c-page);
+    margin-top: 4px;
+    display: block;
+  }
+
+  .walls-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .wall-card {
+    background: var(--p2c-paper);
+    border: 1px solid var(--p2c-line);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .wall-card.wall-strong { border-left: 4px solid var(--p2c-esp); }
+  .wall-card.wall-weak {
+    background: var(--p2c-tint);
+    border-color: var(--p2c-crema);
+    border-left: 4px solid var(--p2c-rust);
+  }
+  .wall-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .wall-name {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 17.5px;
+    color: var(--p2c-esp);
+    margin: 0;
+    line-height: 1.25;
+  }
+  .wall-status {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .wall-strong .wall-status {
+    background: var(--p2c-esp);
+    color: var(--p2c-crema);
+  }
+  .wall-weak .wall-status {
+    background: var(--p2c-rust);
+    color: var(--p2c-paper);
+  }
+  .wall-bar {
+    height: 8px;
+    background: var(--p2c-sand);
+    border: 1px solid var(--p2c-line);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0 10px;
+  }
+  .wall-bar-fill { height: 100%; border-radius: 999px; }
+  .wall-strong .wall-bar-fill { background: var(--p2c-esp); }
+  .wall-weak .wall-bar-fill { background: var(--p2c-rust); }
+  .wall-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11.5px;
+  }
+  .wall-links a {
+    color: var(--p2c-rust);
+    text-decoration: none;
+    border-bottom: 1px solid var(--p2c-crema-deep);
+  }
+  .wall-links a:hover { color: var(--p2c-esp); border-bottom-color: var(--p2c-esp); }
+
+  .score-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .is-hidden { display: none !important; }
+
+  footer {
+    margin-top: 38px;
+    padding-top: 14px;
+    border-top: 1px solid var(--p2c-line);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: var(--p2c-mute);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 720px) {
+    .walls-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 540px) {
+    .s2s-wrap { padding: 20px 14px 44px; }
+    .q-card { padding: 18px 16px; }
+    .score-hero { padding: 20px 18px; }
+    .fb-links { flex-direction: column; align-items: stretch; }
+    .fb-refs { flex-direction: column; }
+    .s2s-btn { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<div class="s2s-wrap">
+  <nav class="s2s-nav" aria-label="Primary navigation">
+    <span class="s2s-nav-brand">WORLD MODELS &amp; PHYSICAL AI CONTROL</span>
+    <div class="s2s-nav-links">
+      <a href="index.html">Overview</a>
+      <a href="whitepaper.html">Whitepaper</a>
+      <a href="deck.html">Keynote Deck</a>
+      <a href="playground.html">Interactive Lab</a>
+      <a href="quiz.html" class="is-active" aria-current="page">Mastery Check</a>
+    </div>
+  </nav>
+
+  <header class="s2s-hero">
+    <div class="s2s-kicker">FIRST-PRINCIPLES MASTERY CHECK · 8 SCENARIOS</div>
+    <h1>Test Your First-Principles Instincts on World Models &amp; Robot Control</h1>
+    <p class="s2s-sub">Eight concrete control and prediction scenarios drawn from the ten chapters. Pick the choice that clears the real physical wall, then see why the other options fail.</p>
+  </header>
+
+  <section class="q-progress-wrap" aria-label="Progress">
+    <div class="q-progress-meta">
+      <span id="q-step-label">Question 1 of 8</span>
+      <span id="q-score-live" class="q-progress-score">Answered: 0 / 8 · Correct: 0</span>
+    </div>
+    <div class="q-progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1" id="q-progress-bar">
+      <div class="q-progress-fill" id="q-progress-fill"></div>
+    </div>
+  </section>
+
+  <main>
+    <section class="q-card" id="q-stage" aria-live="polite">
+      <div class="q-tags">
+        <span class="q-pill q-pill-wall" id="q-wall-pill"></span>
+        <span class="q-pill" id="q-chapter-pill"></span>
+      </div>
+      <h2 class="q-prompt" id="q-prompt"></h2>
+      <div class="q-options" id="q-options"></div>
+      <div class="q-feedback is-hidden" id="q-feedback"></div>
+    </section>
+
+    <section class="is-hidden" id="q-scorecard" aria-live="polite"></section>
+  </main>
+
+  <footer>
+    [Interactive Mastery Check] Source tracking note: review_status: "draft_awaiting_meaning_review" · claims_allowed: false · Scenarios test first-principles world-model reasoning rather than a specific hardware deployment.
+  </footer>
+</div>
+
+<script>
+(function() {
+  const QUESTIONS = [{"id": 1, "wall": "Movable State vs. Background Pixels", "chapter": "sec-02", "chapter_label": "Chapter 02 · Compact Object States vs. Pixel Redrawing", "scenario": "A kitchen robot uses a world model trained to redraw every camera pixel accurately. When window shadows shift and curtains sway, the model loses track of the small mug the robot hand must grip. Why did pixel-matching fail?", "options": ["The camera resolution was too high for the mug to fit on screen.", "Scoring every pixel equally forces model capacity onto large noisy background motion instead of compact summaries of the movable objects actions actually change.", "Robots cannot see mugs unless every background leaf and shadow is predicted with zero error first.", "Adding more background lighting details to the pixel loss will sharpen mug tracking."], "correct": 1, "why_right": "Flickering lights and swaying curtains change far more pixels than a small robot hand or target mug. Dropping raw pixel redrawing and predicting compact summaries of movable objects focuses model capacity strictly on controllable physics.", "why_wrong": "Spending even more effort on background textures wastes capacity on motion the robot cannot control. High resolution is not the root wall — the loss function itself rewarded background redrawing over object control."}, {"id": 2, "wall": "Movable State vs. Background Pixels", "chapter": "sec-09", "chapter_label": "Chapter 09 · Grading by Closed-Loop Task Success", "scenario": "An engineering team chooses a world model solely because it ranks first on visual video-beauty scores with crisp lighting and lifelike textures. When wired to a live robot arm, it drops parts and misses contact timing. Why did the leaderboard pick the wrong model?", "options": ["Passive video beauty rewards movie polish while hiding broken contact physics, 3D drift, and slow control speed; physical world models must be graded inside live closed-loop tasks.", "Crisp lighting always lowers robot motor torque on real hardware.", "Visual beauty scores only fail indoors and become exact outdoors.", "The team forgot to double the video frame rate of the offline demo clip."], "correct": 0, "why_right": "Human eyes judge video clips by crisp textures and smooth lighting, so a glossy 2D renderer can top visual leaderboards while breaking gravity, 3D permanence, and control speed. Testing inside a live closed control loop checks geometry, contact forces, and speed all at once.", "why_wrong": "Lighting quality does not change motor torque, and rendering prettier or faster offline demo clips never fixes broken contact physics or open-loop drift."}, {"id": 3, "wall": "Rollout Stability & 3D Room Memory", "chapter": "sec-03", "chapter_label": "Chapter 03 · Self-Fed Training & Few-Step Jumps", "scenario": "A step-by-step video world model trained only on clean real past frames looks sharp on frame three, melts into blurry chaos by frame fifty, and runs far too slowly for interactive control. What paired fix solves both drift and speed?", "options": ["Increase iterative sampling from fifty steps to two hundred steps so each frame looks cleaner.", "Train only on clean real frames for twice as many epochs without ever feeding the model its own outputs.", "Train the model on its own self-generated past frames to remove exposure mismatch, and compress slow multi-step generation into few-step straight flow jumps.", "Cut the video clip down to three frames so drift never has time to show up."], "correct": 2, "why_right": "At test time no clean real frames exist, so training on self-generated rollouts teaches the model to stay steady under its own slight errors. Pairing self-fed training with few-step straight flow maps replaces slow fifty-step loops with real-time interactive speed.", "why_wrong": "More clean-history epochs keep the train-test mismatch intact, and running two hundred sampling steps makes control even slower. Shortening clips to three frames hides the wall without fixing long-horizon stability."}, {"id": 4, "wall": "Rollout Stability & 3D Room Memory", "chapter": "sec-04", "chapter_label": "Chapter 04 · Persistent 3D Point Anchors", "scenario": "A mobile robot pans its camera 360 degrees around a room and returns to the starting doorway, yet its unanchored 2D video world model draws the doorway shifted and missing a table. What fixes full-circle room drift?", "options": ["Keep persistent 3D point anchors in one shared 3D coordinate room and draw views from that fixed 3D geometry.", "Slow the camera pan down while keeping a pure 2D frame-by-frame predictor.", "Add sharper 2D surface textures so the doorway looks more realistic when it shifts.", "Never allow the robot camera to turn more than ninety degrees."], "correct": 0, "why_right": "Unanchored 2D frame chains have no shared 3D memory, so tiny pixel shifts pile up across a full turn. Pinning objects to fixed 3D point anchors locks every view into one shared coordinate room so returning to the doorway snaps cleanly into alignment.", "why_wrong": "Slower 2D panning still chains unanchored screen pixels that accumulate drift, and sharper 2D textures do not create 3D permanence. Banning full turns cripples real navigation."}, {"id": 5, "wall": "Control Speed & Live Sensor Grounding", "chapter": "sec-05", "chapter_label": "Chapter 05 · Fast Direct Action Decoding", "scenario": "Engineers pause a live robot arm for nearly a second on every control tick so a neural network can render imagined future video clips before sending a motor command. Whenever table friction shifts, the arm wobbles wildly. Why?", "options": ["The arm motors needed a longer pause to finish rendering higher-resolution video.", "Physical objects keep moving during the render pause so the robot reacts to an outdated world; use the world model offline during training and run fast direct motor decoding live.", "Table friction cannot be handled by any controller, no matter how fast it runs.", "Video imagination works best when every live control tick pauses for two full seconds."], "correct": 1, "why_right": "Real objects do not freeze in mid-air while a network renders video frames. Separating slow world-model learning during training from fast direct motor decoding inside tight millisecond ticks keeps live commands lined up with real contact and friction shifts.", "why_wrong": "Pausing even longer makes the controller react to an even older world state, worsening oscillation. Fast direct control handles contact shifts cleanly as long as live ticks are never stalled for slow movie rendering."}, {"id": 6, "wall": "Control Speed & Live Sensor Grounding", "chapter": "sec-06", "chapter_label": "Chapter 06 · Closed-Loop Sensor Filtering", "scenario": "Running a physics model open-loop with zero sensor resets lets tiny speed errors pile up until predicted positions drift far off course. Switching strictly to raw frame-by-frame camera readings adds heavy jitter and breaks whenever a shelf briefly blocks the view. What beats both?", "options": ["Trust the open-loop physics model alone and never let noisy sensors touch it.", "Trust raw camera readings alone and delete the physics model.", "Run a closed-loop sensor filter (such as a Kalman filter) that blends dynamics predictions with live sensor updates weighted by exact measurement noise.", "Stop the cart completely whenever a shelf blocks the camera for a fraction of a second."], "correct": 2, "why_right": "A closed-loop belief filter alternates dynamics prediction with live sensor correction at every tick, weighting each update by real noise. Live sensor resets cancel open-loop drift while dynamics predictions smooth away raw sensor jitter and bridge brief occlusions.", "why_wrong": "Open-loop simulation drifts without bound once small errors accumulate, while raw sensors alone leave measurement noise unfiltered and fail during brief view blocks."}, {"id": 7, "wall": "Long-Range Foresight & Exact Physical Odds", "chapter": "sec-07", "chapter_label": "Chapter 07 · Terminal Value Estimates & Pre-Trained Policies", "scenario": "A planner that only looks two steps ahead keeps grabbing a small immediate trap bonus instead of a large reward waiting on step three, and running thousands of live search rollouts is too slow for real-time robots. What cures both walls?", "options": ["Keep the two-step cutoff with zero future estimate and run ten times more live search rollouts per tick.", "Attach a learned terminal value estimate at the cutoff to restore long-range foresight, and bake heavy search into a fast policy pre-trained offline inside the world model.", "Delete all delayed rewards from the task so short-sighted planning looks right.", "Pick actions at random past step two so live search takes zero time."], "correct": 1, "why_right": "A terminal value estimate summarizes all future value past the planning cutoff so step-three rewards and cliffs are no longer invisible. Pre-training a fast policy offline inside the world model replaces thousands of slow live rollouts with one fast pass at test time.", "why_wrong": "More live search inside a blind two-step window still misses step three and slows the robot down further. Removing delayed rewards or guessing randomly fails real multi-step physical tasks."}, {"id": 8, "wall": "Long-Range Foresight & Exact Physical Odds", "chapter": "sec-08", "chapter_label": "Chapter 08 · Exact Odds Models Block Blurry Averages", "scenario": "A bouncing ball can validly go either left or right around a solid post. A simple average-error predictor predicts the ball passes straight through the solid post, and an aggressive planner exploits blind spots by inventing impossible teleports. What blocks both failures?", "options": ["Train the same average-error predictor on twice as many left-and-right bounces.", "Use an exact probability model that assigns real likelihood scores to every next state, keeping sharp left-or-right branches and vetoing impossible blurry middles and teleports.", "Let the planner pick the highest reward score even when the ball teleports through the post.", "Blur the solid post out of the camera image so the average path looks smooth."], "correct": 1, "why_right": "Exact probability models score real likelihood density on every candidate next state. Valid left or right branches earn high likelihood, while impossible blurry middles and teleports earn rock-bottom scores — giving the planner a clean veto against made-up physics.", "why_wrong": "Training an average-error predictor on more split left-and-right data only reinforces the impossible average straight through the post. Ignoring teleports or hiding the obstacle guarantees failure on real hardware."}];
+  const LETTERS = ["A", "B", "C", "D"];
+
+  let current = 0;
+  let answers = new Array(QUESTIONS.length).fill(null);
+
+  const stepLabel = document.getElementById("q-step-label");
+  const scoreLive = document.getElementById("q-score-live");
+  const progressBar = document.getElementById("q-progress-bar");
+  const progressFill = document.getElementById("q-progress-fill");
+  const stage = document.getElementById("q-stage");
+  const scorecard = document.getElementById("q-scorecard");
+  const wallPill = document.getElementById("q-wall-pill");
+  const chapterPill = document.getElementById("q-chapter-pill");
+  const promptEl = document.getElementById("q-prompt");
+  const optionsEl = document.getElementById("q-options");
+  const feedbackEl = document.getElementById("q-feedback");
+
+  function countStats() {
+    let answered = 0;
+    let correct = 0;
+    for (let i = 0; i < QUESTIONS.length; i++) {
+      if (answers[i] !== null) {
+        answered++;
+        if (answers[i] === QUESTIONS[i].correct) correct++;
+      }
+    }
+    return { answered, correct };
+  }
+
+  function updateProgress(isComplete) {
+    const stats = countStats();
+    if (isComplete) {
+      stepLabel.textContent = "Mastery Scorecard · 8 of 8 Complete";
+      progressBar.setAttribute("aria-valuenow", String(QUESTIONS.length));
+      progressFill.style.width = "100%";
+    } else {
+      stepLabel.textContent = "Question " + (current + 1) + " of " + QUESTIONS.length;
+      progressBar.setAttribute("aria-valuenow", String(current + 1));
+      progressFill.style.width = (((current + 1) / QUESTIONS.length) * 100) + "%";
+    }
+    scoreLive.textContent = "Answered: " + stats.answered + " / " + QUESTIONS.length + " · Correct: " + stats.correct;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderQuestion() {
+    scorecard.classList.add("is-hidden");
+    stage.classList.remove("is-hidden");
+
+    const q = QUESTIONS[current];
+    const picked = answers[current];
+
+    wallPill.textContent = "Root Wall · " + q.wall;
+    chapterPill.textContent = q.chapter_label;
+    promptEl.textContent = q.scenario;
+
+    optionsEl.innerHTML = "";
+    q.options.forEach(function(optText, idx) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "q-opt";
+      btn.dataset.idx = String(idx);
+      if (picked !== null) {
+        btn.disabled = true;
+        if (idx === q.correct) {
+          btn.classList.add("is-right");
+        } else if (idx === picked) {
+          btn.classList.add("is-wrong");
+        } else {
+          btn.classList.add("is-muted");
+        }
+      }
+      btn.innerHTML =
+        '<span class="q-opt-letter">' + LETTERS[idx] + '</span>' +
+        '<span class="q-opt-text">' + escapeHtml(optText) + '</span>';
+      btn.addEventListener("click", function() {
+        if (answers[current] !== null) return;
+        answers[current] = idx;
+        renderQuestion();
+      });
+      optionsEl.appendChild(btn);
+    });
+
+    if (picked !== null) {
+      const isRight = picked === q.correct;
+      feedbackEl.className = "q-feedback " + (isRight ? "fb-right" : "fb-wrong");
+      const nextLabel = current < QUESTIONS.length - 1 ? "Next Question →" : "View Mastery Scorecard →";
+      feedbackEl.innerHTML =
+        '<div class="fb-head">' +
+          '<span class="fb-badge">' + (isRight ? "Right First-Principles Call" : "Hit a Physical or Logical Wall") + '</span>' +
+          '<span class="fb-wall-label">Correct choice: ' + LETTERS[q.correct] + '</span>' +
+        '</div>' +
+        '<p class="fb-block"><strong>Why ' + LETTERS[q.correct] + ' holds:</strong> ' + escapeHtml(q.why_right) + '</p>' +
+        '<p class="fb-block"><strong>Why the other choices fail:</strong> ' + escapeHtml(q.why_wrong) + '</p>' +
+        '<div class="fb-links">' +
+          '<div class="fb-refs">' +
+            '<a class="s2s-btn s2s-btn-outline" href="whitepaper.html#' + encodeURIComponent(q.chapter) + '">Read ' + escapeHtml(q.chapter_label.split(" · ")[0]) + '</a>' +
+            '<a class="s2s-btn s2s-btn-outline" href="playground.html">Open Interactive Lab</a>' +
+          '</div>' +
+          '<button type="button" class="s2s-btn ' + (isRight ? "s2s-btn-esp" : "s2s-btn-rust") + '" id="q-next-btn">' + nextLabel + '</button>' +
+        '</div>';
+      document.getElementById("q-next-btn").addEventListener("click", function() {
+        if (current < QUESTIONS.length - 1) {
+          current++;
+          renderQuestion();
+        } else {
+          renderScorecard();
+        }
+      });
+    } else {
+      feedbackEl.className = "q-feedback is-hidden";
+      feedbackEl.innerHTML = "";
+    }
+
+    updateProgress(false);
+  }
+
+  function renderScorecard() {
+    stage.classList.add("is-hidden");
+    scorecard.classList.remove("is-hidden");
+    updateProgress(true);
+
+    const stats = countStats();
+    const pct = Math.round((stats.correct / QUESTIONS.length) * 100);
+    let tier = "Needs First-Principles Review";
+    let summary = "Revisit the highlighted chapters below and test the failure modes directly inside the Interactive Lab.";
+    if (stats.correct >= 7) {
+      tier = "Strong First-Principles Mastery";
+      summary = "You spotted the physical and logical walls across almost every scenario without falling for surface shortcuts.";
+    } else if (stats.correct >= 5) {
+      tier = "Solid Instincts With Targeted Gaps";
+      summary = "Your core instincts are sharp. Review the weak root walls below to lock in the remaining failure modes.";
+    }
+
+    const wallOrder = [];
+    const wallMap = {};
+    QUESTIONS.forEach(function(q, idx) {
+      if (!wallMap[q.wall]) {
+        wallMap[q.wall] = { name: q.wall, right: 0, total: 0, chapters: [] };
+        wallOrder.push(q.wall);
+      }
+      wallMap[q.wall].total++;
+      if (answers[idx] === q.correct) wallMap[q.wall].right++;
+      wallMap[q.wall].chapters.push({ id: q.chapter, label: q.chapter_label.split(" · ")[0] });
+    });
+
+    const wallCardsHtml = wallOrder.map(function(wName) {
+      const w = wallMap[wName];
+      const isStrong = w.right === w.total;
+      const wPct = Math.round((w.right / w.total) * 100);
+      const statusText = isStrong ? ("Strong · " + w.right + "/" + w.total) : ("Review · " + w.right + "/" + w.total);
+      const chapLinks = w.chapters.map(function(c) {
+        return '<a href="whitepaper.html#' + encodeURIComponent(c.id) + '">' + escapeHtml(c.label) + '</a>';
+      }).join("");
+      return (
+        '<div class="wall-card ' + (isStrong ? "wall-strong" : "wall-weak") + '">' +
+          '<div class="wall-top">' +
+            '<h3 class="wall-name">' + escapeHtml(w.name) + '</h3>' +
+            '<span class="wall-status">' + statusText + '</span>' +
+          '</div>' +
+          '<div class="wall-bar"><div class="wall-bar-fill" style="width:' + wPct + '%"></div></div>' +
+          '<div class="wall-links">' + chapLinks + '<a href="playground.html">Interactive Lab</a></div>' +
+        '</div>'
+      );
+    }).join("");
+
+    scorecard.innerHTML =
+      '<div class="score-hero">' +
+        '<div>' +
+          '<div class="score-kicker">FIRST-PRINCIPLES MASTERY SCORECARD</div>' +
+          '<h2>' + escapeHtml(tier) + '</h2>' +
+          '<p>' + escapeHtml(summary) + '</p>' +
+        '</div>' +
+        '<div class="score-dial">' +
+          '<span class="score-big">' + stats.correct + ' / ' + QUESTIONS.length + '</span>' +
+          '<span class="score-pct">' + pct + '% Mastery</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="walls-grid">' + wallCardsHtml + '</div>' +
+      '<div class="score-actions">' +
+        '<button type="button" class="s2s-btn s2s-btn-rust" id="q-retake-btn">Retake Mastery Check</button>' +
+        '<a class="s2s-btn s2s-btn-esp" href="playground.html">Open Interactive Lab</a>' +
+        '<a class="s2s-btn s2s-btn-outline" href="whitepaper.html">Read Full Whitepaper</a>' +
+      '</div>';
+
+    document.getElementById("q-retake-btn").addEventListener("click", function() {
+      current = 0;
+      answers = new Array(QUESTIONS.length).fill(null);
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  renderQuestion();
+})();
+</script>
+</body>
+</html>
