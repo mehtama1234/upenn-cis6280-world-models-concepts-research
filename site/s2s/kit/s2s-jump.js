@@ -135,6 +135,20 @@
         desc: "Build checks, link health, and release status",
         href: HUB_BASE + "status.html",
         keywords: "status health checks uptime links"
+      },
+      {
+        group: "Hub Tools",
+        title: "Plain-English Glossary (60 Terms)",
+        desc: "Everyday definitions for 60 key terms across all ten guides",
+        href: HUB_BASE + "glossary.html",
+        keywords: "glossary terms definitions plain english dictionary 60"
+      },
+      {
+        group: "Hub Tools",
+        title: "2-Page Executive Handout",
+        desc: "Two-page printable summary of key findings and takeaways",
+        href: HUB_BASE + "handout.html",
+        keywords: "handout executive summary 2-page two page print brief"
       }
     ];
 
