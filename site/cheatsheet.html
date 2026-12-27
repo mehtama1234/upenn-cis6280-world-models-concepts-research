@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>World Models and Physical AI from First Principles — 1-Page Quick-Reference Cheat Sheet</title>
+<meta name="description" content="Physical world models succeed when they track compact movable objects, anchor scenes in 3D space, run fast enough for real control, and pass live physical tests."/>
+<meta property="og:title" content="World Models and Physical AI from First Principles — 1-Page Quick-Reference Cheat Sheet"/>
+<meta property="og:description" content="Physical world models succeed when they track compact movable objects, anchor scenes in 3D space, run fast enough for real control, and pass live physical tests."/>
+<meta property="og:type" content="website"/>
+<link rel="stylesheet" href="s2s/kit/s2s-tokens.css"/>
+<style>
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("s2s/fonts/fraunces-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Fraunces";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("s2s/fonts/fraunces-latin-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("s2s/fonts/inter-tight-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-weight: 500 600;
+  font-display: swap;
+  src: url("s2s/fonts/inter-tight-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("s2s/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500 600;
+  font-display: swap;
+  src: url("s2s/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
+}
+
+:root {
+  --cs-page: var(--s2s-page, #f4ede1);
+  --cs-paper: var(--s2s-paper, #fbf8f2);
+  --cs-sand: var(--s2s-sand, #ece4d5);
+  --cs-line: var(--s2s-line, #dccfba);
+  --cs-ink: var(--s2s-ink, #211a16);
+  --cs-muted: var(--s2s-muted, #54493f);
+  --cs-espresso: var(--s2s-espresso, #3a2e26);
+  --cs-rust: var(--s2s-rust, #9b4019);
+  --cs-crema: var(--s2s-peach, #e3b98f);
+  --cs-tint: #f5e6d3;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--cs-page);
+}
+
+body {
+  margin: 0;
+  background: var(--cs-page);
+  color: var(--cs-ink);
+  font-family: "Inter Tight", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.48;
+  overflow-x: hidden;
+}
+
+.cs-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 22px 44px;
+}
+
+/* Compact top nav bar */
+.s2s-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 0 0 12px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--cs-line);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11.5px;
+}
+
+.s2s-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.s2s-nav-links a {
+  color: var(--cs-espresso);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  transition: color 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.s2s-nav-links a:hover,
+.s2s-nav-links a:focus-visible {
+  color: var(--cs-rust);
+  border-color: var(--cs-line);
+  background: var(--cs-paper);
+  outline: none;
+}
+
+.s2s-nav-links a.is-active {
+  color: var(--cs-paper);
+  background: var(--cs-espresso);
+  border-color: var(--cs-espresso);
+}
+
+.cs-print-btn {
+  flex: 0 0 auto;
+  appearance: none;
+  border: 1.5px solid var(--cs-rust);
+  background: var(--cs-rust);
+  color: var(--cs-paper);
+  border-radius: 6px;
+  padding: 6px 13px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.cs-print-btn:hover,
+.cs-print-btn:focus-visible {
+  background: var(--cs-espresso);
+  border-color: var(--cs-espresso);
+  outline: none;
+}
+
+/* Header */
+.cs-hero {
+  padding: 0 0 14px;
+  margin-bottom: 16px;
+  border-bottom: 2px solid var(--cs-espresso);
+}
+
+.cs-kicker {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cs-rust);
+}
+
+.cs-hero h1 {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(24px, 3.2vw, 34px);
+  line-height: 1.12;
+  margin: 6px 0 8px;
+  color: var(--cs-espresso);
+}
+
+.cs-hook {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-style: italic;
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: var(--cs-muted);
+  max-width: 96ch;
+}
+
+/* Dense 2-column chapter grid */
+.cs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cs-card {
+  background: var(--cs-paper);
+  border: 1px solid var(--cs-line);
+  border-radius: 8px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 2px 0 rgba(58, 46, 38, 0.05);
+}
+
+.cs-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cs-badge {
+  display: inline-block;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--cs-rust);
+  background: var(--cs-sand);
+  border: 1px solid var(--cs-line);
+  border-radius: 4px;
+  padding: 1px 7px;
+}
+
+.cs-read-link {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--cs-rust);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cs-read-link:hover,
+.cs-read-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  outline: none;
+}
+
+.cs-card-title {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 400;
+  font-size: 16.5px;
+  line-height: 1.22;
+  color: var(--cs-espresso);
+}
+
+.cs-card-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cs-card-title a:hover,
+.cs-card-title a:focus-visible {
+  color: var(--cs-rust);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  outline: none;
+}
+
+.cs-lbl {
+  display: block;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.cs-field p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+
+.cs-why .cs-lbl {
+  color: var(--cs-muted);
+}
+
+.cs-why p {
+  color: var(--cs-ink);
+}
+
+.cs-breaks {
+  background: var(--cs-tint);
+  border-left: 3px solid var(--cs-rust);
+  border-radius: 0 5px 5px 0;
+  padding: 6px 9px;
+}
+
+.cs-breaks .cs-lbl {
+  color: var(--cs-rust);
+}
+
+.cs-breaks p {
+  color: var(--cs-espresso);
+}
+
+.cs-takeaway {
+  margin-top: auto;
+  background: var(--cs-espresso);
+  color: var(--cs-paper);
+  border-radius: 5px;
+  padding: 7px 10px;
+}
+
+.cs-takeaway .cs-lbl {
+  color: var(--cs-crema);
+}
+
+.cs-takeaway p {
+  margin: 0;
+  font-size: 12.8px;
+  line-height: 1.38;
+  color: var(--cs-paper);
+  overflow-wrap: anywhere;
+}
+
+/* Quiet source tracking footer */
+.cs-footer {
+  margin-top: 22px;
+  padding-top: 10px;
+  border-top: 1px solid var(--cs-line);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--cs-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .cs-wrap {
+    padding: 14px 14px 36px;
+  }
+  .cs-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .s2s-nav {
+    gap: 8px;
+  }
+  .s2s-nav-links {
+    gap: 4px 6px;
+  }
+  .s2s-nav-links a {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+}
+
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 0.3in 0.35in;
+  }
+  html, body {
+    background: #fbf8f2 !important;
+    color: #211a16 !important;
+    font-size: 10.5px;
+    line-height: 1.3;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .s2s-nav,
+  .s2s-jump-trigger,
+  .s2s-jump-overlay,
+  .cs-read-link,
+  .no-print {
+    display: none !important;
+  }
+  .cs-wrap {
+    max-width: 100%;
+    padding: 0;
+  }
+  .cs-hero {
+    padding: 0 0 6px;
+    margin-bottom: 8px;
+    border-bottom: 1.5px solid #3a2e26;
+  }
+  .cs-kicker {
+    font-size: 8.5px;
+  }
+  .cs-hero h1 {
+    font-size: 18px;
+    margin: 2px 0 3px;
+  }
+  .cs-hook {
+    font-size: 10.5px;
+    line-height: 1.3;
+  }
+  .cs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px;
+  }
+  .cs-card {
+    padding: 7px 9px;
+    gap: 4px;
+    border-radius: 5px;
+    box-shadow: none;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .cs-badge {
+    font-size: 8.5px;
+    padding: 0 5px;
+  }
+  .cs-card-title {
+    font-size: 11.8px;
+    line-height: 1.18;
+  }
+  .cs-lbl {
+    font-size: 7.5px;
+    margin-bottom: 1px;
+  }
+  .cs-field p {
+    font-size: 9.5px;
+    line-height: 1.28;
+  }
+  .cs-breaks {
+    padding: 4px 6px;
+  }
+  .cs-takeaway {
+    padding: 4px 7px;
+  }
+  .cs-takeaway p {
+    font-size: 9.5px;
+    line-height: 1.28;
+  }
+  .cs-footer {
+    margin-top: 8px;
+    padding-top: 5px;
+    font-size: 8px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="cs-wrap">
+  <nav class="s2s-nav no-print" aria-label="Guide navigation">
+    <div class="s2s-nav-links">
+      <a href="index.html">Overview</a>
+      <a href="whitepaper.html">Whitepaper</a>
+      <a href="playground.html">Interactive Lab</a>
+      <a href="quiz.html">Mastery Check</a>
+      <a href="briefing.html">Audio Brief</a>
+      <a href="cheatsheet.html" class="is-active" aria-current="page">Cheat Sheet</a>
+    </div>
+    <button type="button" class="cs-print-btn" onclick="window.print()">Print Cheat Sheet</button>
+  </nav>
+
+  <header class="cs-hero">
+    <div class="cs-kicker">1-PAGE QUICK-REFERENCE CHEAT SHEET &#183; 10 CORE CHAPTERS</div>
+    <h1>World Models and Physical AI from First Principles</h1>
+    <p class="cs-hook">Physical world models succeed when they track compact movable objects, anchor scenes in 3D space, run fast enough for real control, and pass live physical tests.</p>
+  </header>
+
+  <main class="cs-grid" aria-label="Chapter quick-reference cards">
+      <article class="cs-card" id="ch-01">
+        <div class="cs-card-top">
+          <span class="cs-badge s2s-num">#01</span>
+          <a class="cs-read-link" href="whitepaper.html#sec-01">Read Section 01 &#8594;</a>
+        </div>
+        <h2 class="cs-card-title"><a href="whitepaper.html#sec-01">Five Plain Steps Explain How World Models Predict Action and Physics</a></h2>
+        <div class="cs-field cs-why">
+          <span class="cs-lbl">Core Why-Question</span>
+          <p>Why does generating lifelike video clips often fail completely when a robot tries to use that video model to move real objects?</p>
+        </div>
+        <div class="cs-field cs-breaks">
+          <span class="cs-lbl">Where It Breaks</span>
+          <p>Grading a world model by glossy video beauty rewards sharp textures while hiding severe physical control mistakes.</p>
+        </div>
+        <div class="cs-takeaway">
+          <span class="cs-lbl">1-Line Takeaway</span>
+          <p>Predict compact movable physical states — not raw pixels — and grade every world model strictly on real closed-loop control.</p>
+        </div>
+      </article>
+      <article class="cs-card" id="ch-02">
+        <div class="cs-card-top">
+          <span class="cs-badge s2s-num">#02</span>
+          <a class="cs-read-link" href="whitepaper.html#sec-02">Read Section 02 &#8594;</a>
+        </div>
+        <h2 class="cs-card-title"><a href="whitepaper.html#sec-02">Predicting Compact Object States Beats Reconstructing Every Background Pixel</a></h2>
+        <div class="cs-field cs-why">
+          <span class="cs-lbl">Core Why-Question</span>
+          <p>Why does forcing a world model to redraw every camera pixel cause it to ignore the exact physical objects a robot needs to control?</p>
+        </div>
+        <div class="cs-field cs-breaks">
+          <span class="cs-lbl">Where It Breaks</span>
+          <p>Pixel redrawing scores visual similarity across every background pixel instead of tracking controllable object accuracy.</p>
+        </div>
+        <div class="cs-takeaway">
+          <span class="cs-lbl">1-Line Takeaway</span>
+          <p>Train physical world models to predict action-driven compact object states, never raw pixel redrawing.</p>
+        </div>
+      </article>
+      <article class="cs-card" id="ch-03">
+        <div class="cs-card-top">
+          <span class="cs-badge s2s-num">#03</span>
+          <a class="cs-read-link" href="whitepaper.html#sec-03">Read Section 03 &#8594;</a>
+        </div>
+        <h2 class="cs-card-title"><a href="whitepaper.html#sec-03">Training on Self-Generated Frames and Few-Step Jumps Stops Long Video Drift</a></h2>
+        <div class="cs-field cs-why">
+          <span class="cs-lbl">Core Why-Question</span>
+          <p>Why do step-by-step video world models look sharp on frame three and then melt into blurry chaos fifty frames later?</p>
+        </div>
+        <div class="cs-field cs-breaks">
+          <span class="cs-lbl">Where It Breaks</span>
+          <p>Training only on clean real histories leaves step-by-step models helpless once their own outputs drift slightly.</p>
+        </div>
+        <div class="cs-takeaway">
+          <span class="cs-lbl">1-Line Takeaway</span>
+          <p>Train step-by-step world models on their own rollouts, and compress slow sampling into few-step straight jumps.</p>
+        </div>
+      </article>
+      <article class="cs-card" id="ch-04">
+        <div class="cs-card-top">
+          <span class="cs-badge s2s-num">#04</span>
+          <a class="cs-read-link" href="whitepaper.html#sec-04">Read Section 04 &#8594;</a>
+        </div>
+        <h2 class="cs-card-title"><a href="whitepaper.html#sec-04">Persistent 3D Point Anchors Keep Room Geometry Steady Across Full Circle Turns</a></h2>
+        <div class="cs-field cs-why">
+          <span class="cs-lbl">Core Why-Question</span>
+          <p>Why does a 2D video world model forget what a room looked like the moment a camera turns in a full circle and looks back?</p>
+        </div>
+        <div class="cs-field cs-breaks">
+          <span class="cs-lbl">Where It Breaks</span>
+          <p>Unanchored 2D frame chains break real 3D geometry and cannot keep objects steady across full circle turns.</p>
+        </div>
+        <div class="cs-takeaway">
+          <span class="cs-lbl">1-Line Takeaway</span>
+          <p>Anchor spatial world models in persistent 3D geometry so rooms stay steady whenever cameras turn and return.</p>
+        </div>
+      </article>
+      <article class="cs-card" id="ch-05">
+        <div class="cs-card-top">
+          <span class="cs-badge s2s-num">#05</span>
+          <a class="cs-read-link" href="whitepaper.html#sec-05">Read Section 05 &#8594;</a>
+        </div>
+        <h2 class="cs-card-title"><a href="whitepaper.html#sec-05">Fast Direct Action Decoding Beats Slow Video Imagination in Live Robot Control</a></h2>
+        <div class="cs-field cs-why">
+          <span class="cs-lbl">Core Why-Question</span>
+          <p>Why does pausing a physical robot for nearly a second to imagine future video clips make its real-world control much worse?</p>
+        </div>
+        <div class="cs-field cs-breaks">
+          <span class="cs-lbl">Where It Breaks</span>
+          <p>Any imagination pause slower than real physical motion destabilizes closed-loop robot control.</p>
+        </div>
+        <div class="cs-takeaway">
+          <span class="cs-lbl">1-Line Takeaway</span>
+          <p>Never stall a live robot control loop for slow video imagination; use world models to train fast direct controllers.</p>
+        </div>
+      </article>
+      <article class="cs-card" id="ch-06">
+        <div class="cs-card-top">
+          <span class="cs-badge s2s-num">#06</span>
+          <a class="cs-read-link" href="whitepaper.html#sec-06">Read Section 06 &#8594;</a>
+        </div>
+        <h2 class="cs-card-title"><a href="whitepaper.html#sec-06">Closed-Loop Sensor Filtering Beats Both Raw Noisy Sensors and Open-Loop Simulators</a></h2>
+        <div class="cs-field cs-why">
+          <span class="cs-lbl">Core Why-Question</span>
+          <p>Why does blending an imperfect physical model with noisy live sensors beat trusting either the simulator or the sensors alone?</p>
+        </div>
+        <div class="cs-field cs-breaks">
+          <span class="cs-lbl">Where It Breaks</span>
+          <p>Dropping live sensor updates causes unbounded open-loop drift, while ignoring dynamics leaves raw sensor noise unfiltered.</p>
+        </div>
+        <div class="cs-takeaway">
+          <span class="cs-lbl">1-Line Takeaway</span>
+          <p>Always run world models inside a closed-loop sensor filter anchored nonstop by live physical readings.</p>
+        </div>
+      </article>
+      <article class="cs-card" id="ch-07">
+        <div class="cs-card-top">
+          <span class="cs-badge s2s-num">#07</span>
+          <a class="cs-read-link" href="whitepaper.html#sec-07">Read Section 07 &#8594;</a>
+        </div>
+        <h2 class="cs-card-title"><a href="whitepaper.html#sec-07">Terminal Value Estimates and Pre-Trained Policies Cure Short-Sighted Planning</a></h2>
+        <div class="cs-field cs-why">
+          <span class="cs-lbl">Core Why-Question</span>
+          <p>Why does a short-horizon planner pick small immediate rewards over bigger delayed gains, and why is live search too slow for fast robots?</p>
+        </div>
+        <div class="cs-field cs-breaks">
+          <span class="cs-lbl">Where It Breaks</span>
+          <p>Cutting off a finite planning window with no terminal value estimate blinds the planner to delayed rewards and hazards.</p>
+        </div>
+        <div class="cs-takeaway">
+          <span class="cs-lbl">1-Line Takeaway</span>
+          <p>Always attach a terminal value estimate to short-horizon planning and bake heavy search into fast test-time policies.</p>
+        </div>
+      </article>
+      <article class="cs-card" id="ch-08">
+        <div class="cs-card-top">
+          <span class="cs-badge s2s-num">#08</span>
+          <a class="cs-read-link" href="whitepaper.html#sec-08">Read Section 08 &#8594;</a>
+        </div>
+        <h2 class="cs-card-title"><a href="whitepaper.html#sec-08">Exact Odds Models Block Blurry Averages and Impossible Planner Cheats</a></h2>
+        <div class="cs-field cs-why">
+          <span class="cs-lbl">Core Why-Question</span>
+          <p>Why do simple average-error predictors blur two valid physical futures into an impossible middle, and how do exact odds models block made-up plans?</p>
+        </div>
+        <div class="cs-field cs-breaks">
+          <span class="cs-lbl">Where It Breaks</span>
+          <p>Simple average-error models collapse split physical futures into invalid blurry middles and cannot flag impossible teleports.</p>
+        </div>
+        <div class="cs-takeaway">
+          <span class="cs-lbl">1-Line Takeaway</span>
+          <p>Use exact likelihood or branching density models so planners keep real futures sharp and reject impossible physics.</p>
+        </div>
+      </article>
+      <article class="cs-card" id="ch-09">
+        <div class="cs-card-top">
+          <span class="cs-badge s2s-num">#09</span>
+          <a class="cs-read-link" href="whitepaper.html#sec-09">Read Section 09 &#8594;</a>
+        </div>
+        <h2 class="cs-card-title"><a href="whitepaper.html#sec-09">Grading World Models by Video Beauty Picks the Wrong Model for Real Robots</a></h2>
+        <div class="cs-field cs-why">
+          <span class="cs-lbl">Core Why-Question</span>
+          <p>Why do visual video-quality scores routinely pick the wrong world model for real robotics and physical AI?</p>
+        </div>
+        <div class="cs-field cs-breaks">
+          <span class="cs-lbl">Where It Breaks</span>
+          <p>Chasing visual beauty scores rewards movie rendering while ignoring the physics and speed needed for real action.</p>
+        </div>
+        <div class="cs-takeaway">
+          <span class="cs-lbl">1-Line Takeaway</span>
+          <p>Never pick a physical world model from video beauty scores alone — test strictly on closed-loop physical task success.</p>
+        </div>
+      </article>
+      <article class="cs-card" id="ch-10">
+        <div class="cs-card-top">
+          <span class="cs-badge s2s-num">#10</span>
+          <a class="cs-read-link" href="whitepaper.html#sec-10">Read Section 10 &#8594;</a>
+        </div>
+        <h2 class="cs-card-title"><a href="whitepaper.html#sec-10">Compact 3D State Predictors Grounded in Live Sensors Will Power Physical AI Through 2031</a></h2>
+        <div class="cs-field cs-why">
+          <span class="cs-lbl">Core Why-Question</span>
+          <p>Why will compact 3D state world models beat giant pixel-generating video models for real physical robotics over the next five years?</p>
+        </div>
+        <div class="cs-field cs-breaks">
+          <span class="cs-lbl">Where It Breaks</span>
+          <p>Any world model slower than real physical motion or cut off from live sensors breaks on real hardware.</p>
+        </div>
+        <div class="cs-takeaway">
+          <span class="cs-lbl">1-Line Takeaway</span>
+          <p>Build physical world models around compact 3D state, live sensor resets, and fast direct control — leave pixel movies for demos.</p>
+        </div>
+      </article>
+  </main>
+
+  <footer class="cs-footer">
+    Source tracking: review_status: "draft_awaiting_meaning_review" &#183; claims_allowed: false &#183; Compiled verbatim from content/first-principles-canonical.md.
+  </footer>
+</div>
+<script src="s2s/kit/s2s-jump.js" defer></script>
+</body>
+</html>
