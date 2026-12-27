@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Signal-Desk Isometric Mark">
+  <rect width="64" height="64" rx="14" fill="#3a2e26"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#e3b98f" stroke-opacity="0.22" stroke-width="1.5"/>
+  <g stroke="#3a2e26" stroke-width="1.2" stroke-linejoin="round">
+    <!-- Base isometric slab -->
+    <polygon points="32,24.5 52,34.5 32,44.5 12,34.5" fill="#fbf8f2"/>
+    <polygon points="12,34.5 32,44.5 32,52.5 12,42.5" fill="#9b4019"/>
+    <polygon points="32,44.5 52,34.5 52,42.5 32,52.5" fill="#e3b98f"/>
+    <!-- Upper stacked isometric cube -->
+    <polygon points="32,11.5 45,18 32,24.5 19,18" fill="#fbf8f2"/>
+    <polygon points="19,18 32,24.5 32,37.5 19,31" fill="#9b4019"/>
+    <polygon points="32,24.5 45,18 45,31 32,37.5" fill="#e3b98f"/>
+  </g>
+</svg>

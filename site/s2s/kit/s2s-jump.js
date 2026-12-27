@@ -149,6 +149,20 @@
         desc: "Two-page printable summary of key findings and takeaways",
         href: HUB_BASE + "handout.html",
         keywords: "handout executive summary 2-page two page print brief"
+      },
+      {
+        group: "Hub Tools",
+        title: "113-Card Flashcards",
+        desc: "Self-paced recall deck covering all 113 chapters across the ten guides",
+        href: HUB_BASE + "flashcards.html",
+        keywords: "flashcards cards study recall memory review 113"
+      },
+      {
+        group: "Hub Tools",
+        title: "Domain Comparator",
+        desc: "Compare limits, budgets, and open bets side by side across domains",
+        href: HUB_BASE + "compare.html",
+        keywords: "compare comparator side by side domains limits budgets"
       }
     ];
 
