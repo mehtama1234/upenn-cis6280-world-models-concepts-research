@@ -82,7 +82,7 @@
     var hubTools = [
       {
         group: "Hub Tools",
-        title: "113-Chapter Explorer",
+        title: "123-Chapter Explorer",
         desc: "Browse all 113 chapters across the ten guides",
         href: HUB_BASE + "constellation.html",
         keywords: "constellation chapters explorer index"
@@ -117,7 +117,7 @@
       },
       {
         group: "Hub Tools",
-        title: "20-PDF Print Kit",
+        title: "23-PDF Print Kit",
         desc: "Download printable briefs and whitepapers for offline reading",
         href: HUB_BASE + "conference-kit.html",
         keywords: "pdf print kit conference downloads"
@@ -138,10 +138,10 @@
       },
       {
         group: "Hub Tools",
-        title: "Plain-English Glossary (60 Terms)",
-        desc: "Everyday definitions for 60 key terms across all ten guides",
+        title: "Plain-English Glossary (66 Terms)",
+        desc: "Everyday definitions for 66 key terms across all 11 guides",
         href: HUB_BASE + "glossary.html",
-        keywords: "glossary terms definitions plain english dictionary 60"
+        keywords: "glossary terms definitions plain english dictionary 66"
       },
       {
         group: "Hub Tools",
@@ -152,10 +152,10 @@
       },
       {
         group: "Hub Tools",
-        title: "113-Card Flashcards",
-        desc: "Self-paced recall deck covering all 113 chapters across the ten guides",
+        title: "123-Card Flashcards",
+        desc: "Self-paced recall deck covering all 123 chapters across all 11 guides",
         href: HUB_BASE + "flashcards.html",
-        keywords: "flashcards cards study recall memory review 113"
+        keywords: "flashcards cards study recall memory review 123"
       },
       {
         group: "Hub Tools",
@@ -168,74 +168,81 @@
 
     var liveSites = [
       {
-        group: "All 10 Live Sites",
+        group: "All 11 Live Sites",
         title: "Signal-Desk Research Hub",
-        desc: "Central hub connecting all ten guides and shared tools",
+        desc: "Central hub connecting all 11 guides and shared tools",
         href: HUB_BASE,
         keywords: "atlas hub home constellation signal desk"
       },
       {
-        group: "All 10 Live Sites",
+        group: "All 11 Live Sites",
         title: "AI for Systems Unified",
         desc: "Memory, power, and feedback loops in large computer systems",
         href: SITE_BASE + "ai-for-systems-unified-concepts-research/",
         keywords: "systems unified hardware memory power"
       },
       {
-        group: "All 10 Live Sites",
+        group: "All 11 Live Sites",
         title: "Oxford AI, Cognition & Society",
         desc: "Human thinking compared with machine memory, honesty, and energy",
         href: SITE_BASE + "oxford-aics-ai-cognition-society-concepts-research/",
         keywords: "oxford cognition society human thinking"
       },
       {
-        group: "All 10 Live Sites",
+        group: "All 11 Live Sites",
         title: "Reinforcement Learning First Principles",
         desc: "Delayed credit, safe update steps, and exact outcome grading",
         href: SITE_BASE + "rl-first-principles/",
         keywords: "rl reinforcement learning reward credit"
       },
       {
-        group: "All 10 Live Sites",
+        group: "All 11 Live Sites",
         title: "Language Model Architecture & Reasoning",
         desc: "Memory traffic, saved attention history, and bounded tool checks",
         href: SITE_BASE + "llm-architecture-and-reasoning-concepts-research/",
         keywords: "llm language model architecture reasoning attention"
       },
       {
-        group: "All 10 Live Sites",
+        group: "All 11 Live Sites",
         title: "Efficient AI Computing",
         desc: "Shrinking data and wire traffic so real chips run faster",
         href: SITE_BASE + "mit-65940-efficient-ai-concepts-research/",
         keywords: "mit efficient ai chips hardware pruning"
       },
       {
-        group: "All 10 Live Sites",
+        group: "All 11 Live Sites",
         title: "Agentic Engineering & Harnesses",
         desc: "Keeping multi-step coding agents reliable with strict software harnesses",
         href: SITE_BASE + "agentic-engineering-and-harness-verification-concepts-research/",
         keywords: "agents coding harness verification tools"
       },
       {
-        group: "All 10 Live Sites",
+        group: "All 11 Live Sites",
         title: "AI for Biology & Drug Discovery",
         desc: "Single-cell causality, water physics, moving proteins, and lab tests",
         href: SITE_BASE + "ai-for-biology-virtual-cells-and-drug-discovery-concepts-research/",
         keywords: "biology virtual cells drug discovery proteins"
       },
       {
-        group: "All 10 Live Sites",
+        group: "All 11 Live Sites",
         title: "World Models & Physical AI",
         desc: "Compact movable objects, 3D space, fast control, and physical tests",
         href: SITE_BASE + "upenn-cis6280-world-models-concepts-research/",
         keywords: "upenn world models physical robotics 3d"
       },
       {
-        group: "All 10 Live Sites",
+        group: "All 11 Live Sites",
         title: "40 AI-for-Science Startups ($23.14B)",
         desc: "Market map of funding concentration and open physical testing labs",
         href: SITE_BASE + "ai-for-rd-40-startups/",
         keywords: "startups science market funding labs"
+      },
+      {
+        group: "All 11 Live Sites",
+        title: "Robotics & Sim-to-Real",
+        desc: "Joint geometry, contact physics, action chunks, and hardware safety",
+        href: SITE_BASE + "robotics-manipulation-and-sim2real-concepts-research/",
+        keywords: "robotics manipulation sim2real mujoco diffusion policy openvla safety"
       }
     ];
 
