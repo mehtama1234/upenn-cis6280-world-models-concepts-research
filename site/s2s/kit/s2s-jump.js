@@ -82,8 +82,8 @@
     var hubTools = [
       {
         group: "Hub Tools",
-        title: "133-Chapter Explorer",
-        desc: "Browse all 133 chapters across all 12 guides",
+        title: "143-Chapter Explorer",
+        desc: "Browse all 143 chapters across all 13 guides",
         href: HUB_BASE + "constellation.html",
         keywords: "constellation chapters explorer index"
       },
@@ -117,7 +117,7 @@
       },
       {
         group: "Hub Tools",
-        title: "25-PDF Print Kit",
+        title: "27-PDF Print Kit",
         desc: "Download printable briefs and whitepapers for offline reading",
         href: HUB_BASE + "conference-kit.html",
         keywords: "pdf print kit conference downloads"
@@ -138,10 +138,10 @@
       },
       {
         group: "Hub Tools",
-        title: "Plain-English Glossary (72 Terms)",
-        desc: "Everyday definitions for 72 key terms across all 12 guides",
+        title: "Plain-English Glossary (78 Terms)",
+        desc: "Everyday definitions for 78 key terms across all 13 guides",
         href: HUB_BASE + "glossary.html",
-        keywords: "glossary terms definitions plain english dictionary 72"
+        keywords: "glossary terms definitions plain english dictionary 78"
       },
       {
         group: "Hub Tools",
@@ -152,10 +152,10 @@
       },
       {
         group: "Hub Tools",
-        title: "133-Card Flashcards",
-        desc: "Self-paced recall deck covering all 133 chapters across all 12 guides",
+        title: "143-Card Flashcards",
+        desc: "Self-paced recall deck covering all 143 chapters across all 13 guides",
         href: HUB_BASE + "flashcards.html",
-        keywords: "flashcards cards study recall memory review 133"
+        keywords: "flashcards cards study recall memory review 143"
       },
       {
         group: "Hub Tools",
@@ -168,88 +168,95 @@
 
     var liveSites = [
       {
-        group: "All 12 Live Sites",
+        group: "All 13 Live Sites",
         title: "Signal-Desk Research Hub",
-        desc: "Central hub connecting all 12 guides and shared tools",
+        desc: "Central hub connecting all 13 guides and shared tools",
         href: HUB_BASE,
         keywords: "atlas hub home constellation signal desk"
       },
       {
-        group: "All 12 Live Sites",
+        group: "All 13 Live Sites",
         title: "AI for Systems Unified",
         desc: "Memory, power, and feedback loops in large computer systems",
         href: SITE_BASE + "ai-for-systems-unified-concepts-research/",
         keywords: "systems unified hardware memory power"
       },
       {
-        group: "All 12 Live Sites",
+        group: "All 13 Live Sites",
         title: "Oxford AI, Cognition & Society",
         desc: "Human thinking compared with machine memory, honesty, and energy",
         href: SITE_BASE + "oxford-aics-ai-cognition-society-concepts-research/",
         keywords: "oxford cognition society human thinking"
       },
       {
-        group: "All 12 Live Sites",
+        group: "All 13 Live Sites",
         title: "Reinforcement Learning First Principles",
         desc: "Delayed credit, safe update steps, and exact outcome grading",
         href: SITE_BASE + "rl-first-principles/",
         keywords: "rl reinforcement learning reward credit"
       },
       {
-        group: "All 12 Live Sites",
+        group: "All 13 Live Sites",
         title: "Language Model Architecture & Reasoning",
         desc: "Memory traffic, saved attention history, and bounded tool checks",
         href: SITE_BASE + "llm-architecture-and-reasoning-concepts-research/",
         keywords: "llm language model architecture reasoning attention"
       },
       {
-        group: "All 12 Live Sites",
+        group: "All 13 Live Sites",
         title: "Efficient AI Computing",
         desc: "Shrinking data and wire traffic so real chips run faster",
         href: SITE_BASE + "mit-65940-efficient-ai-concepts-research/",
         keywords: "mit efficient ai chips hardware pruning"
       },
       {
-        group: "All 12 Live Sites",
+        group: "All 13 Live Sites",
         title: "Agentic Engineering & Harnesses",
         desc: "Keeping multi-step coding agents reliable with strict software harnesses",
         href: SITE_BASE + "agentic-engineering-and-harness-verification-concepts-research/",
         keywords: "agents coding harness verification tools"
       },
       {
-        group: "All 12 Live Sites",
+        group: "All 13 Live Sites",
         title: "AI for Biology & Drug Discovery",
         desc: "Single-cell causality, water physics, moving proteins, and lab tests",
         href: SITE_BASE + "ai-for-biology-virtual-cells-and-drug-discovery-concepts-research/",
         keywords: "biology virtual cells drug discovery proteins"
       },
       {
-        group: "All 12 Live Sites",
+        group: "All 13 Live Sites",
         title: "World Models & Physical AI",
         desc: "Compact movable objects, 3D space, fast control, and physical tests",
         href: SITE_BASE + "upenn-cis6280-world-models-concepts-research/",
         keywords: "upenn world models physical robotics 3d"
       },
       {
-        group: "All 12 Live Sites",
+        group: "All 13 Live Sites",
         title: "40 AI-for-Science Startups ($23.14B)",
         desc: "Market map of funding concentration and open physical testing labs",
         href: SITE_BASE + "ai-for-rd-40-startups/",
         keywords: "startups science market funding labs"
       },
       {
-        group: "All 12 Live Sites",
+        group: "All 13 Live Sites",
         title: "Robotics & Sim-to-Real",
         desc: "Joint geometry, contact physics, action chunks, and hardware safety",
         href: SITE_BASE + "robotics-manipulation-and-sim2real-concepts-research/",
         keywords: "robotics manipulation sim2real mujoco diffusion policy openvla safety"
       },
       {
-        group: "All 12 Live Sites",
+        group: "All 13 Live Sites",
         title: "AI Energy, Cooling & Grid",
         desc: "High-voltage rack power, liquid cold-plate cooling, grid swing buffers, and water accounting",
         href: SITE_BASE + "ai-energy-cooling-and-grid-physics-concepts-research/",
         keywords: "energy power cooling grid liquid cold plate 800v transformer water data center"
+      },
+      {
+        group: "All 13 Live Sites",
+        title: "Silicon Photonics & Chiplets",
+        desc: "Chiplet bridges, copper reach walls, co-packaged optics, and optical switches",
+        href: SITE_BASE + "silicon-photonics-chiplets-and-ai-interconnects-concepts-research/",
+        keywords: "photonics chiplets interconnects optics cpo ucie cowos laser fiber"
       }
     ];
 
